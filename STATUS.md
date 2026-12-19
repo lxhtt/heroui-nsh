@@ -1,7 +1,7 @@
 # HeroUI v3.2.9 → NSH 1:1 Port Status
 
 - Official `meta.json` sidebar groups: **15 groups / 73 components** (exact 1:1 parity, zero extra categories)
-- Official MDX component docs in `.ref/heroui/apps/docs/content/docs/{en,cn}/react/components/`: **74 EN / 74 CN** (`73` component groups + `index`) — rendered verbatim in exact official MDX order (`gallery/src/docs_ref.rs`: **6,981** blocks, `H2/H3/H4/Prose/Bullet/Code/Preview/Table/Related`, **zero** secondary categorization, **66** pages with `<RelatedComponents />` cards)
+- Official MDX component docs in `.ref/heroui/apps/docs/content/docs/{en,cn}/react/components/`: **74 EN / 74 CN** (`73` component groups + `index`) — rendered verbatim in exact official MDX order (`gallery/src/docs_ref.rs`: **5,216** `DocBlock` entries + **1,700** `TocItem` entries + **353** tables, **zero** secondary categorization, **66** pages with `<RelatedComponents />` cards)
 - Inline official `<ComponentPreview name="..." />` slots wired: **703 / 703** slots across **73 / 73** component pages (`buttons::button_demo_slot`, `demo_slots_b1`, `demo_slots_b2_b3`, `demo_slots_b4_b7` — **0** `"Official demo slot"` placeholders verified by headless Chrome sweep `SWEEP_703`)
 - Official demo groups in `.ref/heroui/apps/docs/src/demos/{en,cn}`: **73** (**709 EN / 713 CN** `.tsx` demo files)
 - Official `DemoControlsPanel` definitions (`controls:`): **26 / 26** wired with live `preview_section_with_controls` (plus `Skeleton` = **27** live controls panels)

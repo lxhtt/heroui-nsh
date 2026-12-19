@@ -342,7 +342,13 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Checkbox",
         category: "Forms",
         description: "Allows users to select one or more options, including indeterminate state.",
-        toc: &["Default & States", "Indeterminate"],
+        toc: &[
+            "Default & States",
+            "With Description",
+            "Indeterminate",
+            "Controlled",
+            "Validation",
+        ],
         css_only: false,
     },
     CatalogEntry {
@@ -351,7 +357,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "CheckboxGroup",
         category: "Forms",
         description: "Wraps multiple Checkbox controls with shared label and description.",
-        toc: &["Group Layout"],
+        toc: &["Group Layout", "Validation", "Disabled"],
         css_only: false,
     },
     CatalogEntry {
@@ -360,7 +366,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Description",
         category: "Forms",
         description: "Supporting help text rendered beneath form labels and inputs.",
-        toc: &["Usage"],
+        toc: &["Usage", "Complete Field"],
         css_only: false,
     },
     CatalogEntry {
@@ -369,7 +375,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ErrorMessage",
         category: "Forms",
         description: "Displays validation failure messages in danger semantic color.",
-        toc: &["Validation Error"],
+        toc: &["Validation Error", "Complete Field"],
         css_only: false,
     },
     CatalogEntry {
@@ -378,7 +384,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "FieldError",
         category: "Forms",
         description: "Field-scoped validation message aligned with TextField and Select.",
-        toc: &["Field Error"],
+        toc: &["Field Error", "Validation"],
         css_only: false,
     },
     CatalogEntry {
@@ -387,7 +393,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Fieldset",
         category: "Forms",
         description: "Groups related form controls with optional legend and description.",
-        toc: &["Grouped Fields"],
+        toc: &["Grouped Fields", "Disabled"],
         css_only: false,
     },
     CatalogEntry {
@@ -405,7 +411,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Input",
         category: "Forms",
         description: "Single-line text input with primary and secondary surface variants.",
-        toc: &["Variants", "Sizes & Invalid"],
+        toc: &["Variants", "Controlled", "Disabled"],
         css_only: false,
     },
     CatalogEntry {
@@ -414,7 +420,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "InputGroup",
         category: "Forms",
         description: "Input container supporting prefix and suffix elements.",
-        toc: &["Prefix & Suffix"],
+        toc: &["Prefix & Suffix", "Custom Format"],
         css_only: false,
     },
     CatalogEntry {
@@ -423,7 +429,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "InputOTP",
         category: "Forms",
         description: "One-time passcode input with discrete character slots.",
-        toc: &["Verification Code"],
+        toc: &["Verification Code", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -432,7 +438,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Label",
         category: "Forms",
         description: "Accessible field label supporting required indicator.",
-        toc: &["Required & Optional"],
+        toc: &["Required & Optional", "Complete Field"],
         css_only: false,
     },
     CatalogEntry {
@@ -441,7 +447,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "NumberField",
         category: "Forms",
         description: "Numeric input with decrement/increment step buttons.",
-        toc: &["Stepper"],
+        toc: &["Stepper", "With Steps"],
         css_only: false,
     },
     CatalogEntry {
@@ -450,7 +456,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "RadioGroup",
         category: "Forms",
         description: "Mutually exclusive choice group composed of Radio items.",
-        toc: &["Plans"],
+        toc: &["Plans", "With Description"],
         css_only: false,
     },
     CatalogEntry {
@@ -459,7 +465,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "SearchField",
         category: "Forms",
         description: "Search input with leading icon and quick clear button.",
-        toc: &["Interactive Search"],
+        toc: &["Interactive Search", "Disabled"],
         css_only: false,
     },
     CatalogEntry {
@@ -468,7 +474,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "TextArea",
         category: "Forms",
         description: "Multi-line text input matching HeroUI v3 field styling.",
-        toc: &["Variants"],
+        toc: &["Variants", "Validation"],
         css_only: false,
     },
     CatalogEntry {
@@ -477,7 +483,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "TextField",
         category: "Forms",
         description: "Composed label, input, description, and field error slot.",
-        toc: &["Complete Field"],
+        toc: &["Complete Field", "Validation"],
         css_only: false,
     },
     // Date and Time

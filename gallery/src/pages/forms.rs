@@ -1,8 +1,8 @@
 //! Forms category demos (16 groups).
 
 use hero::{
-    ButtonVariant, InputEvent, InputVariant, SearchFieldEvent, ToggleChangeEvent, ValueNumberEvent,
-    ValueStringEvent, active_theme,
+    ButtonSize, ButtonVariant, InputEvent, InputVariant, SearchFieldEvent, ToggleChangeEvent,
+    ValueNumberEvent, ValueStringEvent, active_theme,
 };
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
@@ -10,394 +10,1145 @@ use nsh_core::prelude::*;
 use crate::components::preview_section;
 
 pub fn checkbox() -> impl IntoElement {
-    let a = signal(true);
-    let b = signal(false);
-    preview_section(
-        "Default & States",
-        r#"hero::checkbox("Accept terms")
-    .selected(move || checked.get())
-    .on_change(move |ToggleChangeEvent::Change { selected }| checked.set(*selected))"#,
-        r#"<Checkbox label="Accept terms" selected={checked()} onChange={(e) => checked.set(e.selected)} />"#,
-        move || {
-            view()
-                .flex_col()
-                .gap_3()
-                .child(
-                    hero::checkbox("Accept terms and conditions")
-                        .checked(move || a.get())
-                        .on_change(move |ev: &ToggleChangeEvent| {
-                            let ToggleChangeEvent::Change { checked } = ev;
-                            a.set(*checked);
-                        }),
-                )
-                .child(
-                    hero::checkbox("Subscribe to release notes")
-                        .checked(move || b.get())
-                        .on_change(move |ev: &ToggleChangeEvent| {
-                            let ToggleChangeEvent::Change { checked } = ev;
-                            b.set(*checked);
-                        }),
-                )
-                .child(hero::checkbox("Indeterminate").indeterminate(true))
-                .child(hero::checkbox("Disabled").disabled(true))
-        },
-    )
+    let basic = signal(false);
+    let controlled = signal(true);
+    let agreed = signal(false);
+    let select_all = signal(true);
+    let opt_a = signal(true);
+    let opt_b = signal(false);
+
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Default & States",
+            r#"hero::checkbox("Accept terms")
+    .checked(move || basic.get())
+    .on_change(move |ToggleChangeEvent::Change { checked }| basic.set(*checked))"#,
+            r#"<Checkbox isSelected={checked} onChange={setChecked}>Accept terms</Checkbox>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .child(
+                        hero::checkbox("Accept terms and conditions")
+                            .checked(move || basic.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                basic.set(*checked);
+                            }),
+                    )
+                    .child(
+                        text(move || {
+                            if basic.get() {
+                                "Accepted"
+                            } else {
+                                "Not accepted"
+                            }
+                        })
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "With Description",
+            r#"hero::checkbox("Subscribe to release notes")
+    .description("Monthly emails covering new components and API changes.")"#,
+            r#"<Checkbox>
+  <Checkbox.Content>
+    <Label>Subscribe to release notes</Label>
+    <Description>Monthly emails covering new components and API changes.</Description>
+  </Checkbox.Content>
+</Checkbox>"#,
+            move || {
+                hero::checkbox("Subscribe to release notes")
+                    .description("Monthly emails covering new components and API changes.")
+                    .checked(move || agreed.get())
+                    .on_change(move |ev: &ToggleChangeEvent| {
+                        let ToggleChangeEvent::Change { checked } = ev;
+                        agreed.set(*checked);
+                    })
+            },
+        ))
+        .child(preview_section(
+            "Indeterminate",
+            r#"hero::checkbox("Select all")
+    .checked(move || all_selected)
+    .indeterminate(move || some_selected)"#,
+            r#"<Checkbox isIndeterminate={someSelected} isSelected={allSelected}>
+  Select all
+</Checkbox>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .child(
+                        hero::checkbox("Select all items")
+                            .checked(move || opt_a.get() && opt_b.get())
+                            .indeterminate(move || opt_a.get() != opt_b.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                let next = *checked;
+                                select_all.set(next);
+                                opt_a.set(next);
+                                opt_b.set(next);
+                            }),
+                    )
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .pl_6()
+                            .child(
+                                hero::checkbox("Design tokens")
+                                    .checked(move || opt_a.get())
+                                    .on_change(move |ev: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = ev;
+                                        opt_a.set(*checked);
+                                    }),
+                            )
+                            .child(
+                                hero::checkbox("Component docs")
+                                    .checked(move || opt_b.get())
+                                    .on_change(move |ev: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = ev;
+                                        opt_b.set(*checked);
+                                    }),
+                            ),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Controlled",
+            r#"hero::checkbox("Sync preferences").checked(move || controlled.get())"#,
+            r#"<Checkbox isSelected={selected} onChange={setSelected}>Sync preferences</Checkbox>"#,
+            move || {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_4()
+                    .child(
+                        hero::checkbox("Sync preferences")
+                            .checked(move || controlled.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                controlled.set(*checked);
+                            }),
+                    )
+                    .child(
+                        hero::button("Toggle")
+                            .variant(ButtonVariant::Secondary)
+                            .size(ButtonSize::Sm)
+                            .on_press(move || controlled.update(|v| *v = !*v)),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Validation",
+            r#"hero::checkbox("I agree to the license").invalid(true)
+hero::checkbox("Locked option").checked(true).disabled(true)"#,
+            r#"<Checkbox isInvalid>I agree to the license</Checkbox>
+<Checkbox isSelected isDisabled>Locked option</Checkbox>"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .child(hero::checkbox("I agree to the license").invalid(true))
+                    .child(hero::checkbox("Disabled unchecked").disabled(true))
+                    .child(
+                        hero::checkbox("Disabled checked")
+                            .checked(true)
+                            .disabled(true),
+                    )
+            },
+        ))
 }
 
 pub fn checkbox_group() -> impl IntoElement {
     let email = signal(true);
     let push = signal(false);
-    preview_section(
-        "Group Layout",
-        r#"hero::checkbox_group()
+    let sms = signal(false);
+    let err_email = signal(false);
+
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Group Layout",
+            r#"hero::checkbox_group()
     .label("Notifications")
-    .child(hero::checkbox("Email").selected(move || email.get()))
-    .child(hero::checkbox("Push").selected(move || push.get()))"#,
-        r#"<CheckboxGroup label="Notifications">
-  <Checkbox label="Email" selected={email()} />
-  <Checkbox label="Push" selected={push()} />
+    .child(hero::checkbox("Email updates").checked(move || email.get()))
+    .child(hero::checkbox("Push alerts").checked(move || push.get()))
+    .child(hero::checkbox("SMS alerts").checked(move || sms.get()))"#,
+            r#"<CheckboxGroup label="Notifications">
+  <Checkbox value="email">Email updates</Checkbox>
+  <Checkbox value="push">Push alerts</Checkbox>
+  <Checkbox value="sms">SMS alerts</Checkbox>
 </CheckboxGroup>"#,
-        move || {
-            hero::checkbox_group()
-                .label("Notifications")
-                .child(
-                    hero::checkbox("Email updates")
-                        .checked(move || email.get())
-                        .on_change(move |ev: &ToggleChangeEvent| {
-                            let ToggleChangeEvent::Change { checked } = ev;
-                            email.set(*checked);
-                        }),
-                )
-                .child(
-                    hero::checkbox("Push alerts")
-                        .checked(move || push.get())
-                        .on_change(move |ev: &ToggleChangeEvent| {
-                            let ToggleChangeEvent::Change { checked } = ev;
-                            push.set(*checked);
-                        }),
-                )
-        },
-    )
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .child(
+                        hero::checkbox_group()
+                            .label("Notifications")
+                            .child(
+                                hero::checkbox("Email updates")
+                                    .checked(move || email.get())
+                                    .on_change(move |ev: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = ev;
+                                        email.set(*checked);
+                                    }),
+                            )
+                            .child(
+                                hero::checkbox("Push alerts")
+                                    .checked(move || push.get())
+                                    .on_change(move |ev: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = ev;
+                                        push.set(*checked);
+                                    }),
+                            )
+                            .child(
+                                hero::checkbox("SMS alerts")
+                                    .checked(move || sms.get())
+                                    .on_change(move |ev: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = ev;
+                                        sms.set(*checked);
+                                    }),
+                            ),
+                    )
+                    .child(
+                        text(move || {
+                            let mut sel = Vec::new();
+                            if email.get() {
+                                sel.push("Email");
+                            }
+                            if push.get() {
+                                sel.push("Push");
+                            }
+                            if sms.get() {
+                                sel.push("SMS");
+                            }
+                            format!(
+                                "Selected: {}",
+                                if sel.is_empty() {
+                                    "None".to_string()
+                                } else {
+                                    sel.join(", ")
+                                }
+                            )
+                        })
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Validation",
+            r#"hero::checkbox_group()
+    .label("Required channels")
+    .child(hero::checkbox("Email").invalid(move || !err_email.get()))"#,
+            r#"<CheckboxGroup isInvalid isRequired label="Required channels">
+  <Checkbox value="email">Email</Checkbox>
+  <FieldError>Select at least one channel.</FieldError>
+</CheckboxGroup>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .child(
+                        hero::checkbox_group().label("Required channels").child(
+                            hero::checkbox("Email")
+                                .invalid(move || !err_email.get())
+                                .checked(move || err_email.get())
+                                .on_change(move |ev: &ToggleChangeEvent| {
+                                    let ToggleChangeEvent::Change { checked } = ev;
+                                    err_email.set(*checked);
+                                }),
+                        ),
+                    )
+                    .child(dynamic(move || {
+                        (!err_email.get()).then(|| {
+                            hero::field_error("Select at least one channel.").into_element()
+                        })
+                    }))
+            },
+        ))
+        .child(preview_section(
+            "Disabled",
+            r#"hero::checkbox_group().label("Locked settings")
+    .child(hero::checkbox("Audit logs").checked(true).disabled(true))"#,
+            r#"<CheckboxGroup isDisabled label="Locked settings">
+  <Checkbox value="audit" defaultSelected>Audit logs</Checkbox>
+</CheckboxGroup>"#,
+            || {
+                hero::checkbox_group()
+                    .label("Locked settings")
+                    .child(hero::checkbox("Audit logs").checked(true).disabled(true))
+                    .child(hero::checkbox("SSO enforcement").disabled(true))
+            },
+        ))
 }
 
 pub fn description() -> impl IntoElement {
-    preview_section(
-        "Usage",
-        r#"hero::description("We will never share your email with anyone.")"#,
-        r#"<Description text="We will never share your email with anyone." />"#,
-        || hero::description("We will never share your email with anyone."),
-    )
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Usage",
+            r#"hero::description("We will never share your email with anyone.")"#,
+            r#"<Description>We will never share your email with anyone.</Description>"#,
+            || hero::description("We will never share your email with anyone."),
+        ))
+        .child(preview_section(
+            "Complete Field",
+            r#"hero::text_field()
+    .child(hero::label("Username"))
+    .child(hero::input_field().placeholder("lxhtt"))
+    .child(hero::description("Lowercase letters, numbers, and hyphens only."))"#,
+            r#"<TextField>
+  <Label>Username</Label>
+  <Input placeholder="lxhtt" />
+  <Description>Lowercase letters, numbers, and hyphens only.</Description>
+</TextField>"#,
+            || {
+                view().w(px(320.0)).child(
+                    hero::text_field()
+                        .child(hero::label("Username"))
+                        .child(hero::input_field().placeholder("lxhtt"))
+                        .child(hero::description(
+                            "Lowercase letters, numbers, and hyphens only.",
+                        )),
+                )
+            },
+        ))
 }
 
 pub fn error_message() -> impl IntoElement {
-    preview_section(
-        "Validation Error",
-        r#"hero::error_message("Please enter a valid email address.")"#,
-        r#"<ErrorMessage text="Please enter a valid email address." />"#,
-        || hero::error_message("Please enter a valid email address."),
-    )
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Validation Error",
+            r#"hero::error_message("Please enter a valid email address.")"#,
+            r#"<ErrorMessage>Please enter a valid email address.</ErrorMessage>"#,
+            || hero::error_message("Please enter a valid email address."),
+        ))
+        .child(preview_section(
+            "Complete Field",
+            r#"hero::text_field()
+    .child(hero::label("Email").required(true))
+    .child(hero::input_field().value("invalid-email").invalid(true))
+    .child(hero::error_message("Must include an @ domain."))"#,
+            r#"<TextField isInvalid>
+  <Label>Email</Label>
+  <Input value="invalid-email" />
+  <ErrorMessage>Must include an @ domain.</ErrorMessage>
+</TextField>"#,
+            || {
+                view().w(px(320.0)).child(
+                    hero::text_field()
+                        .child(hero::label("Email").required(true))
+                        .child(hero::input_field().value("invalid-email").invalid(true))
+                        .child(hero::error_message("Must include an @ domain.")),
+                )
+            },
+        ))
 }
 
 pub fn field_error() -> impl IntoElement {
-    preview_section(
-        "Field Error",
-        r#"hero::field_error("Username is already taken.")"#,
-        r#"<FieldError text="Username is already taken." />"#,
-        || hero::field_error("Username is already taken."),
-    )
+    let email = signal(String::new());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Field Error",
+            r#"hero::field_error("Username is already taken.")"#,
+            r#"<FieldError>Username is already taken.</FieldError>"#,
+            || hero::field_error("Username is already taken."),
+        ))
+        .child(preview_section(
+            "Validation",
+            r#"// Live email validation showing FieldError
+let invalid = !email.get().is_empty() && !email.get().contains('@');"#,
+            r#"<TextField isInvalid={invalid}>
+  <Label>Work email</Label>
+  <Input value={email} onChange={setEmail} />
+  {invalid && <FieldError>Enter a valid email containing @.</FieldError>}
+</TextField>"#,
+            move || {
+                view().w(px(320.0)).child(
+                    hero::text_field()
+                        .child(hero::label("Work email").required(true))
+                        .child(
+                            hero::input_field()
+                                .placeholder("name@company.com")
+                                .value(move || email.get())
+                                .invalid(move || {
+                                    let v = email.get();
+                                    !v.is_empty() && !v.contains('@')
+                                })
+                                .on_change(move |ev: &InputEvent| {
+                                    if let InputEvent::Change { value } = ev {
+                                        email.set(value.to_string());
+                                    }
+                                }),
+                        )
+                        .child(dynamic(move || {
+                            let v = email.get();
+                            (!v.is_empty() && !v.contains('@')).then(|| {
+                                hero::field_error("Enter a valid email containing @.")
+                                    .into_element()
+                            })
+                        })),
+                )
+            },
+        ))
 }
 
 pub fn fieldset() -> impl IntoElement {
-    preview_section(
-        "Grouped Fields",
-        r#"hero::fieldset()
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Grouped Fields",
+            r#"hero::fieldset()
     .legend("Account")
     .description("Update your profile details.")
-    .child(hero::input_field().placeholder("Display name"))"#,
-        r#"<Fieldset legend="Account" description="Update your profile details.">
+    .child(hero::input_field().placeholder("Display name"))
+    .child(hero::input_field().placeholder("you@example.com"))"#,
+            r#"<Fieldset>
+  <Fieldset.Legend>Account</Fieldset.Legend>
+  <Description>Update your profile details.</Description>
   <Input placeholder="Display name" />
+  <Input placeholder="you@example.com" />
 </Fieldset>"#,
-        || {
-            hero::fieldset()
-                .legend("Account")
-                .description("Update your profile details.")
-                .child(hero::input_field().placeholder("Display name"))
-                .child(hero::input_field().placeholder("you@example.com"))
-        },
-    )
+            || {
+                view().w(px(360.0)).child(
+                    hero::fieldset()
+                        .legend("Account")
+                        .description("Update your profile details.")
+                        .child(hero::input_field().placeholder("Display name"))
+                        .child(hero::input_field().placeholder("you@example.com")),
+                )
+            },
+        ))
+        .child(preview_section(
+            "Disabled",
+            r#"hero::fieldset()
+    .legend("Billing (Read Only)")
+    .description("Contact your organization admin to change billing.")
+    .child(hero::input_field().value("Enterprise Plan").disabled(true))"#,
+            r#"<Fieldset isDisabled>
+  <Fieldset.Legend>Billing (Read Only)</Fieldset.Legend>
+  <Input value="Enterprise Plan" />
+</Fieldset>"#,
+            || {
+                view().w(px(360.0)).child(
+                    hero::fieldset()
+                        .legend("Billing (Read Only)")
+                        .description("Contact your organization admin to change billing.")
+                        .child(hero::input_field().value("Enterprise Plan").disabled(true))
+                        .child(hero::input_field().value("billing@acme.dev").disabled(true)),
+                )
+            },
+        ))
 }
 
 pub fn form() -> impl IntoElement {
+    let name = signal(String::new());
+    let email = signal(String::new());
     let submitted = signal(0_u32);
-    preview_section(
+    let err = signal(String::new());
+    view().flex_col().gap_6().child(preview_section(
         "Profile Form",
         r#"hero::form()
     .child(hero::text_field()...)
     .child(hero::button("Save").variant(ButtonVariant::Primary))
     .on_submit(...)"#,
-        r#"<Form onSubmit={() => setSaved(n => n + 1)}>
-  <TextField><Label text="Name" /><Input placeholder="Jane Doe" /></TextField>
-  <Button label="Save" variant="primary" />
+        r#"<Form onSubmit={handleSubmit}>
+  <TextField name="name" isRequired><Label>Full name</Label><Input /></TextField>
+  <TextField name="email" isRequired><Label>Email</Label><Input type="email" /></TextField>
+  <Button type="submit">Save</Button>
 </Form>"#,
         move || {
-            hero::form()
-                .on_submit(move || submitted.update(|n| *n += 1))
-                .child(
-                    hero::text_field()
-                        .child(hero::label("Full name").required(true))
-                        .child(hero::input_field().placeholder("Jane Doe"))
-                        .child(hero::description("Visible on your public profile.")),
-                )
-                .child(
-                    view()
-                        .flex_row()
-                        .items_center()
-                        .gap_3()
-                        .child(
-                            hero::button("Save")
-                                .variant(ButtonVariant::Primary)
-                                .on_press(move || submitted.update(|n| *n += 1)),
-                        )
-                        .child(
-                            text(move || format!("Submissions: {}", submitted.get()))
-                                .text_size(px(12.5))
-                                .text_color(move || active_theme().muted),
-                        ),
-                )
+            view().w(px(360.0)).child(
+                hero::form()
+                    .on_submit(move || {
+                        if name.get().trim().is_empty() || !email.get().contains('@') {
+                            err.set("Enter a name and valid email.".to_string());
+                        } else {
+                            err.set(String::new());
+                            submitted.update(|n| *n += 1);
+                        }
+                    })
+                    .child(
+                        hero::text_field()
+                            .child(hero::label("Full name").required(true))
+                            .child(
+                                hero::input_field()
+                                    .placeholder("Jane Doe")
+                                    .value(move || name.get())
+                                    .on_change(move |ev: &InputEvent| {
+                                        if let InputEvent::Change { value } = ev {
+                                            name.set(value.to_string());
+                                        }
+                                    }),
+                            ),
+                    )
+                    .child(
+                        hero::text_field()
+                            .child(hero::label("Email").required(true))
+                            .child(
+                                hero::input_field()
+                                    .placeholder("jane@example.com")
+                                    .value(move || email.get())
+                                    .on_change(move |ev: &InputEvent| {
+                                        if let InputEvent::Change { value } = ev {
+                                            email.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(hero::description("Visible on your public profile.")),
+                    )
+                    .child(dynamic(move || {
+                        let e = err.get();
+                        (!e.is_empty()).then(|| hero::field_error(e).into_element())
+                    }))
+                    .child(
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::button("Save")
+                                    .variant(ButtonVariant::Primary)
+                                    .on_press(move || {
+                                        if name.get().trim().is_empty()
+                                            || !email.get().contains('@')
+                                        {
+                                            err.set("Enter a name and valid email.".to_string());
+                                        } else {
+                                            err.set(String::new());
+                                            submitted.update(|n| *n += 1);
+                                        }
+                                    }),
+                            )
+                            .child(
+                                hero::button("Reset")
+                                    .variant(ButtonVariant::Ghost)
+                                    .on_press(move || {
+                                        name.set(String::new());
+                                        email.set(String::new());
+                                        err.set(String::new());
+                                    }),
+                            )
+                            .child(
+                                text(move || format!("Saved: {}", submitted.get()))
+                                    .text_size(px(12.5))
+                                    .text_color(move || active_theme().muted),
+                            ),
+                    ),
+            )
         },
-    )
+    ))
 }
 
 pub fn input() -> impl IntoElement {
     let val = signal(String::new());
-    preview_section(
-        "Variants",
-        r#"hero::input_field().placeholder("Primary input")
+    let pwd = signal("secret-token".to_string());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Variants",
+            r#"hero::input_field().placeholder("Primary input")
 hero::input_field().variant(InputVariant::Secondary).placeholder("Secondary")
 hero::input_field().invalid(true).placeholder("Invalid")"#,
-        r#"<Input placeholder="Primary input" />
+            r#"<Input placeholder="Primary input" />
 <Input variant="secondary" placeholder="Secondary" />
-<Input invalid placeholder="Invalid" />"#,
-        move || {
-            view()
-                .flex_col()
-                .gap_3()
-                .w(px(320.0))
-                .child(
-                    hero::input_field()
-                        .placeholder("Enter your email")
-                        .value(move || val.get())
-                        .on_change(move |ev: &InputEvent| {
-                            if let InputEvent::Change { value } = ev {
-                                val.set(value.to_string());
-                            }
-                        }),
-                )
-                .child(
-                    hero::input_field()
-                        .variant(InputVariant::Secondary)
-                        .placeholder("Secondary surface input"),
-                )
-                .child(
-                    hero::input_field()
-                        .invalid(true)
-                        .placeholder("Invalid state"),
-                )
-        },
-    )
+<Input isInvalid placeholder="Invalid" />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(320.0))
+                    .child(
+                        hero::input_field()
+                            .placeholder("Enter your email")
+                            .value(move || val.get())
+                            .on_change(move |ev: &InputEvent| {
+                                if let InputEvent::Change { value } = ev {
+                                    val.set(value.to_string());
+                                }
+                            }),
+                    )
+                    .child(
+                        hero::input_field()
+                            .variant(InputVariant::Secondary)
+                            .placeholder("Secondary surface input"),
+                    )
+                    .child(
+                        hero::input_field()
+                            .invalid(true)
+                            .placeholder("Invalid state"),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Controlled",
+            r#"hero::input_field().masked(true).value(move || pwd.get())"#,
+            r#"<Input type="password" value={password} onChange={setPassword} />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(320.0))
+                    .child(
+                        hero::input_field()
+                            .masked(true)
+                            .value(move || pwd.get())
+                            .on_change(move |ev: &InputEvent| {
+                                if let InputEvent::Change { value } = ev {
+                                    pwd.set(value.to_string());
+                                }
+                            }),
+                    )
+                    .child(
+                        text(move || format!("Length: {} chars", pwd.get().chars().count()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Disabled",
+            r#"hero::input_field().value("Read-only value").readonly(true)
+hero::input_field().placeholder("Disabled input").disabled(true)"#,
+            r#"<Input isReadOnly value="Read-only value" />
+<Input isDisabled placeholder="Disabled input" />"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(320.0))
+                    .child(hero::input_field().value("Read-only value").readonly(true))
+                    .child(
+                        hero::input_field()
+                            .placeholder("Disabled input")
+                            .disabled(true),
+                    )
+            },
+        ))
 }
 
 pub fn input_group() -> impl IntoElement {
-    preview_section(
-        "Prefix & Suffix",
-        r#"hero::input_group()
+    let domain = signal("heroui".to_string());
+    let amount = signal("42.00".to_string());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Prefix & Suffix",
+            r#"hero::input_group()
     .prefix("https://")
     .suffix(".dev")
-    .placeholder("heroui")"#,
-        r#"<InputGroup prefix="https://" suffix=".dev" placeholder="heroui" />"#,
-        || {
-            view().w(px(340.0)).child(
-                hero::input_group()
-                    .prefix("https://")
-                    .suffix(".dev")
-                    .placeholder("heroui"),
-            )
-        },
-    )
+    .value(move || domain.get())"#,
+            r#"<InputGroup>
+  <InputGroup.Prefix>https://</InputGroup.Prefix>
+  <InputGroup.Input placeholder="heroui" />
+  <InputGroup.Suffix>.dev</InputGroup.Suffix>
+</InputGroup>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(340.0))
+                    .child(
+                        hero::input_group()
+                            .prefix("https://")
+                            .suffix(".dev")
+                            .value(move || domain.get())
+                            .on_change(move |ev: &InputEvent| {
+                                if let InputEvent::Change { value } = ev {
+                                    domain.set(value.to_string());
+                                }
+                            }),
+                    )
+                    .child(
+                        text(move || format!("URL: https://{}.dev", domain.get()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Custom Format",
+            r#"hero::input_group().prefix("$").suffix("USD").value(move || amount.get())"#,
+            r#"<InputGroup>
+  <InputGroup.Prefix>$</InputGroup.Prefix>
+  <InputGroup.Input placeholder="0.00" />
+  <InputGroup.Suffix>USD</InputGroup.Suffix>
+</InputGroup>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(340.0))
+                    .child(
+                        hero::input_group()
+                            .prefix("$")
+                            .suffix("USD")
+                            .value(move || amount.get())
+                            .on_change(move |ev: &InputEvent| {
+                                if let InputEvent::Change { value } = ev {
+                                    amount.set(value.to_string());
+                                }
+                            }),
+                    )
+                    .child(
+                        hero::input_group()
+                            .prefix("@")
+                            .placeholder("Disabled handle")
+                            .disabled(true),
+                    )
+            },
+        ))
 }
 
 pub fn input_otp() -> impl IntoElement {
     let code = signal("1234".to_string());
-    preview_section(
-        "Verification Code",
-        r#"hero::input_otp()
+    let pin = signal(String::new());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Verification Code",
+            r#"hero::input_otp()
     .length(6)
     .value(move || code.get())
     .on_change(...)"#,
-        r#"<InputOtp length={6} value={code()} onChange={(e) => code.set(e.value)} />"#,
-        move || {
-            view()
-                .flex_col()
-                .gap_2()
-                .child(
-                    hero::input_otp()
-                        .length(6)
-                        .value(move || code.get())
-                        .on_change(move |ev: &ValueStringEvent| {
-                            let ValueStringEvent::Change { value } = ev;
-                            code.set(value.to_string());
-                        }),
-                )
-                .child(
-                    text(move || format!("Code: {}", code.get()))
-                        .text_size(px(12.5))
-                        .text_color(move || active_theme().muted),
-                )
-        },
-    )
+            r#"<InputOTP maxLength={6} value={code} onChange={setCode} />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .items_center()
+                    .child(
+                        hero::input_otp()
+                            .length(6)
+                            .value(move || code.get())
+                            .on_change(move |ev: &ValueStringEvent| {
+                                let ValueStringEvent::Change { value } = ev;
+                                code.set(value.to_string());
+                            }),
+                    )
+                    .child(
+                        text(move || format!("Code: {}", code.get()))
+                            .text_size(px(12.5))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Controlled",
+            r#"hero::input_otp().length(4).value(move || pin.get())"#,
+            r#"<InputOTP maxLength={4} value={pin} onChange={setPin} />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .items_center()
+                    .child(
+                        hero::input_otp()
+                            .length(4)
+                            .value(move || pin.get())
+                            .on_change(move |ev: &ValueStringEvent| {
+                                let ValueStringEvent::Change { value } = ev;
+                                pin.set(value.to_string());
+                            }),
+                    )
+                    .child(
+                        view()
+                            .flex_row()
+                            .gap_2()
+                            .child(
+                                hero::button("Fill 9042")
+                                    .variant(ButtonVariant::Secondary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || pin.set("9042".to_string())),
+                            )
+                            .child(
+                                hero::button("Clear")
+                                    .variant(ButtonVariant::Ghost)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || pin.set(String::new())),
+                            ),
+                    )
+            },
+        ))
 }
 
 pub fn label() -> impl IntoElement {
-    preview_section(
-        "Required & Optional",
-        r#"hero::label("Email address").required(true)
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Required & Optional",
+            r#"hero::label("Email address").required(true)
 hero::label("Nickname")"#,
-        r#"<Label text="Email address" required />
-<Label text="Nickname" />"#,
-        || {
-            view()
-                .flex_col()
-                .gap_2()
-                .child(hero::label("Email address").required(true))
-                .child(hero::label("Nickname"))
-        },
-    )
+            r#"<Label isRequired>Email address</Label>
+<Label>Nickname</Label>"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .child(hero::label("Email address").required(true))
+                    .child(hero::label("Nickname"))
+            },
+        ))
+        .child(preview_section(
+            "Complete Field",
+            r#"hero::text_field()
+    .child(hero::label("Display Name").required(true))
+    .child(hero::input_field().placeholder("Alex Rivera"))"#,
+            r#"<TextField isRequired>
+  <Label>Display Name</Label>
+  <Input placeholder="Alex Rivera" />
+</TextField>"#,
+            || {
+                view().w(px(320.0)).child(
+                    hero::text_field()
+                        .child(hero::label("Display Name").required(true))
+                        .child(hero::input_field().placeholder("Alex Rivera")),
+                )
+            },
+        ))
 }
 
 pub fn number_field() -> impl IntoElement {
     let qty = signal(2_f32);
-    preview_section(
-        "Stepper",
-        r#"hero::number_field()
+    let step_val = signal(10_f32);
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Stepper",
+            r#"hero::number_field()
     .label("Quantity")
     .value(move || qty.get())
     .min(0.0).max(10.0).step(1.0)
     .on_change(...)"#,
-        r#"<NumberField label="Quantity" value={qty()} min={0} max={10} step={1} />"#,
-        move || {
-            hero::number_field()
-                .label("Quantity")
-                .value(move || qty.get())
-                .min(0.0)
-                .max(10.0)
-                .step(1.0)
-                .on_change(move |ev: &ValueNumberEvent| {
-                    let ValueNumberEvent::Change { value } = ev;
-                    qty.set(*value);
-                })
-        },
-    )
+            r#"<NumberField value={qty} minValue={0} maxValue={10} step={1}>
+  <Label>Quantity</Label>
+  <NumberField.Group />
+</NumberField>"#,
+            move || {
+                hero::number_field()
+                    .label("Quantity")
+                    .value(move || qty.get())
+                    .min(0.0)
+                    .max(10.0)
+                    .step(1.0)
+                    .on_change(move |ev: &ValueNumberEvent| {
+                        let ValueNumberEvent::Change { value } = ev;
+                        qty.set(*value);
+                    })
+            },
+        ))
+        .child(preview_section(
+            "With Steps",
+            r#"hero::number_field().label("Timeout (ms)").value(move || step_val.get()).step(5.0)"#,
+            r#"<NumberField step={5} minValue={0} maxValue={100} />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .items_center()
+                    .child(
+                        hero::number_field()
+                            .label("Timeout (s)")
+                            .value(move || step_val.get())
+                            .min(0.0)
+                            .max(100.0)
+                            .step(5.0)
+                            .on_change(move |ev: &ValueNumberEvent| {
+                                let ValueNumberEvent::Change { value } = ev;
+                                step_val.set(*value);
+                            }),
+                    )
+                    .child(
+                        view()
+                            .flex_row()
+                            .gap_2()
+                            .child(
+                                hero::button("Reset to 10")
+                                    .variant(ButtonVariant::Secondary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || step_val.set(10.0)),
+                            )
+                            .child(
+                                hero::button("Max (100)")
+                                    .variant(ButtonVariant::Secondary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || step_val.set(100.0)),
+                            ),
+                    )
+            },
+        ))
 }
 
 pub fn radio_group() -> impl IntoElement {
     let plan = signal("pro".to_string());
-    preview_section(
-        "Plans",
-        r#"hero::radio_group()
+    let shipping = signal("standard".to_string());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Plans",
+            r#"hero::radio_group()
     .label("Billing plan")
     .child(hero::radio("Starter").selected(move || plan.get() == "starter"))
     .child(hero::radio("Pro").selected(move || plan.get() == "pro"))"#,
-        r#"<RadioGroup label="Billing plan">
-  <Radio label="Starter" value="starter" />
-  <Radio label="Pro" value="pro" />
+            r#"<RadioGroup value={plan} onChange={setPlan}>
+  <Label>Billing plan</Label>
+  <Radio value="starter">Starter</Radio>
+  <Radio value="pro">Pro</Radio>
+  <Radio value="enterprise">Enterprise</Radio>
 </RadioGroup>"#,
-        move || {
-            hero::radio_group()
-                .label("Billing plan")
-                .child(
-                    hero::radio("Starter")
-                        .selected(move || plan.get() == "starter")
-                        .on_select(move || plan.set("starter".to_string())),
-                )
-                .child(
-                    hero::radio("Pro")
-                        .selected(move || plan.get() == "pro")
-                        .on_select(move || plan.set("pro".to_string())),
-                )
-                .child(
-                    hero::radio("Enterprise")
-                        .selected(move || plan.get() == "enterprise")
-                        .on_select(move || plan.set("enterprise".to_string())),
-                )
-        },
-    )
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .child(
+                        hero::radio_group()
+                            .label("Billing plan")
+                            .child(
+                                hero::radio("Starter")
+                                    .selected(move || plan.get() == "starter")
+                                    .on_select(move || plan.set("starter".to_string())),
+                            )
+                            .child(
+                                hero::radio("Pro")
+                                    .selected(move || plan.get() == "pro")
+                                    .on_select(move || plan.set("pro".to_string())),
+                            )
+                            .child(
+                                hero::radio("Enterprise")
+                                    .selected(move || plan.get() == "enterprise")
+                                    .on_select(move || plan.set("enterprise".to_string())),
+                            ),
+                    )
+                    .child(
+                        text(move || format!("Selected plan: {}", plan.get()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "With Description",
+            r#"hero::radio("Standard")
+    .description("Delivered in 5-7 business days.")
+    .selected(move || shipping.get() == "standard")"#,
+            r#"<Radio value="standard">
+  <Radio.Content>
+    <Label>Standard</Label>
+    <Description>Delivered in 5-7 business days.</Description>
+  </Radio.Content>
+</Radio>"#,
+            move || {
+                hero::radio_group()
+                    .label("Delivery method")
+                    .child(
+                        hero::radio("Standard")
+                            .description("Delivered in 5-7 business days.")
+                            .selected(move || shipping.get() == "standard")
+                            .on_select(move || shipping.set("standard".to_string())),
+                    )
+                    .child(
+                        hero::radio("Express")
+                            .description("Delivered in 1-2 business days.")
+                            .selected(move || shipping.get() == "express")
+                            .on_select(move || shipping.set("express".to_string())),
+                    )
+                    .child(
+                        hero::radio("Same day")
+                            .description("Unavailable in your region.")
+                            .disabled(true),
+                    )
+            },
+        ))
 }
 
 pub fn search_field() -> impl IntoElement {
     let q = signal(String::new());
-    preview_section(
-        "Interactive Search",
-        r#"hero::search_field()
+    let submitted = signal("None".to_string());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Interactive Search",
+            r#"hero::search_field()
     .placeholder("Search components...")
     .value(move || q.get())
     .on_change(...)"#,
-        r#"<SearchField placeholder="Search components..." value={q()} />"#,
-        move || {
-            view()
-                .flex_col()
-                .gap_2()
-                .w(px(320.0))
-                .child(
-                    hero::search_field()
-                        .placeholder("Search components...")
-                        .value(move || q.get())
-                        .on_change(move |ev: &SearchFieldEvent| match ev {
-                            SearchFieldEvent::Change { value } => q.set(value.to_string()),
-                            SearchFieldEvent::Clear => q.set(String::new()),
-                            SearchFieldEvent::Submit { value } => q.set(value.to_string()),
-                        }),
-                )
-                .child(
-                    text(move || format!("Query: \"{}\"", q.get()))
+            r#"<SearchField value={q} onChange={setQ} onSubmit={handleSubmit}>
+  <SearchField.Group><SearchField.Input placeholder="Search components..." /></SearchField.Group>
+</SearchField>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(320.0))
+                    .child(
+                        hero::search_field()
+                            .placeholder("Search components...")
+                            .value(move || q.get())
+                            .on_change(move |ev: &SearchFieldEvent| match ev {
+                                SearchFieldEvent::Change { value } => q.set(value.to_string()),
+                                SearchFieldEvent::Clear => q.set(String::new()),
+                                SearchFieldEvent::Submit { value } => {
+                                    submitted.set(value.to_string())
+                                }
+                            }),
+                    )
+                    .child(
+                        text(move || {
+                            format!("Query: \"{}\" · Submitted: {}", q.get(), submitted.get())
+                        })
                         .text_size(px(12.0))
                         .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Disabled",
+            r#"hero::search_field().placeholder("Search disabled").disabled(true)"#,
+            r#"<SearchField isDisabled><SearchField.Input /></SearchField>"#,
+            || {
+                view().w(px(320.0)).child(
+                    hero::search_field()
+                        .placeholder("Search disabled")
+                        .disabled(true),
                 )
-        },
-    )
+            },
+        ))
 }
 
 pub fn textarea() -> impl IntoElement {
-    preview_section(
-        "Variants",
-        r#"hero::text_area().placeholder("Write a description...")"#,
-        r#"<TextArea placeholder="Write a description..." />"#,
-        || {
-            view()
-                .w(px(340.0))
-                .child(hero::text_area().placeholder("Write a description..."))
-        },
-    )
+    let bio = signal(String::new());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Variants",
+            r#"hero::text_area().placeholder("Write a description...")
+hero::text_area().height(128.0).invalid(true).placeholder("Invalid feedback")"#,
+            r#"<TextArea placeholder="Write a description..." />
+<TextArea isInvalid placeholder="Invalid feedback" />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(340.0))
+                    .child(
+                        hero::text_area()
+                            .placeholder("Write a short bio...")
+                            .value(move || bio.get())
+                            .on_change(move |ev: &InputEvent| {
+                                if let InputEvent::Change { value } = ev {
+                                    bio.set(value.to_string());
+                                }
+                            }),
+                    )
+                    .child(
+                        text(move || format!("{} characters", bio.get().chars().count()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Validation",
+            r#"hero::text_area().height(84.0).invalid(true).value("Too short")
+hero::text_area().height(84.0).placeholder("Disabled").disabled(true)"#,
+            r#"<TextArea isInvalid value="Too short" />
+<TextArea isDisabled placeholder="Disabled" />"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(340.0))
+                    .child(
+                        hero::text_area()
+                            .height(84.0)
+                            .invalid(true)
+                            .value("Too short"),
+                    )
+                    .child(
+                        hero::text_area()
+                            .height(84.0)
+                            .placeholder("Disabled")
+                            .disabled(true),
+                    )
+            },
+        ))
 }
 
 pub fn textfield() -> impl IntoElement {
-    preview_section(
-        "Complete Field",
-        r#"hero::text_field()
+    let email = signal(String::new());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Complete Field",
+            r#"hero::text_field()
     .child(hero::label("Email").required(true))
     .child(hero::input_field().placeholder("you@example.com"))
     .child(hero::description("Used for sign-in notifications."))"#,
-        r#"<TextField>
-  <Label text="Email" required />
+            r#"<TextField isRequired>
+  <Label>Email</Label>
   <Input placeholder="you@example.com" />
-  <Description text="Used for sign-in notifications." />
+  <Description>Used for sign-in notifications.</Description>
 </TextField>"#,
-        || {
-            view().w(px(340.0)).child(
-                hero::text_field()
-                    .child(hero::label("Email").required(true))
-                    .child(hero::input_field().placeholder("you@example.com"))
-                    .child(hero::description("Used for sign-in notifications.")),
-            )
-        },
-    )
+            move || {
+                view().w(px(340.0)).child(
+                    hero::text_field()
+                        .child(hero::label("Email").required(true))
+                        .child(
+                            hero::input_field()
+                                .placeholder("you@example.com")
+                                .value(move || email.get())
+                                .on_change(move |ev: &InputEvent| {
+                                    if let InputEvent::Change { value } = ev {
+                                        email.set(value.to_string());
+                                    }
+                                }),
+                        )
+                        .child(hero::description("Used for sign-in notifications.")),
+                )
+            },
+        ))
+        .child(preview_section(
+            "Validation",
+            r#"hero::text_field()
+    .child(hero::label("API Key").required(true))
+    .child(hero::input_field().value("bad_key").invalid(true))
+    .child(hero::field_error("Key must start with sk_live_."))"#,
+            r#"<TextField isInvalid isRequired>
+  <Label>API Key</Label>
+  <Input value="bad_key" />
+  <FieldError>Key must start with sk_live_.</FieldError>
+</TextField>"#,
+            || {
+                view().w(px(340.0)).child(
+                    hero::text_field()
+                        .child(hero::label("API Key").required(true))
+                        .child(hero::input_field().value("bad_key").invalid(true))
+                        .child(hero::field_error("Key must start with sk_live_.")),
+                )
+            },
+        ))
 }

@@ -74,6 +74,7 @@ pub fn heading_label(en: &'static str) -> &'static str {
         "With Description" => "带描述",
         "Controlled" => "受控",
         "Switch Group" => "开关组",
+        "Validation" => "表单校验",
         "Horizontal Group" => "水平按钮组",
         "Default" => "默认",
         "Controlled Toggle" => "受控切换",

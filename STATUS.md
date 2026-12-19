@@ -1,22 +1,28 @@
 # HeroUI v3.2.9 → NSH 1:1 Port Status
 
-- Official demo groups in `.ref/heroui/apps/docs/src/demos/en`: **73** (**709** `.tsx` demo files)
+- Official MDX component docs in `.ref/heroui/apps/docs/content/docs/{en,cn}/react/components/`: **74 EN / 74 CN** (`73` component groups + `index`)
+- Official demo groups in `.ref/heroui/apps/docs/src/demos/{en,cn}`: **73** (**709 EN / 713 CN** `.tsx` demo files)
+- Official `DemoControlsPanel` definitions (`controls:`): **26 / 26** wired with live `preview_section_with_controls` (plus `Skeleton` = **27** live controls panels)
 - Implemented component groups in `heroui-nsh` + `gallery/`: **73 / 73** (plus `header` & `EmptyState`)
 - Registered TSX components in `#[native_module("heroui-nsh")]`: **92** (+ `HeroUI` theme module)
-- Gallery interactive sections (`preview_section`): **168** across **76** pages (**94/94** unique section titles localized in EN/ZH-CN; **100%** component TOC-to-section match)
+- Gallery interactive sections (`preview_section` / `preview_section_with_controls`): **168** across **76** pages + **auto-generated official EN/ZH-CN MDX reference** (`gallery/src/docs_ref.rs`: **73** components, **353** API & CSS class tables, **1,574** rows, full MDX example index)
 - Runtime dependencies of `heroui-nsh`: **`nsh-core = "0.10.1"` only** (zero bloat)
+- Repository URL: `https://github.com/lxhtt/heroui-nsh` (zero stale `heroui-inc` links)
 
-## Native Upgrades & Honest NSH 0.10.1 Notes
+## Native Upgrades, Animations & Honest NSH 0.10.1 Notes
 
+- **1:1 Motion & Animation System (`src/motion.rs`)**: Official cubic-bezier curves (`EASE_SMOOTH`, `EASE_OUT_FLUID`, `EASE_OUT_QUINT`, etc.), durations, `reduce_motion()` support, delayed-unmount `use_presence` / `use_presence_signal` enter+exit animations across all **13** overlays (`Modal`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `Tooltip`, `Dropdown`, `Select`, `ComboBox`, `Autocomplete`, `DatePicker`, `DateRangePicker`, `ColorPicker`), `InputOTP` blinking caret + slot pop-in, `ProgressBar`/`ProgressCircle` indeterminate sweeps, and `Disclosure`/`AccordionItem`/`FieldError` reveal transitions.
+- **1:1 `Skeleton` (`src/ui/display.rs`)**: `SkeletonAnimationType::{Shimmer, Pulse, None}`, true GPU `TranslateX` linear-gradient shimmer sweep (RTL-aware, 2s linear infinite), parent-synchronized single overlay shimmer (rendered above child blocks), `bg-surface-tertiary/70`, `rounded-sm`, honoring `reduce_motion()`.
+- **1:1 Sonner-style `Toast` (`src/ui/overlays.rs`)**: All **6** placements (`Top`, `TopStart`, `TopEnd`, `Bottom`, `BottomStart`, `BottomEnd`), collapsed stack with depth peeking, hover-to-expand with floating circular `×` close buttons, responsive desktop 3-col / mobile 2-col `action` slot, auto-dismiss timeout with hover pause, Promise toast (`loading` spinner → `success`/`danger` swap animation), Escape dismissal, and mobile width `vw - 32px`.
+- **System Theme, System Locale & Real URL Routing**: Defaults to `HeroThemePreference::System` (`Dark -> Light -> System` cycle) and `system_locale()`, real URL routing via `gallery/src/router.rs` (`/<en|zh-CN>/docs/components/<slug>#<anchor>` with `HistoryBehavior::Push/Replace` and `next_app_url_change()`).
+- **Exact Docs Shell & Mobile 1:1 Layout**: `264px` sidebar (`--docs-fg` 90% items, `foreground` active, `--docs-fg-subtle` separators, top/bottom fade mask, NO top-left Rust/TSX switcher), flat borderless `228px` TOC, desktop `h-[72px]` sticky action bar with 16px fade, collapsible line-numbered code blocks with bottom `View code`/`Hide code` pill and `Copy`, mobile `< 768px` `h-14` topbar (Left Logo | Right Search + Bars), **right-side** borderless drawer (`85%` max `320px`, single `×`, bottom compact `GitHub | EN/中文 | Theme`), compact `h-10` TOC bar (`< 1280px`).
 - **Continuous Pointer/Touch Dragging**: `Slider`, `ColorSlider`, and `ColorArea` use `nsh-core` responder APIs (`claim_touches`, `keep_touches`, `on_responder_grant/move/release/terminate`, `on_layout`) with smooth linear-gradient rainbow and saturation/brightness surfaces.
-- **Native Portals & Hover**: `Modal`, `AlertDialog`, `Drawer`, `Sheet`, `Toaster`, `Popover`, `Dropdown`, `Select`, `ComboBox`, `Autocomplete`, `DatePicker`, `DateRangePicker`, `ColorPicker`, and `Tooltip` (real `on_mouse_enter`/`on_mouse_leave` hover with `Top`/`Bottom`/`Left`/`Right` placements) use native `overlay()` portals with Escape and outside-click dismissal.
-- **Typography & Code Highlighting**: Zero-dependency Rust/TSX syntax highlighter (`gallery/src/highlight.rs`) matching HeroUI v3 `docsLightTheme`/`docsDarkTheme` colors and `--font-mono`; `Kbd` uses monospace font.
+- **Typography & Code Highlighting**: Zero-dependency Rust/TSX syntax highlighter (`gallery/src/highlight.rs`) matching HeroUI v3 `docsLightTheme`/`docsDarkTheme` colors and `--font-mono`; inline code badges match `global.css` (`--docs-code-inline`).
 - **Remaining Honest Differences vs React/DOM**:
+  - `gallery/` renders **168** live interactive native Rust demos + **all 73** official EN/ZH-CN MDX example indexes & **353** API/CSS class tables; converting every single one of the **709 EN / 713 CN** raw `.tsx` demo files into separate bespoke live Rust demos remains incremental follow-up work.
   - `Slider` covers single-value, stepped, marked, formatted, controlled, and disabled states (dual-thumb range and vertical orientation are not yet added).
-  - `Toaster` supports manual dismissal (`×` and `Dismiss Latest`) without auto-dismiss timers.
   - `highlight.rs` is a single-line lexical tokenizer (multi-line block comments/raw strings are not tracked across lines).
-  - `DemoControlsPanel` prop playground drawer from `apps/docs` is represented as separate interactive `preview_section` presets.
-  - Some demo internal labels/buttons are still English while navigation, descriptions, TOC, and section headings are fully bilingual EN/ZH-CN.
+  - Some inner labels/placeholders inside older interactive demos remain English while shell, descriptions, headings, TOC, examples index, and all API/CSS reference tables are 100% bilingual EN/ZH-CN.
 
 ## Official Demo Group Coverage Matrix
 

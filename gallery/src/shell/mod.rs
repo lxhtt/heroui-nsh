@@ -924,11 +924,18 @@ pub fn docs_shell() -> impl IntoElement {
                             )
                             .child(dynamic(move || {
                                 mobile_toc_open.get().then(|| {
+                                    let meta = entry(active_page.get());
+                                    let mut headings: Vec<&'static str> = meta.toc.to_vec();
+                                    if let Some(dref) = crate::docs_ref::doc_ref(meta.slug) {
+                                        if !dref.examples.is_empty() {
+                                            headings.push("Official Examples");
+                                        }
+                                        if !dref.tables.is_empty() {
+                                            headings.push("API Reference");
+                                        }
+                                    }
                                     let mut list = view().flex_col().px_4().pb_3().gap_1();
-                                    for (idx, heading) in
-                                        entry(active_page.get()).toc.iter().enumerate()
-                                    {
-                                        let key = *heading;
+                                    for (idx, key) in headings.into_iter().enumerate() {
                                         list = list.child(
                                             view()
                                                 .role(AccessibilityRole::Button)

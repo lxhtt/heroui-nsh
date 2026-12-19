@@ -763,7 +763,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ProgressCircle",
         category: "Feedback",
         description: "Circular SVG arc indicator displaying determinate progress.",
-        toc: &["Sizes & Colors"],
+        toc: &["Sizes & Colors", "Colors", "Indeterminate"],
         css_only: false,
     },
     CatalogEntry {
@@ -772,7 +772,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Skeleton",
         category: "Feedback",
         description: "Placeholder block matching content shapes while loading.",
-        toc: &["Card Skeleton"],
+        toc: &["Card Skeleton", "Text Content", "Animation Types"],
         css_only: false,
     },
     CatalogEntry {
@@ -781,7 +781,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Spinner",
         category: "Feedback",
         description: "Circular activity indicator styled with HeroUI v3 colors.",
-        toc: &["Sizes & Colors"],
+        toc: &["Sizes & Colors", "Colors"],
         css_only: false,
     },
     // Layout
@@ -818,7 +818,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Surface",
         category: "Layout",
         description: "Layered background primitive matching HeroUI surface tokens.",
-        toc: &["Surface Hierarchy"],
+        toc: &["Surface Hierarchy", "With Form Components"],
         css_only: false,
     },
     CatalogEntry {
@@ -856,7 +856,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Autocomplete",
         category: "Pickers",
         description: "Filterable text input presenting matching suggestions.",
-        toc: &["Filter Suggestions"],
+        toc: &["Filter Suggestions", "With Description"],
         css_only: false,
     },
     CatalogEntry {
@@ -865,7 +865,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ComboBox",
         category: "Pickers",
         description: "Searchable dropdown combining text input and option selection.",
-        toc: &["Search & Select"],
+        toc: &["Search & Select", "With Description"],
         css_only: false,
     },
     CatalogEntry {

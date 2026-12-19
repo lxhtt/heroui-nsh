@@ -320,47 +320,132 @@ pub fn autocomplete() -> impl IntoElement {
                     )
             },
         ))
+        .child(preview_section(
+            "With Description",
+            r#"hero::autocomplete()
+    .placeholder("Pick country...")
+    .options("United States,Canada,Germany,Japan,China")"#,
+            r#"<Autocomplete fullWidth>
+  <Label>Country</Label>
+  <Description>Start typing to filter results.</Description>
+</Autocomplete>"#,
+            || {
+                let q = signal(String::new());
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(300.0))
+                    .child(hero::label(move || crate::i18n::tr("Country", "国家 / 地区")))
+                    .child(
+                        hero::autocomplete()
+                            .placeholder(move || {
+                                crate::i18n::tr("Pick a country...", "搜索国家或地区...")
+                            })
+                            .query(move || q.get())
+                            .options("United States,Canada,Germany,Japan,China")
+                            .on_query_change(move |ev: &FilterPickerEvent| {
+                                if let FilterPickerEvent::QueryChange { query } = ev {
+                                    q.set(query.to_string());
+                                }
+                            })
+                            .on_select(move |ev: &FilterPickerEvent| {
+                                if let FilterPickerEvent::Select { value } = ev {
+                                    q.set(value.to_string());
+                                }
+                            }),
+                    )
+                    .child(hero::description(move || {
+                        crate::i18n::tr(
+                            "Start typing to filter suggestions.",
+                            "输入关键词即可筛选建议列表。",
+                        )
+                    }))
+            },
+        ))
 }
 
 pub fn combo_box() -> impl IntoElement {
     let query = signal(String::new());
     let region = signal("US East".to_string());
-    view().flex_col().gap_6().child(preview_section(
-        "Search & Select",
-        r#"hero::combo_box()
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Search & Select",
+            r#"hero::combo_box()
     .label("Region")
     .options("US East,US West,EU Central,AP Northeast")"#,
-        r#"<ComboBox label="Region" options="US East,US West,EU Central,AP Northeast" />"#,
-        move || {
-            view()
-                .flex_col()
-                .gap_2()
-                .w(px(300.0))
-                .child(
-                    hero::combo_box()
-                        .label("Region")
-                        .placeholder("Select a region")
-                        .query(move || query.get())
-                        .options("US East,US West,EU Central,AP Northeast")
-                        .on_query_change(move |ev: &FilterPickerEvent| {
-                            if let FilterPickerEvent::QueryChange { query: q } = ev {
-                                query.set(q.to_string());
-                            }
-                        })
-                        .on_select(move |ev: &FilterPickerEvent| {
-                            if let FilterPickerEvent::Select { value } = ev {
-                                query.set(value.to_string());
-                                region.set(value.to_string());
-                            }
-                        }),
-                )
-                .child(
-                    text(move || format!("Region: {}", region.get()))
-                        .text_size(px(12.0))
-                        .text_color(move || active_theme().muted),
-                )
-        },
-    ))
+            r#"<ComboBox label="Region" options="US East,US West,EU Central,AP Northeast" />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(300.0))
+                    .child(
+                        hero::combo_box()
+                            .label("Region")
+                            .placeholder("Select a region")
+                            .query(move || query.get())
+                            .options("US East,US West,EU Central,AP Northeast")
+                            .on_query_change(move |ev: &FilterPickerEvent| {
+                                if let FilterPickerEvent::QueryChange { query: q } = ev {
+                                    query.set(q.to_string());
+                                }
+                            })
+                            .on_select(move |ev: &FilterPickerEvent| {
+                                if let FilterPickerEvent::Select { value } = ev {
+                                    query.set(value.to_string());
+                                    region.set(value.to_string());
+                                }
+                            }),
+                    )
+                    .child(
+                        text(move || format!("Region: {}", region.get()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "With Description",
+            r#"hero::combo_box()
+    .label("Timezone")
+    .options("UTC,America/New_York,Europe/London,Asia/Shanghai,Asia/Tokyo")"#,
+            r#"<ComboBox>
+  <Label>Timezone</Label>
+  <Description>Used for scheduled notifications.</Description>
+</ComboBox>"#,
+            || {
+                let tz_q = signal(String::new());
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(300.0))
+                    .child(
+                        hero::combo_box()
+                            .label(move || crate::i18n::tr("Timezone", "时区"))
+                            .placeholder(move || crate::i18n::tr("Select timezone", "选择时区"))
+                            .query(move || tz_q.get())
+                            .options("UTC,America/New_York,Europe/London,Asia/Shanghai,Asia/Tokyo")
+                            .on_query_change(move |ev: &FilterPickerEvent| {
+                                if let FilterPickerEvent::QueryChange { query } = ev {
+                                    tz_q.set(query.to_string());
+                                }
+                            })
+                            .on_select(move |ev: &FilterPickerEvent| {
+                                if let FilterPickerEvent::Select { value } = ev {
+                                    tz_q.set(value.to_string());
+                                }
+                            }),
+                    )
+                    .child(hero::description(move || {
+                        crate::i18n::tr(
+                            "Used for scheduled reminders.",
+                            "用于定时提醒与通知时间显示。",
+                        )
+                    }))
+            },
+        ))
 }
 
 pub fn select() -> impl IntoElement {

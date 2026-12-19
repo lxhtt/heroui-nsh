@@ -227,36 +227,71 @@ hero::separator().variant(SeparatorVariant::Tertiary)"#,
 }
 
 pub fn surface() -> impl IntoElement {
-    preview_section(
-        "Surface Hierarchy",
-        r#"hero::surface().variant(SurfaceVariant::Default)
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Surface Hierarchy",
+            r#"hero::surface().variant(SurfaceVariant::Default)
 hero::surface().variant(SurfaceVariant::Secondary)
 hero::surface().variant(SurfaceVariant::Tertiary)"#,
-        r#"<Surface variant="default">...</Surface>
+            r#"<Surface variant="default">...</Surface>
 <Surface variant="secondary">...</Surface>
 <Surface variant="tertiary">...</Surface>"#,
-        || {
-            view()
-                .flex_col()
-                .gap_3()
-                .w(px(360.0))
-                .child(
-                    hero::surface()
-                        .variant(SurfaceVariant::Default)
-                        .child(text("Surface Default")),
+            || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(360.0))
+                    .child(
+                        hero::surface()
+                            .variant(SurfaceVariant::Default)
+                            .child(text("Surface Default")),
+                    )
+                    .child(
+                        hero::surface()
+                            .variant(SurfaceVariant::Secondary)
+                            .child(text("Surface Secondary")),
+                    )
+                    .child(
+                        hero::surface()
+                            .variant(SurfaceVariant::Tertiary)
+                            .child(text("Surface Tertiary")),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "With Form Components",
+            r#"hero::surface()
+    .variant(SurfaceVariant::Secondary)
+    .child(hero::label("Workspace name"))
+    .child(hero::input_field().placeholder("Acme Corp"))"#,
+            r#"<Surface variant="secondary">
+  <TextField><Label>Workspace name</Label><Input /></TextField>
+</Surface>"#,
+            || {
+                view().w(px(360.0)).child(
+                    hero::surface().variant(SurfaceVariant::Secondary).child(
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(hero::label(move || {
+                                crate::i18n::tr("Workspace name", "工作空间名称")
+                            }))
+                            .child(hero::input_field().placeholder(move || {
+                                crate::i18n::tr("Enter workspace...", "输入工作空间名称...")
+                            }))
+                            .child(hero::description(move || {
+                                crate::i18n::tr(
+                                    "Displayed across billing and invites.",
+                                    "显示在账单与邀请邮件中。",
+                                )
+                            })),
+                    ),
                 )
-                .child(
-                    hero::surface()
-                        .variant(SurfaceVariant::Secondary)
-                        .child(text("Surface Secondary")),
-                )
-                .child(
-                    hero::surface()
-                        .variant(SurfaceVariant::Tertiary)
-                        .child(text("Surface Tertiary")),
-                )
-        },
-    )
+            },
+        ))
 }
 
 pub fn toolbar() -> impl IntoElement {

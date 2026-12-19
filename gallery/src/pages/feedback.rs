@@ -338,85 +338,140 @@ pub fn progress_circle() -> impl IntoElement {
         HeroSize::Md => ("HeroSize::Md", "md"),
         HeroSize::Lg => ("HeroSize::Lg", "lg"),
     };
-    crate::components::preview_section_with_controls(
-        "Sizes & Colors",
-        move || {
-            let (rc, _) = color_name(p_color.get());
-            let (rs, _) = size_name(p_size.get());
-            format!(
-                "hero::progress_circle()\n    .value(68.0)\n    .color({rc})\n    .size({rs})\n    .show_value({})\n    .indeterminate({})",
-                p_show.get(),
-                p_ind.get()
-            )
-        },
-        move || {
-            let (_, tc) = color_name(p_color.get());
-            let (_, ts) = size_name(p_size.get());
-            format!(
-                "<ProgressCircle value={{68}} color=\"{tc}\" size=\"{ts}\" isIndeterminate={{{}}} />",
-                p_ind.get()
-            )
-        },
-        move || {
-            p_color.get() != HeroColor::Accent
-                || p_size.get() != HeroSize::Md
-                || p_ind.get()
-                || !p_show.get()
-        },
-        move || {
-            p_color.set(HeroColor::Accent);
-            p_size.set(HeroSize::Md);
-            p_ind.set(false);
-            p_show.set(true);
-        },
-        move || {
-            view()
-                .flex_row()
-                .items_center()
-                .gap_5()
-                .child(
-                    hero::progress_circle()
-                        .value(68.0)
-                        .color(move || p_color.get())
-                        .size(move || p_size.get())
-                        .show_value(move || p_show.get() && !p_ind.get())
-                        .indeterminate(move || p_ind.get()),
+    view()
+        .flex_col()
+        .gap_6()
+        .child(crate::components::preview_section_with_controls(
+            "Sizes & Colors",
+            move || {
+                let (rc, _) = color_name(p_color.get());
+                let (rs, _) = size_name(p_size.get());
+                format!(
+                    "hero::progress_circle()\n    .value(68.0)\n    .color({rc})\n    .size({rs})\n    .show_value({})\n    .indeterminate({})",
+                    p_show.get(),
+                    p_ind.get()
                 )
-                .child(
-                    hero::progress_circle()
-                        .value(90.0)
-                        .color(HeroColor::Success)
-                        .size(HeroSize::Lg),
+            },
+            move || {
+                let (_, tc) = color_name(p_color.get());
+                let (_, ts) = size_name(p_size.get());
+                format!(
+                    "<ProgressCircle value={{68}} color=\"{tc}\" size=\"{ts}\" isIndeterminate={{{}}} />",
+                    p_ind.get()
                 )
-        },
-        move || {
-            view()
-                .flex_col()
-                .gap_4()
-                .child(crate::components::control_segmented(
-                    "color",
-                    p_color,
-                    &[
-                        ("default", HeroColor::Default),
-                        ("accent", HeroColor::Accent),
-                        ("success", HeroColor::Success),
-                        ("warning", HeroColor::Warning),
-                        ("danger", HeroColor::Danger),
-                    ],
-                ))
-                .child(crate::components::control_segmented(
-                    "size",
-                    p_size,
-                    &[
-                        ("sm", HeroSize::Sm),
-                        ("md", HeroSize::Md),
-                        ("lg", HeroSize::Lg),
-                    ],
-                ))
-                .child(crate::components::control_switch("isIndeterminate", p_ind))
-                .child(crate::components::control_switch("showValueLabel", p_show))
-        },
-    )
+            },
+            move || {
+                p_color.get() != HeroColor::Accent
+                    || p_size.get() != HeroSize::Md
+                    || p_ind.get()
+                    || !p_show.get()
+            },
+            move || {
+                p_color.set(HeroColor::Accent);
+                p_size.set(HeroSize::Md);
+                p_ind.set(false);
+                p_show.set(true);
+            },
+            move || {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_5()
+                    .child(
+                        hero::progress_circle()
+                            .value(68.0)
+                            .color(move || p_color.get())
+                            .size(move || p_size.get())
+                            .show_value(move || p_show.get() && !p_ind.get())
+                            .indeterminate(move || p_ind.get()),
+                    )
+                    .child(
+                        hero::progress_circle()
+                            .value(90.0)
+                            .color(HeroColor::Success)
+                            .size(HeroSize::Lg),
+                    )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(crate::components::control_segmented(
+                        "color",
+                        p_color,
+                        &[
+                            ("default", HeroColor::Default),
+                            ("accent", HeroColor::Accent),
+                            ("success", HeroColor::Success),
+                            ("warning", HeroColor::Warning),
+                            ("danger", HeroColor::Danger),
+                        ],
+                    ))
+                    .child(crate::components::control_segmented(
+                        "size",
+                        p_size,
+                        &[
+                            ("sm", HeroSize::Sm),
+                            ("md", HeroSize::Md),
+                            ("lg", HeroSize::Lg),
+                        ],
+                    ))
+                    .child(crate::components::control_switch("isIndeterminate", p_ind))
+                    .child(crate::components::control_switch("showValueLabel", p_show))
+            },
+        ))
+        .child(preview_section(
+            "Colors",
+            r#"hero::progress_circle().value(65.0).color(HeroColor::Accent)
+hero::progress_circle().value(85.0).color(HeroColor::Success)
+hero::progress_circle().value(45.0).color(HeroColor::Warning)
+hero::progress_circle().value(25.0).color(HeroColor::Danger)"#,
+            r#"<ProgressCircle color="accent" value={65} />
+<ProgressCircle color="success" value={85} />
+<ProgressCircle color="warning" value={45} />
+<ProgressCircle color="danger" value={25} />"#,
+            || {
+                view()
+                    .flex_row()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_5()
+                    .child(hero::progress_circle().value(55.0).color(HeroColor::Default))
+                    .child(hero::progress_circle().value(65.0).color(HeroColor::Accent))
+                    .child(hero::progress_circle().value(85.0).color(HeroColor::Success))
+                    .child(hero::progress_circle().value(45.0).color(HeroColor::Warning))
+                    .child(hero::progress_circle().value(25.0).color(HeroColor::Danger))
+            },
+        ))
+        .child(preview_section(
+            "Indeterminate",
+            r#"hero::progress_circle().indeterminate(true).size(HeroSize::Md).color(HeroColor::Accent)"#,
+            r#"<ProgressCircle isIndeterminate aria-label="Loading..." />"#,
+            || {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_5()
+                    .child(
+                        hero::progress_circle()
+                            .indeterminate(true)
+                            .size(HeroSize::Sm)
+                            .color(HeroColor::Accent),
+                    )
+                    .child(
+                        hero::progress_circle()
+                            .indeterminate(true)
+                            .size(HeroSize::Md)
+                            .color(HeroColor::Accent),
+                    )
+                    .child(
+                        hero::progress_circle()
+                            .indeterminate(true)
+                            .size(HeroSize::Lg)
+                            .color(HeroColor::Success),
+                    )
+            },
+        ))
 }
 
 pub fn skeleton() -> impl IntoElement {
@@ -427,108 +482,192 @@ pub fn skeleton() -> impl IntoElement {
         hero::SkeletonAnimationType::Pulse => ("SkeletonAnimationType::Pulse", "pulse"),
         hero::SkeletonAnimationType::None => ("SkeletonAnimationType::None", "none"),
     };
-    crate::components::preview_section_with_controls(
-        "Card Skeleton",
-        move || {
-            let (ra, _) = anim_name(anim.get());
-            format!(
-                "hero::skeleton()\n    .animation_type({ra})\n    .loaded({})\n    .child(hero::skeleton().width(260.0).height(16.0))\n    .child(hero::skeleton().width(200.0).height(16.0))\n    .child(hero::skeleton().width(140.0).height(12.0))",
-                loaded.get()
-            )
-        },
-        move || {
-            let (_, ta) = anim_name(anim.get());
-            format!(
-                "<Skeleton animationType=\"{ta}\" isLoaded={{{}}}>\n  <Skeleton className=\"h-4 w-64 rounded-sm\" />\n  <Skeleton className=\"h-4 w-48 rounded-sm\" />\n  <Skeleton className=\"h-3 w-32 rounded-sm\" />\n</Skeleton>",
-                loaded.get()
-            )
-        },
-        move || anim.get() != hero::SkeletonAnimationType::Shimmer || loaded.get(),
-        move || {
-            anim.set(hero::SkeletonAnimationType::Shimmer);
-            loaded.set(false);
-        },
-        move || {
-            // Parent synchronized shimmer container over multiple child skeletons
-            view().flex_col().gap_4().w(px(300.0)).child(
-                hero::skeleton()
-                    .animation_type(move || anim.get())
-                    .loaded(move || loaded.get())
+    view()
+        .flex_col()
+        .gap_6()
+        .child(crate::components::preview_section_with_controls(
+            "Card Skeleton",
+            move || {
+                let (ra, _) = anim_name(anim.get());
+                format!(
+                    "hero::skeleton()\n    .animation_type({ra})\n    .loaded({})\n    .child(hero::skeleton().width(260.0).height(16.0))\n    .child(hero::skeleton().width(200.0).height(16.0))\n    .child(hero::skeleton().width(140.0).height(12.0))",
+                    loaded.get()
+                )
+            },
+            move || {
+                let (_, ta) = anim_name(anim.get());
+                format!(
+                    "<Skeleton animationType=\"{ta}\" isLoaded={{{}}}>\n  <Skeleton className=\"h-4 w-64 rounded-sm\" />\n  <Skeleton className=\"h-4 w-48 rounded-sm\" />\n  <Skeleton className=\"h-3 w-32 rounded-sm\" />\n</Skeleton>",
+                    loaded.get()
+                )
+            },
+            move || anim.get() != hero::SkeletonAnimationType::Shimmer || loaded.get(),
+            move || {
+                anim.set(hero::SkeletonAnimationType::Shimmer);
+                loaded.set(false);
+            },
+            move || {
+                // Parent synchronized shimmer container over multiple child skeletons
+                view().flex_col().gap_4().w(px(300.0)).child(
+                    hero::skeleton()
+                        .animation_type(move || anim.get())
+                        .loaded(move || loaded.get())
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_3()
+                                .p_4()
+                                .rounded(px(16.0))
+                                .bg(move || active_theme().surface)
+                                .border(px(1.0))
+                                .border_color(move || active_theme().border)
+                                .child(
+                                    view()
+                                        .flex_row()
+                                        .items_center()
+                                        .gap_3()
+                                        .child(
+                                            hero::skeleton()
+                                                .width(40.0)
+                                                .height(40.0)
+                                                .loaded(move || loaded.get())
+                                                .animation_type(move || anim.get()),
+                                        )
+                                        .child(
+                                            view()
+                                                .flex_1()
+                                                .flex_col()
+                                                .gap_2()
+                                                .child(
+                                                    hero::skeleton()
+                                                        .width(160.0)
+                                                        .height(14.0)
+                                                        .loaded(move || loaded.get())
+                                                        .animation_type(move || anim.get()),
+                                                )
+                                                .child(
+                                                    hero::skeleton()
+                                                        .width(110.0)
+                                                        .height(11.0)
+                                                        .loaded(move || loaded.get())
+                                                        .animation_type(move || anim.get()),
+                                                ),
+                                        ),
+                                )
+                                .child(
+                                    hero::skeleton()
+                                        .width(260.0)
+                                        .height(14.0)
+                                        .loaded(move || loaded.get())
+                                        .animation_type(move || anim.get()),
+                                )
+                                .child(
+                                    hero::skeleton()
+                                        .width(200.0)
+                                        .height(14.0)
+                                        .loaded(move || loaded.get())
+                                        .animation_type(move || anim.get()),
+                                ),
+                        ),
+                )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(crate::components::control_segmented(
+                        "animationType",
+                        anim,
+                        &[
+                            ("shimmer", hero::SkeletonAnimationType::Shimmer),
+                            ("pulse", hero::SkeletonAnimationType::Pulse),
+                            ("none", hero::SkeletonAnimationType::None),
+                        ],
+                    ))
+                    .child(crate::components::control_switch("isLoaded", loaded))
+            },
+        ))
+        .child(preview_section(
+            "Text Content",
+            r#"hero::skeleton().width(280.0).height(14.0)
+hero::skeleton().width(240.0).height(14.0)
+hero::skeleton().width(180.0).height(14.0)"#,
+            r#"<Skeleton className="h-3.5 w-72 rounded-sm" />
+<Skeleton className="h-3.5 w-60 rounded-sm" />
+<Skeleton className="h-3.5 w-44 rounded-sm" />"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(300.0))
+                    .child(hero::skeleton().width(280.0).height(14.0))
+                    .child(hero::skeleton().width(240.0).height(14.0))
+                    .child(hero::skeleton().width(180.0).height(14.0))
+            },
+        ))
+        .child(preview_section(
+            "Animation Types",
+            r#"hero::skeleton().animation_type(SkeletonAnimationType::Shimmer)
+hero::skeleton().animation_type(SkeletonAnimationType::Pulse)
+hero::skeleton().animation_type(SkeletonAnimationType::None)"#,
+            r#"<Skeleton animationType="shimmer" />
+<Skeleton animationType="pulse" />
+<Skeleton animationType="none" />"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(300.0))
                     .child(
                         view()
                             .flex_col()
-                            .gap_3()
-                            .p_4()
-                            .rounded(px(16.0))
-                            .bg(move || active_theme().surface)
-                            .border(px(1.0))
-                            .border_color(move || active_theme().border)
+                            .gap_1()
                             .child(
-                                view()
-                                    .flex_row()
-                                    .items_center()
-                                    .gap_3()
-                                    .child(
-                                        hero::skeleton()
-                                            .width(40.0)
-                                            .height(40.0)
-                                            .loaded(move || loaded.get())
-                                            .animation_type(move || anim.get()),
-                                    )
-                                    .child(
-                                        view()
-                                            .flex_1()
-                                            .flex_col()
-                                            .gap_2()
-                                            .child(
-                                                hero::skeleton()
-                                                    .width(160.0)
-                                                    .height(14.0)
-                                                    .loaded(move || loaded.get())
-                                                    .animation_type(move || anim.get()),
-                                            )
-                                            .child(
-                                                hero::skeleton()
-                                                    .width(110.0)
-                                                    .height(11.0)
-                                                    .loaded(move || loaded.get())
-                                                    .animation_type(move || anim.get()),
-                                            ),
-                                    ),
+                                text(move || crate::i18n::tr("Shimmer (default)", "扫光（默认）"))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
                             )
                             .child(
                                 hero::skeleton()
+                                    .animation_type(hero::SkeletonAnimationType::Shimmer)
                                     .width(260.0)
-                                    .height(14.0)
-                                    .loaded(move || loaded.get())
-                                    .animation_type(move || anim.get()),
+                                    .height(16.0),
+                            ),
+                    )
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_1()
+                            .child(
+                                text(move || crate::i18n::tr("Pulse", "脉冲"))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
                             )
                             .child(
                                 hero::skeleton()
-                                    .width(200.0)
-                                    .height(14.0)
-                                    .loaded(move || loaded.get())
-                                    .animation_type(move || anim.get()),
+                                    .animation_type(hero::SkeletonAnimationType::Pulse)
+                                    .width(260.0)
+                                    .height(16.0),
                             ),
-                    ),
-            )
-        },
-        move || {
-            view()
-                .flex_col()
-                .gap_4()
-                .child(crate::components::control_segmented(
-                    "animationType",
-                    anim,
-                    &[
-                        ("shimmer", hero::SkeletonAnimationType::Shimmer),
-                        ("pulse", hero::SkeletonAnimationType::Pulse),
-                        ("none", hero::SkeletonAnimationType::None),
-                    ],
-                ))
-                .child(crate::components::control_switch("isLoaded", loaded))
-        },
-    )
+                    )
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_1()
+                            .child(
+                                text(move || crate::i18n::tr("None (reduced motion)", "无动画"))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                            .child(
+                                hero::skeleton()
+                                    .animation_type(hero::SkeletonAnimationType::None)
+                                    .width(260.0)
+                                    .height(16.0),
+                            ),
+                    )
+            },
+        ))
 }
 
 pub fn spinner() -> impl IntoElement {
@@ -546,62 +685,89 @@ pub fn spinner() -> impl IntoElement {
         HeroSize::Md => ("HeroSize::Md", "md"),
         HeroSize::Lg => ("HeroSize::Lg", "lg"),
     };
-    crate::components::preview_section_with_controls(
-        "Sizes & Colors",
-        move || {
-            let (rc, _) = color_name(sp_color.get());
-            let (rs, _) = size_name(sp_size.get());
-            format!("hero::spinner()\n    .size({rs})\n    .color({rc})")
-        },
-        move || {
-            let (_, tc) = color_name(sp_color.get());
-            let (_, ts) = size_name(sp_size.get());
-            format!("<Spinner size=\"{ts}\" color=\"{tc}\" />")
-        },
-        move || sp_size.get() != HeroSize::Md || sp_color.get() != HeroColor::Accent,
-        move || {
-            sp_size.set(HeroSize::Md);
-            sp_color.set(HeroColor::Accent);
-        },
-        move || {
-            view()
-                .flex_row()
-                .items_center()
-                .gap_5()
-                .child(
-                    hero::spinner()
-                        .size(move || sp_size.get())
-                        .color(move || sp_color.get()),
-                )
-                .child(hero::spinner().size(HeroSize::Sm))
-                .child(hero::spinner().size(HeroSize::Lg).color(HeroColor::Success))
-        },
-        move || {
-            view()
-                .flex_col()
-                .gap_4()
-                .child(crate::components::control_segmented(
-                    "size",
-                    sp_size,
-                    &[
-                        ("sm", HeroSize::Sm),
-                        ("md", HeroSize::Md),
-                        ("lg", HeroSize::Lg),
-                    ],
-                ))
-                .child(crate::components::control_segmented(
-                    "color",
-                    sp_color,
-                    &[
-                        ("default", HeroColor::Default),
-                        ("accent", HeroColor::Accent),
-                        ("success", HeroColor::Success),
-                        ("warning", HeroColor::Warning),
-                        ("danger", HeroColor::Danger),
-                    ],
-                ))
-        },
-    )
+    view()
+        .flex_col()
+        .gap_6()
+        .child(crate::components::preview_section_with_controls(
+            "Sizes & Colors",
+            move || {
+                let (rc, _) = color_name(sp_color.get());
+                let (rs, _) = size_name(sp_size.get());
+                format!("hero::spinner()\n    .size({rs})\n    .color({rc})")
+            },
+            move || {
+                let (_, tc) = color_name(sp_color.get());
+                let (_, ts) = size_name(sp_size.get());
+                format!("<Spinner size=\"{ts}\" color=\"{tc}\" />")
+            },
+            move || sp_size.get() != HeroSize::Md || sp_color.get() != HeroColor::Accent,
+            move || {
+                sp_size.set(HeroSize::Md);
+                sp_color.set(HeroColor::Accent);
+            },
+            move || {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_5()
+                    .child(
+                        hero::spinner()
+                            .size(move || sp_size.get())
+                            .color(move || sp_color.get()),
+                    )
+                    .child(hero::spinner().size(HeroSize::Sm))
+                    .child(hero::spinner().size(HeroSize::Lg).color(HeroColor::Success))
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(crate::components::control_segmented(
+                        "size",
+                        sp_size,
+                        &[
+                            ("sm", HeroSize::Sm),
+                            ("md", HeroSize::Md),
+                            ("lg", HeroSize::Lg),
+                        ],
+                    ))
+                    .child(crate::components::control_segmented(
+                        "color",
+                        sp_color,
+                        &[
+                            ("default", HeroColor::Default),
+                            ("accent", HeroColor::Accent),
+                            ("success", HeroColor::Success),
+                            ("warning", HeroColor::Warning),
+                            ("danger", HeroColor::Danger),
+                        ],
+                    ))
+            },
+        ))
+        .child(preview_section(
+            "Colors",
+            r#"hero::spinner().color(HeroColor::Default)
+hero::spinner().color(HeroColor::Accent)
+hero::spinner().color(HeroColor::Success)
+hero::spinner().color(HeroColor::Warning)
+hero::spinner().color(HeroColor::Danger)"#,
+            r#"<Spinner color="current" />
+<Spinner color="accent" />
+<Spinner color="success" />
+<Spinner color="warning" />
+<Spinner color="danger" />"#,
+            || {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_5()
+                    .child(hero::spinner().color(HeroColor::Default))
+                    .child(hero::spinner().color(HeroColor::Accent))
+                    .child(hero::spinner().color(HeroColor::Success))
+                    .child(hero::spinner().color(HeroColor::Warning))
+                    .child(hero::spinner().color(HeroColor::Danger))
+            },
+        ))
 }
 
 pub fn slider() -> impl IntoElement {

@@ -6,6 +6,7 @@ pub mod display;
 pub mod forms;
 pub mod helpers;
 pub mod heroui;
+pub mod overlays;
 pub mod surface;
 
 use nsh_core::prelude::*;
@@ -81,4 +82,19 @@ pub(crate) fn register(registry: &mut Registry) {
     registry.register::<collections::Table>();
     registry.register::<collections::TableRow>();
     registry.register::<collections::TableCell>();
+    // Batch 5
+    registry.register::<overlays::Modal>();
+    registry.register::<overlays::AlertDialog>();
+    registry.register::<overlays::Drawer>();
+    registry.register::<overlays::Sheet>();
+    registry.register::<overlays::Popover>();
+    registry.register::<overlays::Tooltip>();
+    registry.register::<overlays::Dropdown>();
+    registry.register::<overlays::Select>();
+    registry.register::<overlays::ComboBox>();
+    registry.register::<overlays::Autocomplete>();
+    registry.register::<overlays::NumberField>();
+    registry.register::<overlays::InputOtp>();
+    registry.register::<overlays::Slider>();
+    registry.register::<overlays::Toaster>();
 }

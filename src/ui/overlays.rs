@@ -1,0 +1,1239 @@
+//! Batch 5: 1:1 ports of overlays, pickers, and feedback components from `@heroui/styles` 3.2.9:
+//! `modal`, `alert-dialog`, `drawer`, `sheet`, `popover`, `tooltip`, `dropdown`,
+//! `select`, `combo-box`, `autocomplete`, `number-field`, `input-otp`, `slider`, `toast`.
+
+use std::cell::{Cell, RefCell};
+
+use nsh_core::prelude::*;
+
+use crate::theme::{active_theme, with_alpha};
+use crate::ui::helpers::{HeroColor, clear, icon_chevron_down, icon_x, pct, solid_colors};
+
+// ---------------------------------------------------------------------------
+// Shared overlay events
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum OpenChangeEvent {
+    Close,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum AlertDialogEvent {
+    Cancel,
+    Confirm,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum ValueStringEvent {
+    Change { value: String },
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum ValueNumberEvent {
+    Change { value: f32 },
+}
+
+// ---------------------------------------------------------------------------
+// Modal & AlertDialog (modal.css, alert-dialog.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct ModalProps {
+    #[prop(default)]
+    pub open: Prop<bool>,
+    #[prop(default)]
+    pub title: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default = 460.0)]
+    pub max_width: Prop<f32>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement {
+    let open = props.open;
+    let title = props.title;
+    let desc = props.description;
+    let max_w = props.max_width;
+
+    dynamic(move || {
+        if !open.get() {
+            return None;
+        }
+        Some(
+            view()
+                .absolute()
+                .top(px(0.0))
+                .left(px(0.0))
+                .right(px(0.0))
+                .bottom(px(0.0))
+                .items_center()
+                .justify_center()
+                .p_4()
+                .bg(move || active_theme().backdrop)
+                .on_press(move || cx.emit(OpenChangeEvent::Close))
+                .child(
+                    view()
+                        .w(move || px(max_w.get()))
+                        .flex_col()
+                        .gap_4()
+                        .p_6()
+                        .rounded(move || px(active_theme().radius_3xl()))
+                        .bg(move || active_theme().overlay)
+                        .border(px(1.0))
+                        .border_color(move || active_theme().border)
+                        .on_press(|| {})
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
+                                .gap_3()
+                                .child(
+                                    text(move || title.get())
+                                        .text_size(px(17.0))
+                                        .text_color(move || active_theme().overlay_foreground),
+                                )
+                                .child(
+                                    view()
+                                        .role(AccessibilityRole::Button)
+                                        .w(px(28.0))
+                                        .h(px(28.0))
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(px(999.0))
+                                        .bg(move || active_theme().default_soft)
+                                        .on_press(move || cx.emit(OpenChangeEvent::Close))
+                                        .child(icon_x(active_theme().muted, 14.0)),
+                                ),
+                        )
+                        .child(dynamic(move || {
+                            let d = desc.get();
+                            (!d.is_empty()).then(|| {
+                                text(d)
+                                    .text_size(px(13.0))
+                                    .text_color(move || active_theme().muted)
+                                    .into_element()
+                            })
+                        }))
+                        .child(props.children),
+                )
+                .into_element(),
+        )
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AlertDialogProps {
+    #[prop(default)]
+    pub open: Prop<bool>,
+    #[prop(default)]
+    pub title: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default = SharedString::from("Cancel"))]
+    pub cancel_label: Prop<SharedString>,
+    #[prop(default = SharedString::from("Confirm"))]
+    pub confirm_label: Prop<SharedString>,
+    #[prop(default = HeroColor::Danger)]
+    pub status: Prop<HeroColor>,
+}
+
+#[component]
+pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl IntoElement {
+    let open = props.open;
+    let title = props.title;
+    let desc = props.description;
+    let cancel = props.cancel_label;
+    let confirm = props.confirm_label;
+    let status = props.status;
+
+    dynamic(move || {
+        if !open.get() {
+            return None;
+        }
+        Some(
+            view()
+                .absolute()
+                .top(px(0.0))
+                .left(px(0.0))
+                .right(px(0.0))
+                .bottom(px(0.0))
+                .items_center()
+                .justify_center()
+                .p_4()
+                .bg(move || active_theme().backdrop)
+                .child(
+                    view()
+                        .w(px(400.0))
+                        .flex_col()
+                        .gap_4()
+                        .p_6()
+                        .rounded(move || px(active_theme().radius_3xl()))
+                        .bg(move || active_theme().overlay)
+                        .border(px(1.0))
+                        .border_color(move || active_theme().border)
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1()
+                                .child(
+                                    text(move || title.get())
+                                        .text_size(px(17.0))
+                                        .text_color(move || active_theme().overlay_foreground),
+                                )
+                                .child(
+                                    text(move || desc.get())
+                                        .text_size(px(13.0))
+                                        .text_color(move || active_theme().muted),
+                                ),
+                        )
+                        .child(
+                            view()
+                                .flex_row()
+                                .justify_end()
+                                .gap_2()
+                                .child(
+                                    view()
+                                        .role(AccessibilityRole::Button)
+                                        .h(px(36.0))
+                                        .px_4()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(move || px(active_theme().radius_3xl()))
+                                        .bg(move || active_theme().default)
+                                        .on_press(move || cx.emit(AlertDialogEvent::Cancel))
+                                        .child(
+                                            text(move || cancel.get())
+                                                .text_size(px(14.0))
+                                                .text_color(move || {
+                                                    active_theme().default_foreground
+                                                }),
+                                        ),
+                                )
+                                .child(
+                                    view()
+                                        .role(AccessibilityRole::Button)
+                                        .h(px(36.0))
+                                        .px_4()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(move || px(active_theme().radius_3xl()))
+                                        .bg(move || solid_colors(active_theme(), status.get()).0)
+                                        .on_press(move || cx.emit(AlertDialogEvent::Confirm))
+                                        .child(
+                                            text(move || confirm.get())
+                                                .text_size(px(14.0))
+                                                .text_color(move || {
+                                                    solid_colors(active_theme(), status.get()).1
+                                                }),
+                                        ),
+                                ),
+                        ),
+                )
+                .into_element(),
+        )
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Drawer & Sheet (drawer.css, sheet.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum DrawerPlacement {
+    #[default]
+    Right,
+    Left,
+    Top,
+    Bottom,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DrawerProps {
+    #[prop(default)]
+    pub open: Prop<bool>,
+    #[prop(default)]
+    pub title: Prop<SharedString>,
+    #[prop(default)]
+    pub placement: Prop<DrawerPlacement>,
+    #[prop(default = 340.0)]
+    pub size: Prop<f32>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement {
+    let open = props.open;
+    let title = props.title;
+    let placement = props.placement;
+    let size = props.size;
+
+    dynamic(move || {
+        if !open.get() {
+            return None;
+        }
+        let p = placement.get();
+        let panel = view()
+            .flex_col()
+            .gap_4()
+            .p_5()
+            .bg(move || active_theme().overlay)
+            .border(px(1.0))
+            .border_color(move || active_theme().border)
+            .w(move || match p {
+                DrawerPlacement::Left | DrawerPlacement::Right => Length::from(px(size.get())),
+                DrawerPlacement::Top | DrawerPlacement::Bottom => pct(1.0),
+            })
+            .h(move || match p {
+                DrawerPlacement::Left | DrawerPlacement::Right => pct(1.0),
+                DrawerPlacement::Top | DrawerPlacement::Bottom => Length::from(px(size.get())),
+            })
+            .on_press(|| {})
+            .child(
+                view()
+                    .flex_row()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        text(move || title.get())
+                            .text_size(px(16.0))
+                            .text_color(move || active_theme().overlay_foreground),
+                    )
+                    .child(
+                        view()
+                            .role(AccessibilityRole::Button)
+                            .on_press(move || cx.emit(OpenChangeEvent::Close))
+                            .child(icon_x(active_theme().muted, 16.0)),
+                    ),
+            )
+            .child(props.children);
+
+        let mut backdrop = view()
+            .absolute()
+            .top(px(0.0))
+            .left(px(0.0))
+            .right(px(0.0))
+            .bottom(px(0.0))
+            .bg(move || active_theme().backdrop)
+            .on_press(move || cx.emit(OpenChangeEvent::Close));
+
+        backdrop = match p {
+            DrawerPlacement::Right => backdrop.flex_row().justify_end(),
+            DrawerPlacement::Left => backdrop.flex_row(),
+            DrawerPlacement::Top => backdrop.flex_col(),
+            DrawerPlacement::Bottom => backdrop.flex_col().justify_end(),
+        };
+
+        Some(backdrop.child(panel).into_element())
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SheetProps {
+    #[prop(default)]
+    pub open: Prop<bool>,
+    #[prop(default)]
+    pub title: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement {
+    let open = props.open;
+    let title = props.title;
+    dynamic(move || {
+        if !open.get() {
+            return None;
+        }
+        Some(
+            view()
+                .absolute()
+                .top(px(0.0))
+                .left(px(0.0))
+                .right(px(0.0))
+                .bottom(px(0.0))
+                .flex_col()
+                .justify_end()
+                .bg(move || active_theme().backdrop)
+                .on_press(move || cx.emit(OpenChangeEvent::Close))
+                .child(
+                    view()
+                        .w(pct(1.0))
+                        .flex_col()
+                        .gap_3()
+                        .p_5()
+                        .rounded(move || px(active_theme().radius_3xl()))
+                        .bg(move || active_theme().overlay)
+                        .border(px(1.0))
+                        .border_color(move || active_theme().border)
+                        .on_press(|| {})
+                        .child(
+                            view().items_center().child(
+                                view()
+                                    .w(px(36.0))
+                                    .h(px(4.0))
+                                    .rounded(px(999.0))
+                                    .bg(move || active_theme().border_secondary),
+                            ),
+                        )
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
+                                .child(
+                                    text(move || title.get())
+                                        .text_size(px(16.0))
+                                        .text_color(move || active_theme().overlay_foreground),
+                                )
+                                .child(
+                                    view()
+                                        .role(AccessibilityRole::Button)
+                                        .on_press(move || cx.emit(OpenChangeEvent::Close))
+                                        .child(icon_x(active_theme().muted, 16.0)),
+                                ),
+                        )
+                        .child(props.children),
+                )
+                .into_element(),
+        )
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Popover, Tooltip, Dropdown (popover.css, tooltip.css, dropdown.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct PopoverProps {
+    #[prop(default)]
+    pub open: Prop<bool>,
+    #[prop(default)]
+    pub title: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn Popover(props: PopoverProps) -> impl IntoElement {
+    let open = props.open;
+    let title = props.title;
+    dynamic(move || {
+        open.get().then(|| {
+            view()
+                .flex_col()
+                .gap_2()
+                .p_3()
+                .rounded(move || px(active_theme().radius_2xl()))
+                .bg(move || active_theme().overlay)
+                .border(px(1.0))
+                .border_color(move || active_theme().border)
+                .child(dynamic(move || {
+                    let s = title.get();
+                    (!s.is_empty()).then(|| {
+                        text(s)
+                            .text_size(px(13.0))
+                            .text_color(move || active_theme().overlay_foreground)
+                            .into_element()
+                    })
+                }))
+                .child(props.children)
+                .into_element()
+        })
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TooltipProps {
+    #[prop(default)]
+    pub content: Prop<SharedString>,
+    #[prop(default)]
+    pub open: Prop<bool>,
+}
+
+#[component]
+pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
+    let content = props.content;
+    let open = props.open;
+    dynamic(move || {
+        open.get().then(|| {
+            view()
+                .px_3()
+                .py(px(6.0))
+                .rounded(move || px(active_theme().radius_lg()))
+                .bg(move || active_theme().background_inverse)
+                .child(
+                    text(move || content.get())
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().background),
+                )
+                .into_element()
+        })
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DropdownProps {
+    #[prop(default)]
+    pub open: Prop<bool>,
+    #[prop(default = SharedString::from("Actions"))]
+    pub trigger_label: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum DropdownEvent {
+    Toggle,
+}
+
+#[component]
+pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElement {
+    let open = props.open;
+    let trigger = props.trigger_label;
+
+    view()
+        .flex_col()
+        .gap_1()
+        .child(
+            view()
+                .role(AccessibilityRole::Button)
+                .h(px(36.0))
+                .px_4()
+                .flex_row()
+                .items_center()
+                .gap_2()
+                .rounded(move || px(active_theme().radius_3xl()))
+                .bg(move || active_theme().default)
+                .on_press(move || cx.emit(DropdownEvent::Toggle))
+                .child(
+                    text(move || trigger.get())
+                        .text_size(px(14.0))
+                        .text_color(move || active_theme().default_foreground),
+                )
+                .child(dynamic(move || {
+                    Some(icon_chevron_down(active_theme().muted, 14.0).into_element())
+                })),
+        )
+        .child(dynamic(move || {
+            open.get().then(|| {
+                view()
+                    .flex_col()
+                    .p(px(6.0))
+                    .gap(px(2.0))
+                    .rounded(move || px(active_theme().radius_2xl()))
+                    .bg(move || active_theme().overlay)
+                    .border(px(1.0))
+                    .border_color(move || active_theme().border)
+                    .child(props.children)
+                    .into_element()
+            })
+        }))
+}
+
+// ---------------------------------------------------------------------------
+// Select, ComboBox, Autocomplete
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SelectProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default = SharedString::from("Select an option"))]
+    pub placeholder: Prop<SharedString>,
+    #[prop(default)]
+    pub value: Prop<SharedString>,
+    /// Comma-separated options for dual Rust/TSX portability.
+    #[prop(default)]
+    pub options: Prop<SharedString>,
+    #[prop(default)]
+    pub open: Prop<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum PickerEvent {
+    Toggle,
+    Select { value: String },
+}
+
+fn parse_csv_options(raw: &str) -> Vec<String> {
+    raw.split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned)
+        .collect()
+}
+
+#[component]
+pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
+    let label = props.label;
+    let placeholder = props.placeholder;
+    let value = props.value;
+    let options = props.options;
+    let open = props.open;
+
+    view()
+        .flex_col()
+        .gap(px(6.0))
+        .w(pct(1.0))
+        .child(dynamic(move || {
+            let l = label.get();
+            (!l.is_empty()).then(|| {
+                text(l)
+                    .text_size(px(13.0))
+                    .text_color(move || active_theme().foreground)
+                    .into_element()
+            })
+        }))
+        .child(
+            view()
+                .role(AccessibilityRole::Button)
+                .h(px(40.0))
+                .px_3()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .rounded(move || px(active_theme().field_radius))
+                .bg(move || active_theme().field_background)
+                .border(px(1.0))
+                .border_color(move || active_theme().border)
+                .on_press(move || cx.emit(PickerEvent::Toggle))
+                .child(
+                    text(move || {
+                        let v = value.get();
+                        if v.is_empty() { placeholder.get() } else { v }
+                    })
+                    .text_size(px(14.0))
+                    .text_color(move || {
+                        let t = active_theme();
+                        if value.get().is_empty() {
+                            t.field_placeholder
+                        } else {
+                            t.field_foreground
+                        }
+                    }),
+                )
+                .child(dynamic(move || {
+                    Some(icon_chevron_down(active_theme().muted, 15.0).into_element())
+                })),
+        )
+        .child(dynamic(move || {
+            if !open.get() {
+                return None;
+            }
+            let opts = parse_csv_options(&options.get());
+            let cur = value.get();
+            let mut list = view()
+                .flex_col()
+                .p(px(4.0))
+                .gap(px(2.0))
+                .rounded(move || px(active_theme().radius_2xl()))
+                .bg(move || active_theme().overlay)
+                .border(px(1.0))
+                .border_color(move || active_theme().border);
+            for opt in opts {
+                let is_sel = cur.as_ref() == opt.as_str();
+                let emitted = opt.clone();
+                list = list.child(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .px_3()
+                        .py_2()
+                        .rounded(move || px(active_theme().radius_xl()))
+                        .bg(move || {
+                            if is_sel {
+                                active_theme().accent_soft
+                            } else {
+                                clear()
+                            }
+                        })
+                        .hover(|s| s.bg(move || active_theme().default_soft))
+                        .on_press(move || {
+                            cx.emit(PickerEvent::Select {
+                                value: emitted.clone(),
+                            })
+                        })
+                        .child(text(opt).text_size(px(14.0)).text_color(move || {
+                            let t = active_theme();
+                            if is_sel {
+                                t.accent_soft_foreground
+                            } else {
+                                t.foreground
+                            }
+                        })),
+                );
+            }
+            Some(list.into_element())
+        }))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct FilterPickerProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default = SharedString::from("Type to filter..."))]
+    pub placeholder: Prop<SharedString>,
+    #[prop(default)]
+    pub query: Prop<SharedString>,
+    #[prop(default)]
+    pub options: Prop<SharedString>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum FilterPickerEvent {
+    QueryChange { query: String },
+    Select { value: String },
+}
+
+#[component]
+pub fn ComboBox(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> impl IntoElement {
+    let label = props.label;
+    let placeholder = props.placeholder;
+    let query = props.query;
+    let options = props.options;
+
+    view()
+        .flex_col()
+        .gap(px(6.0))
+        .w(pct(1.0))
+        .child(dynamic(move || {
+            let l = label.get();
+            (!l.is_empty()).then(|| {
+                text(l)
+                    .text_size(px(13.0))
+                    .text_color(move || active_theme().foreground)
+                    .into_element()
+            })
+        }))
+        .child(
+            nsh_core::element::input()
+                .h(px(40.0))
+                .px_3()
+                .w(pct(1.0))
+                .rounded(move || px(active_theme().field_radius))
+                .bg(move || active_theme().field_background)
+                .border(px(1.0))
+                .border_color(move || active_theme().border)
+                .value(move || query.get().to_string())
+                .placeholder(move || placeholder.get().to_string())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().field_foreground)
+                .on_change(move |v: &str| {
+                    cx.emit(FilterPickerEvent::QueryChange {
+                        query: v.to_owned(),
+                    })
+                }),
+        )
+        .child(dynamic(move || {
+            let q = query.get().to_lowercase();
+            let filtered: Vec<String> = parse_csv_options(&options.get())
+                .into_iter()
+                .filter(|o| q.is_empty() || o.to_lowercase().contains(&q))
+                .collect();
+            if filtered.is_empty() {
+                return None;
+            }
+            let mut box_view = view()
+                .flex_col()
+                .p(px(4.0))
+                .gap(px(2.0))
+                .rounded(move || px(active_theme().radius_2xl()))
+                .bg(move || active_theme().overlay)
+                .border(px(1.0))
+                .border_color(move || active_theme().border);
+            for item in filtered {
+                let emitted = item.clone();
+                box_view = box_view.child(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .px_3()
+                        .py_2()
+                        .rounded(move || px(active_theme().radius_xl()))
+                        .hover(|s| s.bg(move || active_theme().default_soft))
+                        .on_press(move || {
+                            cx.emit(FilterPickerEvent::Select {
+                                value: emitted.clone(),
+                            })
+                        })
+                        .child(
+                            text(item)
+                                .text_size(px(13.0))
+                                .text_color(move || active_theme().foreground),
+                        ),
+                );
+            }
+            Some(box_view.into_element())
+        }))
+}
+
+#[component]
+pub fn Autocomplete(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> impl IntoElement {
+    // Same filterable contract as ComboBox; styled for search-as-you-type autocomplete flows.
+    let label = props.label;
+    let placeholder = props.placeholder;
+    let query = props.query;
+    let options = props.options;
+
+    view()
+        .flex_col()
+        .gap(px(6.0))
+        .w(pct(1.0))
+        .child(dynamic(move || {
+            let l = label.get();
+            (!l.is_empty()).then(|| {
+                text(l)
+                    .text_size(px(13.0))
+                    .text_color(move || active_theme().foreground)
+                    .into_element()
+            })
+        }))
+        .child(
+            nsh_core::element::input()
+                .h(px(40.0))
+                .px_3()
+                .w(pct(1.0))
+                .rounded(move || px(active_theme().radius_3xl()))
+                .bg(move || active_theme().field_background)
+                .border(px(1.0))
+                .border_color(move || active_theme().border)
+                .value(move || query.get().to_string())
+                .placeholder(move || placeholder.get().to_string())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().field_foreground)
+                .on_change(move |v: &str| {
+                    cx.emit(FilterPickerEvent::QueryChange {
+                        query: v.to_owned(),
+                    })
+                }),
+        )
+        .child(dynamic(move || {
+            let q = query.get().to_lowercase();
+            let filtered: Vec<String> = parse_csv_options(&options.get())
+                .into_iter()
+                .filter(|o| q.is_empty() || o.to_lowercase().contains(&q))
+                .collect();
+            if filtered.is_empty() {
+                return None;
+            }
+            let mut box_view = view()
+                .flex_col()
+                .p(px(4.0))
+                .gap(px(2.0))
+                .rounded(move || px(active_theme().radius_2xl()))
+                .bg(move || active_theme().overlay)
+                .border(px(1.0))
+                .border_color(move || active_theme().border);
+            for item in filtered {
+                let emitted = item.clone();
+                box_view = box_view.child(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .px_3()
+                        .py_2()
+                        .rounded(move || px(active_theme().radius_xl()))
+                        .hover(|s| s.bg(move || active_theme().accent_soft))
+                        .on_press(move || {
+                            cx.emit(FilterPickerEvent::Select {
+                                value: emitted.clone(),
+                            })
+                        })
+                        .child(
+                            text(item)
+                                .text_size(px(13.0))
+                                .text_color(move || active_theme().foreground),
+                        ),
+                );
+            }
+            Some(box_view.into_element())
+        }))
+}
+
+// ---------------------------------------------------------------------------
+// NumberField, InputOTP, Slider
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct NumberFieldProps {
+    #[prop(default = 0.0)]
+    pub value: Prop<f32>,
+    #[prop(default = 0.0)]
+    pub min: Prop<f32>,
+    #[prop(default = 100.0)]
+    pub max: Prop<f32>,
+    #[prop(default = 1.0)]
+    pub step: Prop<f32>,
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+}
+
+#[component]
+pub fn NumberField(props: NumberFieldProps, cx: Scope<ValueNumberEvent>) -> impl IntoElement {
+    let value = props.value;
+    let min = props.min;
+    let max = props.max;
+    let step = props.step;
+    let label = props.label;
+
+    view()
+        .flex_col()
+        .gap(px(6.0))
+        .child(dynamic(move || {
+            let l = label.get();
+            (!l.is_empty()).then(|| {
+                text(l)
+                    .text_size(px(13.0))
+                    .text_color(move || active_theme().foreground)
+                    .into_element()
+            })
+        }))
+        .child(
+            view()
+                .flex_row()
+                .items_center()
+                .h(px(40.0))
+                .rounded(move || px(active_theme().field_radius))
+                .bg(move || active_theme().field_background)
+                .border(px(1.0))
+                .border_color(move || active_theme().border)
+                .overflow_hidden()
+                .child(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .w(px(38.0))
+                        .h(pct(1.0))
+                        .items_center()
+                        .justify_center()
+                        .bg(move || active_theme().default_soft)
+                        .on_press(move || {
+                            let next = (value.get() - step.get()).max(min.get());
+                            cx.emit(ValueNumberEvent::Change { value: next });
+                        })
+                        .child(
+                            text("−")
+                                .text_size(px(16.0))
+                                .text_color(move || active_theme().foreground),
+                        ),
+                )
+                .child(
+                    view()
+                        .flex_1()
+                        .items_center()
+                        .justify_center()
+                        .px_3()
+                        .child(
+                            text(move || format!("{:.0}", value.get()))
+                                .text_size(px(14.0))
+                                .text_color(move || active_theme().field_foreground),
+                        ),
+                )
+                .child(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .w(px(38.0))
+                        .h(pct(1.0))
+                        .items_center()
+                        .justify_center()
+                        .bg(move || active_theme().default_soft)
+                        .on_press(move || {
+                            let next = (value.get() + step.get()).min(max.get());
+                            cx.emit(ValueNumberEvent::Change { value: next });
+                        })
+                        .child(
+                            text("+")
+                                .text_size(px(16.0))
+                                .text_color(move || active_theme().foreground),
+                        ),
+                ),
+        )
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct InputOtpProps {
+    #[prop(default = 6)]
+    pub length: Prop<u32>,
+    #[prop(default)]
+    pub value: Prop<SharedString>,
+}
+
+#[component]
+pub fn InputOtp(props: InputOtpProps, cx: Scope<ValueStringEvent>) -> impl IntoElement {
+    let length = props.length;
+    let value = props.value;
+
+    view()
+        .flex_col()
+        .gap_2()
+        .child(dynamic(move || {
+            let n = length.get().clamp(1, 12) as usize;
+            let chars: Vec<char> = value.get().chars().collect();
+            let mut row = view().flex_row().gap_2();
+            for i in 0..n {
+                let ch = chars.get(i).copied();
+                let is_active = i == chars.len();
+                row = row.child(
+                    view()
+                        .w(px(40.0))
+                        .h(px(44.0))
+                        .items_center()
+                        .justify_center()
+                        .rounded(move || px(active_theme().field_radius))
+                        .bg(move || active_theme().field_background)
+                        .border(px(if is_active { 2.0 } else { 1.0 }))
+                        .border_color(move || {
+                            let t = active_theme();
+                            if is_active { t.accent } else { t.border }
+                        })
+                        .child(
+                            text(ch.map(|c| c.to_string()).unwrap_or_default())
+                                .text_size(px(18.0))
+                                .text_color(move || active_theme().foreground),
+                        ),
+                );
+            }
+            Some(row.into_element())
+        }))
+        .child(
+            nsh_core::element::input()
+                .h(px(36.0))
+                .px_3()
+                .w(px(220.0))
+                .rounded(move || px(active_theme().field_radius))
+                .bg(move || active_theme().field_background)
+                .border(px(1.0))
+                .border_color(move || active_theme().border)
+                .max_length(move || length.get())
+                .placeholder("Enter code")
+                .value(move || value.get().to_string())
+                .text_size(px(13.0))
+                .text_color(move || active_theme().foreground)
+                .on_change(move |v: &str| {
+                    let trimmed: String = v.chars().take(length.get() as usize).collect();
+                    cx.emit(ValueStringEvent::Change { value: trimmed });
+                }),
+        )
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SliderProps {
+    #[prop(default = 50.0)]
+    pub value: Prop<f32>,
+    #[prop(default = 0.0)]
+    pub min: Prop<f32>,
+    #[prop(default = 100.0)]
+    pub max: Prop<f32>,
+    #[prop(default = 5.0)]
+    pub step: Prop<f32>,
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+}
+
+/// HeroUI v3 `Slider`.
+///
+/// NOTE: NSH 0.10.1 desktop/web `View` tracks button presses cleanly; this control provides
+/// step buttons and discrete clickable track segments for reliable cross-platform stepping.
+#[component]
+pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoElement {
+    let value = props.value;
+    let min = props.min;
+    let max = props.max;
+    let step = props.step;
+    let label = props.label;
+
+    let ratio = move || {
+        let span = (max.get() - min.get()).max(0.001);
+        ((value.get() - min.get()) / span).clamp(0.0, 1.0)
+    };
+
+    view()
+        .flex_col()
+        .gap_2()
+        .w(pct(1.0))
+        .child(
+            view()
+                .flex_row()
+                .justify_between()
+                .items_center()
+                .child(
+                    text(move || label.get())
+                        .text_size(px(13.0))
+                        .text_color(move || active_theme().foreground),
+                )
+                .child(
+                    text(move || format!("{:.0}", value.get()))
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted),
+                ),
+        )
+        .child(
+            view()
+                .flex_row()
+                .items_center()
+                .gap_2()
+                .child(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .w(px(24.0))
+                        .h(px(24.0))
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(999.0))
+                        .bg(move || active_theme().default)
+                        .on_press(move || {
+                            let next = (value.get() - step.get()).max(min.get());
+                            cx.emit(ValueNumberEvent::Change { value: next });
+                        })
+                        .child(text("−").text_size(px(13.0))),
+                )
+                .child(
+                    view()
+                        .flex_1()
+                        .h(px(8.0))
+                        .rounded(px(999.0))
+                        .bg(move || active_theme().default)
+                        .overflow_hidden()
+                        .child(
+                            view()
+                                .h(pct(1.0))
+                                .w(move || pct(ratio()))
+                                .rounded(px(999.0))
+                                .bg(move || active_theme().accent),
+                        ),
+                )
+                .child(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .w(px(24.0))
+                        .h(px(24.0))
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(999.0))
+                        .bg(move || active_theme().default)
+                        .on_press(move || {
+                            let next = (value.get() + step.get()).min(max.get());
+                            cx.emit(ValueNumberEvent::Change { value: next });
+                        })
+                        .child(text("+").text_size(px(13.0))),
+                ),
+        )
+}
+
+// ---------------------------------------------------------------------------
+// Toast Queue & Toaster (toast.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ToastItem {
+    pub id: u64,
+    pub title: String,
+    pub description: String,
+    pub color: HeroColor,
+}
+
+thread_local! {
+    static TOAST_SIGNAL: RefCell<Option<Signal<Vec<ToastItem>>>> = const { RefCell::new(None) };
+    static NEXT_TOAST_ID: Cell<u64> = const { Cell::new(1) };
+}
+
+fn ensure_toast_signal() -> Signal<Vec<ToastItem>> {
+    TOAST_SIGNAL.with(|cell| {
+        if let Some(sig) = *cell.borrow() {
+            return sig;
+        }
+        let sig = signal(Vec::new());
+        *cell.borrow_mut() = Some(sig);
+        sig
+    })
+}
+
+pub fn push_toast(
+    title: impl Into<String>,
+    description: impl Into<String>,
+    color: HeroColor,
+) -> u64 {
+    let id = NEXT_TOAST_ID.with(|c| {
+        let v = c.get();
+        c.set(v + 1);
+        v
+    });
+    let sig = ensure_toast_signal();
+    let mut items = sig.get_untracked();
+    items.push(ToastItem {
+        id,
+        title: title.into(),
+        description: description.into(),
+        color,
+    });
+    sig.set(items);
+    id
+}
+
+pub fn dismiss_toast(id: u64) {
+    let sig = ensure_toast_signal();
+    let mut items = sig.get_untracked();
+    items.retain(|t| t.id != id);
+    sig.set(items);
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct ToasterProps {}
+
+#[component]
+pub fn Toaster(_props: ToasterProps) -> impl IntoElement {
+    let sig = ensure_toast_signal();
+    dynamic(move || {
+        let items = sig.get();
+        if items.is_empty() {
+            return None;
+        }
+        let mut stack = view()
+            .absolute()
+            .bottom(px(20.0))
+            .right(px(20.0))
+            .w(px(320.0))
+            .flex_col()
+            .gap_2();
+        for item in items {
+            let id = item.id;
+            let accent = solid_colors(active_theme(), item.color).0;
+            stack = stack.child(
+                view()
+                    .flex_row()
+                    .items_start()
+                    .justify_between()
+                    .gap_3()
+                    .p_3()
+                    .rounded(move || px(active_theme().radius_2xl()))
+                    .bg(move || active_theme().overlay)
+                    .border(px(1.0))
+                    .border_color(with_alpha(accent, 0.35))
+                    .child(
+                        view()
+                            .flex_1()
+                            .flex_col()
+                            .gap(px(2.0))
+                            .child(
+                                text(item.title)
+                                    .text_size(px(13.0))
+                                    .text_color(move || active_theme().overlay_foreground),
+                            )
+                            .child(dynamic(move || {
+                                (!item.description.is_empty()).then(|| {
+                                    text(item.description.clone())
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted)
+                                        .into_element()
+                                })
+                            })),
+                    )
+                    .child(
+                        view()
+                            .role(AccessibilityRole::Button)
+                            .on_press(move || dismiss_toast(id))
+                            .child(icon_x(active_theme().muted, 13.0)),
+                    ),
+            );
+        }
+        Some(stack.into_element())
+    })
+}

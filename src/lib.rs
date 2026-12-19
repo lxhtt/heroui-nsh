@@ -48,6 +48,14 @@ pub use ui::forms::{
     SwitchElement, TextArea, TextAreaElement, TextField, TextFieldElement, ToggleChangeEvent,
 };
 pub use ui::helpers::{HeroColor, HeroSize};
+pub use ui::overlays::{
+    AlertDialog, AlertDialogElement, AlertDialogEvent, Autocomplete, AutocompleteElement, ComboBox,
+    ComboBoxElement, Drawer, DrawerElement, DrawerPlacement, Dropdown, DropdownElement,
+    DropdownEvent, FilterPickerEvent, InputOtp, InputOtpElement, Modal, ModalElement, NumberField,
+    NumberFieldElement, OpenChangeEvent, PickerEvent, Popover, PopoverElement, Select,
+    SelectElement, Sheet, SheetElement, Slider, SliderElement, ToastItem, Toaster, ToasterElement,
+    Tooltip, TooltipElement, ValueNumberEvent, ValueStringEvent, dismiss_toast, push_toast,
+};
 pub use ui::surface::{
     Separator, SeparatorElement, SeparatorOrientation, SeparatorVariant, Surface, SurfaceElement,
     SurfaceVariant,
@@ -265,6 +273,50 @@ pub fn table_row() -> TableRowElement {
 }
 pub fn table_cell<M>(text: impl IntoProp<SharedString, M>) -> TableCellElement {
     ui::collections::table_cell().text(text)
+}
+
+// Batch 5 constructors
+pub fn modal() -> ModalElement {
+    ui::overlays::modal()
+}
+pub fn alert_dialog() -> AlertDialogElement {
+    ui::overlays::alert_dialog()
+}
+pub fn drawer() -> DrawerElement {
+    ui::overlays::drawer()
+}
+pub fn sheet() -> SheetElement {
+    ui::overlays::sheet()
+}
+pub fn popover() -> PopoverElement {
+    ui::overlays::popover()
+}
+pub fn tooltip<M>(content: impl IntoProp<SharedString, M>) -> TooltipElement {
+    ui::overlays::tooltip().content(content)
+}
+pub fn dropdown() -> DropdownElement {
+    ui::overlays::dropdown()
+}
+pub fn select() -> SelectElement {
+    ui::overlays::select()
+}
+pub fn combo_box() -> ComboBoxElement {
+    ui::overlays::combo_box()
+}
+pub fn autocomplete() -> AutocompleteElement {
+    ui::overlays::autocomplete()
+}
+pub fn number_field() -> NumberFieldElement {
+    ui::overlays::number_field()
+}
+pub fn input_otp() -> InputOtpElement {
+    ui::overlays::input_otp()
+}
+pub fn slider() -> SliderElement {
+    ui::overlays::slider()
+}
+pub fn toaster() -> ToasterElement {
+    ui::overlays::toaster()
 }
 
 pub mod prelude {

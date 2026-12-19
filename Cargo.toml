@@ -8,7 +8,6 @@ repository = "https://github.com/heroui-nsh/heroui-nsh"
 
 [dependencies]
 nsh-core = "0.10.1"
-nsh-base = "0.10.1"
 
 [dev-dependencies]
 nsh-core = "0.10.1"

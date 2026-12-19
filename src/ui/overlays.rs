@@ -1251,6 +1251,8 @@ pub struct SliderProps {
     pub step: Prop<f32>,
     #[prop(default)]
     pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
 }
 
 /// HeroUI v3 `Slider` with native continuous pointer/touch dragging via NSH responder events.
@@ -1261,6 +1263,7 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
     let max = props.max;
     let step = props.step;
     let label = props.label;
+    let disabled = props.disabled;
 
     let rail_width = stored(0.0_f32);
     let drag_from = stored(None::<f32>);
@@ -1276,6 +1279,9 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
     };
 
     let apply_at = move |at_px: f32| {
+        if disabled.get_untracked() {
+            return;
+        }
         let width = rail_width.get();
         if width <= 0.0 {
             return;
@@ -1306,6 +1312,13 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
         .flex_col()
         .gap_2()
         .w(pct(1.0))
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
         .child(
             view()
                 .flex_row()
@@ -1344,8 +1357,10 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
                     .on_layout(move |frame: &Bounds<Points>| {
                         rail_width.replace(frame.size.width.0.max(0.0));
                     })
-                    .claim_touches(TouchClaim::on_start().ask(|request: &ClaimRequest| {
-                        request.claim();
+                    .claim_touches(TouchClaim::on_start().ask(move |request: &ClaimRequest| {
+                        if !disabled.get_untracked() {
+                            request.claim();
+                        }
                     }))
                     .keep_touches(true)
                     .on_responder_grant(move |e: &ResponderEvent| {

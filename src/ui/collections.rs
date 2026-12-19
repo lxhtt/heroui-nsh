@@ -6,7 +6,7 @@
 use nsh_core::prelude::*;
 
 use crate::theme::{active_theme, with_alpha};
-use crate::ui::helpers::{clear, icon_chevron_down, icon_chevron_right, icon_x, pct};
+use crate::ui::helpers::{HeroSize, clear, icon_chevron_down, icon_chevron_right, icon_x, pct};
 
 // ---------------------------------------------------------------------------
 // ButtonGroup, ToggleButton, ToggleButtonGroup, Toolbar
@@ -39,6 +39,10 @@ pub struct ToggleButtonProps {
     pub selected: Prop<bool>,
     #[prop(default)]
     pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub size: Prop<HeroSize>,
+    #[prop(default)]
+    pub icon_only: Prop<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -51,6 +55,14 @@ pub fn ToggleButton(props: ToggleButtonProps, cx: Scope<ToggleButtonEvent>) -> i
     let label = props.label;
     let selected = props.selected;
     let disabled = props.disabled;
+    let size = props.size;
+    let icon_only = props.icon_only;
+
+    let metrics = move || match size.get() {
+        HeroSize::Sm => (28.0, 10.0, 12.0),
+        HeroSize::Md => (34.0, 12.0, 13.0),
+        HeroSize::Lg => (40.0, 16.0, 14.0),
+    };
 
     view()
         .role(AccessibilityRole::Button)
@@ -59,14 +71,27 @@ pub fn ToggleButton(props: ToggleButtonProps, cx: Scope<ToggleButtonEvent>) -> i
             selected: selected.get(),
             ..AccessibilityState::default()
         })
-        .h(px(34.0))
-        .px_3()
+        .h(move || px(metrics().0))
+        .when(icon_only.get_untracked(), |v| v.w(move || px(metrics().0)))
+        .when(!icon_only.get_untracked(), |v| {
+            v.px(move || px(metrics().1))
+        })
         .items_center()
         .justify_center()
         .rounded(move || px(active_theme().radius_xl()))
         .bg(move || {
             let t = active_theme();
             if selected.get() { t.accent } else { t.default }
+        })
+        .hover(|s| {
+            s.bg(move || {
+                let t = active_theme();
+                if selected.get() {
+                    t.accent_hover
+                } else {
+                    t.default_hover
+                }
+            })
         })
         .opacity(move || {
             if disabled.get() {
@@ -75,6 +100,9 @@ pub fn ToggleButton(props: ToggleButtonProps, cx: Scope<ToggleButtonEvent>) -> i
                 1.0
             }
         })
+        .transition_colors()
+        .duration(150.0)
+        .cursor_pointer()
         .active(|s| s.scale(0.97))
         .on_press(move || {
             if !disabled.get() {
@@ -85,7 +113,7 @@ pub fn ToggleButton(props: ToggleButtonProps, cx: Scope<ToggleButtonEvent>) -> i
         })
         .child(
             text(move || label.get())
-                .text_size(px(13.0))
+                .text_size(move || px(metrics().2))
                 .text_color(move || {
                     let t = active_theme();
                     if selected.get() {
@@ -98,19 +126,32 @@ pub fn ToggleButton(props: ToggleButtonProps, cx: Scope<ToggleButtonEvent>) -> i
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
+pub struct ToggleButtonGroupProps {
+    #[prop(default)]
+    pub vertical: Prop<bool>,
+    #[prop(default)]
+    pub detached: Prop<bool>,
+    pub children: Prop<Children>,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
 pub struct ContainerProps {
     pub children: Prop<Children>,
 }
 
 #[component]
-pub fn ToggleButtonGroup(props: ContainerProps) -> impl IntoElement {
+pub fn ToggleButtonGroup(props: ToggleButtonGroupProps) -> impl IntoElement {
+    let vertical = props.vertical.get_untracked();
+    let detached = props.detached.get_untracked();
     view()
-        .flex_row()
-        .items_center()
-        .gap(px(2.0))
-        .p(px(2.0))
-        .rounded(move || px(active_theme().radius_2xl()))
-        .bg(move || active_theme().fill)
+        .when(!vertical, |v| v.flex_row().items_center())
+        .when(vertical, |v| v.flex_col().items_stretch())
+        .gap(px(if detached { 6.0 } else { 2.0 }))
+        .when(!detached, |v| {
+            v.p(px(2.0))
+                .rounded(move || px(active_theme().radius_2xl()))
+                .bg(move || active_theme().fill)
+        })
         .child(props.children)
 }
 

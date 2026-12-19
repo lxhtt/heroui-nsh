@@ -1,6 +1,6 @@
 //! Feedback & Controls category demos (8 groups: Alert, Meter, ProgressBar, ProgressCircle, Skeleton, Spinner, Slider, Switch).
 
-use hero::{AlertStatus, HeroColor, HeroSize, ToggleChangeEvent, ValueNumberEvent};
+use hero::{AlertStatus, HeroColor, HeroSize, ToggleChangeEvent, ValueNumberEvent, active_theme};
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
@@ -180,7 +180,9 @@ hero::spinner().size(HeroSize::Lg).color(HeroColor::Success)"#,
 pub fn slider() -> impl IntoElement {
     let vol = signal(60.0_f32);
     let stepped = signal(40.0_f32);
+    let marked = signal(50.0_f32);
     let controlled = signal(25.0_f32);
+    let price = signal(250.0_f32);
     view()
         .flex_col()
         .gap_6()
@@ -231,6 +233,41 @@ pub fn slider() -> impl IntoElement {
             },
         ))
         .child(preview_section(
+            "Marks",
+            r#"// Slider with labeled scale marks underneath
+hero::slider().label("Speed").value(move || marked.get()).step(25.0)"#,
+            r#"<Slider label="Speed" step={25} marks={[0, 25, 50, 75, 100]} />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_1()
+                    .w(px(360.0))
+                    .child(
+                        hero::slider()
+                            .label("Speed")
+                            .value(move || marked.get())
+                            .min(0.0)
+                            .max(100.0)
+                            .step(25.0)
+                            .on_change(move |ev: &ValueNumberEvent| {
+                                let ValueNumberEvent::Change { value } = ev;
+                                marked.set(*value);
+                            }),
+                    )
+                    .child(
+                        view()
+                            .flex_row()
+                            .justify_between()
+                            .px(px(6.0))
+                            .child(text("0%").text_size(px(11.0)).text_color(move || active_theme().muted))
+                            .child(text("25%").text_size(px(11.0)).text_color(move || active_theme().muted))
+                            .child(text("50%").text_size(px(11.0)).text_color(move || active_theme().muted))
+                            .child(text("75%").text_size(px(11.0)).text_color(move || active_theme().muted))
+                            .child(text("100%").text_size(px(11.0)).text_color(move || active_theme().muted)),
+                    )
+            },
+        ))
+        .child(preview_section(
             "Controlled Presets",
             r#"hero::slider().label("Brightness").value(move || controlled.get())"#,
             r#"<Slider label="Brightness" value={controlled()} onChange={setControlled} />"#,
@@ -276,38 +313,206 @@ pub fn slider() -> impl IntoElement {
                     )
             },
         ))
+        .child(preview_section(
+            "Custom Format",
+            r#"hero::slider().label("Budget").min(0.0).max(1000.0).step(10.0).value(move || price.get())"#,
+            r#"<Slider label="Budget" minValue={0} maxValue={1000} formatOptions={{ style: "currency", currency: "USD" }} />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(360.0))
+                    .child(
+                        hero::slider()
+                            .label("Budget")
+                            .value(move || price.get())
+                            .min(0.0)
+                            .max(1000.0)
+                            .step(10.0)
+                            .on_change(move |ev: &ValueNumberEvent| {
+                                let ValueNumberEvent::Change { value } = ev;
+                                price.set(*value);
+                            }),
+                    )
+                    .child(
+                        text(move || format!("Selected budget: ${:.0} / mo", price.get()))
+                            .text_size(px(12.5))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Disabled",
+            r#"hero::slider().label("Locked volume").value(45.0).disabled(true)"#,
+            r#"<Slider label="Locked volume" defaultValue={45} isDisabled />"#,
+            || {
+                view().w(px(360.0)).child(
+                    hero::slider()
+                        .label("Locked volume")
+                        .value(45.0)
+                        .min(0.0)
+                        .max(100.0)
+                        .disabled(true),
+                )
+            },
+        ))
 }
 
 pub fn switch() -> impl IntoElement {
     let dark_sync = signal(true);
     let compact = signal(false);
-    preview_section(
-        "Default & Sizes",
-        r#"hero::switch("Sync appearance")
-    .selected(move || dark_sync.get())
-    .on_change(...)"#,
-        r#"<Switch label="Sync appearance" selected={sync()} />"#,
-        move || {
-            view()
-                .flex_col()
-                .gap_3()
-                .child(
-                    hero::switch("Sync appearance")
-                        .checked(move || dark_sync.get())
-                        .on_change(move |ev: &ToggleChangeEvent| {
-                            let ToggleChangeEvent::Change { checked } = ev;
-                            dark_sync.set(*checked);
-                        }),
-                )
-                .child(
-                    hero::switch("Compact density")
-                        .checked(move || compact.get())
-                        .on_change(move |ev: &ToggleChangeEvent| {
-                            let ToggleChangeEvent::Change { checked } = ev;
-                            compact.set(*checked);
-                        }),
-                )
-                .child(hero::switch("Disabled").disabled(true))
-        },
-    )
+    let controlled = signal(false);
+    let notif_email = signal(true);
+    let notif_push = signal(false);
+    let notif_digest = signal(true);
+    let silent = signal(true);
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Default & Sizes",
+            r#"hero::switch("Small").size(HeroSize::Sm).checked(true)
+hero::switch("Medium").size(HeroSize::Md).checked(true)
+hero::switch("Large").size(HeroSize::Lg).checked(true)"#,
+            r#"<Switch size="sm">Small</Switch>
+<Switch size="md">Medium</Switch>
+<Switch size="lg">Large</Switch>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .child(
+                        hero::switch("Small")
+                            .size(HeroSize::Sm)
+                            .checked(move || compact.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                compact.set(*checked);
+                            }),
+                    )
+                    .child(
+                        hero::switch("Medium")
+                            .size(HeroSize::Md)
+                            .checked(move || dark_sync.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                dark_sync.set(*checked);
+                            }),
+                    )
+                    .child(
+                        hero::switch("Large")
+                            .size(HeroSize::Lg)
+                            .checked(move || silent.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                silent.set(*checked);
+                            }),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "With Description",
+            r#"view().flex_col().gap_1()
+    .child(hero::switch("Email notifications").checked(move || notif_email.get()))
+    .child(text("Receive weekly summaries and security alerts."))"#,
+            r#"<Switch>
+  <Switch.Control><Switch.Thumb /></Switch.Control>
+  <Label>Email notifications</Label>
+  <Description>Receive weekly summaries and security alerts.</Description>
+</Switch>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_1()
+                    .child(
+                        hero::switch("Email notifications")
+                            .checked(move || notif_email.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                notif_email.set(*checked);
+                            }),
+                    )
+                    .child(
+                        text("Receive weekly summaries and security alerts.")
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Controlled",
+            r#"hero::switch("Airplane mode").checked(move || controlled.get()).on_change(...)"#,
+            r#"<Switch isSelected={enabled} onChange={setEnabled}>Airplane mode</Switch>"#,
+            move || {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_4()
+                    .child(
+                        hero::switch("Airplane mode")
+                            .checked(move || controlled.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                controlled.set(*checked);
+                            }),
+                    )
+                    .child(
+                        hero::button(move || {
+                            if controlled.get() {
+                                "Turn Off"
+                            } else {
+                                "Turn On"
+                            }
+                        })
+                        .variant(hero::ButtonVariant::Secondary)
+                        .size(hero::ButtonSize::Sm)
+                        .on_press(move || controlled.update(|v| *v = !*v)),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Disabled",
+            r#"hero::switch("Disabled off").disabled(true)
+hero::switch("Disabled on").checked(true).disabled(true)"#,
+            r#"<Switch isDisabled>Disabled off</Switch>
+<Switch isSelected isDisabled>Disabled on</Switch>"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .child(hero::switch("Disabled off").disabled(true))
+                    .child(hero::switch("Disabled on").checked(true).disabled(true))
+            },
+        ))
+        .child(preview_section(
+            "Switch Group",
+            r#"view().flex_col().gap_3()
+    .child(hero::switch("Push alerts").checked(move || notif_push.get()))
+    .child(hero::switch("Weekly digest").checked(move || notif_digest.get()))"#,
+            r#"<div className="flex flex-col gap-3">
+  <Switch>Push alerts</Switch>
+  <Switch defaultSelected>Weekly digest</Switch>
+</div>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .child(
+                        hero::switch("Push alerts")
+                            .checked(move || notif_push.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                notif_push.set(*checked);
+                            }),
+                    )
+                    .child(
+                        hero::switch("Weekly digest")
+                            .checked(move || notif_digest.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = ev;
+                                notif_digest.set(*checked);
+                            }),
+                    )
+            },
+        ))
 }

@@ -1,0 +1,1005 @@
+//! Batch 3: 1:1 ports of form & choice components from `@heroui/styles` 3.2.9:
+//! `label`, `description`, `error-message`, `field-error`, `fieldset`, `input`, `textarea`,
+//! `textfield`, `input-group`, `search-field`, `checkbox`, `checkbox-group`, `radio-group` (+ `radio`),
+//! `switch`, `form`.
+
+use nsh_core::Checked;
+use nsh_core::prelude::*;
+
+use crate::theme::active_theme;
+use crate::ui::helpers::{HeroSize, clear, icon_check, icon_search, icon_x, pct};
+
+// ---------------------------------------------------------------------------
+// Label, Description, ErrorMessage, FieldError, Fieldset, Form
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct LabelProps {
+    #[prop(default)]
+    pub text: Prop<SharedString>,
+    #[prop(default)]
+    pub required: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+}
+
+#[component]
+pub fn Label(props: LabelProps) -> impl IntoElement {
+    let label = props.text;
+    let required = props.required;
+    let disabled = props.disabled;
+    view()
+        .flex_row()
+        .items_center()
+        .gap(px(2.0))
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
+        .child(
+            text(move || label.get())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().foreground),
+        )
+        .child(dynamic(move || {
+            if required.get() {
+                Some(
+                    text("*")
+                        .text_size(px(14.0))
+                        .text_color(move || active_theme().danger)
+                        .into_element(),
+                )
+            } else {
+                None
+            }
+        }))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TextMetaProps {
+    #[prop(default)]
+    pub text: Prop<SharedString>,
+}
+
+#[component]
+pub fn Description(props: TextMetaProps) -> impl IntoElement {
+    let label = props.text;
+    text(move || label.get())
+        .text_size(px(12.0))
+        .text_color(move || active_theme().muted)
+}
+
+#[component]
+pub fn ErrorMessage(props: TextMetaProps) -> impl IntoElement {
+    let label = props.text;
+    text(move || label.get())
+        .text_size(px(12.0))
+        .text_color(move || active_theme().danger)
+}
+
+#[component]
+pub fn FieldError(props: TextMetaProps) -> impl IntoElement {
+    let label = props.text;
+    dynamic(move || {
+        let s = label.get();
+        if s.is_empty() {
+            None
+        } else {
+            Some(
+                text(s)
+                    .text_size(px(12.0))
+                    .text_color(move || active_theme().danger)
+                    .into_element(),
+            )
+        }
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct FieldsetProps {
+    #[prop(default)]
+    pub legend: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn Fieldset(props: FieldsetProps) -> impl IntoElement {
+    let legend = props.legend;
+    let desc = props.description;
+    view()
+        .flex_col()
+        .gap_3()
+        .p_4()
+        .rounded(move || px(active_theme().radius_2xl()))
+        .bg(move || active_theme().surface)
+        .border(px(1.0))
+        .border_color(move || active_theme().border)
+        .child(dynamic(move || {
+            let l = legend.get();
+            if l.is_empty() {
+                None
+            } else {
+                Some(
+                    text(l)
+                        .text_size(px(15.0))
+                        .text_color(move || active_theme().foreground)
+                        .into_element(),
+                )
+            }
+        }))
+        .child(dynamic(move || {
+            let d = desc.get();
+            if d.is_empty() {
+                None
+            } else {
+                Some(
+                    text(d)
+                        .text_size(px(13.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element(),
+                )
+            }
+        }))
+        .child(props.children)
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct FormProps {
+    pub children: Prop<Children>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum FormEvent {
+    Submit,
+}
+
+#[component]
+pub fn Form(props: FormProps, _cx: Scope<FormEvent>) -> impl IntoElement {
+    view().flex_col().gap_4().w(pct(1.0)).child(props.children)
+}
+
+// ---------------------------------------------------------------------------
+// Input, TextArea, TextField, InputGroup, SearchField
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum InputVariant {
+    #[default]
+    Primary,
+    Secondary,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct InputProps {
+    #[prop(default)]
+    pub value: Prop<SharedString>,
+    #[prop(default)]
+    pub placeholder: Prop<SharedString>,
+    #[prop(default)]
+    pub variant: Prop<InputVariant>,
+    #[prop(default)]
+    pub masked: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub readonly: Prop<bool>,
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+    #[prop(default = true)]
+    pub full_width: Prop<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum InputEvent {
+    Change { value: String },
+    Submit { value: String },
+}
+
+#[component]
+pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
+    let value = props.value;
+    let placeholder = props.placeholder;
+    let variant = props.variant;
+    let masked = props.masked;
+    let disabled = props.disabled;
+    let readonly = props.readonly;
+    let invalid = props.invalid;
+    let full_width = props.full_width;
+
+    view()
+        .h(px(40.0))
+        .px_3()
+        .flex_row()
+        .items_center()
+        .w(move || {
+            if full_width.get() {
+                pct(1.0)
+            } else {
+                Length::from(px(220.0))
+            }
+        })
+        .rounded(move || px(active_theme().field_radius))
+        .bg(move || {
+            let t = active_theme();
+            match variant.get() {
+                InputVariant::Primary => t.field_background,
+                InputVariant::Secondary => t.default,
+            }
+        })
+        .border(px(1.0))
+        .border_color(move || {
+            let t = active_theme();
+            if invalid.get() { t.danger } else { t.border }
+        })
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
+        .child(
+            nsh_core::element::input()
+                .flex_1()
+                .h(pct(1.0))
+                .value(move || value.get().to_string())
+                .placeholder(move || placeholder.get().to_string())
+                .masked(move || masked.get())
+                .readonly(move || readonly.get() || disabled.get())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().field_foreground)
+                .on_change(move |v: &str| {
+                    cx.emit(InputEvent::Change {
+                        value: v.to_owned(),
+                    })
+                })
+                .on_submit(move |v: &str| {
+                    cx.emit(InputEvent::Submit {
+                        value: v.to_owned(),
+                    })
+                }),
+        )
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TextAreaProps {
+    #[prop(default)]
+    pub value: Prop<SharedString>,
+    #[prop(default)]
+    pub placeholder: Prop<SharedString>,
+    #[prop(default = 96.0)]
+    pub height: Prop<f32>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub readonly: Prop<bool>,
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+}
+
+#[component]
+pub fn TextArea(props: TextAreaProps, cx: Scope<InputEvent>) -> impl IntoElement {
+    let value = props.value;
+    let placeholder = props.placeholder;
+    let height = props.height;
+    let disabled = props.disabled;
+    let readonly = props.readonly;
+    let invalid = props.invalid;
+
+    view()
+        .w(pct(1.0))
+        .h(move || px(height.get()))
+        .p_3()
+        .rounded(move || px(active_theme().field_radius))
+        .bg(move || active_theme().field_background)
+        .border(px(1.0))
+        .border_color(move || {
+            let t = active_theme();
+            if invalid.get() { t.danger } else { t.border }
+        })
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
+        .child(
+            nsh_core::element::input()
+                .flex_1()
+                .h(pct(1.0))
+                .multiline(true)
+                .value(move || value.get().to_string())
+                .placeholder(move || placeholder.get().to_string())
+                .readonly(move || readonly.get() || disabled.get())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().field_foreground)
+                .on_change(move |v: &str| {
+                    cx.emit(InputEvent::Change {
+                        value: v.to_owned(),
+                    })
+                }),
+        )
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TextFieldProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default)]
+    pub error: Prop<SharedString>,
+    #[prop(default)]
+    pub value: Prop<SharedString>,
+    #[prop(default)]
+    pub placeholder: Prop<SharedString>,
+    #[prop(default)]
+    pub required: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub masked: Prop<bool>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn TextField(props: TextFieldProps, cx: Scope<InputEvent>) -> impl IntoElement {
+    let label = props.label;
+    let desc = props.description;
+    let err = props.error;
+    let value = props.value;
+    let placeholder = props.placeholder;
+    let required = props.required;
+    let disabled = props.disabled;
+    let masked = props.masked;
+
+    view()
+        .flex_col()
+        .gap(px(6.0))
+        .w(pct(1.0))
+        .child(dynamic(move || {
+            let l = label.get();
+            if l.is_empty() {
+                None
+            } else {
+                Some(
+                    crate::ui::forms::label()
+                        .text(l)
+                        .required(move || required.get())
+                        .disabled(move || disabled.get())
+                        .into_element(),
+                )
+            }
+        }))
+        .child(
+            nsh_core::element::input()
+                .h(px(40.0))
+                .px_3()
+                .w(pct(1.0))
+                .rounded(move || px(active_theme().field_radius))
+                .bg(move || active_theme().field_background)
+                .border(px(1.0))
+                .border_color(move || {
+                    let t = active_theme();
+                    if err.get().is_empty() {
+                        t.border
+                    } else {
+                        t.danger
+                    }
+                })
+                .value(move || value.get().to_string())
+                .placeholder(move || placeholder.get().to_string())
+                .masked(move || masked.get())
+                .readonly(move || disabled.get())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().field_foreground)
+                .on_change(move |v: &str| {
+                    cx.emit(InputEvent::Change {
+                        value: v.to_owned(),
+                    })
+                })
+                .on_submit(move |v: &str| {
+                    cx.emit(InputEvent::Submit {
+                        value: v.to_owned(),
+                    })
+                }),
+        )
+        .child(props.children)
+        .child(dynamic(move || {
+            let e = err.get();
+            if !e.is_empty() {
+                Some(
+                    text(e)
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().danger)
+                        .into_element(),
+                )
+            } else {
+                let d = desc.get();
+                if d.is_empty() {
+                    None
+                } else {
+                    Some(
+                        text(d)
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted)
+                            .into_element(),
+                    )
+                }
+            }
+        }))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct InputGroupProps {
+    #[prop(default)]
+    pub prefix: Prop<SharedString>,
+    #[prop(default)]
+    pub suffix: Prop<SharedString>,
+    #[prop(default)]
+    pub value: Prop<SharedString>,
+    #[prop(default)]
+    pub placeholder: Prop<SharedString>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+}
+
+#[component]
+pub fn InputGroup(props: InputGroupProps, cx: Scope<InputEvent>) -> impl IntoElement {
+    let prefix = props.prefix;
+    let suffix = props.suffix;
+    let value = props.value;
+    let placeholder = props.placeholder;
+    let disabled = props.disabled;
+
+    view()
+        .h(px(40.0))
+        .px_3()
+        .flex_row()
+        .items_center()
+        .gap_2()
+        .w(pct(1.0))
+        .rounded(move || px(active_theme().field_radius))
+        .bg(move || active_theme().field_background)
+        .border(px(1.0))
+        .border_color(move || active_theme().border)
+        .child(dynamic(move || {
+            let p = prefix.get();
+            if p.is_empty() {
+                None
+            } else {
+                Some(
+                    text(p)
+                        .text_size(px(13.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element(),
+                )
+            }
+        }))
+        .child(
+            nsh_core::element::input()
+                .flex_1()
+                .h(pct(1.0))
+                .value(move || value.get().to_string())
+                .placeholder(move || placeholder.get().to_string())
+                .readonly(move || disabled.get())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().field_foreground)
+                .on_change(move |v: &str| {
+                    cx.emit(InputEvent::Change {
+                        value: v.to_owned(),
+                    })
+                }),
+        )
+        .child(dynamic(move || {
+            let s = suffix.get();
+            if s.is_empty() {
+                None
+            } else {
+                Some(
+                    text(s)
+                        .text_size(px(13.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element(),
+                )
+            }
+        }))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SearchFieldProps {
+    #[prop(default)]
+    pub value: Prop<SharedString>,
+    #[prop(default = SharedString::from("Search..."))]
+    pub placeholder: Prop<SharedString>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum SearchFieldEvent {
+    Change { value: String },
+    Submit { value: String },
+    Clear,
+}
+
+#[component]
+pub fn SearchField(props: SearchFieldProps, cx: Scope<SearchFieldEvent>) -> impl IntoElement {
+    let value = props.value;
+    let placeholder = props.placeholder;
+    let disabled = props.disabled;
+
+    view()
+        .h(px(36.0))
+        .px_3()
+        .flex_row()
+        .items_center()
+        .gap_2()
+        .w(pct(1.0))
+        .rounded(move || px(active_theme().radius_3xl()))
+        .bg(move || active_theme().field_background)
+        .border(px(1.0))
+        .border_color(move || active_theme().border)
+        .child(dynamic(move || {
+            Some(icon_search(active_theme().muted, 15.0).into_element())
+        }))
+        .child(
+            nsh_core::element::input()
+                .flex_1()
+                .h(pct(1.0))
+                .value(move || value.get().to_string())
+                .placeholder(move || placeholder.get().to_string())
+                .readonly(move || disabled.get())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().field_foreground)
+                .on_change(move |v: &str| {
+                    cx.emit(SearchFieldEvent::Change {
+                        value: v.to_owned(),
+                    })
+                })
+                .on_submit(move |v: &str| {
+                    cx.emit(SearchFieldEvent::Submit {
+                        value: v.to_owned(),
+                    })
+                }),
+        )
+        .child(dynamic(move || {
+            if value.get().is_empty() {
+                None
+            } else {
+                Some(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .p(px(2.0))
+                        .rounded(px(999.0))
+                        .hover(|s| s.bg(move || active_theme().default))
+                        .on_press(move || cx.emit(SearchFieldEvent::Clear))
+                        .child(icon_x(active_theme().muted, 13.0))
+                        .into_element(),
+                )
+            }
+        }))
+}
+
+// ---------------------------------------------------------------------------
+// Checkbox, CheckboxGroup, Radio, RadioGroup, Switch
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CheckboxProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default)]
+    pub checked: Prop<bool>,
+    #[prop(default)]
+    pub indeterminate: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum ToggleChangeEvent {
+    Change { checked: bool },
+}
+
+#[component]
+pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElement {
+    let label = props.label;
+    let desc = props.description;
+    let checked = props.checked;
+    let indeterminate = props.indeterminate;
+    let disabled = props.disabled;
+    let invalid = props.invalid;
+
+    let selected = move || checked.get() || indeterminate.get();
+
+    view()
+        .role(AccessibilityRole::Checkbox)
+        .disabled(move || disabled.get())
+        .accessibility_state(move || AccessibilityState {
+            checked: Some(if indeterminate.get() {
+                Checked::Mixed
+            } else if checked.get() {
+                Checked::True
+            } else {
+                Checked::False
+            }),
+            ..AccessibilityState::default()
+        })
+        .flex_col()
+        .gap(px(2.0))
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
+        .on_press(move || {
+            if !disabled.get() {
+                cx.emit(ToggleChangeEvent::Change {
+                    checked: !checked.get(),
+                });
+            }
+        })
+        .child(
+            view()
+                .flex_row()
+                .items_center()
+                .gap(px(10.0))
+                .child(
+                    view()
+                        .w(px(16.0))
+                        .h(px(16.0))
+                        .items_center()
+                        .justify_center()
+                        .rounded(move || px(active_theme().radius_md()))
+                        .bg(move || {
+                            let t = active_theme();
+                            if selected() {
+                                if invalid.get() { t.danger } else { t.accent }
+                            } else {
+                                t.field_background
+                            }
+                        })
+                        .border(px(1.0))
+                        .border_color(move || {
+                            let t = active_theme();
+                            if selected() {
+                                clear()
+                            } else if invalid.get() {
+                                t.danger
+                            } else {
+                                t.border_secondary
+                            }
+                        })
+                        .child(dynamic(move || {
+                            if indeterminate.get() {
+                                Some(
+                                    view()
+                                        .w(px(8.0))
+                                        .h(px(2.0))
+                                        .rounded(px(1.0))
+                                        .bg(move || active_theme().accent_foreground)
+                                        .into_element(),
+                                )
+                            } else if checked.get() {
+                                Some(
+                                    icon_check(active_theme().accent_foreground, 11.0)
+                                        .into_element(),
+                                )
+                            } else {
+                                None
+                            }
+                        })),
+                )
+                .child(
+                    text(move || label.get())
+                        .text_size(px(14.0))
+                        .text_color(move || active_theme().foreground),
+                ),
+        )
+        .child(dynamic(move || {
+            let d = desc.get();
+            if d.is_empty() {
+                None
+            } else {
+                Some(
+                    view()
+                        .pl(px(26.0))
+                        .child(
+                            text(d)
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                        )
+                        .into_element(),
+                )
+            }
+        }))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct GroupFieldProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default)]
+    pub error: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn CheckboxGroup(props: GroupFieldProps) -> impl IntoElement {
+    let label = props.label;
+    let desc = props.description;
+    let err = props.error;
+    view()
+        .flex_col()
+        .gap_2()
+        .child(dynamic(move || {
+            let l = label.get();
+            (!l.is_empty()).then(|| {
+                text(l)
+                    .text_size(px(14.0))
+                    .text_color(move || active_theme().foreground)
+                    .into_element()
+            })
+        }))
+        .child(view().flex_col().gap_2().child(props.children))
+        .child(dynamic(move || {
+            let e = err.get();
+            if !e.is_empty() {
+                Some(
+                    text(e)
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().danger)
+                        .into_element(),
+                )
+            } else {
+                let d = desc.get();
+                (!d.is_empty()).then(|| {
+                    text(d)
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element()
+                })
+            }
+        }))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct RadioProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default)]
+    pub selected: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum SelectEvent {
+    Select,
+}
+
+#[component]
+pub fn Radio(props: RadioProps, cx: Scope<SelectEvent>) -> impl IntoElement {
+    let label = props.label;
+    let desc = props.description;
+    let selected = props.selected;
+    let disabled = props.disabled;
+
+    view()
+        .role(AccessibilityRole::Radio)
+        .disabled(move || disabled.get())
+        .accessibility_state(move || AccessibilityState {
+            selected: selected.get(),
+            ..AccessibilityState::default()
+        })
+        .flex_col()
+        .gap(px(2.0))
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
+        .on_press(move || {
+            if !disabled.get() {
+                cx.emit(SelectEvent::Select);
+            }
+        })
+        .child(
+            view()
+                .flex_row()
+                .items_center()
+                .gap(px(10.0))
+                .child(
+                    view()
+                        .w(px(16.0))
+                        .h(px(16.0))
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(999.0))
+                        .bg(move || active_theme().field_background)
+                        .border(move || px(if selected.get() { 5.0 } else { 1.0 }))
+                        .border_color(move || {
+                            let t = active_theme();
+                            if selected.get() {
+                                t.accent
+                            } else {
+                                t.border_secondary
+                            }
+                        }),
+                )
+                .child(
+                    text(move || label.get())
+                        .text_size(px(14.0))
+                        .text_color(move || active_theme().foreground),
+                ),
+        )
+        .child(dynamic(move || {
+            let d = desc.get();
+            (!d.is_empty()).then(|| {
+                view()
+                    .pl(px(26.0))
+                    .child(
+                        text(d)
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    )
+                    .into_element()
+            })
+        }))
+}
+
+#[component]
+pub fn RadioGroup(props: GroupFieldProps) -> impl IntoElement {
+    let label = props.label;
+    let desc = props.description;
+    let err = props.error;
+    view()
+        .flex_col()
+        .gap_2()
+        .child(dynamic(move || {
+            let l = label.get();
+            (!l.is_empty()).then(|| {
+                text(l)
+                    .text_size(px(14.0))
+                    .text_color(move || active_theme().foreground)
+                    .into_element()
+            })
+        }))
+        .child(view().flex_col().gap_2().child(props.children))
+        .child(dynamic(move || {
+            let e = err.get();
+            if !e.is_empty() {
+                Some(
+                    text(e)
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().danger)
+                        .into_element(),
+                )
+            } else {
+                let d = desc.get();
+                (!d.is_empty()).then(|| {
+                    text(d)
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element()
+                })
+            }
+        }))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SwitchProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub checked: Prop<bool>,
+    #[prop(default)]
+    pub size: Prop<HeroSize>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+}
+
+#[component]
+pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElement {
+    let label = props.label;
+    let checked = props.checked;
+    let size = props.size;
+    let disabled = props.disabled;
+
+    let metrics = move || match size.get() {
+        HeroSize::Sm => (32.0, 16.0, 16.5, 12.0),
+        HeroSize::Md => (40.0, 20.0, 22.0, 16.0),
+        HeroSize::Lg => (48.0, 24.0, 27.5, 20.0),
+    };
+
+    view()
+        .role(AccessibilityRole::Switch)
+        .disabled(move || disabled.get())
+        .accessibility_state(move || AccessibilityState {
+            checked: Some(if checked.get() {
+                Checked::True
+            } else {
+                Checked::False
+            }),
+            ..AccessibilityState::default()
+        })
+        .flex_row()
+        .items_center()
+        .gap_3()
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
+        .on_press(move || {
+            if !disabled.get() {
+                cx.emit(ToggleChangeEvent::Change {
+                    checked: !checked.get(),
+                });
+            }
+        })
+        .child(
+            view()
+                .w(move || px(metrics().0))
+                .h(move || px(metrics().1))
+                .p(px(2.0))
+                .flex_row()
+                .items_center()
+                .rounded(px(999.0))
+                .bg(move || {
+                    let t = active_theme();
+                    if checked.get() { t.accent } else { t.default }
+                })
+                .child(
+                    view()
+                        .ml(move || {
+                            px(if checked.get() {
+                                (metrics().0 - metrics().2 - 4.0).max(0.0)
+                            } else {
+                                0.0
+                            })
+                        })
+                        .w(move || px(metrics().2))
+                        .h(move || px(metrics().3))
+                        .rounded(px(999.0))
+                        .bg(move || {
+                            let t = active_theme();
+                            if checked.get() {
+                                t.accent_foreground
+                            } else {
+                                t.white
+                            }
+                        }),
+                ),
+        )
+        .child(dynamic(move || {
+            let l = label.get();
+            (!l.is_empty()).then(|| {
+                text(l)
+                    .text_size(px(14.0))
+                    .text_color(move || active_theme().foreground)
+                    .into_element()
+            })
+        }))
+}

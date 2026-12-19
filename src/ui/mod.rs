@@ -2,6 +2,7 @@ pub mod button;
 pub mod card;
 pub mod chip;
 pub mod display;
+pub mod forms;
 pub mod helpers;
 pub mod heroui;
 pub mod surface;
@@ -37,4 +38,21 @@ pub(crate) fn register(registry: &mut Registry) {
     registry.register::<display::ProgressBar>();
     registry.register::<display::ProgressCircle>();
     registry.register::<display::Meter>();
+    // Batch 3
+    registry.register::<forms::Label>();
+    registry.register::<forms::Description>();
+    registry.register::<forms::ErrorMessage>();
+    registry.register::<forms::FieldError>();
+    registry.register::<forms::Fieldset>();
+    registry.register::<forms::Form>();
+    registry.register::<forms::Input>();
+    registry.register::<forms::TextArea>();
+    registry.register::<forms::TextField>();
+    registry.register::<forms::InputGroup>();
+    registry.register::<forms::SearchField>();
+    registry.register::<forms::Checkbox>();
+    registry.register::<forms::CheckboxGroup>();
+    registry.register::<forms::Radio>();
+    registry.register::<forms::RadioGroup>();
+    registry.register::<forms::Switch>();
 }

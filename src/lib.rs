@@ -28,6 +28,14 @@ pub use ui::display::{
     MeterElement, ProgressBar, ProgressBarElement, ProgressCircle, ProgressCircleElement, Skeleton,
     SkeletonElement, Spinner, SpinnerElement, TextVariant, Typography, TypographyElement,
 };
+pub use ui::forms::{
+    Checkbox, CheckboxElement, CheckboxGroup, CheckboxGroupElement, Description,
+    DescriptionElement, ErrorMessage, ErrorMessageElement, FieldError, FieldErrorElement, Fieldset,
+    FieldsetElement, Form, FormElement, FormEvent, Input, InputElement, InputEvent, InputGroup,
+    InputGroupElement, InputVariant, Label, LabelElement, Radio, RadioElement, RadioGroup,
+    RadioGroupElement, SearchField, SearchFieldElement, SearchFieldEvent, SelectEvent, Switch,
+    SwitchElement, TextArea, TextAreaElement, TextField, TextFieldElement, ToggleChangeEvent,
+};
 pub use ui::helpers::{HeroColor, HeroSize};
 pub use ui::surface::{
     Separator, SeparatorElement, SeparatorOrientation, SeparatorVariant, Surface, SurfaceElement,
@@ -122,6 +130,56 @@ pub fn progress_circle() -> ProgressCircleElement {
 }
 pub fn meter() -> MeterElement {
     ui::display::meter()
+}
+
+// Batch 3 constructors
+pub fn label<M>(text: impl IntoProp<SharedString, M>) -> LabelElement {
+    ui::forms::label().text(text)
+}
+pub fn description<M>(text: impl IntoProp<SharedString, M>) -> DescriptionElement {
+    ui::forms::description().text(text)
+}
+pub fn error_message<M>(text: impl IntoProp<SharedString, M>) -> ErrorMessageElement {
+    ui::forms::error_message().text(text)
+}
+pub fn field_error<M>(text: impl IntoProp<SharedString, M>) -> FieldErrorElement {
+    ui::forms::field_error().text(text)
+}
+pub fn fieldset() -> FieldsetElement {
+    ui::forms::fieldset()
+}
+pub fn form() -> FormElement {
+    ui::forms::form()
+}
+pub fn input_field() -> InputElement {
+    ui::forms::input()
+}
+pub fn text_area() -> TextAreaElement {
+    ui::forms::text_area()
+}
+pub fn text_field() -> TextFieldElement {
+    ui::forms::text_field()
+}
+pub fn input_group() -> InputGroupElement {
+    ui::forms::input_group()
+}
+pub fn search_field() -> SearchFieldElement {
+    ui::forms::search_field()
+}
+pub fn checkbox<M>(label: impl IntoProp<SharedString, M>) -> CheckboxElement {
+    ui::forms::checkbox().label(label)
+}
+pub fn checkbox_group() -> CheckboxGroupElement {
+    ui::forms::checkbox_group()
+}
+pub fn radio<M>(label: impl IntoProp<SharedString, M>) -> RadioElement {
+    ui::forms::radio().label(label)
+}
+pub fn radio_group() -> RadioGroupElement {
+    ui::forms::radio_group()
+}
+pub fn switch<M>(label: impl IntoProp<SharedString, M>) -> SwitchElement {
+    ui::forms::switch().label(label)
 }
 
 pub mod prelude {

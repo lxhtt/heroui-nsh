@@ -1,6 +1,6 @@
 {
   "name": "HeroUI NSH Gallery",
-  "id": "com.mcslteam.heroui-nsh.gallery",
+  "id": "dev.heroui-nsh.gallery",
   "version": "0.1.0",
   "build": 1,
   "rust": ".",

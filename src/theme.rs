@@ -162,7 +162,7 @@ impl HeroTheme {
         Self::build(HeroThemeMode::Dark, HERO_DEFAULT_ACCENT, HERO_DEFAULT_ACCENT_FG)
     }
 
-    /// Build a theme variant with a custom brand accent hue (e.g. `#22E8B5`).
+    /// Build a theme variant with a custom accent hue.
     pub fn with_accent(self, accent: Rgba, accent_foreground: Rgba) -> Self {
         Self::build(self.mode, accent, accent_foreground)
     }

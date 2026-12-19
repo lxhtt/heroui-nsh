@@ -26,7 +26,7 @@ impl HeroUI {
         active_theme().mode
     }
 
-    /// Set a custom accent hex color (e.g. `"#22E8B5"` with foreground `"#052E23"`).
+    /// Set a custom accent hex color (e.g. `"#0485F7"` with foreground `"#FCFCFC"`).
     pub fn set_accent(accent_hex: String, foreground_hex: String) -> bool {
         if let (Some(a), Some(fg)) = (parse_hex_color(&accent_hex), parse_hex_color(&foreground_hex))
         {

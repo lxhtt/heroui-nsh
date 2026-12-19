@@ -2,9 +2,8 @@
 
 use heroui_nsh as hero;
 use hero::{
-    ButtonSize, ButtonVariant, CardVariant, ChipColor, ChipSize, ChipVariant, HERO_DEFAULT_ACCENT,
-    HERO_DEFAULT_ACCENT_FG, HeroThemeMode, SeparatorOrientation, SeparatorVariant, SurfaceVariant,
-    active_theme, hex_rgba, set_accent, toggle_theme_mode,
+    ButtonSize, ButtonVariant, CardVariant, ChipColor, ChipSize, ChipVariant, HeroThemeMode,
+    SeparatorOrientation, SeparatorVariant, SurfaceVariant, active_theme, toggle_theme_mode,
 };
 use nsh_core::element::desktop::window as app_window;
 use nsh_core::prelude::*;
@@ -211,18 +210,6 @@ pub fn GalleryApp() -> impl IntoElement {
                         .variant(ButtonVariant::Secondary)
                         .full_width(true)
                         .on_press(toggle_theme_mode),
-                    )
-                    .child(
-                        hero::button("HeroUI Blue")
-                            .variant(ButtonVariant::Outline)
-                            .full_width(true)
-                            .on_press(|| set_accent(HERO_DEFAULT_ACCENT, HERO_DEFAULT_ACCENT_FG)),
-                    )
-                    .child(
-                        hero::button("MCSL Green")
-                            .variant(ButtonVariant::Outline)
-                            .full_width(true)
-                            .on_press(|| set_accent(hex_rgba(0x22e8b5ff), hex_rgba(0x052e23ff))),
                     ),
             )
             .child(

@@ -11,8 +11,9 @@ use nsh_core::element::{Animation, Timing, animated_value, reduce_motion, timer}
 use nsh_core::prelude::*;
 
 use crate::motion::{
-    DUR_CONTROL, DUR_FAST, DUR_PANEL, EASE_OUT_FLUID, bezier, caret_blink, drawer_slide,
-    indicator_swap_in, overlay_fade, overlay_pop, slot_pop_in, use_presence, use_presence_signal,
+    DUR_CONTROL, DUR_FAST, DUR_PANEL, EASE_OUT_FLUID, bezier, caret_blink, drawer_slide_reactive,
+    indicator_swap_in, overlay_fade_reactive, overlay_pop, overlay_pop_reactive, slot_pop_in,
+    use_presence, use_presence_signal,
 };
 use crate::theme::{active_theme, with_alpha};
 use crate::ui::helpers::{
@@ -100,14 +101,13 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
         if !mounted.get() {
             return None;
         }
-        let is_exit = exiting.get();
         let bd = backdrop_variant.get_untracked();
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
-                    overlay_fade(
+                    overlay_fade_reactive(
                         apply_backdrop(
                             view()
                                 .absolute()
@@ -122,12 +122,12 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                             false,
                         )
                         .on_press(move || cx.emit(OpenChangeEvent::Close)),
-                        is_exit,
+                        exiting,
                         DUR_CONTROL,
                         DUR_FAST,
                     )
                     .child(
-                        overlay_pop(
+                        overlay_pop_reactive(
                             view()
                                 .w(move || px(max_w.get()))
                                 .flex_col()
@@ -139,7 +139,7 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                                 .border_color(move || active_theme().border)
                                 .shadow_xl()
                                 .on_press(|| {}),
-                            is_exit,
+                            exiting,
                             1.05,
                             0.0,
                             4.0,
@@ -224,14 +224,13 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
         if !mounted.get() {
             return None;
         }
-        let is_exit = exiting.get();
         let bd = backdrop_variant.get_untracked();
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(AlertDialogEvent::Cancel))
                 .child(
-                    overlay_fade(
+                    overlay_fade_reactive(
                         apply_backdrop(
                             view()
                                 .absolute()
@@ -246,12 +245,12 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                             false,
                         )
                         .on_press(move || cx.emit(AlertDialogEvent::Cancel)),
-                        is_exit,
+                        exiting,
                         DUR_CONTROL,
                         DUR_FAST,
                     )
                     .child(
-                        overlay_pop(
+                        overlay_pop_reactive(
                             view()
                                 .w(px(400.0))
                                 .flex_col()
@@ -263,7 +262,7 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                                 .border(px(1.0))
                                 .border_color(move || active_theme().border)
                                 .on_press(|| {}),
-                            is_exit,
+                            exiting,
                             1.05,
                             0.0,
                             0.0,
@@ -382,10 +381,9 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
         if !mounted.get() {
             return None;
         }
-        let is_exit = exiting.get();
         let p = placement.get_untracked();
         let bd = backdrop_variant.get_untracked();
-        let has_title = !title.get().is_empty();
+        let has_title = !title.get_untracked().is_empty();
         let mut panel = view()
             .relative()
             .flex_col()
@@ -468,8 +466,8 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
             DrawerPlacement::Top => (0.0, -32.0),
             DrawerPlacement::Bottom => (0.0, 32.0),
         };
-        let panel = drawer_slide(panel, is_exit, dx, dy);
-        let backdrop = overlay_fade(backdrop, is_exit, DUR_CONTROL, 180.0);
+        let panel = drawer_slide_reactive(panel, exiting, dx, dy);
+        let backdrop = overlay_fade_reactive(backdrop, exiting, DUR_CONTROL, 180.0);
 
         Some(
             overlay()
@@ -502,14 +500,13 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
         if !mounted.get() {
             return None;
         }
-        let is_exit = exiting.get();
         let bd = backdrop_variant.get_untracked();
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
-                    overlay_fade(
+                    overlay_fade_reactive(
                         apply_backdrop(
                             view()
                                 .absolute()
@@ -523,12 +520,12 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                             true,
                         )
                         .on_press(move || cx.emit(OpenChangeEvent::Close)),
-                        is_exit,
+                        exiting,
                         DUR_CONTROL,
                         180.0,
                     )
                     .child(
-                        drawer_slide(
+                        drawer_slide_reactive(
                             view()
                                 .w(pct(1.0))
                                 .flex_col()
@@ -540,7 +537,7 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                                 .border(px(1.0))
                                 .border_color(move || active_theme().border)
                                 .on_press(|| {}),
-                            is_exit,
+                            exiting,
                             0.0,
                             40.0,
                         )

@@ -288,6 +288,122 @@ pub fn drawer_slide<E: Element>(el: E, exiting: bool, dx: f32, dy: f32) -> E {
     }
 }
 
+/// Reactive `overlay_fade` that drives enter/exit in-place without remounting children.
+pub fn overlay_fade_reactive<E: Element>(
+    el: E,
+    exiting: Signal<bool>,
+    enter_ms: f32,
+    exit_ms: f32,
+) -> E {
+    if reduce_motion() {
+        return el;
+    }
+    let op = animated_value(0.0);
+    effect(move || {
+        if exiting.get() {
+            let _ = op.timing(0.0, exit_ms, bezier(EASE_OUT));
+        } else {
+            let _ = op.timing(1.0, enter_ms, bezier(EASE_OUT));
+        }
+    });
+    el.bind_opacity(&op)
+}
+
+/// Reactive `overlay_pop` that drives enter/exit in-place without remounting children.
+pub fn overlay_pop_reactive<E: Element>(
+    el: E,
+    exiting: Signal<bool>,
+    initial_scale: f32,
+    dx: f32,
+    dy: f32,
+    enter_ms: f32,
+    exit_ms: f32,
+) -> E {
+    if reduce_motion() {
+        return el;
+    }
+    let op = animated_value(0.0);
+    let sc = animated_value(initial_scale);
+    let tx = animated_value(dx);
+    let ty = animated_value(dy);
+    effect(move || {
+        if exiting.get() {
+            let timing = Timing::new(exit_ms, bezier(EASE_SMOOTH));
+            let _ = Animation::parallel([
+                Animation::timing(&op, 0.0, timing),
+                Animation::timing(&sc, 0.95, timing),
+            ])
+            .start();
+        } else {
+            let timing = Timing::new(enter_ms, bezier(EASE_SMOOTH));
+            let mut anims = vec![
+                Animation::timing(&op, 1.0, timing),
+                Animation::timing(&sc, 1.0, timing),
+            ];
+            if dx.abs() > 0.01 {
+                anims.push(Animation::timing(&tx, 0.0, timing));
+            }
+            if dy.abs() > 0.01 {
+                anims.push(Animation::timing(&ty, 0.0, timing));
+            }
+            let _ = Animation::parallel(anims).start();
+        }
+    });
+    let el = el
+        .bind_opacity(&op)
+        .bind_transform(TransformKind::Scale, &sc);
+    let el = if dx.abs() > 0.01 {
+        el.bind_transform(TransformKind::TranslateX, &tx)
+    } else {
+        el
+    };
+    if dy.abs() > 0.01 {
+        el.bind_transform(TransformKind::TranslateY, &ty)
+    } else {
+        el
+    }
+}
+
+/// Reactive `drawer_slide` that drives enter/exit in-place without remounting children.
+pub fn drawer_slide_reactive<E: Element>(el: E, exiting: Signal<bool>, dx: f32, dy: f32) -> E {
+    if reduce_motion() {
+        return el;
+    }
+    let op = animated_value(0.85);
+    let tx = animated_value(dx);
+    let ty = animated_value(dy);
+    effect(move || {
+        if exiting.get() {
+            let timing = Timing::new(220.0, bezier(EASE_OUT_FLUID));
+            let _ = Animation::parallel([
+                Animation::timing(&op, 0.0, timing),
+                Animation::timing(&tx, dx, timing),
+                Animation::timing(&ty, dy, timing),
+            ])
+            .start();
+        } else {
+            let timing = Timing::new(DUR_SLIDE, bezier(EASE_OUT_FLUID));
+            let _ = Animation::parallel([
+                Animation::timing(&op, 1.0, timing),
+                Animation::timing(&tx, 0.0, timing),
+                Animation::timing(&ty, 0.0, timing),
+            ])
+            .start();
+        }
+    });
+    let el = el.bind_opacity(&op);
+    let el = if dx.abs() > 0.01 {
+        el.bind_transform(TransformKind::TranslateX, &tx)
+    } else {
+        el
+    };
+    if dy.abs() > 0.01 {
+        el.bind_transform(TransformKind::TranslateY, &ty)
+    } else {
+        el
+    }
+}
+
 /// `heroui-drawer-enter-{top,bottom,left,right}` (`--ease-out-fluid`, 300ms).
 #[allow(dead_code)]
 pub fn drawer_slide_in<E: Element>(el: E, dx: f32, dy: f32) -> E {

@@ -1839,35 +1839,66 @@ hero::skeleton().width(180.0).height(14.0).loaded(false)"#,
         "skeleton-animation-types" => Some(
             preview_section(
                 "",
-                r#"hero::skeleton().animation_type(SkeletonAnimationType::Shimmer)
-hero::skeleton().animation_type(SkeletonAnimationType::Pulse)
-hero::skeleton().animation_type(SkeletonAnimationType::None)"#,
+                r#"hero::skeleton().animation_type(SkeletonAnimationType::Shimmer).loaded(false)
+hero::skeleton().animation_type(SkeletonAnimationType::Pulse).loaded(false)
+hero::skeleton().animation_type(SkeletonAnimationType::None).loaded(false)"#,
                 r#"<Skeleton animationType="shimmer" />
 <Skeleton animationType="pulse" />
 <Skeleton animationType="none" />"#,
                 || {
-                    view()
-                        .flex_col()
-                        .gap_3()
-                        .w(px(280.0))
-                        .child(
-                            hero::skeleton()
-                                .animation_type(SkeletonAnimationType::Shimmer)
-                                .width(260.0)
-                                .height(16.0),
-                        )
-                        .child(
-                            hero::skeleton()
-                                .animation_type(SkeletonAnimationType::Pulse)
-                                .width(260.0)
-                                .height(16.0),
-                        )
-                        .child(
-                            hero::skeleton()
-                                .animation_type(SkeletonAnimationType::None)
-                                .width(260.0)
-                                .height(16.0),
-                        )
+                    let modes = [
+                        ("Shimmer", "微光", SkeletonAnimationType::Shimmer),
+                        ("Pulse", "脉冲", SkeletonAnimationType::Pulse),
+                        ("None", "无", SkeletonAnimationType::None),
+                    ];
+                    let mut row = view().flex_row().flex_wrap().justify_center().gap_4();
+                    for (en, cn, anim_ty) in modes {
+                        row = row.child(
+                            view()
+                                .flex_col()
+                                .gap_2()
+                                .w(px(164.0))
+                                .child(
+                                    text(move || tr(en, cn))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(
+                                    view()
+                                        .flex_col()
+                                        .gap_3()
+                                        .p_4()
+                                        .rounded(px(12.0))
+                                        .border(px(1.0))
+                                        .border_color(move || active_theme().border)
+                                        .shadow_xs()
+                                        .child(
+                                            view().rounded(px(8.0)).overflow_hidden().child(
+                                                hero::skeleton()
+                                                    .animation_type(anim_ty)
+                                                    .width(132.0)
+                                                    .height(72.0)
+                                                    .loaded(false),
+                                            ),
+                                        )
+                                        .child(
+                                            hero::skeleton()
+                                                .animation_type(anim_ty)
+                                                .width(84.0)
+                                                .height(12.0)
+                                                .loaded(false),
+                                        )
+                                        .child(
+                                            hero::skeleton()
+                                                .animation_type(anim_ty)
+                                                .width(112.0)
+                                                .height(12.0)
+                                                .loaded(false),
+                                        ),
+                                ),
+                        );
+                    }
+                    row
                 },
             )
             .into_element(),
@@ -2054,61 +2085,108 @@ fn toast_slot(demo: &str) -> Option<AnyElement> {
         "toast-variants" => Some(
             preview_section(
                 "",
-                r#"push_toast("Default", "Neutral notice.", HeroColor::Default);
-push_toast("Accent", "New version ready.", HeroColor::Accent);
-push_toast("Warning", "Storage almost full.", HeroColor::Warning);
-push_toast("Danger", "Request failed.", HeroColor::Danger);"#,
-                r#"toast("Default"); toast.accent("Accent"); toast.warning("Warning"); toast.danger("Danger");"#,
+                r#"push_toast("You have been invited to join a team", "Bob sent you an invitation to join HeroUI team", HeroColor::Default);
+push_toast("You have 2 credits left", "Get a paid plan for more credits", HeroColor::Accent);
+push_toast("You have upgraded your plan", "You can continue using HeroUI Chat", HeroColor::Success);
+push_toast("You have no credits left", "Upgrade to a paid plan to continue", HeroColor::Warning);
+push_toast("Storage is full", "Remove files to release space.", HeroColor::Danger);"#,
+                r#"toast("You have been invited to join a team"); toast.info(...); toast.success(...); toast.warning(...); toast.danger(...);"#,
                 || {
                     view()
                         .flex_row()
                         .flex_wrap()
-                        .gap_2()
+                        .justify_center()
+                        .gap_3()
                         .child(
-                            hero::button("Default")
-                                .variant(ButtonVariant::Secondary)
+                            hero::button(move || tr("Default toast", "默认 Toast"))
+                                .variant(ButtonVariant::Tertiary)
                                 .size(ButtonSize::Sm)
                                 .on_press(|| {
-                                    let _ = hero::push_toast(
-                                        "Default notice",
-                                        "Neutral status message.",
+                                    let _ = push_toast_with(
+                                        tr("You have been invited to join a team", "您已被邀请加入团队"),
+                                        tr("Bob sent you an invitation to join HeroUI team", "Bob 邀请您加入 HeroUI 团队"),
                                         HeroColor::Default,
+                                        ToastOptions {
+                                            timeout_ms: Some(4000),
+                                            loading: false,
+                                            action_label: Some(tr("Dismiss", "忽略").to_string()),
+                                            on_action: None,
+                                        },
                                     );
                                 }),
                         )
                         .child(
-                            hero::button("Accent")
+                            hero::button(move || tr("Accent toast", "强调 Toast"))
                                 .variant(ButtonVariant::Secondary)
                                 .size(ButtonSize::Sm)
                                 .on_press(|| {
-                                    let _ = hero::push_toast(
-                                        "Update available",
-                                        "Restart to apply v3.2.9.",
+                                    let _ = push_toast_with(
+                                        tr("You have 2 credits left", "您还剩 2 个积分"),
+                                        tr("Get a paid plan for more credits", "升级付费方案以获取更多积分"),
                                         HeroColor::Accent,
+                                        ToastOptions {
+                                            timeout_ms: Some(4000),
+                                            loading: false,
+                                            action_label: Some(tr("Upgrade", "升级").to_string()),
+                                            on_action: None,
+                                        },
                                     );
                                 }),
                         )
                         .child(
-                            hero::button("Warning")
-                                .variant(ButtonVariant::Secondary)
+                            hero::button(move || tr("Success toast", "成功 Toast"))
+                                .variant(ButtonVariant::Tertiary)
                                 .size(ButtonSize::Sm)
                                 .on_press(|| {
-                                    let _ = hero::push_toast(
-                                        "Low storage",
-                                        "90% of your quota is used.",
-                                        HeroColor::Warning,
+                                    let _ = push_toast_with(
+                                        tr("You have upgraded your plan", "您已升级方案"),
+                                        tr("You can continue using HeroUI Chat", "您可以继续使用 HeroUI Chat"),
+                                        HeroColor::Success,
+                                        ToastOptions {
+                                            timeout_ms: Some(4000),
+                                            loading: false,
+                                            action_label: Some(tr("Billing", "账单").to_string()),
+                                            on_action: None,
+                                        },
                                     );
                                 }),
                         )
                         .child(
-                            hero::button("Danger")
+                            hero::button(move || tr("Warning toast", "警告 Toast"))
+                                .variant(ButtonVariant::Tertiary)
+                                .size(ButtonSize::Sm)
+                                .on_press(|| {
+                                    let _ = push_toast_with(
+                                        tr("You have no credits left", "您的积分已用完"),
+                                        tr("Upgrade to a paid plan to continue", "升级付费方案以继续使用"),
+                                        HeroColor::Warning,
+                                        ToastOptions {
+                                            timeout_ms: Some(4000),
+                                            loading: false,
+                                            action_label: Some(tr("Upgrade", "升级").to_string()),
+                                            on_action: None,
+                                        },
+                                    );
+                                }),
+                        )
+                        .child(
+                            hero::button(move || tr("Danger toast", "危险 Toast"))
                                 .variant(ButtonVariant::DangerSoft)
                                 .size(ButtonSize::Sm)
                                 .on_press(|| {
-                                    let _ = hero::push_toast(
-                                        "Request failed",
-                                        "Please retry in a moment.",
+                                    let _ = push_toast_with(
+                                        tr("Storage is full", "存储空间已满"),
+                                        tr(
+                                            "Remove files to release space. Adding more text to demonstrate longer content display",
+                                            "删除文件以释放空间。此处增加更多文字以演示较长内容的显示效果",
+                                        ),
                                         HeroColor::Danger,
+                                        ToastOptions {
+                                            timeout_ms: Some(4000),
+                                            loading: false,
+                                            action_label: Some(tr("Remove", "删除").to_string()),
+                                            on_action: None,
+                                        },
                                     );
                                 }),
                         )

@@ -1619,55 +1619,106 @@ fn accordion_slot(demo: &str) -> Option<AnyElement> {
     if !demo.starts_with("accordion-") {
         return None;
     }
-    let e1 = signal(true);
+    let e0 = signal(true);
+    let e1 = signal(false);
     let e2 = signal(false);
+    let e3 = signal(false);
+    let e4 = signal(false);
+    let e5 = signal(false);
+    let is_dis = demo == "accordion-disabled";
+    let is_surf = demo == "accordion-surface";
     Some(
         preview_section(
             "",
-            r#"hero::accordion().child(hero::accordion_item("Overview")...)"#,
-            r#"<Accordion><Accordion.Item>...</Accordion.Item></Accordion>"#,
+            r#"hero::accordion()
+    .child(hero::accordion_item("How do I place an order?")...)
+    .child(hero::accordion_item("Can I modify or cancel my order?")...)"#,
+            r#"<Accordion className="w-full max-w-md">...</Accordion>"#,
             move || {
-                view().w(px(380.0)).child(
-                    hero::accordion()
-                        .child(
-                            hero::accordion_item(move || {
-                                tr("What is heroui-nsh?", "什么是 heroui-nsh？")
-                            })
-                            .expanded(move || e1.get())
-                            .on_change(move |ev: &ExpandedEvent| {
-                                let ExpandedEvent::Change { expanded } = ev;
-                                e1.set(*expanded);
-                            })
-                            .child(
-                                text(move || {
-                                    tr(
-                                        "A zero-bloat 1:1 Rust + TSX port of HeroUI v3.",
-                                        "零冗余依赖的 HeroUI v3 Rust + TSX 双端 1:1 复刻。",
-                                    )
-                                })
-                                .text_size(px(13.0)),
-                            ),
-                        )
-                        .child(
-                            hero::accordion_item(move || {
-                                tr("Does it support Dark Mode?", "支持暗色模式吗？")
-                            })
-                            .expanded(move || e2.get())
-                            .on_change(move |ev: &ExpandedEvent| {
-                                let ExpandedEvent::Change { expanded } = ev;
-                                e2.set(*expanded);
-                            })
-                            .child(
-                                text(move || {
-                                    tr(
-                                        "Yes, including real-time System preference sync.",
-                                        "支持，且默认实时跟随系统浅深色。",
-                                    )
-                                })
-                                .text_size(px(13.0)),
-                            ),
+                let items = [
+                    (
+                        e0,
+                        ("How do I place an order?", "如何下单？"),
+                        (
+                            "Browse our products, add items to your cart, and proceed to checkout. You'll need to provide shipping and payment information to complete your purchase.",
+                            "浏览商品、加入购物车并前往结账，填写收货和支付信息即可完成购买。",
                         ),
-                )
+                    ),
+                    (
+                        e1,
+                        ("Can I modify or cancel my order?", "可以修改或取消订单吗？"),
+                        (
+                            "Yes, you can modify or cancel your order before it's shipped. Once your order is processed, you can't make changes.",
+                            "可以，在发货前可以修改或取消订单；订单开始处理后将无法修改。",
+                        ),
+                    ),
+                    (
+                        e2,
+                        ("What payment methods do you accept?", "支持哪些支付方式？"),
+                        (
+                            "We accept all major credit cards, including Visa, Mastercard, and American Express.",
+                            "我们支持 Visa、Mastercard 和 American Express 等主流信用卡。",
+                        ),
+                    ),
+                    (
+                        e3,
+                        ("How much does shipping cost?", "运费是多少？"),
+                        (
+                            "Shipping costs vary based on your location and the size of your order. We offer free shipping for orders over $50.",
+                            "运费根据地区和订单体积计算，满 $50 免运费。",
+                        ),
+                    ),
+                    (
+                        e4,
+                        ("Do you ship internationally?", "支持国际配送吗？"),
+                        (
+                            "Yes, we ship to most countries. Please check our shipping rates and policies for more information.",
+                            "支持配送至大多数国家/地区，详情请查看运费与配送政策。",
+                        ),
+                    ),
+                    (
+                        e5,
+                        ("How do I request a refund?", "如何申请退款？"),
+                        (
+                            "If you're not satisfied with your purchase, you can request a refund within 30 days of purchase. Please contact our customer support team for assistance.",
+                            "如对商品不满意，可在购买后 30 天内申请退款，请联系客服协助处理。",
+                        ),
+                    ),
+                ];
+                let mut acc = hero::accordion();
+                for (sig, title, body) in items {
+                    acc = acc.child(
+                        hero::accordion_item(move || tr(title.0, title.1))
+                            .expanded(move || sig.get())
+                            .on_change(move |ev: &ExpandedEvent| {
+                                if !is_dis {
+                                    let ExpandedEvent::Change { expanded } = ev;
+                                    sig.set(*expanded);
+                                }
+                            })
+                            .child(
+                                text(move || tr(body.0, body.1))
+                                    .text_size(px(13.0))
+                                    .text_color(move || active_theme().muted),
+                            ),
+                    );
+                }
+                let wrap = view().w(px(440.0)).max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))));
+                let inner = if is_surf {
+                    wrap.p_2()
+                        .rounded(px(16.0))
+                        .bg(move || active_theme().surface)
+                        .border(px(1.0))
+                        .border_color(move || active_theme().border)
+                        .child(acc)
+                } else {
+                    wrap.child(acc)
+                };
+                if is_dis {
+                    view().opacity(0.55).child(inner)
+                } else {
+                    inner
+                }
             },
         )
         .into_element(),
@@ -1678,16 +1729,44 @@ fn breadcrumbs_slot(demo: &str) -> Option<AnyElement> {
     if !demo.starts_with("breadcrumbs-") {
         return None;
     }
+    let is_l2 = demo == "breadcrumbs-level-2";
+    let is_l3 = demo == "breadcrumbs-level-3";
     Some(
         preview_section(
             "",
-            r#"hero::breadcrumbs().child(hero::breadcrumb_item("Home"))..."#,
-            r#"<Breadcrumbs><Breadcrumbs.Item>Home</Breadcrumbs.Item></Breadcrumbs>"#,
-            || {
-                hero::breadcrumbs()
-                    .child(hero::breadcrumb_item("Home"))
-                    .child(hero::breadcrumb_item("Components"))
-                    .child(hero::breadcrumb_item("Breadcrumbs").current(true))
+            r#"hero::breadcrumbs()
+    .child(hero::breadcrumb_item("Home"))
+    .child(hero::breadcrumb_item("Products"))
+    .child(hero::breadcrumb_item("Electronics"))
+    .child(hero::breadcrumb_item("Laptop").current(true))"#,
+            r##"<Breadcrumbs>
+  <Breadcrumbs.Item href="#">Home</Breadcrumbs.Item>
+  <Breadcrumbs.Item href="#">Products</Breadcrumbs.Item>
+  <Breadcrumbs.Item href="#">Electronics</Breadcrumbs.Item>
+  <Breadcrumbs.Item>Laptop</Breadcrumbs.Item>
+</Breadcrumbs>"##,
+            move || {
+                if is_l2 {
+                    hero::breadcrumbs()
+                        .child(hero::breadcrumb_item(move || tr("Home", "首页")))
+                        .child(hero::breadcrumb_item(move || tr("Products", "产品")).current(true))
+                } else if is_l3 {
+                    hero::breadcrumbs()
+                        .child(hero::breadcrumb_item(move || tr("Home", "首页")))
+                        .child(hero::breadcrumb_item(move || tr("Products", "产品")))
+                        .child(
+                            hero::breadcrumb_item(move || tr("Electronics", "电子产品"))
+                                .current(true),
+                        )
+                } else {
+                    hero::breadcrumbs()
+                        .child(hero::breadcrumb_item(move || tr("Home", "首页")))
+                        .child(hero::breadcrumb_item(move || tr("Products", "产品")))
+                        .child(hero::breadcrumb_item(move || tr("Electronics", "电子产品")))
+                        .child(
+                            hero::breadcrumb_item(move || tr("Laptop", "笔记本电脑")).current(true),
+                        )
+                }
             },
         )
         .into_element(),
@@ -1849,8 +1928,11 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
     Some(
         preview_section(
             "",
-            r#"hero::tabs().child(hero::tab("Overview")...)..."#,
-            r#"<Tabs><Tabs.List><Tabs.Tab id="overview">Overview</Tabs.Tab></Tabs.List></Tabs>"#,
+            r#"hero::tabs()
+    .child(hero::tab("Overview")...)
+    .child(hero::tab("Analytics")...)
+    .child(hero::tab("Reports")...)"#,
+            r#"<Tabs className="w-full max-w-md">...</Tabs>"#,
             move || {
                 let mut t = hero::tabs().child(
                     hero::tab(move || tr("Overview", "概览"))
@@ -1866,36 +1948,51 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
                 }
                 t = t
                     .child(
-                        hero::tab(move || tr("Tokens", "令牌"))
-                            .selected(move || active.get() == "tokens")
+                        hero::tab(move || tr("Analytics", "分析"))
+                            .selected(move || active.get() == "analytics")
                             .on_press(move || {
                                 if !is_dis {
-                                    active.set("tokens".to_string());
+                                    active.set("analytics".to_string());
                                 }
                             }),
                     )
                     .child(
-                        hero::tab(move || tr("Motion", "动效"))
-                            .selected(move || active.get() == "motion")
+                        hero::tab(move || tr("Reports", "报告"))
+                            .selected(move || active.get() == "reports")
                             .on_press(move || {
                                 if !is_dis {
-                                    active.set("motion".to_string());
+                                    active.set("reports".to_string());
                                 }
                             }),
                     );
                 view()
                     .flex_col()
-                    .items_center()
-                    .gap_3()
+                    .items_start()
+                    .gap_4()
+                    .w(px(420.0))
+                    .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
                     .child(if is_dis {
                         view().opacity(0.5).child(t)
                     } else {
                         view().child(t)
                     })
                     .child(
-                        text(move || format!("{}: {}", tr("Active tab", "当前标签"), active.get()))
-                            .text_size(px(12.0))
-                            .text_color(move || active_theme().muted),
+                        text(move || match active.get().as_str() {
+                            "analytics" => tr(
+                                "Track your metrics and analyze performance data.",
+                                "追踪核心指标并分析性能数据。",
+                            ),
+                            "reports" => tr(
+                                "Generate and download detailed reports.",
+                                "生成并下载详细报告。",
+                            ),
+                            _ => tr(
+                                "View your project overview and recent activity.",
+                                "查看项目概览与近期动态。",
+                            ),
+                        })
+                        .text_size(px(14.0))
+                        .text_color(move || active_theme().foreground),
                     )
             },
         )

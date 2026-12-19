@@ -276,23 +276,62 @@ hero::checkbox("Option").checked(move || checked.get()).on_change(move |ev| { ..
 fn checkbox_group_slot(demo: &str) -> Option<AnyElement> {
     match demo {
         "checkbox-group-basic" => {
-            let a = signal(true);
+            let a = signal(false);
             let b = signal(false);
-            let c = signal(true);
+            let c = signal(false);
             Some(
                 preview_section(
                     "",
-                    r#"hero::checkbox_group().label("Notifications")
-    .child(hero::checkbox("Email")...)
-    .child(hero::checkbox("SMS")...)
-    .child(hero::checkbox("Push")...)"#,
-                    r#"<CheckboxGroup><Label>Notifications</Label>...</CheckboxGroup>"#,
+                    r#"hero::checkbox_group().label("Select your interests")
+    .child(hero::checkbox("Coding")...)
+    .child(hero::checkbox("Design")...)
+    .child(hero::checkbox("Writing")...)"#,
+                    r#"<CheckboxGroup name="interests">
+  <Label>Select your interests</Label>
+  <Description>Choose all that apply</Description>
+  <Checkbox value="coding">Coding</Checkbox>
+  <Checkbox value="design">Design</Checkbox>
+  <Checkbox value="writing">Writing</Checkbox>
+</CheckboxGroup>"#,
                     move || {
                         hero::checkbox_group()
-                            .label(move || tr("Notifications", "通知渠道"))
-                            .child(hero::checkbox("Email").checked(move || a.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; a.set(*checked); }))
-                            .child(hero::checkbox("SMS").checked(move || b.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; b.set(*checked); }))
-                            .child(hero::checkbox("Push").checked(move || c.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; c.set(*checked); }))
+                            .label(move || tr("Select your interests", "选择你的兴趣"))
+                            .child(hero::description(move || {
+                                tr("Choose all that apply", "可多选")
+                            }))
+                            .child(
+                                hero::checkbox(move || tr("Coding", "编程"))
+                                    .checked(move || a.get())
+                                    .on_change(move |ev: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = ev;
+                                        a.set(*checked);
+                                    }),
+                            )
+                            .child(hero::description(move || {
+                                tr("Love building software", "热爱构建软件")
+                            }))
+                            .child(
+                                hero::checkbox(move || tr("Design", "设计"))
+                                    .checked(move || b.get())
+                                    .on_change(move |ev: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = ev;
+                                        b.set(*checked);
+                                    }),
+                            )
+                            .child(hero::description(move || {
+                                tr("Enjoy creating beautiful interfaces", "喜欢打造精美界面")
+                            }))
+                            .child(
+                                hero::checkbox(move || tr("Writing", "写作"))
+                                    .checked(move || c.get())
+                                    .on_change(move |ev: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = ev;
+                                        c.set(*checked);
+                                    }),
+                            )
+                            .child(hero::description(move || {
+                                tr("Passionate about content creation", "热衷于内容创作")
+                            }))
                     },
                 )
                 .into_element(),

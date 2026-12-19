@@ -379,7 +379,11 @@ pub fn code_block_dynamic(
             14.0
         };
 
-        let mut lines = view().flex_col().px_4().py_3();
+        let mut lines = if is_col {
+            view().flex_col().px_4().pt_3().pb(px(44.0))
+        } else {
+            view().flex_col().px_4().py_3()
+        };
         for (idx, line) in all_lines.iter().enumerate() {
             if is_col && idx >= 5 {
                 break;

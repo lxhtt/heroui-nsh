@@ -274,7 +274,7 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
     Some(
         preview_section(
             "",
-            r#"hero::table().child(hero::table_header()...).child(hero::table_row()...)"#,
+            r#"hero::table().child(hero::table_row().header(true)...).child(hero::table_row()...)"#,
             r#"<Table><Table.Header>...</Table.Header><Table.Body>...</Table.Body></Table>"#,
             || {
                 view().w(px(460.0)).child(

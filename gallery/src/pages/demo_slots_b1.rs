@@ -19,6 +19,10 @@ use crate::components::{
 };
 use crate::i18n::tr;
 
+fn pct_full() -> Length {
+    Length::Definite(DefiniteLength::Fraction(Percentage(1.0)))
+}
+
 pub fn demo_slot_b1(slug: &str, demo: &str) -> Option<AnyElement> {
     match slug {
         "button-group" => button_group_slot(demo),
@@ -162,6 +166,154 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
+        "button-group-with-icons" => {
+            let active = signal("left".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::button_group()
+    .child(hero::button("Align Left").variant(ButtonVariant::Secondary))
+    .child(hero::button("Align Center").variant(ButtonVariant::Secondary))
+    .child(hero::button("Align Right").variant(ButtonVariant::Secondary))"#,
+                    r#"<ButtonGroup variant="secondary">
+  <Button><IconAlignLeft /> Left</Button>
+  <Button><IconAlignCenter /> Center</Button>
+  <Button><IconAlignRight /> Right</Button>
+</ButtonGroup>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::button_group()
+                                    .child(
+                                        hero::button(move || tr("≡ Left", "≡ 左对齐"))
+                                            .variant(move || if active.get() == "left" { ButtonVariant::Primary } else { ButtonVariant::Secondary })
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || active.set("left".to_string())),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("☰ Center", "☰ 居中"))
+                                            .variant(move || if active.get() == "center" { ButtonVariant::Primary } else { ButtonVariant::Secondary })
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || active.set("center".to_string())),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("≣ Right", "≣ 右对齐"))
+                                            .variant(move || if active.get() == "right" { ButtonVariant::Primary } else { ButtonVariant::Secondary })
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || active.set("right".to_string())),
+                                    ),
+                            )
+                            .child(
+                                hero::button_group()
+                                    .child(hero::button("‹").variant(ButtonVariant::Outline).size(ButtonSize::Sm).on_press(move || active.set("left".to_string())))
+                                    .child(hero::button("•").variant(ButtonVariant::Outline).size(ButtonSize::Sm).on_press(move || active.set("center".to_string())))
+                                    .child(hero::button("›").variant(ButtonVariant::Outline).size(ButtonSize::Sm).on_press(move || active.set("right".to_string()))),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "button-group-full-width" => Some(
+            preview_section(
+                "",
+                r#"view().w(px(360.0)).child(hero::button_group().child(...))"#,
+                r#"<ButtonGroup fullWidth>
+  <Button>First</Button>
+  <Button>Second</Button>
+  <Button>Third</Button>
+</ButtonGroup>"#,
+                || {
+                    view().w(px(360.0)).max_w(pct_full()).child(
+                        hero::button_group()
+                            .child(hero::button(move || tr("First", "第一项")).variant(ButtonVariant::Secondary).full_width(true))
+                            .child(hero::button(move || tr("Second", "第二项")).variant(ButtonVariant::Secondary).full_width(true))
+                            .child(hero::button(move || tr("Third", "第三项")).variant(ButtonVariant::Secondary).full_width(true)),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "button-group-without-separator" => Some(
+            preview_section(
+                "",
+                r#"view().flex_row().gap_2()
+    .child(hero::button("First").variant(ButtonVariant::Tertiary))
+    .child(hero::button("Second").variant(ButtonVariant::Tertiary))
+    .child(hero::button("Third").variant(ButtonVariant::Tertiary))"#,
+                r#"<ButtonGroup hideSeparator variant="tertiary">
+  <Button>First</Button>
+  <Button>Second</Button>
+  <Button>Third</Button>
+</ButtonGroup>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .gap_1()
+                        .p_1()
+                        .rounded(px(999.0))
+                        .bg(move || active_theme().default)
+                        .child(hero::button(move || tr("First", "第一")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                        .child(hero::button(move || tr("Second", "第二")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                        .child(hero::button(move || tr("Third", "第三")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                },
+            )
+            .into_element(),
+        ),
+        "button-group-custom-styles" => {
+            let mode = signal(0usize);
+            Some(
+                preview_section(
+                    "",
+                    r#"// GitHub-style merge action split button group"#,
+                    r#"<ButtonGroup className="rounded-lg shadow-sm">
+  <Button>Create a merge commit</Button>
+  <Button isIconOnly><ChevronDown /></Button>
+</ButtonGroup>"#,
+                    move || {
+                        let labels = [
+                            tr("Create a merge commit", "创建合并提交"),
+                            tr("Squash and merge", "压缩并合并"),
+                            tr("Rebase and merge", "变基并合并"),
+                        ];
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .rounded(px(12.0))
+                                    .overflow_hidden()
+                                    .shadow_sm()
+                                    .border(px(1.0))
+                                    .border_color(move || hero::with_alpha(active_theme().accent, 0.35))
+                                    .child(
+                                        hero::button(move || labels[mode.get() % 3])
+                                            .variant(ButtonVariant::Primary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || mode.update(|m| *m = (*m + 1) % 3)),
+                                    )
+                                    .child(
+                                        hero::button("▾")
+                                            .variant(ButtonVariant::Primary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || mode.update(|m| *m = (*m + 1) % 3)),
+                                    ),
+                            )
+                            .child(
+                                text(move || tr("Click to cycle merge strategy", "点击切换合并策略"))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         _ => None,
     }
 }
@@ -211,6 +363,124 @@ hero::close_button().variant(CloseButtonVariant::Outline)"#,
                 .into_element(),
             )
         }
+        "close-button-with-custom-icon" => {
+            let last = signal("None".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Custom icon close buttons with accessible labels"#,
+                    r#"<CloseButton><XmarkCircle /></CloseButton>
+<CloseButton><ArrowUturnLeft /></CloseButton>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_3()
+                                    .child(
+                                        view()
+                                            .role(AccessibilityRole::Button)
+                                            .w(px(32.0))
+                                            .h(px(32.0))
+                                            .rounded(px(999.0))
+                                            .bg(move || active_theme().default)
+                                            .hover(move |s| s.bg(active_theme().default_hover))
+                                            .items_center()
+                                            .justify_center()
+                                            .cursor_pointer()
+                                            .on_press(move || last.set("Custom Icon".to_string()))
+                                            .child(
+                                                text("⊗")
+                                                    .text_size(px(15.0))
+                                                    .text_color(move || active_theme().foreground),
+                                            ),
+                                    )
+                                    .child(
+                                        view()
+                                            .role(AccessibilityRole::Button)
+                                            .w(px(32.0))
+                                            .h(px(32.0))
+                                            .rounded(px(999.0))
+                                            .border(px(1.0))
+                                            .border_color(move || active_theme().border)
+                                            .hover(move |s| s.bg(active_theme().default))
+                                            .items_center()
+                                            .justify_center()
+                                            .cursor_pointer()
+                                            .on_press(move || {
+                                                last.set("Alternative Icon".to_string())
+                                            })
+                                            .child(
+                                                text("✕")
+                                                    .text_size(px(13.0))
+                                                    .text_color(move || active_theme().muted),
+                                            ),
+                                    ),
+                            )
+                            .child(
+                                text(move || {
+                                    format!("{}: {}", tr("Clicked", "已点击"), last.get())
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "close-button-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Styled square & soft-danger close buttons"#,
+                r#"<CloseButton className="rounded-lg bg-danger-soft text-danger" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(
+                            view()
+                                .role(AccessibilityRole::Button)
+                                .w(px(32.0))
+                                .h(px(32.0))
+                                .rounded(px(8.0))
+                                .bg(move || hero::with_alpha(active_theme().danger, 0.14))
+                                .hover(move |s| s.bg(hero::with_alpha(active_theme().danger, 0.24)))
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
+                                .child(
+                                    text("×")
+                                        .text_size(px(18.0))
+                                        .text_color(move || active_theme().danger),
+                                ),
+                        )
+                        .child(
+                            view()
+                                .role(AccessibilityRole::Button)
+                                .w(px(32.0))
+                                .h(px(32.0))
+                                .rounded(px(999.0))
+                                .bg(move || active_theme().foreground)
+                                .hover(move |s| s.opacity(0.85))
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
+                                .child(
+                                    text("×")
+                                        .text_size(px(18.0))
+                                        .text_color(move || active_theme().background),
+                                ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
         _ => None,
     }
 }
@@ -342,6 +612,179 @@ hero::toggle_button("Selected Disabled").selected(true).disabled(true)"#,
             )
             .into_element(),
         ),
+        "toggle-button-variants" => {
+            let a = signal(true);
+            let b = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::toggle_button("Default").selected(move || a.get())
+hero::toggle_button("Ghost").selected(move || b.get())"#,
+                    r#"<ToggleButton variant="default">Default</ToggleButton>
+<ToggleButton variant="ghost">Ghost</ToggleButton>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::toggle_button(move || tr("Default", "默认"))
+                                    .selected(move || a.get())
+                                    .on_change(move |e: &ToggleButtonEvent| {
+                                        let ToggleButtonEvent::Change { selected } = e;
+                                        a.set(*selected);
+                                    }),
+                            )
+                            .child(
+                                hero::toggle_button(move || tr("Ghost", "幽灵"))
+                                    .selected(move || b.get())
+                                    .on_change(move |e: &ToggleButtonEvent| {
+                                        let ToggleButtonEvent::Change { selected } = e;
+                                        b.set(*selected);
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "toggle-button-icon-only" => {
+            let pin = signal(false);
+            let star = signal(true);
+            let mute = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::toggle_button("★").selected(move || star.get())"#,
+                    r#"<ToggleButton isIconOnly aria-label="Pin"><Pin /></ToggleButton>
+<ToggleButton isIconOnly aria-label="Star"><Star /></ToggleButton>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::toggle_button("📌")
+                                    .selected(move || pin.get())
+                                    .on_change(move |e: &ToggleButtonEvent| {
+                                        let ToggleButtonEvent::Change { selected } = e;
+                                        pin.set(*selected);
+                                    }),
+                            )
+                            .child(
+                                hero::toggle_button("★")
+                                    .selected(move || star.get())
+                                    .on_change(move |e: &ToggleButtonEvent| {
+                                        let ToggleButtonEvent::Change { selected } = e;
+                                        star.set(*selected);
+                                    }),
+                            )
+                            .child(
+                                hero::toggle_button("🔇")
+                                    .selected(move || mute.get())
+                                    .on_change(move |e: &ToggleButtonEvent| {
+                                        let ToggleButtonEvent::Change { selected } = e;
+                                        mute.set(*selected);
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "toggle-button-controlled" => {
+            let on = signal(true);
+            Some(
+                preview_section(
+                    "",
+                    r#"let on = signal(true);
+hero::toggle_button("Auto-save")
+    .selected(move || on.get())
+    .on_change(move |e: &ToggleButtonEvent| { let ToggleButtonEvent::Change { selected } = e; on.set(*selected); })"#,
+                    r#"const [selected, setSelected] = useState(true);
+<ToggleButton isSelected={selected} onChange={setSelected}>Auto-save</ToggleButton>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::toggle_button(move || tr("Auto-save", "自动保存"))
+                                    .selected(move || on.get())
+                                    .on_change(move |e: &ToggleButtonEvent| { let ToggleButtonEvent::Change { selected } = e; on.set(*selected); }),
+                            )
+                            .child(
+                                text(move || {
+                                    format!(
+                                        "{}: {}",
+                                        tr("Selected", "状态"),
+                                        if on.get() { "true" } else { "false" }
+                                    )
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "toggle-button-custom-styles" => {
+            let saved = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Pill ToggleButton with custom active accent border & background"#,
+                    r#"<ToggleButton className="rounded-full border px-4 data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground" />"#,
+                    move || {
+                        view()
+                            .role(AccessibilityRole::Button)
+                            .h(px(36.0))
+                            .px_4()
+                            .flex_row()
+                            .items_center()
+                            .gap_2()
+                            .rounded(px(999.0))
+                            .border(px(1.0))
+                            .border_color(move || {
+                                if saved.get() {
+                                    active_theme().accent
+                                } else {
+                                    active_theme().border
+                                }
+                            })
+                            .bg(move || {
+                                if saved.get() {
+                                    hero::with_alpha(active_theme().accent, 0.14)
+                                } else {
+                                    active_theme().surface
+                                }
+                            })
+                            .cursor_pointer()
+                            .on_press(move || saved.update(|s| *s = !*s))
+                            .child(
+                                text(move || {
+                                    if saved.get() {
+                                        tr("★ Bookmarked", "★ 已收藏")
+                                    } else {
+                                        tr("☆ Bookmark", "☆ 收藏")
+                                    }
+                                })
+                                .text_size(px(13.0))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(move || {
+                                    if saved.get() {
+                                        active_theme().accent
+                                    } else {
+                                        active_theme().foreground
+                                    }
+                                }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         _ => None,
     }
 }
@@ -440,6 +883,219 @@ fn toggle_button_group_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "toggle-button-group-sizes" => Some(
+            preview_section(
+                "",
+                r#"hero::toggle_button_group().child(hero::toggle_button("Day").size(HeroSize::Sm))..."#,
+                r#"<ToggleButtonGroup size="sm|md|lg">...</ToggleButtonGroup>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .items_center()
+                        .gap_3()
+                        .child(
+                            hero::toggle_button_group()
+                                .child(hero::toggle_button("Sm").size(HeroSize::Sm).selected(true))
+                                .child(hero::toggle_button("Mid").size(HeroSize::Sm))
+                                .child(hero::toggle_button("End").size(HeroSize::Sm)),
+                        )
+                        .child(
+                            hero::toggle_button_group()
+                                .child(hero::toggle_button("Md").size(HeroSize::Md).selected(true))
+                                .child(hero::toggle_button("Mid").size(HeroSize::Md))
+                                .child(hero::toggle_button("End").size(HeroSize::Md)),
+                        )
+                        .child(
+                            hero::toggle_button_group()
+                                .child(hero::toggle_button("Lg").size(HeroSize::Lg).selected(true))
+                                .child(hero::toggle_button("Mid").size(HeroSize::Lg))
+                                .child(hero::toggle_button("End").size(HeroSize::Lg)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "toggle-button-group-full-width" => {
+            let idx = signal(1usize);
+            Some(
+                preview_section(
+                    "",
+                    r#"view().w(px(360.0)).child(hero::toggle_button_group()...)"#,
+                    r#"<ToggleButtonGroup fullWidth>...</ToggleButtonGroup>"#,
+                    move || {
+                        view().w(px(360.0)).max_w(pct_full()).child(
+                            hero::toggle_button_group()
+                                .child(hero::toggle_button(move || tr("Day", "日")).selected(move || idx.get() == 0).on_change(move |_: &ToggleButtonEvent| idx.set(0)))
+                                .child(hero::toggle_button(move || tr("Week", "周")).selected(move || idx.get() == 1).on_change(move |_: &ToggleButtonEvent| idx.set(1)))
+                                .child(hero::toggle_button(move || tr("Month", "月")).selected(move || idx.get() == 2).on_change(move |_: &ToggleButtonEvent| idx.set(2))),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "toggle-button-group-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::toggle_button_group().child(hero::toggle_button("Read").disabled(true))..."#,
+                r#"<ToggleButtonGroup isDisabled>...</ToggleButtonGroup>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .items_center()
+                        .gap_3()
+                        .child(
+                            hero::toggle_button_group()
+                                .child(hero::toggle_button(move || tr("Read", "只读")).selected(true).disabled(true))
+                                .child(hero::toggle_button(move || tr("Write", "写入")).disabled(true)),
+                        )
+                        .child(
+                            hero::toggle_button_group()
+                                .child(hero::toggle_button("A").selected(true))
+                                .child(hero::toggle_button("B").disabled(true))
+                                .child(hero::toggle_button("C")),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "toggle-button-group-without-separator" => {
+            let idx = signal(0usize);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::toggle_button_group().detached(true)..."#,
+                    r#"<ToggleButtonGroup hideSeparator>...</ToggleButtonGroup>"#,
+                    move || {
+                        hero::toggle_button_group()
+                            .detached(true)
+                            .child(hero::toggle_button("1x").selected(move || idx.get() == 0).on_change(move |_: &ToggleButtonEvent| idx.set(0)))
+                            .child(hero::toggle_button("2x").selected(move || idx.get() == 1).on_change(move |_: &ToggleButtonEvent| idx.set(1)))
+                            .child(hero::toggle_button("3x").selected(move || idx.get() == 2).on_change(move |_: &ToggleButtonEvent| idx.set(2)))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "toggle-button-group-attached" => {
+            let a = signal(0usize);
+            let b = signal(1usize);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::toggle_button_group() // attached (default)
+hero::toggle_button_group().detached(true) // detached"#,
+                    r#"<ToggleButtonGroup isDetached={false}>...</ToggleButtonGroup>
+<ToggleButtonGroup isDetached>...</ToggleButtonGroup>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::toggle_button_group()
+                                    .child(hero::toggle_button("Left").selected(move || a.get() == 0).on_change(move |_: &ToggleButtonEvent| a.set(0)))
+                                    .child(hero::toggle_button("Mid").selected(move || a.get() == 1).on_change(move |_: &ToggleButtonEvent| a.set(1)))
+                                    .child(hero::toggle_button("Right").selected(move || a.get() == 2).on_change(move |_: &ToggleButtonEvent| a.set(2))),
+                            )
+                            .child(
+                                hero::toggle_button_group()
+                                    .detached(true)
+                                    .child(hero::toggle_button("Left").selected(move || b.get() == 0).on_change(move |_: &ToggleButtonEvent| b.set(0)))
+                                    .child(hero::toggle_button("Mid").selected(move || b.get() == 1).on_change(move |_: &ToggleButtonEvent| b.set(1)))
+                                    .child(hero::toggle_button("Right").selected(move || b.get() == 2).on_change(move |_: &ToggleButtonEvent| b.set(2))),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "toggle-button-group-selection-mode" => {
+            let single = signal(0usize);
+            let multi = signal(1u8);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Single vs Multiple selection toggle groups"#,
+                    r#"<ToggleButtonGroup selectionMode="single" />
+<ToggleButtonGroup selectionMode="multiple" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::toggle_button_group()
+                                    .child(hero::toggle_button("List").selected(move || single.get() == 0).on_change(move |_: &ToggleButtonEvent| single.set(0)))
+                                    .child(hero::toggle_button("Grid").selected(move || single.get() == 1).on_change(move |_: &ToggleButtonEvent| single.set(1))),
+                            )
+                            .child(
+                                hero::toggle_button_group()
+                                    .detached(true)
+                                    .child(hero::toggle_button("B").selected(move || multi.get() & 1 != 0).on_change(move |_: &ToggleButtonEvent| multi.update(|m| *m ^= 1)))
+                                    .child(hero::toggle_button("I").selected(move || multi.get() & 2 != 0).on_change(move |_: &ToggleButtonEvent| multi.update(|m| *m ^= 2)))
+                                    .child(hero::toggle_button("U").selected(move || multi.get() & 4 != 0).on_change(move |_: &ToggleButtonEvent| multi.update(|m| *m ^= 4))),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "toggle-button-group-controlled" => {
+            let val = signal("week".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"let val = signal("week".to_string());"#,
+                    r#"<ToggleButtonGroup selectedKeys={[view]} onSelectionChange={...} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::toggle_button_group()
+                                    .child(hero::toggle_button("Day").selected(move || val.get() == "day").on_change(move |_: &ToggleButtonEvent| val.set("day".to_string())))
+                                    .child(hero::toggle_button("Week").selected(move || val.get() == "week").on_change(move |_: &ToggleButtonEvent| val.set("week".to_string())))
+                                    .child(hero::toggle_button("Month").selected(move || val.get() == "month").on_change(move |_: &ToggleButtonEvent| val.set("month".to_string()))),
+                            )
+                            .child(
+                                text(move || format!("{}: {}", tr("Selected key", "当前值"), val.get()))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "toggle-button-group-custom-styles" => {
+            let sel = signal(1usize);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Surface pill segmented toggle group"#,
+                    r#"<ToggleButtonGroup className="rounded-full bg-surface p-1 shadow-xs" />"#,
+                    move || {
+                        view()
+                            .p_1()
+                            .rounded(px(999.0))
+                            .bg(move || active_theme().surface)
+                            .border(px(1.0))
+                            .border_color(move || active_theme().border)
+                            .shadow_xs()
+                            .child(
+                                hero::toggle_button_group()
+                                    .detached(true)
+                                    .child(hero::toggle_button(move || tr("Overview", "概览")).size(HeroSize::Sm).selected(move || sel.get() == 0).on_change(move |_: &ToggleButtonEvent| sel.set(0)))
+                                    .child(hero::toggle_button(move || tr("Analytics", "分析")).size(HeroSize::Sm).selected(move || sel.get() == 1).on_change(move |_: &ToggleButtonEvent| sel.set(1)))
+                                    .child(hero::toggle_button(move || tr("Settings", "设置")).size(HeroSize::Sm).selected(move || sel.get() == 2).on_change(move |_: &ToggleButtonEvent| sel.set(2))),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         _ => None,
     }
 }
@@ -511,6 +1167,185 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
+        "slider-with-marks" | "slider-with-steps-and-marks" => {
+            let v = signal(50.0);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::slider("Volume").min(0.0).max(100.0).step(25.0).value(move || v.get())"#,
+                    r#"<Slider defaultValue={50} step={25} minValue={0} maxValue={100}>...</Slider>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(300.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::slider()
+                                    .label(move || tr("Volume", "音量"))
+                                    .min(0.0)
+                                    .max(100.0)
+                                    .step(25.0)
+                                    .value(move || v.get())
+                                    .on_change(move |e: &ValueNumberEvent| { let ValueNumberEvent::Change { value } = e; v.set(*value); }),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .justify_between()
+                                    .child(text(move || tr("Off", "关闭")).text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text(move || tr("Quiet", "轻声")).text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text(move || tr("Loud", "响亮")).text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text(move || tr("Max", "最大")).text_size(px(11.0)).text_color(move || active_theme().muted)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-vertical" | "slider-vertical-with-steps-and-marks" => {
+            let v = signal(60.0);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Vertical volume bar (note: NSH 0.10.1 uses discrete clickable stops)"#,
+                    r#"<Slider orientation="vertical" defaultValue={60} />"#,
+                    move || {
+                        let steps = [100.0, 80.0, 60.0, 40.0, 20.0, 0.0];
+                        let mut col = view().flex_col().items_center().gap_1();
+                        for s in steps {
+                            col = col.child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .w(px(28.0))
+                                    .h(px(16.0))
+                                    .rounded(px(6.0))
+                                    .bg(move || {
+                                        if v.get() >= s {
+                                            active_theme().accent
+                                        } else {
+                                            active_theme().default
+                                        }
+                                    })
+                                    .cursor_pointer()
+                                    .on_press(move || v.set(s)),
+                            );
+                        }
+                        view().flex_col().items_center().gap_2().child(col).child(
+                            text(move || format!("{}: {}%", tr("Volume", "音量"), v.get() as i32))
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-range" | "slider-range-with-steps-and-marks" => {
+            let lo = signal(200.0);
+            let hi = signal(700.0);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Dual-bound price range selector"#,
+                    r#"<Slider defaultValue={[200, 700]} minValue={0} maxValue={1000} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .w(px(300.0))
+                            .max_w(pct_full())
+                            .child(
+                                text(move || {
+                                    format!(
+                                        "{}: ${} – ${}",
+                                        tr("Price Range", "价格区间"),
+                                        lo.get() as i32,
+                                        hi.get() as i32
+                                    )
+                                })
+                                .text_size(px(13.0))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(move || active_theme().foreground),
+                            )
+                            .child(
+                                hero::slider()
+                                    .label(move || tr("Min", "最低"))
+                                    .min(0.0)
+                                    .max(1000.0)
+                                    .step(100.0)
+                                    .value(move || lo.get())
+                                    .on_change(move |e: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = e;
+                                        lo.set((*value).min(hi.get() - 100.0_f32));
+                                    }),
+                            )
+                            .child(
+                                hero::slider()
+                                    .label(move || tr("Max", "最高"))
+                                    .min(0.0)
+                                    .max(1000.0)
+                                    .step(100.0)
+                                    .value(move || hi.get())
+                                    .on_change(move |e: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = e;
+                                        hi.set((*value).max(lo.get() + 100.0_f32));
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-controlled"
+        | "slider-custom-value-formatting"
+        | "slider-custom-output"
+        | "slider-render-function"
+        | "slider-custom-styles" => {
+            let v = signal(40.0);
+            let label = match demo {
+                "slider-custom-value-formatting" => ("Price", "价格"),
+                "slider-custom-styles" => ("Brightness", "亮度"),
+                _ => ("Volume", "音量"),
+            };
+            let is_currency = demo == "slider-custom-value-formatting";
+            Some(
+                preview_section(
+                    "",
+                    r#"let v = signal(40.0);
+hero::slider().label("Volume").value(move || v.get()).on_change(move |e| v.set(e.value))"#,
+                    r#"<Slider value={value} onChange={setValue} formatOptions={{ style: "currency", currency: "USD" }} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(300.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::slider()
+                                    .label(move || tr(label.0, label.1))
+                                    .min(0.0)
+                                    .max(100.0)
+                                    .step(10.0)
+                                    .value(move || v.get())
+                                    .on_change(move |e: &ValueNumberEvent| { let ValueNumberEvent::Change { value } = e; v.set(*value); }),
+                            )
+                            .child(
+                                text(move || {
+                                    if is_currency {
+                                        format!("${:.2}", v.get() * 12.5_f32)
+                                    } else {
+                                        format!("{}%", v.get() as i32)
+                                    }
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         _ => None,
     }
 }
@@ -639,6 +1474,125 @@ hero::switch("Disabled on").checked(true).disabled(true)"#,
             )
             .into_element(),
         ),
+        "switch-with-icons"
+        | "switch-without-label"
+        | "switch-default-selected"
+        | "switch-controlled"
+        | "switch-label-position"
+        | "switch-render-props"
+        | "switch-render-function" => {
+            let on = signal(demo == "switch-default-selected" || demo == "switch-controlled");
+            let label = match demo {
+                "switch-without-label" => ("", ""),
+                "switch-with-icons" => ("Dark mode", "深色模式"),
+                "switch-default-selected" => ("Notifications", "通知提醒"),
+                "switch-controlled" => ("Auto sync", "自动同步"),
+                "switch-label-position" => ("Enable feature", "启用功能"),
+                _ => ("Airplane mode", "飞行模式"),
+            };
+            Some(
+                preview_section(
+                    "",
+                    r#"let on = signal(false);
+hero::switch("Label").checked(move || on.get()).on_change(move |e| on.set(e.checked))"#,
+                    r#"<Switch isSelected={on} onChange={setOn}>Label</Switch>"#,
+                    move || {
+                        let sw = hero::switch(move || tr(label.0, label.1))
+                            .checked(move || on.get())
+                            .on_change(move |e: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked } = e;
+                                on.set(*checked);
+                            });
+                        view().flex_col().items_center().gap_2().child(sw).child(
+                            text(move || {
+                                format!(
+                                    "{}: {}",
+                                    tr("State", "状态"),
+                                    if on.get() { "ON" } else { "OFF" }
+                                )
+                            })
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-with-description" | "switch-custom-styles" => {
+            let on = signal(true);
+            Some(
+                preview_section(
+                    "",
+                    r#"view().flex_col().gap_1().child(hero::switch("Auto-save drafts")...).child(hero::description("..."))"#,
+                    r#"<Switch>Auto-save drafts</Switch><Description>Changes are saved as you type.</Description>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1()
+                            .p_3()
+                            .rounded(px(12.0))
+                            .border(px(1.0))
+                            .border_color(move || active_theme().border)
+                            .bg(move || active_theme().surface)
+                            .child(
+                                hero::switch(move || tr("Auto-save drafts", "自动保存草稿"))
+                                    .checked(move || on.get())
+                                    .on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; on.set(*checked); }),
+                            )
+                            .child(hero::description(move || {
+                                tr("Changes are saved as you type.", "输入内容时自动保存更改。")
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-group" | "switch-group-horizontal" | "switch-form" => {
+            let s1 = signal(true);
+            let s2 = signal(false);
+            let s3 = signal(true);
+            let is_horiz = demo == "switch-group-horizontal";
+            Some(
+                preview_section(
+                    "",
+                    r#"// Switch group with reactive state"#,
+                    r#"<SwitchGroup orientation="vertical|horizontal">...</SwitchGroup>"#,
+                    move || {
+                        let row = if is_horiz {
+                            view().flex_row().flex_wrap().gap_4()
+                        } else {
+                            view().flex_col().gap_3()
+                        };
+                        row.child(
+                            hero::switch(move || tr("Email", "邮件"))
+                                .checked(move || s1.get())
+                                .on_change(move |e: &ToggleChangeEvent| {
+                                    let ToggleChangeEvent::Change { checked } = e;
+                                    s1.set(*checked);
+                                }),
+                        )
+                        .child(
+                            hero::switch(move || tr("SMS", "短信"))
+                                .checked(move || s2.get())
+                                .on_change(move |e: &ToggleChangeEvent| {
+                                    let ToggleChangeEvent::Change { checked } = e;
+                                    s2.set(*checked);
+                                }),
+                        )
+                        .child(
+                            hero::switch(move || tr("Push", "推送"))
+                                .checked(move || s3.get())
+                                .on_change(move |e: &ToggleChangeEvent| {
+                                    let ToggleChangeEvent::Change { checked } = e;
+                                    s3.set(*checked);
+                                }),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
         _ => None,
     }
 }
@@ -730,9 +1684,9 @@ fn skeleton_slot(demo: &str) -> Option<AnyElement> {
         "skeleton-text-content" => Some(
             preview_section(
                 "",
-                r#"hero::skeleton().width(280.0).height(14.0)
-hero::skeleton().width(240.0).height(14.0)
-hero::skeleton().width(180.0).height(14.0)"#,
+                r#"hero::skeleton().width(280.0).height(14.0).loaded(false)
+hero::skeleton().width(240.0).height(14.0).loaded(false)
+hero::skeleton().width(180.0).height(14.0).loaded(false)"#,
                 r#"<Skeleton className="h-3.5 w-72 rounded-sm" />
 <Skeleton className="h-3.5 w-60 rounded-sm" />
 <Skeleton className="h-3.5 w-44 rounded-sm" />"#,
@@ -741,9 +1695,9 @@ hero::skeleton().width(180.0).height(14.0)"#,
                         .flex_col()
                         .gap_2()
                         .w(px(300.0))
-                        .child(hero::skeleton().width(280.0).height(14.0))
-                        .child(hero::skeleton().width(240.0).height(14.0))
-                        .child(hero::skeleton().width(180.0).height(14.0))
+                        .child(hero::skeleton().width(280.0).height(14.0).loaded(false))
+                        .child(hero::skeleton().width(240.0).height(14.0).loaded(false))
+                        .child(hero::skeleton().width(180.0).height(14.0).loaded(false))
                 },
             )
             .into_element(),
@@ -779,6 +1733,117 @@ hero::skeleton().animation_type(SkeletonAnimationType::None)"#,
                                 .animation_type(SkeletonAnimationType::None)
                                 .width(260.0)
                                 .height(16.0),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "skeleton-user-profile" => Some(
+            preview_section(
+                "",
+                r#"view().flex_row().items_center().gap_3()
+    .child(view().rounded(px(999.0)).overflow_hidden().child(hero::skeleton().width(40.0).height(40.0).loaded(false)))
+    .child(view().flex_col().gap_2()
+        .child(hero::skeleton().width(144.0).height(12.0).loaded(false))
+        .child(hero::skeleton().width(96.0).height(12.0).loaded(false)))"#,
+                r#"<div className="flex items-center gap-3">
+  <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+  <div className="flex-1 space-y-2">
+    <Skeleton className="h-3 w-36 rounded-lg" />
+    <Skeleton className="h-3 w-24 rounded-lg" />
+  </div>
+</div>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(view().rounded(px(999.0)).overflow_hidden().child(hero::skeleton().width(40.0).height(40.0).loaded(false)))
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_2()
+                                .child(hero::skeleton().width(144.0).height(12.0).loaded(false))
+                                .child(hero::skeleton().width(96.0).height(12.0).loaded(false)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "skeleton-list" => Some(
+            preview_section(
+                "",
+                r#"// 3-row Skeleton list placeholder with real GPU shimmer"#,
+                r#"Array.from({ length: 3 }).map((_, i) => (...))"#,
+                || {
+                    let mut col = view().flex_col().gap_4().w(px(320.0)).max_w(pct_full());
+                    for _ in 0..3 {
+                        col = col.child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .gap_3()
+                                .child(view().rounded(px(8.0)).overflow_hidden().child(hero::skeleton().width(40.0).height(40.0).loaded(false)))
+                                .child(
+                                    view()
+                                        .flex_col()
+                                        .gap_2()
+                                        .flex_1()
+                                        .child(hero::skeleton().width(220.0).height(12.0).loaded(false))
+                                        .child(hero::skeleton().width(170.0).height(12.0).loaded(false)),
+                                ),
+                        );
+                    }
+                    col
+                },
+            )
+            .into_element(),
+        ),
+        "skeleton-grid" => Some(
+            preview_section(
+                "",
+                r#"// Responsive 3-column Skeleton card grid"#,
+                r#"<div className="grid grid-cols-3 gap-4">...</div>"#,
+                || {
+                    let mut row = view().flex_row().flex_wrap().justify_center().gap_3();
+                    for _ in 0..3 {
+                        row = row.child(
+                            view()
+                                .flex_col()
+                                .gap_2()
+                                .w(px(120.0))
+                                .p_2()
+                                .rounded(px(12.0))
+                                .bg(move || active_theme().surface)
+                                .border(px(1.0))
+                                .border_color(move || active_theme().border)
+                                .child(view().rounded(px(8.0)).overflow_hidden().child(hero::skeleton().width(104.0).height(64.0).loaded(false)))
+                                .child(hero::skeleton().width(88.0).height(10.0).loaded(false))
+                                .child(hero::skeleton().width(56.0).height(10.0).loaded(false)),
+                        );
+                    }
+                    row
+                },
+            )
+            .into_element(),
+        ),
+        "skeleton-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::skeleton().animation_type(SkeletonAnimationType::Pulse).width(220.0).height(18.0)"#,
+                r#"<Skeleton animationType="pulse" className="rounded-full" />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .child(
+                            view().rounded(px(999.0)).overflow_hidden().child(hero::skeleton().animation_type(SkeletonAnimationType::Shimmer).width(220.0).height(16.0).loaded(false)),
+                        )
+                        .child(
+                            view().rounded(px(999.0)).overflow_hidden().child(hero::skeleton().animation_type(SkeletonAnimationType::Pulse).width(180.0).height(16.0).loaded(false)),
+                        )
+                        .child(
+                            view().rounded(px(999.0)).overflow_hidden().child(hero::skeleton().animation_type(SkeletonAnimationType::None).width(140.0).height(16.0).loaded(false)),
                         )
                 },
             )
@@ -1006,6 +2071,172 @@ update_toast(id, "Saved cleanly", "All changes synced.", HeroColor::Success, Som
                                 );
                             });
                         })
+                },
+            )
+            .into_element(),
+        ),
+        "toast-simple" => Some(
+            preview_section(
+                "",
+                r#"hero::push_toast("Simple message", "Auto dismisses after 4 seconds.", HeroColor::Default);"#,
+                r#"toast("Simple message", { description: "Auto dismisses after 4 seconds." });"#,
+                || {
+                    hero::button(move || tr("Show simple toast", "显示简单提示"))
+                        .variant(ButtonVariant::Secondary)
+                        .size(ButtonSize::Sm)
+                        .on_press(|| {
+                            hero::push_toast(
+                                "Simple message",
+                                "Auto dismisses after 4 seconds.",
+                                HeroColor::Default,
+                            );
+                        })
+                },
+            )
+            .into_element(),
+        ),
+        "toast-custom-indicator" | "toast-custom-toast" | "toast-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::push_toast("Styled notification", "Rendered inside Sonner-style stack.", HeroColor::Accent);"#,
+                r#"toast("Styled notification", { indicator: <Sparkles />, variant: "accent" });"#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .justify_center()
+                        .gap_2()
+                        .child(
+                            hero::button(move || tr("Accent toast", "强调提示"))
+                                .variant(ButtonVariant::Secondary)
+                                .size(ButtonSize::Sm)
+                                .on_press(|| {
+                                    hero::push_toast("Accent alert", "Custom indicator color applied.", HeroColor::Accent);
+                                }),
+                        )
+                        .child(
+                            hero::button(move || tr("Warning toast", "警告提示"))
+                                .variant(ButtonVariant::Outline)
+                                .size(ButtonSize::Sm)
+                                .on_press(|| {
+                                    hero::push_toast("Low disk space", "Consider cleaning up artifacts.", HeroColor::Warning);
+                                }),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "toast-callbacks" => {
+            let log = signal(Vec::<String>::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"push_toast_with("File saved", "Closes in 3s", HeroColor::Success, ToastOptions { timeout_ms: Some(3000), .. });"#,
+                    r#"toast("File saved", { timeout: 3000, onClose: () => record("closed") });"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .flex_wrap()
+                                    .justify_center()
+                                    .gap_2()
+                                    .child(
+                                        hero::button(move || tr("Timeout 3s", "3秒后关闭"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || {
+                                                push_toast_with(
+                                                    "File saved",
+                                                    "Closes automatically in 3 seconds.",
+                                                    HeroColor::Success,
+                                                    ToastOptions {
+                                                        timeout_ms: Some(3000),
+                                                        loading: false,
+                                                        action_label: None,
+                                                        on_action: None,
+                                                    },
+                                                );
+                                                log.update(|v| {
+                                                    v.insert(0, "Triggered: File saved (3s)".to_string());
+                                                    v.truncate(3);
+                                                });
+                                            }),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("Timeout 10s", "10秒后关闭"))
+                                            .variant(ButtonVariant::Outline)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || {
+                                                push_toast_with(
+                                                    "Changes saved",
+                                                    "Hover toast to pause countdown.",
+                                                    HeroColor::Accent,
+                                                    ToastOptions {
+                                                        timeout_ms: Some(10000),
+                                                        loading: false,
+                                                        action_label: None,
+                                                        on_action: None,
+                                                    },
+                                                );
+                                                log.update(|v| {
+                                                    v.insert(0, "Triggered: Changes saved (10s)".to_string());
+                                                    v.truncate(3);
+                                                });
+                                            }),
+                                    ),
+                            )
+                            .child(
+                                text(move || {
+                                    let items = log.get();
+                                    if items.is_empty() {
+                                        tr("No toast triggered yet", "尚未触发提示").to_string()
+                                    } else {
+                                        items.join(" · ")
+                                    }
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "toast-custom-queue" => Some(
+            preview_section(
+                "",
+                r#"set_toast_placement(ToastPlacement::Bottom);
+hero::push_toast("New notification", "You have a new message", HeroColor::Default);"#,
+                r#"const queue = new ToastQueue({ maxVisibleToasts: 3 });
+<Toast.Provider placement="bottom" queue={queue} />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .justify_center()
+                        .gap_2()
+                        .child(
+                            hero::button(move || tr("Add notification", "添加通知"))
+                                .variant(ButtonVariant::Secondary)
+                                .size(ButtonSize::Sm)
+                                .on_press(|| {
+                                    set_toast_placement(ToastPlacement::Bottom);
+                                    hero::push_toast("New notification", "You have a new message.", HeroColor::Default);
+                                }),
+                        )
+                        .child(
+                            hero::button(move || tr("Add error", "添加错误"))
+                                .variant(ButtonVariant::DangerSoft)
+                                .size(ButtonSize::Sm)
+                                .on_press(|| {
+                                    set_toast_placement(ToastPlacement::BottomStart);
+                                    hero::push_toast("Error occurred", "Failed to save changes.", HeroColor::Danger);
+                                }),
+                        )
                 },
             )
             .into_element(),

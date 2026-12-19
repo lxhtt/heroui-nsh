@@ -1,5 +1,7 @@
 //! Buttons category demos: Button, ButtonGroup, CloseButton, ToggleButton, ToggleButtonGroup.
 
+use std::time::Duration;
+
 use hero::{ButtonSize, ButtonVariant, HeroSize, ToggleButtonEvent, active_theme};
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
@@ -7,6 +9,7 @@ use nsh_core::prelude::*;
 use crate::components::{
     control_segmented, control_switch, preview_section, preview_section_with_controls,
 };
+use crate::i18n::tr;
 
 /// Renders each official `button.mdx` `<ComponentPreview name="..." />` inline in its exact
 /// official MDX slot with zero duplicate headings.
@@ -425,6 +428,230 @@ hero::button("Continue with Apple").variant(ButtonVariant::Tertiary)"#,
                 .into_element(),
             )
         }
+        "button-render-function" => {
+            let pressed = signal(false);
+            let count = signal(0usize);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::button("Press me").on_press(move || count.update(|c| *c += 1))
+// Custom wrapper around Button with reactive pressed/count state"#,
+                    r#"<Button
+  render={(props, {isPressed}) => (
+    <button {...props} data-custom={isPressed ? "pressed" : "bar"} />
+  )}
+>
+  Press me
+</Button>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(hero::button(move || tr("Press me", "按下我")).on_press(
+                                move || {
+                                    pressed.set(true);
+                                    count.update(|c| *c += 1);
+                                    spawn(async move {
+                                        nsh_core::element::timer(std::time::Duration::from_millis(
+                                            220,
+                                        ))
+                                        .await;
+                                        pressed.set(false);
+                                    });
+                                },
+                            ))
+                            .child(
+                                text(move || {
+                                    let st = if pressed.get() { "pressed" } else { "bar" };
+                                    format!(
+                                        "data-custom=\"{st}\" · {} {}",
+                                        tr("clicks", "次点击"),
+                                        count.get()
+                                    )
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "button-custom-variants" => Some(
+            preview_section(
+                "",
+                r#"// Extended Button styling with custom radius, elevation & weight
+view()
+    .px_8()
+    .h(px(44.0))
+    .rounded(px(999.0))
+    .bg(move || active_theme().accent)
+    .shadow_md()
+    .child(text("Custom Button").text_color(move || active_theme().accent_foreground))"#,
+                r#"const myButtonVariants = tv({
+  extend: buttonVariants,
+  base: "text-md font-semibold shadow-md",
+  defaultVariants: { radius: "full", variant: "primary" },
+});
+<CustomButton>Custom Button</CustomButton>"#,
+                || {
+                    let clicks = signal(0usize);
+                    view()
+                        .flex_col()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            view()
+                                .role(AccessibilityRole::Button)
+                                .h(px(44.0))
+                                .px_8()
+                                .flex_row()
+                                .items_center()
+                                .justify_center()
+                                .rounded(px(999.0))
+                                .bg(move || active_theme().accent)
+                                .hover(move |s| s.opacity(0.92))
+                                .active(move |s| s.scale(0.96))
+                                .transition_all()
+                                .duration(150.0)
+                                .shadow_md()
+                                .cursor_pointer()
+                                .on_press(move || clicks.update(|c| *c += 1))
+                                .child(
+                                    text(move || tr("Custom Button", "自定义按钮"))
+                                        .text_size(px(15.0))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(move || active_theme().accent_foreground),
+                                ),
+                        )
+                        .child(
+                            text(move || {
+                                format!("{}: {}", tr("Pressed", "点击次数"), clicks.get())
+                            })
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "button-ripple-effect" => {
+            let ripple = signal(false);
+            let count = signal(0usize);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Secondary Button with animated expanding ripple wave on press"#,
+                    r#"<Button variant="secondary">
+  <Ripple />
+  Click me
+</Button>"#,
+                    move || {
+                        view()
+                            .relative()
+                            .overflow_hidden()
+                            .role(AccessibilityRole::Button)
+                            .h(px(40.0))
+                            .px_5()
+                            .flex_row()
+                            .items_center()
+                            .justify_center()
+                            .rounded(px(999.0))
+                            .bg(move || active_theme().default)
+                            .hover(move |s| s.bg(active_theme().default_hover))
+                            .active(move |s| s.scale(0.97))
+                            .transition_colors()
+                            .duration(150.0)
+                            .cursor_pointer()
+                            .on_press(move || {
+                                count.update(|c| *c += 1);
+                                ripple.set(true);
+                                spawn(async move {
+                                    timer(Duration::from_millis(280)).await;
+                                    ripple.set(false);
+                                });
+                            })
+                            .child(
+                                view()
+                                    .absolute()
+                                    .left(px(0.0))
+                                    .right(px(0.0))
+                                    .top(px(0.0))
+                                    .bottom(px(0.0))
+                                    .rounded(px(999.0))
+                                    .bg(move || hero::with_alpha(active_theme().accent, 0.28))
+                                    .scale(move || if ripple.get() { 1.25_f32 } else { 0.3_f32 })
+                                    .opacity(move || if ripple.get() { 0.9_f32 } else { 0.0_f32 })
+                                    .transition_all()
+                                    .duration(280.0)
+                                    .ease_out(),
+                            )
+                            .child(
+                                text(move || {
+                                    let n = count.get();
+                                    if n == 0 {
+                                        tr("Click me", "点击水波纹").to_string()
+                                    } else {
+                                        format!("{} ({n})", tr("Click me", "点击水波纹"))
+                                    }
+                                })
+                                .text_size(px(14.0))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(move || active_theme().foreground),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "button-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Soft elevated gradient-bordered pill button
+view()
+    .h(px(44.0))
+    .px_10()
+    .rounded(px(999.0))
+    .border(px(1.5))
+    .shadow_md()"#,
+                r#"<Button
+  variant="ghost"
+  className="gradient-border rounded-full px-10 py-3 font-[450] ..."
+>
+  Gradient Border
+</Button>"#,
+                || {
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .h(px(44.0))
+                        .px_10()
+                        .flex_row()
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(999.0))
+                        .border(px(1.5))
+                        .border_color(move || hero::with_alpha(active_theme().foreground, 0.16))
+                        .bg_linear_to_b()
+                        .gradient_from(AdaptiveColor::from(active_theme().surface))
+                        .gradient_to(AdaptiveColor::from(active_theme().default))
+                        .hover(move |s| s.opacity(0.92))
+                        .active(move |s| s.scale(0.95))
+                        .transition_all()
+                        .duration(250.0)
+                        .ease_bezier(0.34, 1.56, 0.64, 1.0)
+                        .shadow_md()
+                        .cursor_pointer()
+                        .child(
+                            text(move || tr("Gradient Border", "渐变描边按钮"))
+                                .text_size(px(14.0))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(move || active_theme().foreground),
+                        )
+                },
+            )
+            .into_element(),
+        ),
         _ => None,
     }
 }

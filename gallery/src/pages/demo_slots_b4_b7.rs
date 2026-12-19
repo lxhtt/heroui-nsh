@@ -75,39 +75,71 @@ pub fn demo_slot_b4_b7(slug: &str, demo: &str) -> Option<AnyElement> {
 }
 
 fn dropdown_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "dropdown-default" {
+    let valid = matches!(
+        demo,
+        "dropdown-default"
+            | "dropdown-with-icons"
+            | "dropdown-with-descriptions"
+            | "dropdown-with-disabled-items"
+            | "dropdown-with-sections"
+            | "dropdown-with-multiple-selection"
+            | "dropdown-controlled"
+            | "dropdown-controlled-open-state"
+            | "dropdown-with-single-selection"
+            | "dropdown-single-with-custom-indicator"
+            | "dropdown-with-section-level-selection"
+            | "dropdown-with-keyboard-shortcuts"
+            | "dropdown-with-submenus"
+            | "dropdown-with-custom-submenu-indicator"
+            | "dropdown-custom-trigger"
+            | "dropdown-long-press-trigger"
+            | "dropdown-custom-styles"
+    );
+    if !valid {
         return None;
     }
     let open = signal(false);
     let last = signal("None".to_string());
+    let has_dis = demo == "dropdown-with-disabled-items";
+    let with_desc = demo == "dropdown-with-descriptions";
+    let with_kbd = demo == "dropdown-with-keyboard-shortcuts";
+    let with_sec = matches!(
+        demo,
+        "dropdown-with-sections" | "dropdown-with-section-level-selection"
+    );
+    let lbl = if demo == "dropdown-custom-trigger" {
+        ("Menu ▾", "菜单 ▾")
+    } else {
+        ("Actions", "操作菜单")
+    };
     Some(
         preview_section(
             "",
             r#"hero::dropdown().trigger_label("Actions").open(move || open.get())..."#,
             r#"<Dropdown><Button>Actions</Button><Dropdown.Popover>...</Dropdown.Popover></Dropdown>"#,
             move || {
+                let mut dd = hero::dropdown()
+                    .trigger_label(move || tr(lbl.0, lbl.1))
+                    .open(move || open.get())
+                    .on_toggle(move || open.update(|o| *o = !*o));
+                if with_sec {
+                    dd = dd.child(hero::list_box_item(move || tr("— Edit", "— 编辑")).on_press(move || { last.set("Edit".to_string()); open.set(false); }))
+                        .child(hero::list_box_item(move || tr("— Duplicate", "— 复制")).on_press(move || { last.set("Duplicate".to_string()); open.set(false); }))
+                        .child(hero::list_box_item(move || tr("— Archive", "— 归档")).on_press(move || { last.set("Archive".to_string()); open.set(false); }));
+                } else {
+                    let e_lbl = if with_kbd { "Edit   ⌘E" } else if with_desc { "Edit — Modify file" } else { "Edit" };
+                    let d_lbl = if with_kbd { "Duplicate   ⌘D" } else if with_desc { "Duplicate — Copy item" } else { "Duplicate" };
+                    let del_lbl = if with_kbd { "Delete   ⌫" } else if with_desc { "Delete — Remove forever" } else { "Delete" };
+                    dd = dd
+                        .child(hero::list_box_item(e_lbl).on_press(move || { last.set("Edit".to_string()); open.set(false); }))
+                        .child(hero::list_box_item(d_lbl).on_press(move || { last.set("Duplicate".to_string()); open.set(false); }))
+                        .child(hero::list_box_item(del_lbl).disabled(has_dis).on_press(move || { last.set("Delete".to_string()); open.set(false); }));
+                }
                 view()
                     .flex_col()
                     .items_center()
                     .gap_2()
-                    .child(
-                        hero::dropdown()
-                            .trigger_label(move || tr("Actions", "操作菜单"))
-                            .open(move || open.get())
-                            .on_toggle(move || open.update(|o| *o = !*o))
-                            .child(hero::list_box_item("Edit").on_press(move || {
-                                last.set("Edit".to_string());
-                                open.set(false);
-                            }))
-                            .child(hero::list_box_item("Duplicate").on_press(move || {
-                                last.set("Duplicate".to_string());
-                                open.set(false);
-                            }))
-                            .child(hero::list_box_item("Delete").on_press(move || {
-                                last.set("Delete".to_string());
-                                open.set(false);
-                            })),
-                    )
+                    .child(dd)
                     .child(
                         text(move || format!("{}: {}", tr("Action", "操作"), last.get()))
                             .text_size(px(12.0))
@@ -120,47 +152,42 @@ fn dropdown_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn list_box_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "list-box-default" {
+    let valid = matches!(
+        demo,
+        "list-box-default"
+            | "list-box-with-disabled-items"
+            | "list-box-with-sections"
+            | "list-box-multi-select"
+            | "list-box-controlled"
+            | "list-box-virtualization"
+            | "list-box-custom-check-icon"
+            | "list-box-render-function"
+            | "list-box-custom-styles"
+    );
+    if !valid {
         return None;
     }
     let sel = signal("Inbox".to_string());
+    let has_dis = demo == "list-box-with-disabled-items";
+    let is_multi = demo == "list-box-multi-select";
+    let multi = signal(1u8);
     Some(
         preview_section(
             "",
             r#"hero::list_box().child(hero::list_box_item("Inbox"))..."#,
             r#"<ListBox aria-label="Folders"><ListBox.Item id="inbox">Inbox</ListBox.Item></ListBox>"#,
             move || {
-                view().w(px(240.0)).child(
+                view().w(px(260.0)).child(if is_multi {
+                    hero::list_box()
+                        .child(hero::list_box_item("Inbox").selected(move || multi.get() & 1 != 0).on_press(move || multi.update(|m| *m ^= 1)))
+                        .child(hero::list_box_item("Drafts").selected(move || multi.get() & 2 != 0).on_press(move || multi.update(|m| *m ^= 2)))
+                        .child(hero::list_box_item("Sent").selected(move || multi.get() & 4 != 0).on_press(move || multi.update(|m| *m ^= 4)))
+                } else {
                     hero::list_box()
                         .child(hero::list_box_item("Inbox").selected(move || sel.get() == "Inbox").on_press(move || sel.set("Inbox".to_string())))
                         .child(hero::list_box_item("Drafts").selected(move || sel.get() == "Drafts").on_press(move || sel.set("Drafts".to_string())))
-                        .child(hero::list_box_item("Sent").selected(move || sel.get() == "Sent").on_press(move || sel.set("Sent".to_string()))),
-                )
-            },
-        )
-        .into_element(),
-    )
-}
-
-fn tag_group_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "tag-group-basic" {
-        return None;
-    }
-    let tags = signal(vec!["Rust", "NSH", "HeroUI", "WASM"]);
-    Some(
-        preview_section(
-            "",
-            r#"hero::tag_group().child(hero::tag("Rust").removable(true))..."#,
-            r#"<TagGroup><Tag>Rust</Tag><Tag>NSH</Tag><Tag>HeroUI</Tag></TagGroup>"#,
-            move || {
-                dynamic(move || {
-                    let mut g = hero::tag_group();
-                    for item in tags.get() {
-                        g = g.child(hero::tag(item).removable(true).on_remove(move || {
-                            tags.update(|v| v.retain(|x| *x != item));
-                        }));
-                    }
-                    g.into_element()
+                        .child(hero::list_box_item("Archive").disabled(has_dis).selected(move || sel.get() == "Archive").on_press(move || sel.set("Archive".to_string())))
+                        .child(hero::list_box_item("Sent").selected(move || sel.get() == "Sent").on_press(move || sel.set("Sent".to_string())))
                 })
             },
         )
@@ -168,22 +195,88 @@ fn tag_group_slot(demo: &str) -> Option<AnyElement> {
     )
 }
 
+fn tag_group_slot(demo: &str) -> Option<AnyElement> {
+    let valid = matches!(
+        demo,
+        "tag-group-basic"
+            | "tag-group-sizes"
+            | "tag-group-variants"
+            | "tag-group-disabled"
+            | "tag-group-selection-modes"
+            | "tag-group-controlled"
+            | "tag-group-with-error-message"
+            | "tag-group-with-list-data"
+            | "tag-group-with-prefix"
+            | "tag-group-with-remove-button"
+            | "tag-group-render-function"
+            | "tag-group-custom-styles"
+    );
+    if !valid {
+        return None;
+    }
+    let tags = signal(vec!["Rust", "NSH", "HeroUI", "WASM"]);
+    let is_dis = demo == "tag-group-disabled";
+    let is_err = demo == "tag-group-with-error-message";
+    Some(
+        preview_section(
+            "",
+            r#"hero::tag_group().child(hero::tag("Rust").removable(true))..."#,
+            r#"<TagGroup><Tag>Rust</Tag><Tag>NSH</Tag><Tag>HeroUI</Tag></TagGroup>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .items_center()
+                    .gap_2()
+                    .child(dynamic(move || {
+                        let mut g = hero::tag_group();
+                        for item in tags.get() {
+                            g = g.child(hero::tag(item).removable(!is_dis).on_remove(move || {
+                                tags.update(|v| v.retain(|x| *x != item));
+                            }));
+                        }
+                        if is_dis {
+                            view().opacity(0.55).child(g).into_element()
+                        } else {
+                            g.into_element()
+                        }
+                    }))
+                    .child(dynamic(move || {
+                        if is_err {
+                            Some(
+                                hero::field_error(move || {
+                                    tr("Select at most 3 tags.", "最多选择 3 个标签。")
+                                })
+                                .into_element(),
+                            )
+                        } else {
+                            None
+                        }
+                    }))
+            },
+        )
+        .into_element(),
+    )
+}
+
 fn autocomplete_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "autocomplete-default" {
+    let valid = demo.starts_with("autocomplete-");
+    if !valid {
         return None;
     }
     let q = signal(String::new());
+    let is_dis = demo == "autocomplete-disabled";
+    let is_surf = demo == "autocomplete-on-surface";
     Some(
         preview_section(
             "",
             r#"hero::autocomplete().options("Native Shell,React,Solid,Vue,Svelte")"#,
             r#"<Autocomplete placeholder="Search framework..." />"#,
             move || {
-                view().w(px(300.0)).child(
+                let inner = view().w(px(300.0)).child(
                     hero::autocomplete()
                         .placeholder(move || tr("Search framework...", "搜索框架..."))
                         .query(move || q.get())
-                        .options("Native Shell,React,Solid,Vue,Svelte")
+                        .options("Native Shell,React,Solid,Vue,Svelte,Next.js,Remix")
                         .on_query_change(move |ev: &FilterPickerEvent| {
                             if let FilterPickerEvent::QueryChange { query } = ev {
                                 q.set(query.to_string());
@@ -194,7 +287,21 @@ fn autocomplete_slot(demo: &str) -> Option<AnyElement> {
                                 q.set(value.to_string());
                             }
                         }),
-                )
+                );
+                let wrap = if is_dis {
+                    view().opacity(0.55).child(inner)
+                } else {
+                    inner
+                };
+                if is_surf {
+                    view()
+                        .p_4()
+                        .rounded(px(14.0))
+                        .bg(move || active_theme().surface)
+                        .child(wrap)
+                } else {
+                    wrap
+                }
             },
         )
         .into_element(),
@@ -202,22 +309,24 @@ fn autocomplete_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn combo_box_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "combo-box-default" {
+    if !demo.starts_with("combo-box-") {
         return None;
     }
     let q = signal(String::new());
+    let is_dis = demo == "combo-box-disabled";
+    let is_surf = demo == "combo-box-on-surface";
     Some(
         preview_section(
             "",
             r#"hero::combo_box().label("Region").options("US East,US West,EU Central,AP Northeast")"#,
             r#"<ComboBox label="Region" />"#,
             move || {
-                view().w(px(300.0)).child(
+                let inner = view().w(px(300.0)).child(
                     hero::combo_box()
                         .label(move || tr("Region", "区域"))
                         .placeholder(move || tr("Select a region", "选择区域"))
                         .query(move || q.get())
-                        .options("US East,US West,EU Central,AP Northeast")
+                        .options("US East,US West,EU Central,AP Northeast,AP Southeast")
                         .on_query_change(move |ev: &FilterPickerEvent| {
                             if let FilterPickerEvent::QueryChange { query } = ev {
                                 q.set(query.to_string());
@@ -228,7 +337,13 @@ fn combo_box_slot(demo: &str) -> Option<AnyElement> {
                                 q.set(value.to_string());
                             }
                         }),
-                )
+                );
+                let wrap = if is_dis { view().opacity(0.55).child(inner) } else { inner };
+                if is_surf {
+                    view().p_4().rounded(px(14.0)).bg(move || active_theme().surface).child(wrap)
+                } else {
+                    wrap
+                }
             },
         )
         .into_element(),
@@ -236,31 +351,51 @@ fn combo_box_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn select_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "select-default" {
+    if !demo.starts_with("select-") {
         return None;
     }
     let val = signal("HeroUI v3".to_string());
     let open = signal(false);
+    let is_dis = demo == "select-disabled";
+    let is_surf = demo == "select-on-surface";
     Some(
         preview_section(
             "",
             r#"hero::select().label("Framework").options("HeroUI v3,Native Shell,Tailwind")"#,
             r#"<Select><Label>Framework</Label><Select.Trigger /></Select>"#,
             move || {
-                view().w(px(280.0)).child(
+                let inner = view().w(px(280.0)).child(
                     hero::select()
                         .label(move || tr("Framework", "框架"))
                         .value(move || val.get())
                         .open(move || open.get())
-                        .options("HeroUI v3,Native Shell,Tailwind CSS")
-                        .on_toggle(move || open.update(|o| *o = !*o))
+                        .options("HeroUI v3,Native Shell,Tailwind CSS,React 19")
+                        .on_toggle(move || {
+                            if !is_dis {
+                                open.update(|o| *o = !*o);
+                            }
+                        })
                         .on_select(move |ev: &PickerEvent| {
                             if let PickerEvent::Select { value } = ev {
                                 val.set(value.to_string());
                                 open.set(false);
                             }
                         }),
-                )
+                );
+                let wrap = if is_dis {
+                    view().opacity(0.55).child(inner)
+                } else {
+                    inner
+                };
+                if is_surf {
+                    view()
+                        .p_4()
+                        .rounded(px(14.0))
+                        .bg(move || active_theme().surface)
+                        .child(wrap)
+                } else {
+                    wrap
+                }
             },
         )
         .into_element(),
@@ -268,43 +403,60 @@ fn select_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn table_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "table-basic" {
+    if !demo.starts_with("table-") {
         return None;
     }
+    let is_empty = demo == "table-empty-state";
     Some(
         preview_section(
             "",
             r#"hero::table().child(hero::table_row().header(true)...).child(hero::table_row()...)"#,
             r#"<Table><Table.Header>...</Table.Header><Table.Body>...</Table.Body></Table>"#,
-            || {
-                view().w(px(460.0)).child(
-                    hero::table()
+            move || {
+                if is_empty {
+                    view()
+                        .w(px(460.0))
+                        .p_8()
+                        .rounded(px(14.0))
+                        .border(px(1.0))
+                        .border_color(move || active_theme().border)
+                        .items_center()
+                        .justify_center()
                         .child(
-                            hero::table_row()
-                                .header(true)
-                                .child(hero::table_cell("Component"))
-                                .child(hero::table_cell("Category"))
-                                .child(hero::table_cell("Status")),
+                            text(move || tr("No rows to display.", "暂无数据记录。"))
+                                .text_size(px(13.5))
+                                .text_color(move || active_theme().muted),
                         )
-                        .child(
-                            hero::table_row()
-                                .child(hero::table_cell("Button"))
-                                .child(hero::table_cell("Buttons"))
-                                .child(hero::table_cell("Stable")),
-                        )
-                        .child(
-                            hero::table_row()
-                                .child(hero::table_cell("Skeleton"))
-                                .child(hero::table_cell("Feedback"))
-                                .child(hero::table_cell("Shimmer")),
-                        )
-                        .child(
-                            hero::table_row()
-                                .child(hero::table_cell("Toast"))
-                                .child(hero::table_cell("Overlays"))
-                                .child(hero::table_cell("Sonner")),
-                        ),
-                )
+                } else {
+                    view().w(px(460.0)).child(
+                        hero::table()
+                            .child(
+                                hero::table_row()
+                                    .header(true)
+                                    .child(hero::table_cell(move || tr("Component", "组件")))
+                                    .child(hero::table_cell(move || tr("Category", "分类")))
+                                    .child(hero::table_cell(move || tr("Status", "状态"))),
+                            )
+                            .child(
+                                hero::table_row()
+                                    .child(hero::table_cell("Button"))
+                                    .child(hero::table_cell("Buttons"))
+                                    .child(hero::table_cell("Stable")),
+                            )
+                            .child(
+                                hero::table_row()
+                                    .child(hero::table_cell("Skeleton"))
+                                    .child(hero::table_cell("Feedback"))
+                                    .child(hero::table_cell("Shimmer")),
+                            )
+                            .child(
+                                hero::table_row()
+                                    .child(hero::table_cell("Toast"))
+                                    .child(hero::table_cell("Overlays"))
+                                    .child(hero::table_cell("Sonner")),
+                            ),
+                    )
+                }
             },
         )
         .into_element(),
@@ -312,7 +464,7 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn calendar_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "calendar-basic" {
+    if !demo.starts_with("calendar-") {
         return None;
     }
     let selected = signal("2026-04-15".to_string());
@@ -357,7 +509,7 @@ fn calendar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn range_calendar_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "range-calendar-basic" {
+    if !demo.starts_with("range-calendar-") {
         return None;
     }
     let s = signal("2026-04-10".to_string());
@@ -386,7 +538,7 @@ fn range_calendar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn date_field_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "date-field-basic" {
+    if !demo.starts_with("date-field-") {
         return None;
     }
     let v = signal("2026-04-15".to_string());
@@ -412,7 +564,7 @@ fn date_field_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn date_picker_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "date-picker-basic" {
+    if !demo.starts_with("date-picker-") {
         return None;
     }
     let open = signal(false);
@@ -441,7 +593,7 @@ fn date_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn date_range_picker_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "date-range-picker-basic" {
+    if !demo.starts_with("date-range-picker-") {
         return None;
     }
     let open = signal(false);
@@ -472,7 +624,7 @@ fn date_range_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn time_field_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "time-field-basic" {
+    if !demo.starts_with("time-field-") {
         return None;
     }
     let v = signal("09:30".to_string());
@@ -498,7 +650,7 @@ fn time_field_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_area_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "color-area-basic" {
+    if !demo.starts_with("color-area-") {
         return None;
     }
     let hue = signal(208.0_f32);
@@ -535,7 +687,7 @@ fn color_area_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_field_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "color-field-basic" {
+    if !demo.starts_with("color-field-") {
         return None;
     }
     let hex = signal("#0485f7".to_string());
@@ -561,7 +713,7 @@ fn color_field_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_picker_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "color-picker-basic" {
+    if !demo.starts_with("color-picker-") {
         return None;
     }
     let open = signal(false);
@@ -588,7 +740,7 @@ fn color_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_slider_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "color-slider-basic" {
+    if !demo.starts_with("color-slider-") {
         return None;
     }
     let hue = signal(208.0_f32);
@@ -614,7 +766,7 @@ fn color_slider_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_swatch_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "color-swatch-basic" {
+    if !demo.starts_with("color-swatch-") {
         return None;
     }
     let sz = signal(36.0_f32);
@@ -651,7 +803,7 @@ fn color_swatch_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_swatch_picker_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "color-swatch-picker-basic" {
+    if !demo.starts_with("color-swatch-picker-") {
         return None;
     }
     let v = signal("#0485f7".to_string());
@@ -675,7 +827,7 @@ fn color_swatch_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn alert_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "alert-basic" {
+    if !demo.starts_with("alert-") {
         return None;
     }
     Some(
@@ -699,10 +851,83 @@ fn alert_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn meter_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "meter-basic" {
+    if !demo.starts_with("meter-") {
         return None;
     }
     let v = signal(64.0_f32);
+    if demo == "meter-colors" {
+        return Some(
+            preview_section(
+                "",
+                r#"hero::meter().color(HeroColor::Success | Warning | Danger)"#,
+                r#"<Meter color="accent|success|warning|danger" value={64} />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .w(px(320.0))
+                        .child(
+                            hero::meter()
+                                .label("Accent")
+                                .value(60.0)
+                                .color(HeroColor::Accent),
+                        )
+                        .child(
+                            hero::meter()
+                                .label("Success")
+                                .value(82.0)
+                                .color(HeroColor::Success),
+                        )
+                        .child(
+                            hero::meter()
+                                .label("Warning")
+                                .value(45.0)
+                                .color(HeroColor::Warning),
+                        )
+                        .child(
+                            hero::meter()
+                                .label("Danger")
+                                .value(92.0)
+                                .color(HeroColor::Danger),
+                        )
+                },
+            )
+            .into_element(),
+        );
+    }
+    if demo == "meter-sizes" {
+        return Some(
+            preview_section(
+                "",
+                r#"// Compact, standard, and wide Meter bars
+hero::meter().label("Compact").value(55.0)
+hero::meter().label("Standard").value(64.0)
+hero::meter().label("Wide").value(78.0)"#,
+                r#"<Meter size="sm|md|lg" value={64} />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .child(
+                            view()
+                                .w(px(220.0))
+                                .child(hero::meter().label("Small (220px)").value(55.0)),
+                        )
+                        .child(
+                            view()
+                                .w(px(300.0))
+                                .child(hero::meter().label("Medium (300px)").value(64.0)),
+                        )
+                        .child(
+                            view()
+                                .w(px(380.0))
+                                .child(hero::meter().label("Large (380px)").value(78.0)),
+                        )
+                },
+            )
+            .into_element(),
+        );
+    }
     Some(
         preview_section_with_controls(
             "",
@@ -736,10 +961,50 @@ fn meter_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn progress_bar_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "progress-bar-basic" {
+    if !demo.starts_with("progress-bar-") {
         return None;
     }
-    let ind = signal(false);
+    if demo == "progress-bar-colors" {
+        return Some(
+            preview_section(
+                "",
+                r#"hero::progress_bar().color(HeroColor::Success | Warning | Danger)"#,
+                r#"<ProgressBar color="accent|success|warning|danger" value={65} />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .w(px(320.0))
+                        .child(
+                            hero::progress_bar()
+                                .label("Accent")
+                                .value(60.0)
+                                .color(HeroColor::Accent),
+                        )
+                        .child(
+                            hero::progress_bar()
+                                .label("Success")
+                                .value(80.0)
+                                .color(HeroColor::Success),
+                        )
+                        .child(
+                            hero::progress_bar()
+                                .label("Warning")
+                                .value(45.0)
+                                .color(HeroColor::Warning),
+                        )
+                        .child(
+                            hero::progress_bar()
+                                .label("Danger")
+                                .value(90.0)
+                                .color(HeroColor::Danger),
+                        )
+                },
+            )
+            .into_element(),
+        );
+    }
+    let ind = signal(demo == "progress-bar-indeterminate");
     Some(
         preview_section_with_controls(
             "",
@@ -777,10 +1042,51 @@ fn progress_bar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn progress_circle_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "progress-circle-basic" {
+    if !demo.starts_with("progress-circle-") {
         return None;
     }
-    let ind = signal(false);
+    if demo == "progress-circle-colors" {
+        return Some(
+            preview_section(
+                "",
+                r#"hero::progress_circle().color(HeroColor::Accent | Success | Warning | Danger)"#,
+                r#"<ProgressCircle color="accent|success|warning|danger" value={68} />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .items_center()
+                        .gap_4()
+                        .child(
+                            hero::progress_circle()
+                                .value(68.0)
+                                .color(HeroColor::Accent)
+                                .show_value(true),
+                        )
+                        .child(
+                            hero::progress_circle()
+                                .value(85.0)
+                                .color(HeroColor::Success)
+                                .show_value(true),
+                        )
+                        .child(
+                            hero::progress_circle()
+                                .value(42.0)
+                                .color(HeroColor::Warning)
+                                .show_value(true),
+                        )
+                        .child(
+                            hero::progress_circle()
+                                .value(92.0)
+                                .color(HeroColor::Danger)
+                                .show_value(true),
+                        )
+                },
+            )
+            .into_element(),
+        );
+    }
+    let ind = signal(demo == "progress-circle-indeterminate");
     Some(
         preview_section_with_controls(
             "",
@@ -817,8 +1123,47 @@ fn progress_circle_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn spinner_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "spinner-basic" {
+    if !demo.starts_with("spinner-") {
         return None;
+    }
+    if demo == "spinner-colors" {
+        return Some(
+            preview_section(
+                "",
+                r#"hero::spinner().color(HeroColor::Accent | Success | Warning | Danger)"#,
+                r#"<Spinner color="accent|success|warning|danger" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_4()
+                        .child(hero::spinner().color(HeroColor::Accent))
+                        .child(hero::spinner().color(HeroColor::Success))
+                        .child(hero::spinner().color(HeroColor::Warning))
+                        .child(hero::spinner().color(HeroColor::Danger))
+                },
+            )
+            .into_element(),
+        );
+    }
+    if demo == "spinner-sizes" {
+        return Some(
+            preview_section(
+                "",
+                r#"hero::spinner().size(HeroSize::Sm | Md | Lg)"#,
+                r#"<Spinner size="sm|md|lg" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_4()
+                        .child(hero::spinner().size(HeroSize::Sm))
+                        .child(hero::spinner().size(HeroSize::Md))
+                        .child(hero::spinner().size(HeroSize::Lg))
+                },
+            )
+            .into_element(),
+        );
     }
     let sz = signal(HeroSize::Md);
     Some(
@@ -846,7 +1191,7 @@ fn spinner_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn card_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "card-default" {
+    if !demo.starts_with("card-") {
         return None;
     }
     Some(
@@ -876,7 +1221,7 @@ fn card_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn separator_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "separator-basic" {
+    if !demo.starts_with("separator-") {
         return None;
     }
     Some(
@@ -898,7 +1243,7 @@ fn separator_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn surface_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "surface-basic" {
+    if !demo.starts_with("surface-") {
         return None;
     }
     Some(
@@ -933,7 +1278,7 @@ fn surface_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn toolbar_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "toolbar-basic" {
+    if !demo.starts_with("toolbar-") {
         return None;
     }
     Some(
@@ -966,7 +1311,7 @@ fn toolbar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn scroll_shadow_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "scroll-shadow-default" {
+    if !demo.starts_with("scroll-shadow-") {
         return None;
     }
     Some(
@@ -989,7 +1334,7 @@ fn scroll_shadow_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn avatar_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "avatar-basic" {
+    if !demo.starts_with("avatar-") {
         return None;
     }
     Some(
@@ -1016,7 +1361,7 @@ fn avatar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn avatar_group_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "avatar-group-basic" {
+    if !demo.starts_with("avatar-group-") {
         return None;
     }
     Some(
@@ -1038,21 +1383,41 @@ fn avatar_group_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn badge_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "badge-basic" {
+    if !demo.starts_with("badge-") {
         return None;
     }
+    let is_dot = demo == "badge-dot";
+    let is_pl = demo == "badge-placements";
     Some(
         preview_section(
             "",
             r#"hero::badge_anchor().child(hero::avatar("JD")).child(hero::badge("3").color(HeroColor::Danger))"#,
             r#"<Badge.Anchor><Avatar /><Badge>3</Badge></Badge.Anchor>"#,
-            || {
-                view()
-                    .flex_row()
-                    .items_center()
-                    .gap_5()
-                    .child(hero::badge("New").color(HeroColor::Accent).variant(BadgeVariant::Soft))
-                    .child(hero::badge_anchor().child(hero::avatar("JD")).child(hero::badge("3").color(HeroColor::Danger).placement(BadgePlacement::TopRight)))
+            move || {
+                if is_pl {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_6()
+                        .child(hero::badge_anchor().child(hero::avatar("TL")).child(hero::badge("1").color(HeroColor::Accent).placement(BadgePlacement::TopLeft)))
+                        .child(hero::badge_anchor().child(hero::avatar("TR")).child(hero::badge("2").color(HeroColor::Danger).placement(BadgePlacement::TopRight)))
+                        .child(hero::badge_anchor().child(hero::avatar("BL")).child(hero::badge("3").color(HeroColor::Warning).placement(BadgePlacement::BottomLeft)))
+                        .child(hero::badge_anchor().child(hero::avatar("BR")).child(hero::badge("4").color(HeroColor::Success).placement(BadgePlacement::BottomRight)))
+                } else if is_dot {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_5()
+                        .child(hero::badge_anchor().child(hero::avatar("JD")).child(hero::badge("").color(HeroColor::Success).placement(BadgePlacement::BottomRight)))
+                        .child(hero::badge_anchor().child(hero::avatar("AL")).child(hero::badge("").color(HeroColor::Danger).placement(BadgePlacement::TopRight)))
+                } else {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_5()
+                        .child(hero::badge("New").color(HeroColor::Accent).variant(BadgeVariant::Soft))
+                        .child(hero::badge_anchor().child(hero::avatar("JD")).child(hero::badge("3").color(HeroColor::Danger).placement(BadgePlacement::TopRight)))
+                }
             },
         )
         .into_element(),
@@ -1060,40 +1425,29 @@ fn badge_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn chip_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "chip-basic" {
+    if !demo.starts_with("chip-") {
         return None;
     }
+    let var = if demo == "chip-variants" {
+        ChipVariant::Primary
+    } else {
+        ChipVariant::Soft
+    };
     Some(
         preview_section(
             "",
             r#"hero::chip("Accent").color(ChipColor::Accent).variant(ChipVariant::Soft)"#,
             r#"<Chip color="accent" variant="soft">Accent</Chip>"#,
-            || {
+            move || {
                 view()
                     .flex_row()
                     .flex_wrap()
                     .gap_2()
-                    .child(hero::chip("Default").variant(ChipVariant::Soft))
-                    .child(
-                        hero::chip("Accent")
-                            .color(ChipColor::Accent)
-                            .variant(ChipVariant::Soft),
-                    )
-                    .child(
-                        hero::chip("Success")
-                            .color(ChipColor::Success)
-                            .variant(ChipVariant::Soft),
-                    )
-                    .child(
-                        hero::chip("Warning")
-                            .color(ChipColor::Warning)
-                            .variant(ChipVariant::Soft),
-                    )
-                    .child(
-                        hero::chip("Danger")
-                            .color(ChipColor::Danger)
-                            .variant(ChipVariant::Soft),
-                    )
+                    .child(hero::chip("Default").variant(var))
+                    .child(hero::chip("Accent").color(ChipColor::Accent).variant(var))
+                    .child(hero::chip("Success").color(ChipColor::Success).variant(var))
+                    .child(hero::chip("Warning").color(ChipColor::Warning).variant(var))
+                    .child(hero::chip("Danger").color(ChipColor::Danger).variant(var))
             },
         )
         .into_element(),
@@ -1101,7 +1455,7 @@ fn chip_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn kbd_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "kbd-basic" {
+    if !demo.starts_with("kbd-") {
         return None;
     }
     Some(
@@ -1118,7 +1472,7 @@ fn kbd_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn typography_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "typography-default" {
+    if !demo.starts_with("typography-") {
         return None;
     }
     Some(
@@ -1141,7 +1495,7 @@ fn typography_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn accordion_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "accordion-basic" {
+    if !demo.starts_with("accordion-") {
         return None;
     }
     let e1 = signal(true);
@@ -1200,7 +1554,7 @@ fn accordion_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn breadcrumbs_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "breadcrumbs-basic" {
+    if !demo.starts_with("breadcrumbs-") {
         return None;
     }
     Some(
@@ -1220,7 +1574,7 @@ fn breadcrumbs_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn disclosure_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "disclosure-basic" {
+    if !demo.starts_with("disclosure-") {
         return None;
     }
     let open = signal(true);
@@ -1254,7 +1608,7 @@ fn disclosure_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn disclosure_group_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "disclosure-group-basic" {
+    if !demo.starts_with("disclosure-group-") {
         return None;
     }
     let a = signal(true);
@@ -1299,7 +1653,7 @@ fn disclosure_group_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn link_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "link-basic" {
+    if !demo.starts_with("link-") {
         return None;
     }
     Some(
@@ -1324,7 +1678,7 @@ fn link_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn pagination_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "pagination-basic" {
+    if !demo.starts_with("pagination-") {
         return None;
     }
     let page = signal(2_u32);
@@ -1348,7 +1702,7 @@ fn pagination_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn tabs_slot(demo: &str) -> Option<AnyElement> {
-    if demo != "tabs-basic" {
+    if !demo.starts_with("tabs-") {
         return None;
     }
     let active = signal("overview".to_string());

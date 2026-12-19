@@ -190,6 +190,21 @@ pub fn Tab(props: TabProps, cx: Scope<PressEvent>) -> impl IntoElement {
             let t = active_theme();
             if selected.get() { t.segment } else { clear() }
         })
+        .when(selected.get(), |v| v.shadow_xs())
+        .transition_all()
+        .duration(150.0)
+        .ease_bezier(0.23, 1.0, 0.32, 1.0)
+        .hover(move |s| {
+            s.bg(move || {
+                let t = active_theme();
+                if selected.get() {
+                    t.segment
+                } else {
+                    with_alpha(t.foreground, 0.04)
+                }
+            })
+        })
+        .cursor_pointer()
         .opacity(move || {
             if disabled.get() {
                 active_theme().disabled_opacity
@@ -594,24 +609,27 @@ pub struct ScrollShadowProps {
 pub fn ScrollShadow(props: ScrollShadowProps) -> impl IntoElement {
     let max_h = props.max_height;
     let horizontal = props.horizontal;
+    let angle = if horizontal.get() {
+        deg(90.0)
+    } else {
+        deg(180.0)
+    };
+    let fade_stops = vec![
+        (transparent_black(), percentage(0.0)),
+        (black(), percentage(0.1)),
+        (black(), percentage(0.9)),
+        (transparent_black(), percentage(1.0)),
+    ];
     view()
         .relative()
         .max_h(move || px(max_h.get()))
         .overflow_hidden()
+        .mask_linear(angle, fade_stops)
         .child(
             scroll()
                 .flex_1()
                 .when(horizontal.get(), |s| s.horizontal())
                 .child(props.children),
-        )
-        .child(
-            view()
-                .absolute()
-                .bottom(px(0.0))
-                .left(px(0.0))
-                .right(px(0.0))
-                .h(px(16.0))
-                .bg(move || with_alpha(active_theme().background, 0.45)),
         )
 }
 

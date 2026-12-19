@@ -157,30 +157,24 @@ pub fn skeleton() -> impl IntoElement {
 }
 
 pub fn spinner() -> impl IntoElement {
-    view()
-        .flex_col()
-        .gap_4()
-        .child(preview_section(
-            "Sizes & Colors",
-            r#"hero::spinner().size(HeroSize::Sm)
+    preview_section(
+        "Sizes & Colors",
+        r#"hero::spinner().size(HeroSize::Sm)
 hero::spinner().size(HeroSize::Md).color(HeroColor::Accent)
 hero::spinner().size(HeroSize::Lg).color(HeroColor::Success)"#,
-            r#"<Spinner size="sm" />
+        r#"<Spinner size="sm" />
 <Spinner size="md" color="accent" />
 <Spinner size="lg" color="success" />"#,
-            || {
-                view()
-                    .flex_row()
-                    .items_center()
-                    .gap_5()
-                    .child(hero::spinner().size(HeroSize::Sm))
-                    .child(hero::spinner().size(HeroSize::Md).color(HeroColor::Accent))
-                    .child(hero::spinner().size(HeroSize::Lg).color(HeroColor::Success))
-            },
-        ))
-        .child(note_banner(
-            "NSH 0.10.1 inline SVG does not run CSS keyframe animations automatically; Spinner renders the crisp arc SVG ring.",
-        ))
+        || {
+            view()
+                .flex_row()
+                .items_center()
+                .gap_5()
+                .child(hero::spinner().size(HeroSize::Sm))
+                .child(hero::spinner().size(HeroSize::Md).color(HeroColor::Accent))
+                .child(hero::spinner().size(HeroSize::Lg).color(HeroColor::Success))
+        },
+    )
 }
 
 pub fn slider() -> impl IntoElement {

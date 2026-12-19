@@ -1,8 +1,80 @@
-//! Reusable HeroUI v3 official docs UI chrome (logo, preview container, code switcher, headers).
+//! Reusable HeroUI v3 official `apps/docs` UI chrome and `--docs-*` surface tokens.
 
-use hero::{ChipColor, ChipSize, ChipVariant, HeroThemeMode, active_theme};
+use hero::{HeroThemeMode, active_theme, mix_rgba, with_alpha};
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
+
+/// Exact `--docs-*` derived tokens matching `.ref/heroui/apps/docs/src/app/global.css`.
+#[derive(Debug, Clone, Copy)]
+pub struct DocsTokens {
+    pub fg: Rgba,
+    pub fg_muted: Rgba,
+    pub fg_subtle: Rgba,
+    pub item_hover: Rgba,
+    pub item_active: Rgba,
+    pub card: Rgba,
+    pub control: Rgba,
+    pub control_hover: Rgba,
+    pub divider: Rgba,
+    pub demo: Rgba,
+    pub code: Rgba,
+}
+
+pub fn docs_tokens() -> DocsTokens {
+    let t = active_theme();
+    let is_dark = t.mode == HeroThemeMode::Dark;
+    if is_dark {
+        DocsTokens {
+            fg: mix_rgba(t.foreground, t.background, 0.90),
+            fg_muted: t.muted,
+            fg_subtle: mix_rgba(t.muted, t.background, 0.82),
+            item_hover: mix_rgba(t.foreground, t.background, 0.06),
+            item_active: mix_rgba(t.foreground, t.background, 0.11),
+            card: mix_rgba(t.foreground, t.background, 0.065),
+            control: t.default,
+            control_hover: t.default_hover,
+            divider: with_alpha(t.foreground, 0.12),
+            demo: mix_rgba(t.foreground, t.background, 0.10),
+            code: mix_rgba(t.foreground, t.background, 0.015),
+        }
+    } else {
+        DocsTokens {
+            fg: mix_rgba(t.foreground, t.background, 0.90),
+            fg_muted: t.muted,
+            fg_subtle: mix_rgba(t.muted, t.background, 0.82),
+            item_hover: mix_rgba(t.foreground, t.background, 0.03),
+            item_active: mix_rgba(t.foreground, t.background, 0.05),
+            card: mix_rgba(t.foreground, t.background, 0.03),
+            control: t.default,
+            control_hover: t.default_hover,
+            divider: with_alpha(t.foreground, 0.12),
+            demo: mix_rgba(t.foreground, t.background, 0.03),
+            code: mix_rgba(t.foreground, t.background, 0.015),
+        }
+    }
+}
+
+/// Global code language selected by `FrameworksTabs` in the sidebar (`Rust` / `TSX`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CodeLang {
+    Rust,
+    Tsx,
+}
+
+thread_local! {
+    static GLOBAL_LANG: std::cell::RefCell<Option<Signal<CodeLang>>> = const { std::cell::RefCell::new(None) };
+}
+
+pub fn global_lang_signal() -> Signal<CodeLang> {
+    GLOBAL_LANG.with(|cell| {
+        if let Some(s) = *cell.borrow() {
+            return s;
+        }
+        let s = signal(CodeLang::Rust);
+        *cell.borrow_mut() = Some(s);
+        s
+    })
+}
 
 /// Convert an [`Rgba`] to CSS `#RRGGBB` for inline SVG icons.
 pub fn rgba_hex(c: Rgba) -> String {
@@ -60,9 +132,19 @@ pub fn icon_search(color: Rgba, size: f32) -> Svg {
         .h(px(size))
 }
 
-/// Official HeroUI v3 page heading block (category chip, title, description).
+pub fn icon_chevron_down(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
+/// Clean HeroUI v3 page heading block (`title` + muted `description`, matching `apps/docs`).
 pub fn doc_header(
-    category: &'static str,
+    _category: &'static str,
     title: &'static str,
     description: &'static str,
     css_only: bool,
@@ -75,37 +157,27 @@ pub fn doc_header(
             view()
                 .flex_row()
                 .items_center()
-                .gap_2()
+                .gap_3()
                 .child(
-                    hero::chip(category)
-                        .color(ChipColor::Default)
-                        .variant(ChipVariant::Soft)
-                        .size(ChipSize::Sm),
+                    text(title)
+                        .text_size(px(32.0))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(move || active_theme().foreground),
                 )
                 .child(if css_only {
                     hero::chip("@heroui/styles")
-                        .color(ChipColor::Accent)
-                        .variant(ChipVariant::Soft)
-                        .size(ChipSize::Sm)
+                        .color(hero::ChipColor::Accent)
+                        .variant(hero::ChipVariant::Soft)
+                        .size(hero::ChipSize::Sm)
                         .into_element()
                 } else {
-                    hero::chip("Rust + TSX")
-                        .color(ChipColor::Success)
-                        .variant(ChipVariant::Soft)
-                        .size(ChipSize::Sm)
-                        .into_element()
+                    view().into_element()
                 }),
-        )
-        .child(
-            text(title)
-                .text_size(px(30.0))
-                .font_weight(FontWeight::BOLD)
-                .text_color(move || active_theme().foreground),
         )
         .child(
             text(description)
                 .text_size(px(15.0))
-                .text_color(move || active_theme().muted),
+                .text_color(move || docs_tokens().fg_muted),
         )
 }
 
@@ -115,14 +187,8 @@ enum ContainerTab {
     Code,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum CodeLang {
-    Rust,
-    Tsx,
-}
-
-/// Version of the preview container taking a factory closure so switching Preview ↔ Code
-/// never loses or drops the live demo tree.
+/// Mirrors `.ref/heroui/apps/docs/src/components/component-preview-container.tsx`:
+/// `--docs-demo` rounded-[20px] outer frame + `bg-background` rounded-[14px] stage + soft code panel.
 pub fn preview_section<F, E>(
     title: &'static str,
     rust_code: &'static str,
@@ -134,135 +200,149 @@ where
     E: IntoElement + 'static,
 {
     let tab = signal(ContainerTab::Preview);
-    let lang = signal(CodeLang::Rust);
+    let global_lang = global_lang_signal();
+    let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
 
     view()
         .flex_col()
         .gap_3()
-        .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+        .w(pct_full)
+        .child(
+            text(title)
+                .text_size(px(19.0))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(move || active_theme().foreground),
+        )
+        // Outer `--docs-demo` frame (`rounded-[20px] p-2`, no harsh border)
         .child(
             view()
-                .flex_row()
-                .items_center()
-                .justify_between()
-                .gap_3()
+                .flex_col()
+                .gap_2()
+                .p_2()
+                .rounded(px(20.0))
+                .bg(move || docs_tokens().demo)
+                // Inner stage (`rounded-[14px] bg-background min-h-[220px]`)
                 .child(
-                    text(title)
-                        .text_size(px(18.0))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(move || active_theme().foreground),
+                    view()
+                        .relative()
+                        .flex_col()
+                        .items_center()
+                        .justify_center()
+                        .min_h(px(200.0))
+                        .p_8()
+                        .gap_3()
+                        .rounded(px(14.0))
+                        .bg(move || active_theme().background)
+                        .child(render_demo()),
                 )
+                // Frame footer bar: View code toggle + Rust / TSX switch
                 .child(
                     view()
                         .flex_row()
                         .items_center()
-                        .gap_1()
-                        .p_1()
-                        .rounded(px(999.0))
-                        .bg(move || active_theme().default_soft)
-                        .child(tab_pill(
-                            "Preview",
-                            move || tab.get() == ContainerTab::Preview,
-                            move || tab.set(ContainerTab::Preview),
-                        ))
-                        .child(tab_pill(
-                            "Code",
-                            move || tab.get() == ContainerTab::Code,
-                            move || tab.set(ContainerTab::Code),
-                        )),
-                ),
-        )
-        .child(
-            view()
-                .flex_col()
-                .p_2()
-                .rounded(px(20.0))
-                .bg(move || active_theme().surface_secondary)
-                .border(px(1.0))
-                .border_color(move || active_theme().border)
+                        .justify_between()
+                        .px_2()
+                        .py_1()
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .gap_1()
+                                .p(px(2.0))
+                                .rounded(px(999.0))
+                                .bg(move || docs_tokens().control)
+                                .child(segmented_pill(
+                                    "Preview",
+                                    move || tab.get() == ContainerTab::Preview,
+                                    move || tab.set(ContainerTab::Preview),
+                                ))
+                                .child(segmented_pill(
+                                    "Code",
+                                    move || tab.get() == ContainerTab::Code,
+                                    move || tab.set(ContainerTab::Code),
+                                )),
+                        )
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .gap_1()
+                                .p(px(2.0))
+                                .rounded(px(999.0))
+                                .bg(move || docs_tokens().control)
+                                .child(segmented_pill(
+                                    "Rust",
+                                    move || global_lang.get() == CodeLang::Rust,
+                                    move || global_lang.set(CodeLang::Rust),
+                                ))
+                                .child(segmented_pill(
+                                    "TSX",
+                                    move || global_lang.get() == CodeLang::Tsx,
+                                    move || global_lang.set(CodeLang::Tsx),
+                                )),
+                        ),
+                )
+                // Expandable code panel (`--docs-code`)
                 .child(dynamic(move || {
-                    if tab.get() == ContainerTab::Preview {
+                    (tab.get() == ContainerTab::Code).then(|| {
                         view()
                             .flex_col()
-                            .items_start()
-                            .justify_center()
-                            .min_h(px(140.0))
-                            .p_6()
-                            .gap_3()
-                            .rounded(px(14.0))
-                            .bg(move || active_theme().background)
-                            .border(px(1.0))
-                            .border_color(move || active_theme().border_secondary)
-                            .child(render_demo())
-                            .into_element()
-                    } else {
-                        view()
-                            .flex_col()
-                            .gap_2()
                             .p_4()
                             .rounded(px(14.0))
-                            .bg(move || match active_theme().mode {
-                                HeroThemeMode::Light => active_theme().surface,
-                                HeroThemeMode::Dark => active_theme().background,
-                            })
-                            .border(px(1.0))
-                            .border_color(move || active_theme().border_secondary)
+                            .bg(move || docs_tokens().code)
                             .child(
-                                view()
-                                    .flex_row()
-                                    .items_center()
-                                    .gap_1()
-                                    .child(tab_pill(
-                                        "Rust",
-                                        move || lang.get() == CodeLang::Rust,
-                                        move || lang.set(CodeLang::Rust),
-                                    ))
-                                    .child(tab_pill(
-                                        "TSX",
-                                        move || lang.get() == CodeLang::Tsx,
-                                        move || lang.set(CodeLang::Tsx),
-                                    )),
-                            )
-                            .child(hero::separator())
-                            .child(
-                                text(move || match lang.get() {
+                                text(move || match global_lang.get() {
                                     CodeLang::Rust => rust_code,
                                     CodeLang::Tsx => tsx_code,
                                 })
                                 .text_size(px(12.5))
-                                .text_color(move || active_theme().foreground),
+                                .text_color(move || docs_tokens().fg),
                             )
                             .into_element()
-                    }
+                    })
                 })),
         )
 }
 
-fn tab_pill(
+fn segmented_pill(
     label: &'static str,
     active: impl Fn() -> bool + 'static,
     on_press: impl Fn() + 'static,
 ) -> impl IntoElement {
     let active = std::rc::Rc::new(active);
-    let active_bg_fn = active.clone();
-    let active_fg_fn = active;
-    let active_bg = move || {
-        if active_bg_fn() {
-            active_theme().segment
-        } else {
-            Rgba {
-                r: 0.0,
-                g: 0.0,
-                b: 0.0,
-                a: 0.0,
-            }
-        }
-    };
+    let bg_active = active.clone();
+    let fg_active = active.clone();
+    let hover_active = active;
     view()
+        .h(px(26.0))
         .px_3()
-        .py_1()
+        .items_center()
+        .justify_center()
         .rounded(px(999.0))
-        .bg(active_bg)
+        .bg(move || {
+            if bg_active() {
+                active_theme().surface
+            } else {
+                Rgba {
+                    r: 0.0,
+                    g: 0.0,
+                    b: 0.0,
+                    a: 0.0,
+                }
+            }
+        })
+        .hover(move |s| {
+            s.bg(move || {
+                if hover_active() {
+                    active_theme().surface
+                } else {
+                    docs_tokens().item_hover
+                }
+            })
+        })
+        .transition_colors()
+        .duration(150.0)
+        .ease_out()
         .cursor_pointer()
         .on_press(on_press)
         .child(
@@ -270,10 +350,10 @@ fn tab_pill(
                 .text_size(px(12.0))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(move || {
-                    if active_fg_fn() {
+                    if fg_active() {
                         active_theme().foreground
                     } else {
-                        active_theme().muted
+                        docs_tokens().fg_muted
                     }
                 }),
         )
@@ -286,17 +366,16 @@ pub fn note_banner(message: &'static str) -> impl IntoElement {
         .status(hero::AlertStatus::Accent)
 }
 
-/// Small color swatch row helper for semantic theme pages.
+/// Soft borderless color swatch tile matching official HeroUI v3 docs styling.
 pub fn swatch_card(name: &'static str, color: impl Fn() -> Rgba + 'static) -> impl IntoElement {
     view()
         .flex_row()
         .items_center()
         .gap_3()
-        .p_3()
-        .rounded(px(12.0))
-        .bg(move || active_theme().surface)
-        .border(px(1.0))
-        .border_color(move || active_theme().border)
+        .px_3()
+        .py(px(10.0))
+        .rounded(px(14.0))
+        .bg(move || docs_tokens().card)
         .min_w(px(180.0))
         .child(
             view()
@@ -305,11 +384,12 @@ pub fn swatch_card(name: &'static str, color: impl Fn() -> Rgba + 'static) -> im
                 .rounded(px(8.0))
                 .bg(color)
                 .border(px(1.0))
-                .border_color(move || active_theme().border),
+                .border_color(move || docs_tokens().divider),
         )
         .child(
             text(name)
                 .text_size(px(12.5))
-                .text_color(move || active_theme().foreground),
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(move || docs_tokens().fg),
         )
 }

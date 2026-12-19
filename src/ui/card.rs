@@ -46,6 +46,7 @@ pub fn Card(props: CardProps) -> impl IntoElement {
             })
         })
         .border_color(move || active_theme().border)
+        .when(variant.get() == CardVariant::Default, |v| v.shadow_xs())
         .text_color(move || active_theme().surface_foreground)
         .child(props.children)
 }
@@ -74,6 +75,7 @@ pub fn CardTitle(props: CardTextProps) -> impl IntoElement {
         .child(
             text(move || label.get())
                 .text_size(px(14.0))
+                .font_weight(FontWeight::MEDIUM)
                 .text_color(move || active_theme().foreground),
         )
         .child(props.children)

@@ -6,10 +6,9 @@
 
 ## NSH 0.10.1 Primitive Limitations (Honestly Documented)
 
-- **`Slider`, `ColorSlider`, `ColorArea`**: Implemented with discrete clickable segments/grid cells instead of continuous pointer-drag gestures because NSH 0.10.1 lacks unified continuous drag gesture capture.
-- **`Spinner`**: Renders a crisp SVG arc ring; NSH 0.10.1 inline SVGs do not run CSS `@keyframes` rotation automatically.
-- **`ScrollShadow`**: Renders a translucent bottom edge overlay inside a clipped `scroll()` container rather than CSS `mask-image` gradients.
-- **`Modal`, `AlertDialog`, `Drawer`, `Sheet`, `Toaster`**: Rendered via absolute positioning within the root container (no separate native OS portal window).
+- **`Slider`, `ColorSlider`, `ColorArea`**: Implemented with discrete clickable segments/grid cells (NSH 0.10.1 has `on_pan_start`/`on_pan_end` primitives, continuous track dragging is not yet wired to exact element-local coordinates).
+- **`Modal`, `AlertDialog`, `Drawer`, `Sheet`, `Toaster`**: Rendered via absolute positioning within the root container with `backdrop_blur` and `shadow_xl` (no separate OS native portal window).
+- **`Spinner` / `Skeleton` / `ScrollShadow`**: Upgraded to native `.animate_spin()`, `.animate_pulse()`, and `.mask_linear(...)` gradient masks.
 
 ## Component Parity Matrix
 

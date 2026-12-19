@@ -67,6 +67,8 @@ pub fn Badge(props: BadgeProps) -> impl IntoElement {
     };
 
     view()
+        .self_start()
+        .flex_shrink_0()
         .flex_row()
         .items_center()
         .justify_center()
@@ -588,6 +590,7 @@ pub fn Skeleton(props: SkeletonProps) -> impl IntoElement {
                         .h(pct(1.0))
                         .w(pct(1.0))
                         .bg(move || with_alpha(active_theme().default, 0.45))
+                        .animate_pulse()
                         .into_element(),
                 )
             }
@@ -631,7 +634,11 @@ pub fn Spinner(props: SpinnerProps) -> impl IntoElement {
             let track = with_alpha(fg, 0.2);
             let s: f32 = dim();
             let stroke = (s / 8.0).max(2.0);
-            Some(inline_svg(ring_svg(s, stroke, track, fg, 0.28), s).into_element())
+            Some(
+                inline_svg(ring_svg(s, stroke, track, fg, 0.28), s)
+                    .animate_spin()
+                    .into_element(),
+            )
         }))
         .child(dynamic(move || {
             let l = label.get();
@@ -860,7 +867,10 @@ pub fn ProgressBar(props: ProgressBarProps) -> impl IntoElement {
                         .h(pct(1.0))
                         .w(move || pct(ratio()))
                         .rounded(px(999.0))
-                        .bg(move || solid_colors(active_theme(), color.get()).0),
+                        .bg(move || solid_colors(active_theme(), color.get()).0)
+                        .transition_all()
+                        .duration(250.0)
+                        .ease_out(),
                 ),
         )
 }
@@ -998,7 +1008,10 @@ pub fn Meter(props: MeterProps) -> impl IntoElement {
                         .h(pct(1.0))
                         .w(move || pct(ratio()))
                         .rounded(px(999.0))
-                        .bg(move || solid_colors(active_theme(), color.get()).0),
+                        .bg(move || solid_colors(active_theme(), color.get()).0)
+                        .transition_all()
+                        .duration(250.0)
+                        .ease_out(),
                 ),
         )
 }

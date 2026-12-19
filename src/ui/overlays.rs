@@ -73,6 +73,8 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                 .justify_center()
                 .p_4()
                 .bg(move || active_theme().backdrop)
+                .backdrop_blur(px(6.0))
+                .backdrop_blur(px(6.0))
                 .on_press(move || cx.emit(OpenChangeEvent::Close))
                 .child(
                     view()
@@ -82,8 +84,10 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                         .p_6()
                         .rounded(move || px(active_theme().radius_3xl()))
                         .bg(move || active_theme().overlay)
+                        .shadow_xl()
                         .border(px(1.0))
                         .border_color(move || active_theme().border)
+                        .shadow_xl()
                         .on_press(|| {})
                         .child(
                             view()
@@ -165,6 +169,7 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                 .justify_center()
                 .p_4()
                 .bg(move || active_theme().backdrop)
+                .backdrop_blur(px(6.0))
                 .child(
                     view()
                         .w(px(400.0))
@@ -173,6 +178,7 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                         .p_6()
                         .rounded(move || px(active_theme().radius_3xl()))
                         .bg(move || active_theme().overlay)
+                        .shadow_xl()
                         .border(px(1.0))
                         .border_color(move || active_theme().border)
                         .child(
@@ -358,6 +364,7 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                 .flex_col()
                 .justify_end()
                 .bg(move || active_theme().backdrop)
+                .backdrop_blur(px(6.0))
                 .on_press(move || cx.emit(OpenChangeEvent::Close))
                 .child(
                     view()
@@ -367,6 +374,7 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                         .p_5()
                         .rounded(move || px(active_theme().radius_3xl()))
                         .bg(move || active_theme().overlay)
+                        .shadow_xl()
                         .border(px(1.0))
                         .border_color(move || active_theme().border)
                         .on_press(|| {})

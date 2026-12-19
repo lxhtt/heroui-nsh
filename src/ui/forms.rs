@@ -959,6 +959,12 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
                 });
             }
         })
+        .cursor_pointer()
+        .focus_visible(|s| {
+            s.outline(px(2.0))
+                .outline_offset(px(2.0))
+                .outline_color(move || active_theme().focus)
+        })
         .child(
             view()
                 .w(move || px(metrics().0))
@@ -971,6 +977,9 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
                     let t = active_theme();
                     if checked.get() { t.accent } else { t.default }
                 })
+                .transition_colors()
+                .duration(150.0)
+                .ease_out()
                 .child(
                     view()
                         .ml(move || {
@@ -983,6 +992,10 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
                         .w(move || px(metrics().2))
                         .h(move || px(metrics().3))
                         .rounded(px(999.0))
+                        .shadow_xs()
+                        .transition_all()
+                        .duration(150.0)
+                        .ease_bezier(0.23, 1.0, 0.32, 1.0)
                         .bg(move || {
                             let t = active_theme();
                             if checked.get() {

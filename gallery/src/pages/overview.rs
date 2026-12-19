@@ -1,4 +1,4 @@
-//! Overview landing page and Themes token explorer mirroring HeroUI v3 official docs.
+//! Overview landing page and Themes token explorer matching HeroUI v3 `apps/docs`.
 
 use hero::{
     ButtonSize, ButtonVariant, ChipColor, ChipSize, ChipVariant, HeroThemeMode, active_theme,
@@ -8,7 +8,7 @@ use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
 use crate::catalog::{CompId, GROUPS, entry};
-use crate::components::swatch_card;
+use crate::components::{docs_tokens, swatch_card};
 
 const ACCENT_PRESETS: &[(&str, &str)] = &[
     ("Default Blue", "#0485f7"),
@@ -22,20 +22,21 @@ const ACCENT_PRESETS: &[(&str, &str)] = &[
 pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
     let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
 
-    let mut grid = view().flex_col().gap_6().w(pct_full);
+    let mut grid = view().flex_col().gap_8().w(pct_full);
     for group in GROUPS {
         let mut cards = view().flex_row().flex_wrap().gap_3().w(pct_full);
         for &id in group.items {
             let meta = entry(id);
             cards = cards.child(
                 view()
-                    .w(px(220.0))
+                    .w(px(268.0))
                     .p_4()
                     .gap_2()
-                    .rounded(px(16.0))
-                    .bg(move || active_theme().surface)
-                    .border(px(1.0))
-                    .border_color(move || active_theme().border)
+                    .rounded(px(20.0))
+                    .bg(move || docs_tokens().card)
+                    .hover(move |s| s.bg(move || docs_tokens().item_active))
+                    .transition_colors()
+                    .duration(150.0)
                     .cursor_pointer()
                     .on_press(move || on_select.set(id))
                     .child(
@@ -45,7 +46,7 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                             .justify_between()
                             .child(
                                 text(meta.title)
-                                    .text_size(px(14.0))
+                                    .text_size(px(14.5))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(move || active_theme().foreground),
                             )
@@ -61,8 +62,8 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                     )
                     .child(
                         text(meta.description)
-                            .text_size(px(12.0))
-                            .text_color(move || active_theme().muted),
+                            .text_size(px(12.5))
+                            .text_color(move || docs_tokens().fg_muted),
                     ),
             );
         }
@@ -78,7 +79,7 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                         .gap_2()
                         .child(
                             text(group.name)
-                                .text_size(px(17.0))
+                                .text_size(px(18.0))
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(move || active_theme().foreground),
                         )
@@ -95,10 +96,15 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
 
     view()
         .flex_col()
-        .gap_6()
+        .gap_8()
         .w(pct_full)
         .child(
-            hero::card()
+            view()
+                .flex_col()
+                .gap_4()
+                .p_6()
+                .rounded(px(24.0))
+                .bg(move || docs_tokens().demo)
                 .child(
                     view()
                         .flex_row()
@@ -125,7 +131,7 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                                 .child(
                                     text("One Rust implementation exporting both heroui_nsh::* builders and TSX #[native_module(\"heroui-nsh\")] components.")
                                         .text_size(px(13.5))
-                                        .text_color(move || active_theme().muted),
+                                        .text_color(move || docs_tokens().fg_muted),
                                 ),
                         )
                         .child(
@@ -191,8 +197,8 @@ pub fn render_themes() -> impl IntoElement {
                 .px_3()
                 .py_2()
                 .rounded(px(999.0))
-                .bg(move || active_theme().surface)
-                .border(px(1.0))
+                .bg(move || docs_tokens().card)
+                .border(px(1.5))
                 .border_color(move || {
                     if (active_theme().accent.r - parsed.r).abs() < 0.01
                         && (active_theme().accent.g - parsed.g).abs() < 0.01
@@ -200,15 +206,24 @@ pub fn render_themes() -> impl IntoElement {
                     {
                         active_theme().accent
                     } else {
-                        active_theme().border
+                        Rgba {
+                            r: 0.0,
+                            g: 0.0,
+                            b: 0.0,
+                            a: 0.0,
+                        }
                     }
                 })
+                .hover(move |s| s.bg(move || docs_tokens().item_active))
+                .transition_colors()
+                .duration(150.0)
                 .cursor_pointer()
                 .on_press(move || set_accent(parsed, hero::HERO_DEFAULT_ACCENT_FG))
                 .child(view().w(px(18.0)).h(px(18.0)).rounded(px(999.0)).bg(parsed))
                 .child(
                     text(name)
                         .text_size(px(13.0))
+                        .font_weight(FontWeight::MEDIUM)
                         .text_color(move || active_theme().foreground),
                 ),
         );
@@ -220,6 +235,7 @@ pub fn render_themes() -> impl IntoElement {
         .w(pct_full)
         .child(
             hero::card()
+                .variant(hero::CardVariant::Secondary)
                 .child(hero::card_title("Appearance Mode"))
                 .child(hero::card_description(
                     "Switch between official HeroUI v3 light and dark palettes.",
@@ -242,6 +258,7 @@ pub fn render_themes() -> impl IntoElement {
         )
         .child(
             hero::card()
+                .variant(hero::CardVariant::Secondary)
                 .child(hero::card_title("Accent Swatches"))
                 .child(hero::card_description(
                     "Updates every reactive component instantaneously.",

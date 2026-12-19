@@ -6,7 +6,7 @@ use hero::{
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
-use crate::components::{note_banner, preview_section};
+use crate::components::preview_section;
 
 pub fn card() -> impl IntoElement {
     view()
@@ -197,24 +197,18 @@ pub fn toolbar() -> impl IntoElement {
 }
 
 pub fn scroll_shadow() -> impl IntoElement {
-    view()
-        .flex_col()
-        .gap_4()
-        .child(preview_section(
-            "Overflow Container",
-            r#"hero::scroll_shadow().max_height(140.0).child(...)"#,
-            r#"<ScrollShadow maxHeight={140}>...</ScrollShadow>"#,
-            || {
-                let mut rows = view().flex_col().gap_2().p_3();
-                for i in 1..=8 {
-                    rows = rows.child(text(format!("Scrollable item #{i}")).text_size(px(13.5)));
-                }
-                view()
-                    .w(px(320.0))
-                    .child(hero::scroll_shadow().max_height(140.0).child(rows))
-            },
-        ))
-        .child(note_banner(
-            "ScrollShadow uses translucent edge overlays rather than CSS mask-image gradients.",
-        ))
+    preview_section(
+        "Overflow Container",
+        r#"hero::scroll_shadow().max_height(140.0).child(...)"#,
+        r#"<ScrollShadow maxHeight={140}>...</ScrollShadow>"#,
+        || {
+            let mut rows = view().flex_col().gap_2().p_3();
+            for i in 1..=8 {
+                rows = rows.child(text(format!("Scrollable item #{i}")).text_size(px(13.5)));
+            }
+            view()
+                .w(px(320.0))
+                .child(hero::scroll_shadow().max_height(140.0).child(rows))
+        },
+    )
 }

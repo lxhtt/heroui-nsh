@@ -193,6 +193,9 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
                 1.0
             }
         })
+        .transition_all()
+        .duration(150.0)
+        .ease_bezier(0.23, 1.0, 0.32, 1.0)
         .hover(move |s| s.bg(move || colors().bg_hover))
         .active(move |s| {
             let scale = match size.get() {
@@ -202,6 +205,12 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
             };
             s.bg(move || colors().bg_pressed).scale(scale)
         })
+        .focus_visible(|s| {
+            s.outline(px(2.0))
+                .outline_offset(px(2.0))
+                .outline_color(move || active_theme().focus)
+        })
+        .cursor_pointer()
         .label(move || label.get())
         .on_press(move || cx.emit(ButtonEvent::Press))
         .child(dynamic(move || {
@@ -216,6 +225,7 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
                 Some(
                     text(txt)
                         .text_size(px(text_size))
+                        .font_weight(FontWeight::MEDIUM)
                         .text_color(move || colors().fg)
                         .into_element(),
                 )

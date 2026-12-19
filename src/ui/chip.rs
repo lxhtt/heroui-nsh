@@ -88,16 +88,18 @@ pub fn Chip(props: ChipProps) -> impl IntoElement {
     let size = props.size;
 
     view()
+        .self_start()
+        .flex_shrink_0()
         .flex_row()
         .items_center()
         .gap(px(2.0))
         .px(move || match size.get() {
-            ChipSize::Sm => px(4.0),
+            ChipSize::Sm => px(6.0),
             ChipSize::Md => px(8.0),
             ChipSize::Lg => px(12.0),
         })
         .py(move || match size.get() {
-            ChipSize::Sm => px(0.0),
+            ChipSize::Sm => px(1.0),
             ChipSize::Md => px(2.0),
             ChipSize::Lg => px(4.0),
         })
@@ -109,6 +111,7 @@ pub fn Chip(props: ChipProps) -> impl IntoElement {
                     ChipSize::Lg => px(14.0),
                     ChipSize::Sm | ChipSize::Md => px(12.0),
                 })
+                .font_weight(FontWeight::MEDIUM)
                 .text_color(move || chip_colors(variant.get(), color.get()).1),
         )
         .child(props.children)

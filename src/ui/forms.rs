@@ -638,6 +638,12 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
         })
         .flex_col()
         .gap(px(2.0))
+        .cursor_pointer()
+        .focus_visible(|s| {
+            s.outline(px(2.0))
+                .outline_offset(px(2.0))
+                .outline_color(move || active_theme().focus)
+        })
         .opacity(move || {
             if disabled.get() {
                 active_theme().disabled_opacity
@@ -664,6 +670,9 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                         .items_center()
                         .justify_center()
                         .rounded(move || px(active_theme().radius_md()))
+                        .transition_all()
+                        .duration(150.0)
+                        .ease_bezier(0.23, 1.0, 0.32, 1.0)
                         .bg(move || {
                             let t = active_theme();
                             if selected() {
@@ -811,6 +820,12 @@ pub fn Radio(props: RadioProps, cx: Scope<SelectEvent>) -> impl IntoElement {
         })
         .flex_col()
         .gap(px(2.0))
+        .cursor_pointer()
+        .focus_visible(|s| {
+            s.outline(px(2.0))
+                .outline_offset(px(2.0))
+                .outline_color(move || active_theme().focus)
+        })
         .opacity(move || {
             if disabled.get() {
                 active_theme().disabled_opacity
@@ -835,6 +850,9 @@ pub fn Radio(props: RadioProps, cx: Scope<SelectEvent>) -> impl IntoElement {
                         .items_center()
                         .justify_center()
                         .rounded(px(999.0))
+                        .transition_all()
+                        .duration(150.0)
+                        .ease_out()
                         .bg(move || active_theme().field_background)
                         .border(move || px(if selected.get() { 5.0 } else { 1.0 }))
                         .border_color(move || {

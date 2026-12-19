@@ -352,7 +352,15 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                             let t = active_theme();
                             if active { t.accent } else { clear() }
                         })
-                        .hover(|s| s.bg(move || active_theme().default))
+                        .hover(move |s| {
+                            s.bg(move || {
+                                let t = active_theme();
+                                if active { t.accent_hover } else { t.default }
+                            })
+                        })
+                        .transition_colors()
+                        .duration(120.0)
+                        .cursor_pointer()
                         .on_press(move || cx.emit(PageChangeEvent::Change { page: p }))
                         .child(text(p.to_string()).text_size(px(13.0)).text_color(move || {
                             let t = active_theme();
@@ -622,12 +630,14 @@ pub fn ScrollShadow(props: ScrollShadowProps) -> impl IntoElement {
     ];
     view()
         .relative()
-        .max_h(move || px(max_h.get()))
+        .w(pct(1.0))
+        .h(move || px(max_h.get()))
         .overflow_hidden()
         .mask_linear(angle, fade_stops)
         .child(
             scroll()
-                .flex_1()
+                .w(pct(1.0))
+                .h(pct(1.0))
                 .when(horizontal.get(), |s| s.horizontal())
                 .child(props.children),
         )

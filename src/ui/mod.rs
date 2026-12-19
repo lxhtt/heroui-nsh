@@ -1,6 +1,7 @@
 pub mod button;
 pub mod card;
 pub mod chip;
+pub mod collections;
 pub mod display;
 pub mod forms;
 pub mod helpers;
@@ -55,4 +56,29 @@ pub(crate) fn register(registry: &mut Registry) {
     registry.register::<forms::Radio>();
     registry.register::<forms::RadioGroup>();
     registry.register::<forms::Switch>();
+    // Batch 4
+    registry.register::<collections::ButtonGroup>();
+    registry.register::<collections::ToggleButton>();
+    registry.register::<collections::ToggleButtonGroup>();
+    registry.register::<collections::Toolbar>();
+    registry.register::<collections::Tabs>();
+    registry.register::<collections::TabList>();
+    registry.register::<collections::Tab>();
+    registry.register::<collections::TabPanel>();
+    registry.register::<collections::Breadcrumbs>();
+    registry.register::<collections::BreadcrumbItem>();
+    registry.register::<collections::Pagination>();
+    registry.register::<collections::Disclosure>();
+    registry.register::<collections::DisclosureGroup>();
+    registry.register::<collections::Accordion>();
+    registry.register::<collections::AccordionItem>();
+    registry.register::<collections::Tag>();
+    registry.register::<collections::TagGroup>();
+    registry.register::<collections::ScrollShadow>();
+    registry.register::<collections::ListBox>();
+    registry.register::<collections::ListBoxSection>();
+    registry.register::<collections::ListBoxItem>();
+    registry.register::<collections::Table>();
+    registry.register::<collections::TableRow>();
+    registry.register::<collections::TableCell>();
 }

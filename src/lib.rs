@@ -20,6 +20,17 @@ pub use ui::card::{
     CardVariant,
 };
 pub use ui::chip::{Chip, ChipColor, ChipElement, ChipSize, ChipVariant};
+pub use ui::collections::{
+    Accordion, AccordionElement, AccordionItem, AccordionItemElement, BreadcrumbItem,
+    BreadcrumbItemElement, Breadcrumbs, BreadcrumbsElement, ButtonGroup, ButtonGroupElement,
+    Disclosure, DisclosureElement, DisclosureGroup, DisclosureGroupElement, ExpandedEvent, ListBox,
+    ListBoxElement, ListBoxItem, ListBoxItemElement, ListBoxSection, ListBoxSectionElement,
+    PageChangeEvent, Pagination, PaginationElement, PressEvent, ScrollShadow, ScrollShadowElement,
+    Tab, TabElement, TabList, TabListElement, TabPanel, TabPanelElement, Table, TableCell,
+    TableCellElement, TableElement, TableRow, TableRowElement, Tabs, TabsElement, Tag, TagElement,
+    TagEvent, TagGroup, TagGroupElement, ToggleButton, ToggleButtonElement, ToggleButtonEvent,
+    ToggleButtonGroup, ToggleButtonGroupElement, Toolbar, ToolbarElement,
+};
 pub use ui::display::{
     Alert, AlertElement, AlertStatus, Avatar, AvatarElement, AvatarGroup, AvatarGroupElement,
     AvatarVariant, Badge, BadgeAnchor, BadgeAnchorElement, BadgeElement, BadgePlacement,
@@ -180,6 +191,80 @@ pub fn radio_group() -> RadioGroupElement {
 }
 pub fn switch<M>(label: impl IntoProp<SharedString, M>) -> SwitchElement {
     ui::forms::switch().label(label)
+}
+
+// Batch 4 constructors
+pub fn button_group() -> ButtonGroupElement {
+    ui::collections::button_group()
+}
+pub fn toggle_button<M>(label: impl IntoProp<SharedString, M>) -> ToggleButtonElement {
+    ui::collections::toggle_button().label(label)
+}
+pub fn toggle_button_group() -> ToggleButtonGroupElement {
+    ui::collections::toggle_button_group()
+}
+pub fn toolbar() -> ToolbarElement {
+    ui::collections::toolbar()
+}
+pub fn tabs() -> TabsElement {
+    ui::collections::tabs()
+}
+pub fn tab_list() -> TabListElement {
+    ui::collections::tab_list()
+}
+pub fn tab<M>(label: impl IntoProp<SharedString, M>) -> TabElement {
+    ui::collections::tab().label(label)
+}
+pub fn tab_panel() -> TabPanelElement {
+    ui::collections::tab_panel()
+}
+pub fn breadcrumbs() -> BreadcrumbsElement {
+    ui::collections::breadcrumbs()
+}
+pub fn breadcrumb_item<M>(label: impl IntoProp<SharedString, M>) -> BreadcrumbItemElement {
+    ui::collections::breadcrumb_item().label(label)
+}
+pub fn pagination() -> PaginationElement {
+    ui::collections::pagination()
+}
+pub fn disclosure<M>(title: impl IntoProp<SharedString, M>) -> DisclosureElement {
+    ui::collections::disclosure().title(title)
+}
+pub fn disclosure_group() -> DisclosureGroupElement {
+    ui::collections::disclosure_group()
+}
+pub fn accordion() -> AccordionElement {
+    ui::collections::accordion()
+}
+pub fn accordion_item<M>(title: impl IntoProp<SharedString, M>) -> AccordionItemElement {
+    ui::collections::accordion_item().title(title)
+}
+pub fn tag<M>(label: impl IntoProp<SharedString, M>) -> TagElement {
+    ui::collections::tag().label(label)
+}
+pub fn tag_group() -> TagGroupElement {
+    ui::collections::tag_group()
+}
+pub fn scroll_shadow() -> ScrollShadowElement {
+    ui::collections::scroll_shadow()
+}
+pub fn list_box() -> ListBoxElement {
+    ui::collections::list_box()
+}
+pub fn list_box_section<M>(title: impl IntoProp<SharedString, M>) -> ListBoxSectionElement {
+    ui::collections::list_box_section().title(title)
+}
+pub fn list_box_item<M>(label: impl IntoProp<SharedString, M>) -> ListBoxItemElement {
+    ui::collections::list_box_item().label(label)
+}
+pub fn table() -> TableElement {
+    ui::collections::table()
+}
+pub fn table_row() -> TableRowElement {
+    ui::collections::table_row()
+}
+pub fn table_cell<M>(text: impl IntoProp<SharedString, M>) -> TableCellElement {
+    ui::collections::table_cell().text(text)
 }
 
 pub mod prelude {

@@ -5,7 +5,8 @@ use hero::{HeroThemeMode, active_theme, mix_rgba, with_alpha};
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
-use crate::i18n::{comp_desc, comp_title, tr};
+use crate::highlight::code_block;
+use crate::i18n::{comp_desc, comp_title, heading_label, tr};
 
 /// Exact `--docs-*` derived tokens matching `.ref/heroui/apps/docs/src/app/global.css`.
 #[derive(Debug, Clone, Copy)]
@@ -20,7 +21,6 @@ pub struct DocsTokens {
     pub control_hover: Rgba,
     pub divider: Rgba,
     pub demo: Rgba,
-    pub code: Rgba,
 }
 
 pub fn docs_tokens() -> DocsTokens {
@@ -37,8 +37,7 @@ pub fn docs_tokens() -> DocsTokens {
             control: t.default,
             control_hover: t.default_hover,
             divider: with_alpha(t.foreground, 0.12),
-            demo: mix_rgba(t.foreground, t.background, 0.10),
-            code: mix_rgba(t.foreground, t.background, 0.015),
+            demo: mix_rgba(t.foreground, t.background, 0.085),
         }
     } else {
         DocsTokens {
@@ -52,7 +51,6 @@ pub fn docs_tokens() -> DocsTokens {
             control_hover: t.default_hover,
             divider: with_alpha(t.foreground, 0.12),
             demo: mix_rgba(t.foreground, t.background, 0.03),
-            code: mix_rgba(t.foreground, t.background, 0.015),
         }
     }
 }
@@ -244,7 +242,7 @@ where
         .gap_3()
         .w(pct_full)
         .child(
-            text(title)
+            text(move || heading_label(title))
                 .text_size(px(19.0))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(move || active_theme().foreground),
@@ -369,24 +367,10 @@ where
                                 ),
                         ),
                 )
-                // Expandable code panel (`--docs-code`)
+                // Expandable code panel (monospace + HeroUI docs syntax highlighting)
                 .child(dynamic(move || {
-                    (tab.get() == ContainerTab::Code).then(|| {
-                        view()
-                            .flex_col()
-                            .p_4()
-                            .rounded(px(14.0))
-                            .bg(move || docs_tokens().code)
-                            .child(
-                                text(move || match global_lang.get() {
-                                    CodeLang::Rust => rust_code,
-                                    CodeLang::Tsx => tsx_code,
-                                })
-                                .text_size(px(12.5))
-                                .text_color(move || docs_tokens().fg),
-                            )
-                            .into_element()
-                    })
+                    (tab.get() == ContainerTab::Code)
+                        .then(|| code_block(rust_code, tsx_code, global_lang).into_element())
                 })),
         )
 }

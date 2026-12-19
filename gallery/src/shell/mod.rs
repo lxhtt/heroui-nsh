@@ -19,7 +19,7 @@ use crate::components::{
 };
 use crate::i18n::{
     Locale, active_locale, category_label, category_label_zh, comp_desc_for, comp_title,
-    comp_title_zh, set_locale, tr,
+    comp_title_zh, heading_label, set_locale, tr,
 };
 use crate::pages::render_page;
 
@@ -47,6 +47,13 @@ pub fn docs_shell() -> impl IntoElement {
     let version_ref = element_ref();
     let lang_ref = element_ref();
     let theme_ref = element_ref();
+    let main_scroll_ref = element_ref();
+
+    // Always scroll the main column back to the top when switching pages.
+    effect(move || {
+        let _ = active_page.get();
+        main_scroll_ref.scroll_to_offset(px(0.0), false);
+    });
 
     let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
 
@@ -240,107 +247,115 @@ pub fn docs_shell() -> impl IntoElement {
                         }),
                 )
                 .child(
-                    scroll().flex_1().child(
-                        view()
-                            .flex_col()
-                            .gap_4()
-                            .pb_6()
-                            .child(
-                                view()
-                                    .flex_col()
-                                    .gap(px(2.0))
-                                    .child(nav_item(
-                                        move || tr("Overview", "概览"),
-                                        CompId::Overview,
-                                        active_page,
-                                        active_toc,
-                                    ))
-                                    .child(nav_item(
-                                        move || tr("Themes", "主题"),
-                                        CompId::Themes,
-                                        active_page,
-                                        active_toc,
-                                    )),
-                            )
-                            .child(dynamic(move || {
-                                let q = sidebar_filter.get().trim().to_lowercase();
-                                let col_set = collapsed.get();
-                                let mut list = view().flex_col().gap_3();
-                                for group in GROUPS {
-                                    let gname = group.name;
-                                    let gtitle = category_label(gname);
-                                    let matching: Vec<CompId> = group
-                                        .items
-                                        .iter()
-                                        .copied()
-                                        .filter(|&id| {
-                                            if q.is_empty() {
-                                                return true;
-                                            }
-                                            let meta = entry(id);
-                                            meta.title.to_lowercase().contains(&q)
-                                                || comp_title_zh(meta.slug, meta.title)
-                                                    .to_lowercase()
-                                                    .contains(&q)
-                                                || meta.slug.contains(&q)
-                                                || gname.to_lowercase().contains(&q)
-                                                || category_label_zh(gname)
-                                                    .to_lowercase()
-                                                    .contains(&q)
-                                        })
-                                        .collect();
-                                    if matching.is_empty() {
-                                        continue;
-                                    }
-                                    let is_closed = q.is_empty() && col_set.contains(gname);
-                                    let mut section = view().flex_col().gap(px(2.0)).child(
-                                        view()
-                                            .role(AccessibilityRole::Button)
-                                            .flex_row()
-                                            .items_center()
-                                            .justify_between()
-                                            .px_2()
-                                            .py(px(5.0))
-                                            .rounded(px(8.0))
-                                            .hover(|s| s.bg(move || docs_tokens().item_hover))
-                                            .cursor_pointer()
-                                            .on_press(move || {
-                                                collapsed.update(|set| {
-                                                    if !set.remove(gname) {
-                                                        set.insert(gname);
-                                                    }
-                                                });
+                    scroll()
+                        .flex_1()
+                        .scrollbar(nsh_core::ScrollbarSetting::Hidden)
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_4()
+                                .pb_6()
+                                .child(
+                                    view()
+                                        .flex_col()
+                                        .gap(px(2.0))
+                                        .child(nav_item(
+                                            move || tr("Overview", "概览"),
+                                            CompId::Overview,
+                                            active_page,
+                                            active_toc,
+                                        ))
+                                        .child(nav_item(
+                                            move || tr("Themes", "主题"),
+                                            CompId::Themes,
+                                            active_page,
+                                            active_toc,
+                                        )),
+                                )
+                                .child(dynamic(move || {
+                                    let q = sidebar_filter.get().trim().to_lowercase();
+                                    let col_set = collapsed.get();
+                                    let mut list = view().flex_col().gap_3();
+                                    for group in GROUPS {
+                                        let gname = group.name;
+                                        let gtitle = category_label(gname);
+                                        let matching: Vec<CompId> = group
+                                            .items
+                                            .iter()
+                                            .copied()
+                                            .filter(|&id| {
+                                                if q.is_empty() {
+                                                    return true;
+                                                }
+                                                let meta = entry(id);
+                                                meta.title.to_lowercase().contains(&q)
+                                                    || comp_title_zh(meta.slug, meta.title)
+                                                        .to_lowercase()
+                                                        .contains(&q)
+                                                    || meta.slug.contains(&q)
+                                                    || gname.to_lowercase().contains(&q)
+                                                    || category_label_zh(gname)
+                                                        .to_lowercase()
+                                                        .contains(&q)
                                             })
-                                            .child(
-                                                text(gtitle)
-                                                    .text_size(px(12.0))
-                                                    .font_weight(FontWeight::MEDIUM)
-                                                    .text_color(move || docs_tokens().fg_subtle),
-                                            )
-                                            .child(if is_closed {
-                                                icon_chevron_right(docs_tokens().fg_subtle, 11.0)
-                                                    .into_element()
-                                            } else {
-                                                icon_chevron_down(docs_tokens().fg_subtle, 11.0)
-                                                    .into_element()
-                                            }),
-                                    );
-                                    if !is_closed {
-                                        for id in matching {
-                                            let meta = entry(id);
-                                            section = section.child(nav_item(
-                                                move || comp_title(meta.slug, meta.title),
-                                                id,
-                                                active_page,
-                                                active_toc,
-                                            ));
+                                            .collect();
+                                        if matching.is_empty() {
+                                            continue;
                                         }
+                                        let is_closed = q.is_empty() && col_set.contains(gname);
+                                        let mut section = view().flex_col().gap(px(2.0)).child(
+                                            view()
+                                                .role(AccessibilityRole::Button)
+                                                .flex_row()
+                                                .items_center()
+                                                .justify_between()
+                                                .px_2()
+                                                .py(px(5.0))
+                                                .rounded(px(8.0))
+                                                .hover(|s| s.bg(move || docs_tokens().item_hover))
+                                                .cursor_pointer()
+                                                .on_press(move || {
+                                                    collapsed.update(|set| {
+                                                        if !set.remove(gname) {
+                                                            set.insert(gname);
+                                                        }
+                                                    });
+                                                })
+                                                .child(
+                                                    text(gtitle)
+                                                        .text_size(px(12.0))
+                                                        .font_weight(FontWeight::MEDIUM)
+                                                        .text_color(move || {
+                                                            docs_tokens().fg_subtle
+                                                        }),
+                                                )
+                                                .child(if is_closed {
+                                                    icon_chevron_right(
+                                                        docs_tokens().fg_subtle,
+                                                        11.0,
+                                                    )
+                                                    .into_element()
+                                                } else {
+                                                    icon_chevron_down(docs_tokens().fg_subtle, 11.0)
+                                                        .into_element()
+                                                }),
+                                        );
+                                        if !is_closed {
+                                            for id in matching {
+                                                let meta = entry(id);
+                                                section = section.child(nav_item(
+                                                    move || comp_title(meta.slug, meta.title),
+                                                    id,
+                                                    active_page,
+                                                    active_toc,
+                                                ));
+                                            }
+                                        }
+                                        list = list.child(section);
                                     }
-                                    list = list.child(section);
-                                }
-                                list.into_element()
-                            })),
-                    ),
+                                    list.into_element()
+                                })),
+                        ),
                 ),
         )
         // Right side: floating top-right pills + main doc column + right TOC
@@ -620,7 +635,7 @@ pub fn docs_shell() -> impl IntoElement {
                         .flex_row()
                         .w(pct_full)
                         .child(
-                            scroll().flex_1().child(
+                            scroll().element_ref(&main_scroll_ref).flex_1().child(
                                 view()
                                     .flex_col()
                                     .items_center()
@@ -688,27 +703,15 @@ pub fn docs_shell() -> impl IntoElement {
                                                 .cursor_pointer()
                                                 .on_press(move || active_toc.set(idx))
                                                 .child(
-                                                    text(move || {
-                                                        let h = *heading;
-                                                        match (active_locale(), h) {
-                                                            (Locale::ZhCn, "Overview") => "概览",
-                                                            (Locale::ZhCn, "Default Theme") => {
-                                                                "默认主题"
+                                                    text(move || heading_label(heading))
+                                                        .text_size(px(13.0))
+                                                        .text_color(move || {
+                                                            if active_toc.get() == idx {
+                                                                active_theme().foreground
+                                                            } else {
+                                                                docs_tokens().fg_muted
                                                             }
-                                                            (Locale::ZhCn, "Component Index") => {
-                                                                "组件索引"
-                                                            }
-                                                            _ => h,
-                                                        }
-                                                    })
-                                                    .text_size(px(13.0))
-                                                    .text_color(move || {
-                                                        if active_toc.get() == idx {
-                                                            active_theme().foreground
-                                                        } else {
-                                                            docs_tokens().fg_muted
-                                                        }
-                                                    }),
+                                                        }),
                                                 ),
                                         );
                                     }

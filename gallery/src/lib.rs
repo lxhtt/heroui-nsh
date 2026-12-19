@@ -2,6 +2,7 @@
 
 mod catalog;
 mod components;
+mod highlight;
 mod i18n;
 mod pages;
 mod shell;

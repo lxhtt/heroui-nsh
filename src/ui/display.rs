@@ -529,6 +529,7 @@ pub fn Kbd(props: KbdProps) -> impl IntoElement {
         .border_color(move || active_theme().border)
         .child(
             text(move || keys.get())
+                .font_family("ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace")
                 .text_size(px(11.0))
                 .text_color(move || active_theme().default_foreground),
         )

@@ -91,34 +91,48 @@ pub fn list_box() -> impl IntoElement {
 }
 
 pub fn tag_group() -> impl IntoElement {
+    let tags = signal(vec!["Rust", "TypeScript", "HeroUI", "Native Shell"]);
     let chosen = signal("Rust".to_string());
     preview_section(
         "Removable Tags",
         r#"hero::tag_group()
-    .child(hero::tag("Rust").selected(true).removable(true))"#,
+    .child(hero::tag("Rust").selected(true).removable(true).on_remove(...))"#,
         r#"<TagGroup>
-  <Tag label="Rust" selected removable />
+  <Tag label="Rust" selected removable onRemove={() => remove("Rust")} />
 </TagGroup>"#,
         move || {
-            hero::tag_group()
-                .child(
-                    hero::tag("Rust")
-                        .selected(move || chosen.get() == "Rust")
-                        .removable(true)
-                        .on_press(move || chosen.set("Rust".to_string())),
-                )
-                .child(
-                    hero::tag("TypeScript")
-                        .selected(move || chosen.get() == "TS")
-                        .removable(true)
-                        .on_press(move || chosen.set("TS".to_string())),
-                )
-                .child(
-                    hero::tag("HeroUI")
-                        .selected(move || chosen.get() == "HeroUI")
-                        .removable(true)
-                        .on_press(move || chosen.set("HeroUI".to_string())),
-                )
+            view()
+                .flex_col()
+                .items_center()
+                .gap_3()
+                .child(dynamic(move || {
+                    let cur = tags.get();
+                    if cur.is_empty() {
+                        return hero::button("Reset Tags")
+                            .size(hero::ButtonSize::Sm)
+                            .variant(hero::ButtonVariant::Secondary)
+                            .on_press(move || {
+                                tags.set(vec!["Rust", "TypeScript", "HeroUI", "Native Shell"]);
+                            })
+                            .into_element();
+                    }
+                    let mut group = hero::tag_group();
+                    for item in cur {
+                        let key = item.to_string();
+                        let sel_key = key.clone();
+                        let rem_key = item;
+                        group = group.child(
+                            hero::tag(item)
+                                .selected(move || chosen.get() == sel_key)
+                                .removable(true)
+                                .on_press(move || chosen.set(key.clone()))
+                                .on_remove(move || {
+                                    tags.update(|list| list.retain(|&x| x != rem_key));
+                                }),
+                        );
+                    }
+                    group.into_element()
+                }))
         },
     )
 }

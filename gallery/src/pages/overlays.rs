@@ -59,7 +59,7 @@ pub fn alert_dialog() -> impl IntoElement {
             },
         ))
         .child(note_banner(
-            "AlertDialog, Modal, Drawer, and Sheet render as absolute-positioned overlays within the root container.",
+            "AlertDialog, Modal, Drawer, and Sheet render as full-viewport native overlay portals with backdrop click and Escape dismissal.",
         ))
 }
 

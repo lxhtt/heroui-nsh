@@ -1,8 +1,11 @@
-//! Reusable HeroUI v3 official `apps/docs` UI chrome and `--docs-*` surface tokens.
+//! Reusable HeroUI v3 official `apps/docs` UI chrome, `--docs-*` surface tokens,
+//! localized `doc_header`, and `preview_section` with Copy + Preview/Code + Rust/TSX.
 
 use hero::{HeroThemeMode, active_theme, mix_rgba, with_alpha};
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
+
+use crate::i18n::{comp_desc, comp_title, tr};
 
 /// Exact `--docs-*` derived tokens matching `.ref/heroui/apps/docs/src/app/global.css`.
 #[derive(Debug, Clone, Copy)]
@@ -142,9 +145,39 @@ pub fn icon_chevron_down(color: Rgba, size: f32) -> Svg {
         .h(px(size))
 }
 
-/// Clean HeroUI v3 page heading block (`title` + muted `description`, matching `apps/docs`).
+pub fn icon_chevron_right(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
+pub fn icon_github(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="{hex}"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
+pub fn icon_copy(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
+/// Clean HeroUI v3 page heading block localized from official EN/CN MDX frontmatter.
 pub fn doc_header(
-    _category: &'static str,
+    slug: &'static str,
     title: &'static str,
     description: &'static str,
     css_only: bool,
@@ -159,7 +192,7 @@ pub fn doc_header(
                 .items_center()
                 .gap_3()
                 .child(
-                    text(title)
+                    text(move || comp_title(slug, title))
                         .text_size(px(32.0))
                         .font_weight(FontWeight::BOLD)
                         .text_color(move || active_theme().foreground),
@@ -175,7 +208,7 @@ pub fn doc_header(
                 }),
         )
         .child(
-            text(description)
+            text(move || comp_desc(slug, description))
                 .text_size(px(15.0))
                 .text_color(move || docs_tokens().fg_muted),
         )
@@ -188,7 +221,7 @@ enum ContainerTab {
 }
 
 /// Mirrors `.ref/heroui/apps/docs/src/components/component-preview-container.tsx`:
-/// `--docs-demo` rounded-[20px] outer frame + `bg-background` rounded-[14px] stage + soft code panel.
+/// `--docs-demo` rounded-[20px] outer frame + `bg-background` rounded-[14px] stage + soft code panel + Copy button.
 pub fn preview_section<F, E>(
     title: &'static str,
     rust_code: &'static str,
@@ -200,6 +233,7 @@ where
     E: IntoElement + 'static,
 {
     let tab = signal(ContainerTab::Preview);
+    let copied = signal(false);
     let global_lang = global_lang_signal();
     let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
 
@@ -213,7 +247,7 @@ where
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(move || active_theme().foreground),
         )
-        // Outer `--docs-demo` frame (`rounded-[20px] p-2`, no harsh border)
+        // Outer `--docs-demo` frame (`rounded-[20px] p-2`)
         .child(
             view()
                 .flex_col()
@@ -221,21 +255,20 @@ where
                 .p_2()
                 .rounded(px(20.0))
                 .bg(move || docs_tokens().demo)
-                // Inner stage (`rounded-[14px] bg-background min-h-[220px]`)
+                // Inner stage (`rounded-[14px] bg-background min-h-[220px]`) — no `.relative()` clipping!
                 .child(
                     view()
-                        .relative()
                         .flex_col()
                         .items_center()
                         .justify_center()
-                        .min_h(px(200.0))
+                        .min_h(px(220.0))
                         .p_8()
                         .gap_3()
                         .rounded(px(14.0))
                         .bg(move || active_theme().background)
                         .child(render_demo()),
                 )
-                // Frame footer bar: View code toggle + Rust / TSX switch
+                // Frame footer bar: Preview/Code toggle | Rust/TSX switch | Copy button
                 .child(
                     view()
                         .flex_row()
@@ -252,12 +285,12 @@ where
                                 .rounded(px(999.0))
                                 .bg(move || docs_tokens().control)
                                 .child(segmented_pill(
-                                    "Preview",
+                                    move || tr("Preview", "预览"),
                                     move || tab.get() == ContainerTab::Preview,
                                     move || tab.set(ContainerTab::Preview),
                                 ))
                                 .child(segmented_pill(
-                                    "Code",
+                                    move || tr("Code", "代码"),
                                     move || tab.get() == ContainerTab::Code,
                                     move || tab.set(ContainerTab::Code),
                                 )),
@@ -266,20 +299,72 @@ where
                             view()
                                 .flex_row()
                                 .items_center()
-                                .gap_1()
-                                .p(px(2.0))
-                                .rounded(px(999.0))
-                                .bg(move || docs_tokens().control)
-                                .child(segmented_pill(
-                                    "Rust",
-                                    move || global_lang.get() == CodeLang::Rust,
-                                    move || global_lang.set(CodeLang::Rust),
-                                ))
-                                .child(segmented_pill(
-                                    "TSX",
-                                    move || global_lang.get() == CodeLang::Tsx,
-                                    move || global_lang.set(CodeLang::Tsx),
-                                )),
+                                .gap_2()
+                                .child(
+                                    view()
+                                        .flex_row()
+                                        .items_center()
+                                        .gap_1()
+                                        .p(px(2.0))
+                                        .rounded(px(999.0))
+                                        .bg(move || docs_tokens().control)
+                                        .child(segmented_pill(
+                                            || "Rust",
+                                            move || global_lang.get() == CodeLang::Rust,
+                                            move || {
+                                                copied.set(false);
+                                                global_lang.set(CodeLang::Rust);
+                                            },
+                                        ))
+                                        .child(segmented_pill(
+                                            || "TSX",
+                                            move || global_lang.get() == CodeLang::Tsx,
+                                            move || {
+                                                copied.set(false);
+                                                global_lang.set(CodeLang::Tsx);
+                                            },
+                                        )),
+                                )
+                                .child(
+                                    view()
+                                        .role(AccessibilityRole::Button)
+                                        .h(px(28.0))
+                                        .px_3()
+                                        .flex_row()
+                                        .items_center()
+                                        .gap_1()
+                                        .rounded(px(999.0))
+                                        .bg(move || docs_tokens().control)
+                                        .hover(|s| s.bg(move || docs_tokens().control_hover))
+                                        .transition_colors()
+                                        .duration(150.0)
+                                        .cursor_pointer()
+                                        .on_press(move || {
+                                            let snippet = match global_lang.get() {
+                                                CodeLang::Rust => rust_code,
+                                                CodeLang::Tsx => tsx_code,
+                                            };
+                                            spawn(async move {
+                                                let _ = set_clipboard_text(snippet).await;
+                                            });
+                                            copied.set(true);
+                                        })
+                                        .child(dynamic(move || {
+                                            icon_copy(docs_tokens().fg_muted, 12.0).into_element()
+                                        }))
+                                        .child(
+                                            text(move || {
+                                                if copied.get() {
+                                                    tr("Copied", "已复制")
+                                                } else {
+                                                    tr("Copy", "复制")
+                                                }
+                                            })
+                                            .text_size(px(12.0))
+                                            .font_weight(FontWeight::MEDIUM)
+                                            .text_color(move || docs_tokens().fg),
+                                        ),
+                                ),
                         ),
                 )
                 // Expandable code panel (`--docs-code`)
@@ -305,7 +390,7 @@ where
 }
 
 fn segmented_pill(
-    label: &'static str,
+    label: impl Fn() -> &'static str + 'static,
     active: impl Fn() -> bool + 'static,
     on_press: impl Fn() + 'static,
 ) -> impl IntoElement {

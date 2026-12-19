@@ -1,4 +1,10 @@
-//! 1:1 3-column HeroUI v3 `apps/docs` notebook shell (`docs/layout.tsx` + `docs-shell/`).
+//! 1:1 3-column HeroUI v3 `apps/docs` notebook shell:
+//! - Sidebar: HeroUI logo, VersionSelector popover, Rust/TSX FrameworksTabs, Filter, collapsible groups
+//! - Topbar: Search pill (modal), GitHub link pill, Language dropdown popover (EN / 中文), AppearancePill (mode + theme popover)
+//! - Main column: localized doc header + interactive preview pages
+//! - Right TOC: "On this page" / "本页目录" with active indicator
+
+use std::collections::HashSet;
 
 use hero::{
     HeroThemeMode, SearchFieldEvent, active_theme, parse_hex_color, set_accent, toggle_theme_mode,
@@ -9,8 +15,9 @@ use nsh_core::prelude::*;
 use crate::catalog::{ALL_ENTRIES, CompId, GROUPS, entry};
 use crate::components::{
     CodeLang, doc_header, docs_tokens, global_lang_signal, heroui_logo, icon_chevron_down,
-    icon_moon, icon_search, icon_sun,
+    icon_chevron_right, icon_github, icon_moon, icon_search, icon_sun,
 };
+use crate::i18n::{Locale, active_locale, category_label, comp_desc, comp_title, set_locale, tr};
 use crate::pages::render_page;
 
 const QUICK_ACCENTS: &[(&str, &str)] = &[
@@ -25,11 +32,19 @@ const QUICK_ACCENTS: &[(&str, &str)] = &[
 pub fn docs_shell() -> impl IntoElement {
     let active_page = signal(CompId::Overview);
     let sidebar_filter = signal(String::new());
+    let collapsed = signal(HashSet::<&'static str>::new());
     let search_open = signal(false);
     let search_query = signal(String::new());
+    let version_open = signal(false);
+    let lang_open = signal(false);
     let theme_menu_open = signal(false);
     let active_toc = signal(0_usize);
     let lang = global_lang_signal();
+
+    let version_ref = element_ref();
+    let lang_ref = element_ref();
+    let theme_ref = element_ref();
+
     let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
 
     view()
@@ -40,7 +55,7 @@ pub fn docs_shell() -> impl IntoElement {
         .h(pct_full)
         .bg(move || active_theme().background)
         .text_color(move || active_theme().foreground)
-        // Left sidebar (`--docs-sidebar-width: 264px`), seamless on background (no heavy divider)
+        // Left sidebar (`--docs-sidebar-width: 264px`)
         .child(
             view()
                 .w(px(264.0))
@@ -50,7 +65,7 @@ pub fn docs_shell() -> impl IntoElement {
                 .px_4()
                 .pb_4()
                 .bg(move || active_theme().background)
-                // Sidebar Header (`HeroUILogo` + `v3.2.9 ▾` + `FrameworksTabs`)
+                // Sidebar Header (`HeroUILogo` + `VersionSelector` + `FrameworksTabs`)
                 .child(
                     view()
                         .flex_col()
@@ -62,17 +77,31 @@ pub fn docs_shell() -> impl IntoElement {
                                 .gap_3()
                                 .h(px(32.0))
                                 .pl_1()
-                                .cursor_pointer()
-                                .on_press(move || {
-                                    active_page.set(CompId::Overview);
-                                    active_toc.set(0);
-                                })
-                                .child(dynamic(move || heroui_logo(22.0).into_element()))
                                 .child(
                                     view()
+                                        .cursor_pointer()
+                                        .on_press(move || {
+                                            active_page.set(CompId::Overview);
+                                            active_toc.set(0);
+                                        })
+                                        .child(dynamic(move || heroui_logo(22.0).into_element())),
+                                )
+                                // VersionSelector anchored trigger
+                                .child(
+                                    view()
+                                        .element_ref(&version_ref)
+                                        .role(AccessibilityRole::Button)
                                         .flex_row()
                                         .items_center()
                                         .gap_1()
+                                        .px(px(6.0))
+                                        .py(px(4.0))
+                                        .rounded(px(8.0))
+                                        .hover(|s| s.bg(move || docs_tokens().item_hover))
+                                        .transition_colors()
+                                        .duration(120.0)
+                                        .cursor_pointer()
+                                        .on_press(move || version_open.update(|o| *o = !*o))
                                         .child(
                                             text("v3.2.9")
                                                 .text_size(px(13.0))
@@ -84,6 +113,93 @@ pub fn docs_shell() -> impl IntoElement {
                                         })),
                                 ),
                         )
+                        // VersionSelector portal popover
+                        .child(dynamic(move || {
+                            version_open.get().then(|| {
+                                overlay()
+                                    .anchor(&version_ref)
+                                    .placement(Placement::Bottom)
+                                    .align(Align::Start)
+                                    .offset(px(6.0))
+                                    .on_press_outside(move |_: &Point<Points>| {
+                                        version_open.set(false)
+                                    })
+                                    .on_cancel(move || version_open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .min_w(px(180.0))
+                                            .p_1()
+                                            .gap_1()
+                                            .rounded(px(16.0))
+                                            .bg(move || active_theme().overlay)
+                                            .border(px(1.0))
+                                            .border_color(move || docs_tokens().divider)
+                                            .shadow_xl()
+                                            .child(
+                                                view()
+                                                    .flex_row()
+                                                    .items_center()
+                                                    .justify_between()
+                                                    .h(px(36.0))
+                                                    .px_3()
+                                                    .rounded(px(12.0))
+                                                    .bg(move || docs_tokens().item_active)
+                                                    .cursor_pointer()
+                                                    .on_press(move || version_open.set(false))
+                                                    .child(
+                                                        text("v3")
+                                                            .text_size(px(13.0))
+                                                            .font_weight(FontWeight::MEDIUM)
+                                                            .text_color(move || {
+                                                                active_theme().foreground
+                                                            }),
+                                                    )
+                                                    .child(
+                                                        text("3.2.9")
+                                                            .text_size(px(12.0))
+                                                            .text_color(move || {
+                                                                docs_tokens().fg_muted
+                                                            }),
+                                                    ),
+                                            )
+                                            .child(
+                                                view()
+                                                    .flex_row()
+                                                    .items_center()
+                                                    .justify_between()
+                                                    .h(px(36.0))
+                                                    .px_3()
+                                                    .rounded(px(12.0))
+                                                    .hover(|s| {
+                                                        s.bg(move || docs_tokens().item_hover)
+                                                    })
+                                                    .cursor_pointer()
+                                                    .on_press(move || {
+                                                        version_open.set(false);
+                                                        spawn(async move {
+                                                            let _ =
+                                                                open_url("https://v2.heroui.com")
+                                                                    .await;
+                                                        });
+                                                    })
+                                                    .child(
+                                                        text("v2").text_size(px(13.0)).text_color(
+                                                            move || docs_tokens().fg_muted,
+                                                        ),
+                                                    )
+                                                    .child(
+                                                        text("2.8.x ↗")
+                                                            .text_size(px(12.0))
+                                                            .text_color(move || {
+                                                                docs_tokens().fg_subtle
+                                                            }),
+                                                    ),
+                                            ),
+                                    )
+                                    .into_element()
+                            })
+                        }))
                         // Segmented `Rust` / `TSX` switcher matching `frameworks-tabs.tsx`
                         .child(
                             view()
@@ -97,22 +213,18 @@ pub fn docs_shell() -> impl IntoElement {
                                 .child(framework_tab(
                                     "Rust",
                                     move || lang.get() == CodeLang::Rust,
-                                    move || {
-                                        lang.set(CodeLang::Rust);
-                                    },
+                                    move || lang.set(CodeLang::Rust),
                                 ))
                                 .child(framework_tab(
                                     "TSX",
                                     move || lang.get() == CodeLang::Tsx,
-                                    move || {
-                                        lang.set(CodeLang::Tsx);
-                                    },
+                                    move || lang.set(CodeLang::Tsx),
                                 )),
                         ),
                 )
                 .child(
                     hero::search_field()
-                        .placeholder("Filter...")
+                        .placeholder(move || tr("Filter...", "筛选..."))
                         .value(move || sidebar_filter.get())
                         .on_change(move |ev: &SearchFieldEvent| match ev {
                             SearchFieldEvent::Change { value } => {
@@ -135,13 +247,13 @@ pub fn docs_shell() -> impl IntoElement {
                                     .flex_col()
                                     .gap(px(2.0))
                                     .child(nav_item(
-                                        "Overview",
+                                        move || tr("Overview", "概览"),
                                         CompId::Overview,
                                         active_page,
                                         active_toc,
                                     ))
                                     .child(nav_item(
-                                        "Themes",
+                                        move || tr("Themes", "主题"),
                                         CompId::Themes,
                                         active_page,
                                         active_toc,
@@ -149,8 +261,11 @@ pub fn docs_shell() -> impl IntoElement {
                             )
                             .child(dynamic(move || {
                                 let q = sidebar_filter.get().trim().to_lowercase();
-                                let mut list = view().flex_col().gap_5();
+                                let col_set = collapsed.get();
+                                let mut list = view().flex_col().gap_3();
                                 for group in GROUPS {
+                                    let gname = group.name;
+                                    let gtitle = category_label(gname);
                                     let matching: Vec<CompId> = group
                                         .items
                                         .iter()
@@ -161,28 +276,60 @@ pub fn docs_shell() -> impl IntoElement {
                                             }
                                             let meta = entry(id);
                                             meta.title.to_lowercase().contains(&q)
+                                                || comp_title(meta.slug, meta.title)
+                                                    .to_lowercase()
+                                                    .contains(&q)
                                                 || meta.slug.contains(&q)
-                                                || group.name.to_lowercase().contains(&q)
+                                                || gname.to_lowercase().contains(&q)
+                                                || gtitle.to_lowercase().contains(&q)
                                         })
                                         .collect();
                                     if matching.is_empty() {
                                         continue;
                                     }
+                                    let is_closed = q.is_empty() && col_set.contains(gname);
                                     let mut section = view().flex_col().gap(px(2.0)).child(
-                                        text(group.name)
-                                            .text_size(px(12.0))
-                                            .font_weight(FontWeight::MEDIUM)
-                                            .text_color(move || docs_tokens().fg_subtle)
+                                        view()
+                                            .role(AccessibilityRole::Button)
+                                            .flex_row()
+                                            .items_center()
+                                            .justify_between()
                                             .px_2()
-                                            .pb_1(),
+                                            .py(px(5.0))
+                                            .rounded(px(8.0))
+                                            .hover(|s| s.bg(move || docs_tokens().item_hover))
+                                            .cursor_pointer()
+                                            .on_press(move || {
+                                                collapsed.update(|set| {
+                                                    if !set.remove(gname) {
+                                                        set.insert(gname);
+                                                    }
+                                                });
+                                            })
+                                            .child(
+                                                text(gtitle)
+                                                    .text_size(px(12.0))
+                                                    .font_weight(FontWeight::MEDIUM)
+                                                    .text_color(move || docs_tokens().fg_subtle),
+                                            )
+                                            .child(if is_closed {
+                                                icon_chevron_right(docs_tokens().fg_subtle, 11.0)
+                                                    .into_element()
+                                            } else {
+                                                icon_chevron_down(docs_tokens().fg_subtle, 11.0)
+                                                    .into_element()
+                                            }),
                                     );
-                                    for id in matching {
-                                        section = section.child(nav_item(
-                                            entry(id).title,
-                                            id,
-                                            active_page,
-                                            active_toc,
-                                        ));
+                                    if !is_closed {
+                                        for id in matching {
+                                            let meta = entry(id);
+                                            section = section.child(nav_item(
+                                                move || comp_title(meta.slug, meta.title),
+                                                id,
+                                                active_page,
+                                                active_toc,
+                                            ));
+                                        }
                                     }
                                     list = list.child(section);
                                 }
@@ -197,19 +344,19 @@ pub fn docs_shell() -> impl IntoElement {
                 .flex_1()
                 .flex_col()
                 .h(pct_full)
-                // Top-right action pills (`docs-actions.tsx`), seamless floating row (no border_b)
+                // Top-right action pills (`docs-actions.tsx`)
                 .child(
                     view()
-                        .relative()
                         .flex_row()
                         .items_center()
                         .justify_end()
                         .gap_2()
                         .h(px(64.0))
                         .px_6()
-                        // Search circular pill (`size-8`)
+                        // Search pill
                         .child(
                             view()
+                                .role(AccessibilityRole::Button)
                                 .flex_row()
                                 .items_center()
                                 .gap_2()
@@ -217,7 +364,7 @@ pub fn docs_shell() -> impl IntoElement {
                                 .px_3()
                                 .rounded(px(999.0))
                                 .bg(move || docs_tokens().control)
-                                .hover(move |s| s.bg(move || docs_tokens().control_hover))
+                                .hover(|s| s.bg(move || docs_tokens().control_hover))
                                 .transition_colors()
                                 .duration(150.0)
                                 .cursor_pointer()
@@ -226,12 +373,104 @@ pub fn docs_shell() -> impl IntoElement {
                                     icon_search(docs_tokens().fg_muted, 14.0).into_element()
                                 }))
                                 .child(
-                                    text("Search...")
+                                    text(move || tr("Search...", "搜索..."))
                                         .text_size(px(12.5))
                                         .text_color(move || docs_tokens().fg_muted),
                                 )
                                 .child(hero::kbd("⌘K")),
                         )
+                        // GitHub link pill
+                        .child(
+                            view()
+                                .role(AccessibilityRole::Button)
+                                .flex_row()
+                                .items_center()
+                                .gap(px(6.0))
+                                .h(px(32.0))
+                                .px_3()
+                                .rounded(px(999.0))
+                                .bg(move || docs_tokens().control)
+                                .hover(|s| s.bg(move || docs_tokens().control_hover))
+                                .transition_colors()
+                                .duration(150.0)
+                                .cursor_pointer()
+                                .on_press(|| {
+                                    spawn(async move {
+                                        let _ =
+                                            open_url("https://github.com/heroui-inc/heroui").await;
+                                    });
+                                })
+                                .child(dynamic(move || {
+                                    icon_github(active_theme().foreground, 14.0).into_element()
+                                }))
+                                .child(
+                                    text("GitHub")
+                                        .text_size(px(12.0))
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_color(move || active_theme().foreground),
+                                ),
+                        )
+                        // Language Pill (`EN ▾` / `中文 ▾`)
+                        .child(
+                            view()
+                                .element_ref(&lang_ref)
+                                .role(AccessibilityRole::Button)
+                                .flex_row()
+                                .items_center()
+                                .gap_1()
+                                .h(px(32.0))
+                                .px_3()
+                                .rounded(px(999.0))
+                                .bg(move || docs_tokens().control)
+                                .hover(|s| s.bg(move || docs_tokens().control_hover))
+                                .transition_colors()
+                                .duration(150.0)
+                                .cursor_pointer()
+                                .on_press(move || lang_open.update(|o| *o = !*o))
+                                .child(
+                                    text(move || match active_locale() {
+                                        Locale::En => "EN",
+                                        Locale::ZhCn => "中文",
+                                    })
+                                    .text_size(px(12.0))
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .text_color(move || active_theme().foreground),
+                                )
+                                .child(dynamic(move || {
+                                    icon_chevron_down(docs_tokens().fg_muted, 11.0).into_element()
+                                })),
+                        )
+                        // Language anchored portal popover
+                        .child(dynamic(move || {
+                            lang_open.get().then(|| {
+                                overlay()
+                                    .anchor(&lang_ref)
+                                    .placement(Placement::Bottom)
+                                    .align(Align::End)
+                                    .offset(px(8.0))
+                                    .on_press_outside(move |_: &Point<Points>| lang_open.set(false))
+                                    .on_cancel(move || lang_open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .min_w(px(140.0))
+                                            .p_1()
+                                            .gap_1()
+                                            .rounded(px(16.0))
+                                            .bg(move || active_theme().overlay)
+                                            .border(px(1.0))
+                                            .border_color(move || docs_tokens().divider)
+                                            .shadow_xl()
+                                            .child(lang_option("English", Locale::En, lang_open))
+                                            .child(lang_option(
+                                                "简体中文",
+                                                Locale::ZhCn,
+                                                lang_open,
+                                            )),
+                                    )
+                                    .into_element()
+                            })
+                        }))
                         // Appearance Pill (`appearance-pill.tsx`): Mode toggle | divider | Theme swatch picker
                         .child(
                             view()
@@ -244,12 +483,13 @@ pub fn docs_shell() -> impl IntoElement {
                                 .bg(move || docs_tokens().control)
                                 .child(
                                     view()
+                                        .role(AccessibilityRole::Button)
                                         .w(px(30.0))
                                         .h(px(28.0))
                                         .items_center()
                                         .justify_center()
                                         .rounded(px(999.0))
-                                        .hover(move |s| s.bg(move || docs_tokens().control_hover))
+                                        .hover(|s| s.bg(move || docs_tokens().control_hover))
                                         .transition_colors()
                                         .duration(150.0)
                                         .cursor_pointer()
@@ -273,13 +513,15 @@ pub fn docs_shell() -> impl IntoElement {
                                 )
                                 .child(
                                     view()
+                                        .element_ref(&theme_ref)
+                                        .role(AccessibilityRole::Button)
                                         .flex_row()
                                         .items_center()
                                         .gap_1()
                                         .h(px(28.0))
                                         .px_2()
                                         .rounded(px(999.0))
-                                        .hover(move |s| s.bg(move || docs_tokens().control_hover))
+                                        .hover(|s| s.bg(move || docs_tokens().control_hover))
                                         .transition_colors()
                                         .duration(150.0)
                                         .cursor_pointer()
@@ -297,7 +539,7 @@ pub fn docs_shell() -> impl IntoElement {
                                         })),
                                 ),
                         )
-                        // Theme Picker Popover
+                        // Theme Picker anchored portal popover
                         .child(dynamic(move || {
                             theme_menu_open.get().then(|| {
                                 let mut swatches = view().flex_row().flex_wrap().gap_2();
@@ -306,6 +548,7 @@ pub fn docs_shell() -> impl IntoElement {
                                         parse_hex_color(hex).unwrap_or(hero::HERO_DEFAULT_ACCENT);
                                     swatches = swatches.child(
                                         view()
+                                            .role(AccessibilityRole::Button)
                                             .flex_row()
                                             .items_center()
                                             .gap_2()
@@ -313,9 +556,7 @@ pub fn docs_shell() -> impl IntoElement {
                                             .py(px(6.0))
                                             .rounded(px(999.0))
                                             .bg(move || docs_tokens().card)
-                                            .hover(move |s| {
-                                                s.bg(move || docs_tokens().control_hover)
-                                            })
+                                            .hover(|s| s.bg(move || docs_tokens().control_hover))
                                             .cursor_pointer()
                                             .on_press(move || {
                                                 set_accent(parsed, hero::HERO_DEFAULT_ACCENT_FG);
@@ -335,27 +576,34 @@ pub fn docs_shell() -> impl IntoElement {
                                             ),
                                     );
                                 }
-                                view()
-                                    .absolute()
-                                    .top(px(56.0))
-                                    .right(px(24.0))
-                                    .w(px(250.0))
-                                    .p_4()
-                                    .flex_col()
-                                    .gap_3()
-                                    .rounded(px(20.0))
-                                    .bg(move || active_theme().overlay)
-                                    .border(px(1.0))
-                                    .border_color(move || docs_tokens().divider)
-                                    .shadow_lg()
-                                    .z_index(40)
+                                overlay()
+                                    .anchor(&theme_ref)
+                                    .placement(Placement::Bottom)
+                                    .align(Align::End)
+                                    .offset(px(8.0))
+                                    .on_press_outside(move |_: &Point<Points>| {
+                                        theme_menu_open.set(false)
+                                    })
+                                    .on_cancel(move || theme_menu_open.set(false))
                                     .child(
-                                        text("Theme Accent")
-                                            .text_size(px(12.5))
-                                            .font_weight(FontWeight::SEMIBOLD)
-                                            .text_color(move || active_theme().foreground),
+                                        view()
+                                            .w(px(264.0))
+                                            .p_4()
+                                            .flex_col()
+                                            .gap_3()
+                                            .rounded(px(20.0))
+                                            .bg(move || active_theme().overlay)
+                                            .border(px(1.0))
+                                            .border_color(move || docs_tokens().divider)
+                                            .shadow_xl()
+                                            .child(
+                                                text(move || tr("Theme Accent", "主题强调色"))
+                                                    .text_size(px(12.5))
+                                                    .font_weight(FontWeight::SEMIBOLD)
+                                                    .text_color(move || active_theme().foreground),
+                                            )
+                                            .child(swatches),
                                     )
-                                    .child(swatches)
                                     .into_element()
                             })
                         })),
@@ -383,7 +631,7 @@ pub fn docs_shell() -> impl IntoElement {
                                             .max_w(px(892.0))
                                             .w(pct_full)
                                             .child(doc_header(
-                                                meta.category,
+                                                meta.slug,
                                                 meta.title,
                                                 meta.description,
                                                 meta.css_only,
@@ -393,7 +641,7 @@ pub fn docs_shell() -> impl IntoElement {
                                     })),
                             ),
                         )
-                        // Right "On this page" TOC (`228px`, seamless on background)
+                        // Right "On this page" TOC (`228px`)
                         .child(
                             view()
                                 .w(px(228.0))
@@ -402,7 +650,7 @@ pub fn docs_shell() -> impl IntoElement {
                                 .px_5()
                                 .pt_2()
                                 .child(
-                                    text("On this page")
+                                    text(move || tr("On this page", "本页目录"))
                                         .text_size(px(12.0))
                                         .font_weight(FontWeight::MEDIUM)
                                         .text_color(move || docs_tokens().fg_subtle),
@@ -413,6 +661,7 @@ pub fn docs_shell() -> impl IntoElement {
                                     for (idx, heading) in meta.toc.iter().enumerate() {
                                         col = col.child(
                                             view()
+                                                .role(AccessibilityRole::Button)
                                                 .pl_3()
                                                 .py_1()
                                                 .border_l(px(2.0))
@@ -428,6 +677,9 @@ pub fn docs_shell() -> impl IntoElement {
                                                         }
                                                     }
                                                 })
+                                                .hover(|s| s.bg(move || docs_tokens().item_hover))
+                                                .transition_colors()
+                                                .duration(120.0)
                                                 .cursor_pointer()
                                                 .on_press(move || active_toc.set(idx))
                                                 .child(
@@ -448,12 +700,17 @@ pub fn docs_shell() -> impl IntoElement {
                         ),
                 ),
         )
-        // Global Search Dialog (`search-dialog.tsx`)
+        // Global Search Dialog (`search-dialog.tsx`) with EN + ZH-CN fuzzy search
         .child(
             hero::modal()
                 .open(move || search_open.get())
-                .title("Search HeroUI v3")
-                .description("Jump to any of the 73 official component groups + header.")
+                .title(move || tr("Search HeroUI v3", "搜索 HeroUI v3"))
+                .description(move || {
+                    tr(
+                        "Jump to any of the 73 official component groups + header.",
+                        "快速跳转至全部 73 个官方组件组及 Header。",
+                    )
+                })
                 .on_close(move || search_open.set(false))
                 .child(
                     view()
@@ -462,7 +719,9 @@ pub fn docs_shell() -> impl IntoElement {
                         .w(pct_full)
                         .child(
                             hero::search_field()
-                                .placeholder("Type a component name...")
+                                .placeholder(move || {
+                                    tr("What are you searching for?", "你想搜索什么？")
+                                })
                                 .value(move || search_query.get())
                                 .on_change(move |ev: &SearchFieldEvent| match ev {
                                     SearchFieldEvent::Change { value } => {
@@ -474,20 +733,29 @@ pub fn docs_shell() -> impl IntoElement {
                                     }
                                 }),
                         )
-                        .child(scroll().max_h(px(300.0)).child(dynamic(move || {
+                        .child(scroll().h(px(300.0)).w(pct_full).child(dynamic(move || {
                             let q = search_query.get().trim().to_lowercase();
                             let mut results = view().flex_col().gap_1();
+                            let mut count = 0usize;
                             for item in ALL_ENTRIES {
+                                let title_loc = comp_title(item.slug, item.title);
+                                let desc_loc = comp_desc(item.slug, item.description);
+                                let cat_loc = category_label(item.category);
                                 if !q.is_empty()
                                     && !item.title.to_lowercase().contains(&q)
+                                    && !title_loc.to_lowercase().contains(&q)
+                                    && !desc_loc.to_lowercase().contains(&q)
                                     && !item.slug.contains(&q)
                                     && !item.category.to_lowercase().contains(&q)
+                                    && !cat_loc.to_lowercase().contains(&q)
                                 {
                                     continue;
                                 }
+                                count += 1;
                                 let id = item.id;
                                 results = results.child(
                                     view()
+                                        .role(AccessibilityRole::Button)
                                         .flex_row()
                                         .items_center()
                                         .justify_between()
@@ -495,7 +763,7 @@ pub fn docs_shell() -> impl IntoElement {
                                         .py_2()
                                         .rounded(px(12.0))
                                         .bg(move || docs_tokens().card)
-                                        .hover(move |s| s.bg(move || docs_tokens().item_active))
+                                        .hover(|s| s.bg(move || docs_tokens().item_active))
                                         .transition_colors()
                                         .duration(120.0)
                                         .cursor_pointer()
@@ -506,24 +774,69 @@ pub fn docs_shell() -> impl IntoElement {
                                             search_query.set(String::new());
                                         })
                                         .child(
-                                            text(item.title)
+                                            text(title_loc)
                                                 .text_size(px(13.0))
                                                 .font_weight(FontWeight::MEDIUM)
                                                 .text_color(move || active_theme().foreground),
                                         )
                                         .child(
-                                            text(item.category)
+                                            text(cat_loc)
                                                 .text_size(px(11.5))
                                                 .text_color(move || docs_tokens().fg_muted),
                                         ),
+                                );
+                            }
+                            if count == 0 {
+                                results = results.child(
+                                    view().py_8().items_center().justify_center().child(
+                                        text(tr("No results found", "未找到匹配结果"))
+                                            .text_size(px(13.0))
+                                            .text_color(move || docs_tokens().fg_muted),
+                                    ),
                                 );
                             }
                             results.into_element()
                         }))),
                 ),
         )
-        // Global Toaster overlay
+        // Global Toaster portal overlay
         .child(hero::toaster())
+}
+
+fn lang_option(label: &'static str, target: Locale, open: Signal<bool>) -> impl IntoElement {
+    view()
+        .role(AccessibilityRole::Button)
+        .h(px(34.0))
+        .px_3()
+        .flex_row()
+        .items_center()
+        .rounded(px(10.0))
+        .bg(move || {
+            if active_locale() == target {
+                docs_tokens().item_active
+            } else {
+                Rgba {
+                    r: 0.0,
+                    g: 0.0,
+                    b: 0.0,
+                    a: 0.0,
+                }
+            }
+        })
+        .hover(|s| s.bg(move || docs_tokens().item_hover))
+        .transition_colors()
+        .duration(120.0)
+        .cursor_pointer()
+        .on_press(move || {
+            set_locale(target);
+            open.set(false);
+        })
+        .child(
+            text(label)
+                .text_size(px(13.0))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(move || active_theme().foreground),
+        )
 }
 
 fn framework_tab(
@@ -581,7 +894,7 @@ fn framework_tab(
 }
 
 fn nav_item(
-    label: &'static str,
+    label: impl Fn() -> &'static str + 'static,
     id: CompId,
     active_page: Signal<CompId>,
     active_toc: Signal<usize>,

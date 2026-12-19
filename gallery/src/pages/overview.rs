@@ -9,6 +9,7 @@ use nsh_core::prelude::*;
 
 use crate::catalog::{CompId, GROUPS, entry};
 use crate::components::{docs_tokens, swatch_card};
+use crate::i18n::{category_label, comp_desc, comp_title, tr};
 
 const ACCENT_PRESETS: &[(&str, &str)] = &[
     ("Default Blue", "#0485f7"),
@@ -45,7 +46,7 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                             .items_center()
                             .justify_between()
                             .child(
-                                text(meta.title)
+                                text(move || comp_title(meta.slug, meta.title))
                                     .text_size(px(14.5))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(move || active_theme().foreground),
@@ -61,7 +62,7 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                             }),
                     )
                     .child(
-                        text(meta.description)
+                        text(move || comp_desc(meta.slug, meta.description))
                             .text_size(px(12.5))
                             .text_color(move || docs_tokens().fg_muted),
                     ),
@@ -78,7 +79,7 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                         .items_center()
                         .gap_2()
                         .child(
-                            text(group.name)
+                            text(move || category_label(group.name))
                                 .text_size(px(18.0))
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(move || active_theme().foreground),
@@ -123,7 +124,12 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                                         .size(ChipSize::Sm),
                                 )
                                 .child(
-                                    text("Beautiful, fast, native HeroUI v3")
+                                    text(move || {
+                                        tr(
+                                            "Beautiful, fast, native HeroUI v3",
+                                            "美观、快速、原生的 HeroUI v3",
+                                        )
+                                    })
                                         .text_size(px(22.0))
                                         .font_weight(FontWeight::BOLD)
                                         .text_color(move || active_theme().foreground),
@@ -139,15 +145,15 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                                 .flex_row()
                                 .gap_2()
                                 .child(
-                                    hero::button("Browse Themes")
+                                    hero::button(move || tr("Browse Themes", "浏览主题"))
                                         .variant(ButtonVariant::Primary)
                                         .size(ButtonSize::Sm)
                                         .on_press(move || on_select.set(CompId::Themes)),
                                 )
                                 .child(
                                     hero::button(move || match active_theme().mode {
-                                        HeroThemeMode::Light => "Dark Mode",
-                                        HeroThemeMode::Dark => "Light Mode",
+                                        HeroThemeMode::Light => tr("Dark Mode", "深色模式"),
+                                        HeroThemeMode::Dark => tr("Light Mode", "浅色模式"),
                                     })
                                     .variant(ButtonVariant::Secondary)
                                     .size(ButtonSize::Sm)

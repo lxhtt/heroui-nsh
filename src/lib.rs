@@ -48,7 +48,8 @@ pub use ui::display::{
     BadgeVariant, CloseButton, CloseButtonElement, CloseButtonEvent, EmptyState, EmptyStateElement,
     Header, HeaderElement, Kbd, KbdElement, Link, LinkElement, LinkEvent, LinkUnderline, Meter,
     MeterElement, ProgressBar, ProgressBarElement, ProgressCircle, ProgressCircleElement, Skeleton,
-    SkeletonElement, Spinner, SpinnerElement, TextVariant, Typography, TypographyElement,
+    SkeletonAnimationType, SkeletonElement, Spinner, SpinnerElement, TextVariant, Typography,
+    TypographyElement,
 };
 pub use ui::forms::{
     Checkbox, CheckboxElement, CheckboxGroup, CheckboxGroupElement, Description,
@@ -64,9 +65,10 @@ pub use ui::overlays::{
     ComboBoxElement, Drawer, DrawerElement, DrawerPlacement, Dropdown, DropdownElement,
     DropdownEvent, FilterPickerEvent, InputOtp, InputOtpElement, Modal, ModalElement, NumberField,
     NumberFieldElement, OpenChangeEvent, PickerEvent, Popover, PopoverElement, Select,
-    SelectElement, Sheet, SheetElement, Slider, SliderElement, ToastItem, Toaster, ToasterElement,
-    Tooltip, TooltipElement, TooltipPlacement, ValueNumberEvent, ValueStringEvent, dismiss_toast,
-    push_toast,
+    SelectElement, Sheet, SheetElement, Slider, SliderElement, ToastItem, ToastOptions,
+    ToastPlacement, Toaster, ToasterElement, Tooltip, TooltipElement, TooltipPlacement,
+    ValueNumberEvent, ValueStringEvent, dismiss_toast, push_toast, push_toast_with,
+    set_toast_placement, toast_placement, update_toast,
 };
 pub use ui::surface::{
     Separator, SeparatorElement, SeparatorOrientation, SeparatorVariant, Surface, SurfaceElement,

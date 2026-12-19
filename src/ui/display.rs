@@ -4,6 +4,7 @@
 
 use nsh_core::prelude::*;
 
+use crate::motion::{indeterminate_sweep, shimmer_sweep};
 use crate::theme::{active_theme, with_alpha};
 use crate::ui::helpers::{
     HeroColor, HeroSize, clear, icon_x, inline_svg, pct, rgba_hex, ring_svg, soft_colors, soft_fg,
@@ -540,6 +541,18 @@ pub fn Kbd(props: KbdProps) -> impl IntoElement {
 // Skeleton (skeleton.css)
 // ---------------------------------------------------------------------------
 
+/// Animation mode matching official HeroUI v3 `skeleton.css` (`.skeleton--shimmer`, `.skeleton--pulse`, `.skeleton--none`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum SkeletonAnimationType {
+    #[default]
+    Shimmer,
+    Pulse,
+    None,
+}
+
+#[derive(Clone, Copy)]
+struct SkeletonParentShimmer;
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct SkeletonProps {
     #[prop(default = 16.0)]
@@ -548,6 +561,8 @@ pub struct SkeletonProps {
     pub width: Prop<f32>,
     #[prop(default = true)]
     pub loaded: Prop<bool>,
+    #[prop(default)]
+    pub animation_type: Prop<SkeletonAnimationType>,
     pub children: Prop<Children>,
 }
 
@@ -556,12 +571,75 @@ pub fn Skeleton(props: SkeletonProps) -> impl IntoElement {
     let height = props.height;
     let width = props.width;
     let loaded = props.loaded;
+    let animation_type = props.animation_type;
+
+    let has_children = !props.children.get_untracked().is_empty();
+    let in_parent = use_context::<SkeletonParentShimmer>().is_some();
+    let track_width = signal(220.0_f32);
+
+    if has_children {
+        provide_context(SkeletonParentShimmer);
+    }
+
+    let shimmer_layer = move |is_parent_overlay: bool| {
+        let w = track_width.get();
+        let rtl = nsh_core::element::locale().right_to_left();
+        let band_w = (w * 0.55).max(88.0);
+        let t = active_theme();
+        let peak = if is_parent_overlay {
+            Rgba {
+                r: 1.0,
+                g: 1.0,
+                b: 1.0,
+                a: 0.45,
+            }
+        } else {
+            with_alpha(t.surface_tertiary, 0.95)
+        };
+        let edge = with_alpha(peak, 0.0);
+        shimmer_sweep(
+            view()
+                .absolute()
+                .top(px(0.0))
+                .bottom(px(0.0))
+                .left(px(0.0))
+                .w(px(band_w))
+                .flex_row()
+                .pointer_events(PointerEvents::None)
+                .child(
+                    view()
+                        .flex_1()
+                        .h(pct(1.0))
+                        .bg_linear_to_r()
+                        .gradient_from(AdaptiveColor::from(edge))
+                        .gradient_to(AdaptiveColor::from(peak)),
+                )
+                .child(
+                    view()
+                        .flex_1()
+                        .h(pct(1.0))
+                        .bg_linear_to_r()
+                        .gradient_from(AdaptiveColor::from(peak))
+                        .gradient_to(AdaptiveColor::from(edge)),
+                ),
+            w,
+            rtl,
+        )
+    };
 
     view()
+        .relative()
         .overflow_hidden()
-        .rounded(move || px(active_theme().radius_lg()))
-        .h(move || {
+        .pointer_events(move || {
             if loaded.get() {
+                PointerEvents::Auto
+            } else {
+                PointerEvents::None
+            }
+        })
+        .rounded(move || px(active_theme().radius_sm()))
+        .h(move || {
+            if loaded.get() || has_children {
                 auto()
             } else {
                 Length::from(px(height.get()))
@@ -576,24 +654,33 @@ pub fn Skeleton(props: SkeletonProps) -> impl IntoElement {
             }
         })
         .bg(move || {
-            if loaded.get() {
+            if loaded.get() || has_children {
                 clear()
             } else {
-                active_theme().surface_tertiary
+                with_alpha(active_theme().surface_tertiary, 0.70)
+            }
+        })
+        .on_layout(move |frame: &Bounds<Points>| {
+            let w = frame.size.width.0;
+            if w > 1.0 && (w - track_width.get_untracked()).abs() > 8.0 {
+                track_width.set(w);
             }
         })
         .child(dynamic(move || {
-            if loaded.get() {
-                None
-            } else {
-                Some(
+            if loaded.get() || in_parent {
+                return None;
+            }
+            match animation_type.get() {
+                SkeletonAnimationType::None => None,
+                SkeletonAnimationType::Pulse => Some(
                     view()
-                        .h(pct(1.0))
-                        .w(pct(1.0))
+                        .absolute()
+                        .inset_0()
                         .bg(move || with_alpha(active_theme().default, 0.45))
                         .animate_pulse()
                         .into_element(),
-                )
+                ),
+                SkeletonAnimationType::Shimmer => Some(shimmer_layer(has_children).into_element()),
             }
         }))
         .child(props.children)
@@ -800,6 +887,8 @@ pub struct ProgressBarProps {
     pub label: Prop<SharedString>,
     #[prop(default)]
     pub show_value: Prop<bool>,
+    #[prop(default)]
+    pub indeterminate: Prop<bool>,
 }
 
 #[component]
@@ -810,6 +899,8 @@ pub fn ProgressBar(props: ProgressBarProps) -> impl IntoElement {
     let size = props.size;
     let label = props.label;
     let show_value = props.show_value;
+    let indeterminate = props.indeterminate;
+    let track_w = signal(240.0_f32);
 
     let ratio = move || {
         let m = max.get().max(0.001);
@@ -858,21 +949,50 @@ pub fn ProgressBar(props: ProgressBarProps) -> impl IntoElement {
         }))
         .child(
             view()
+                .relative()
                 .w(pct(1.0))
                 .h(move || px(bar_h()))
                 .overflow_hidden()
                 .rounded(px(999.0))
                 .bg(move || active_theme().default)
-                .child(
-                    view()
-                        .h(pct(1.0))
-                        .w(move || pct(ratio()))
-                        .rounded(px(999.0))
-                        .bg(move || solid_colors(active_theme(), color.get()).0)
-                        .transition_all()
-                        .duration(250.0)
-                        .ease_out(),
-                ),
+                .on_layout(move |frame: &Bounds<Points>| {
+                    let w = frame.size.width.0;
+                    if w > 1.0 && (w - track_w.get_untracked()).abs() > 8.0 {
+                        track_w.set(w);
+                    }
+                })
+                .child(dynamic(move || {
+                    if indeterminate.get() {
+                        let w = track_w.get();
+                        let seg_w = (w * 0.40).max(48.0);
+                        Some(
+                            indeterminate_sweep(
+                                view()
+                                    .absolute()
+                                    .top(px(0.0))
+                                    .bottom(px(0.0))
+                                    .left(px(0.0))
+                                    .w(px(seg_w))
+                                    .rounded(px(999.0))
+                                    .bg(move || solid_colors(active_theme(), color.get()).0),
+                                w,
+                            )
+                            .into_element(),
+                        )
+                    } else {
+                        Some(
+                            view()
+                                .h(pct(1.0))
+                                .w(move || pct(ratio()))
+                                .rounded(px(999.0))
+                                .bg(move || solid_colors(active_theme(), color.get()).0)
+                                .transition_all()
+                                .duration(250.0)
+                                .ease_out()
+                                .into_element(),
+                        )
+                    }
+                })),
         )
 }
 
@@ -888,6 +1008,8 @@ pub struct ProgressCircleProps {
     pub size: Prop<HeroSize>,
     #[prop(default)]
     pub show_value: Prop<bool>,
+    #[prop(default)]
+    pub indeterminate: Prop<bool>,
 }
 
 #[component]
@@ -897,6 +1019,7 @@ pub fn ProgressCircle(props: ProgressCircleProps) -> impl IntoElement {
     let color = props.color;
     let size = props.size;
     let show_value = props.show_value;
+    let indeterminate = props.indeterminate;
 
     let ratio = move || (value.get() / max.get().max(0.001)).clamp(0.0, 1.0);
     let dim = move || match size.get() {
@@ -920,7 +1043,15 @@ pub fn ProgressCircle(props: ProgressCircleProps) -> impl IntoElement {
                 HeroSize::Md => 4.0,
                 HeroSize::Lg => 5.0,
             };
-            Some(inline_svg(ring_svg(s, stroke, t.default, fg, ratio()), s).into_element())
+            if indeterminate.get() {
+                Some(
+                    inline_svg(ring_svg(s, stroke, t.default, fg, 0.25), s)
+                        .animate_spin()
+                        .into_element(),
+                )
+            } else {
+                Some(inline_svg(ring_svg(s, stroke, t.default, fg, ratio()), s).into_element())
+            }
         }))
         .child(dynamic(move || {
             if show_value.get() {

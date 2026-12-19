@@ -1,12 +1,17 @@
 //! 1:1 port of official HeroUI v3 (`@heroui/styles` 3.2.9) easing curves,
-//! durations, and overlay/component entrance animations (`theme.css`,
-//! `overlay-motion.css`, `drawer.css`, `modal.css`, `sheet.css`, `toast.css`).
+//! durations, enter/exit overlay animations, and component keyframes
+//! (`theme.css`, `overlay-motion.css`, `drawer.css`, `modal.css`, `sheet.css`,
+//! `toast.css`, `skeleton.css`, `progress-bar.css`, `input-otp.css`).
 //!
-//! All helpers automatically honor `nsh_core::element::ambient::reduce_motion()`.
+//! All helpers automatically honor `nsh_core::element::reduce_motion()`.
+
+use std::time::Duration;
 
 use nsh_core::TransformKind;
-use nsh_core::element::reduce_motion;
-use nsh_core::element::{AnimatedValue, Animation, Easing, Timing, animated_value};
+use nsh_core::animation::{Keyframe, KeyframeTiming};
+use nsh_core::element::{
+    AnimatedValue, Animation, Easing, Timing, animated_value, reduce_motion, timer,
+};
 use nsh_core::prelude::*;
 
 // ---------------------------------------------------------------------------
@@ -45,7 +50,7 @@ pub const DUR_CONTROL: f32 = 150.0; // pills, fields, popover/select/modal backd
 pub const DUR_PANEL: f32 = 200.0; // modal/alert-dialog/controls panel fade
 pub const DUR_PRESS: f32 = 250.0; // button transform, progress indicator
 pub const DUR_SLIDE: f32 = 300.0; // drawer/sheet/demo-controls slide
-pub const DUR_FIELD_ERROR: f32 = 350.0; // field-error height reveal
+pub const DUR_FIELD_ERROR: f32 = 350.0; // field-error height reveal & toast enter
 
 /// Returns `0.0` when the user has requested reduced motion.
 pub fn duration_ms(ms: f32) -> f32 {
@@ -88,17 +93,95 @@ pub fn style_quint<S: Styled>(el: S, ms: f32) -> S {
 }
 
 // ---------------------------------------------------------------------------
-// Keyframe-backed entrance animations matching `overlay-motion.css` & `drawer.css`
+// Delayed-unmount presence hook (`enter` + `exit` animations)
 // ---------------------------------------------------------------------------
 
-/// `heroui-overlay-fade-in` (`opacity: 0 -> 1`).
-pub fn overlay_fade_in<E: Element>(el: E, ms: f32) -> E {
+/// Tracks `(mounted, exiting)` for overlays so closing plays exit keyframes
+/// before the overlay portal is unmounted.
+pub fn use_presence(open: Prop<bool>, exit_ms: f32) -> (Signal<bool>, Signal<bool>) {
+    let mounted = signal(open.get_untracked());
+    let exiting = signal(false);
+    let generation = stored(0_u64);
+
+    effect(move || {
+        let is_open = open.get();
+        let cur_gen = generation.get().wrapping_add(1);
+        generation.replace(cur_gen);
+
+        if is_open {
+            exiting.set(false);
+            mounted.set(true);
+        } else if mounted.get_untracked() {
+            let d = duration_ms(exit_ms);
+            if d <= 0.0 {
+                exiting.set(false);
+                mounted.set(false);
+            } else {
+                exiting.set(true);
+                spawn(async move {
+                    timer(Duration::from_millis(d.round() as u64)).await;
+                    if generation.get() == cur_gen && !open.get_untracked() {
+                        exiting.set(false);
+                        mounted.set(false);
+                    }
+                });
+            }
+        }
+    });
+
+    (mounted, exiting)
+}
+
+// ---------------------------------------------------------------------------
+// Keyframe-backed entrance & exit animations (`overlay-motion.css` & `drawer.css`)
+// ---------------------------------------------------------------------------
+
+/// `heroui-overlay-fade-in` (`opacity: 0 -> 1`) or `heroui-overlay-fade-out` (`1 -> 0`).
+pub fn overlay_fade<E: Element>(el: E, exiting: bool, enter_ms: f32, exit_ms: f32) -> E {
     if reduce_motion() {
         return el;
     }
-    let op = animated_value(0.0);
-    let _ = op.timing(1.0, ms, bezier(EASE_OUT));
+    let op = animated_value(if exiting { 1.0 } else { 0.0 });
+    let _ = op.timing(
+        if exiting { 0.0 } else { 1.0 },
+        if exiting { exit_ms } else { enter_ms },
+        bezier(EASE_OUT),
+    );
     el.bind_opacity(&op)
+}
+
+/// `heroui-overlay-fade-in` (`opacity: 0 -> 1`).
+pub fn overlay_fade_in<E: Element>(el: E, ms: f32) -> E {
+    overlay_fade(el, false, ms, DUR_FAST)
+}
+
+/// `heroui-overlay-enter-95`/`-105` on enter, `heroui-overlay-exit` (`1 -> 0.95`, 100ms) on exit.
+pub fn overlay_pop<E: Element>(
+    el: E,
+    exiting: bool,
+    initial_scale: f32,
+    dx: f32,
+    dy: f32,
+    enter_ms: f32,
+    exit_ms: f32,
+) -> E {
+    if reduce_motion() {
+        return el;
+    }
+    if exiting {
+        let op = animated_value(1.0);
+        let sc = animated_value(1.0);
+        let timing = Timing::new(exit_ms, bezier(EASE_SMOOTH));
+        let _ = Animation::parallel([
+            Animation::timing(&op, 0.0, timing),
+            Animation::timing(&sc, 0.95, timing),
+        ])
+        .start();
+        el.bind_opacity(&op)
+            .bind_transform(TransformKind::Scale, &sc)
+    } else {
+        overlay_pop_in(el, initial_scale, dx, dy, enter_ms)
+    }
 }
 
 /// `heroui-overlay-enter-95` / `-105` with optional `translate` offset.
@@ -137,19 +220,24 @@ pub fn overlay_pop_in<E: Element>(el: E, initial_scale: f32, dx: f32, dy: f32, m
     }
 }
 
-/// `heroui-drawer-enter-{top,bottom,left,right}` (`--ease-out-fluid`, 300ms).
-pub fn drawer_slide_in<E: Element>(el: E, dx: f32, dy: f32) -> E {
+/// `heroui-drawer-enter-{top,bottom,left,right}` (300ms) & exit slide (220ms).
+pub fn drawer_slide<E: Element>(el: E, exiting: bool, dx: f32, dy: f32) -> E {
     if reduce_motion() {
         return el;
     }
-    let op = animated_value(0.85);
-    let tx = animated_value(dx);
-    let ty = animated_value(dy);
-    let timing = Timing::new(DUR_SLIDE, bezier(EASE_OUT_FLUID));
+    let (from_op, to_op, from_x, to_x, from_y, to_y, dur) = if exiting {
+        (1.0, 0.0, 0.0, dx, 0.0, dy, 220.0)
+    } else {
+        (0.85, 1.0, dx, 0.0, dy, 0.0, DUR_SLIDE)
+    };
+    let op = animated_value(from_op);
+    let tx = animated_value(from_x);
+    let ty = animated_value(from_y);
+    let timing = Timing::new(dur, bezier(EASE_OUT_FLUID));
     let _ = Animation::parallel([
-        Animation::timing(&op, 1.0, timing),
-        Animation::timing(&tx, 0.0, timing),
-        Animation::timing(&ty, 0.0, timing),
+        Animation::timing(&op, to_op, timing),
+        Animation::timing(&tx, to_x, timing),
+        Animation::timing(&ty, to_y, timing),
     ])
     .start();
     let el = el.bind_opacity(&op);
@@ -165,7 +253,13 @@ pub fn drawer_slide_in<E: Element>(el: E, dx: f32, dy: f32) -> E {
     }
 }
 
-/// `slot-value-in` subtle scale/fade for InputOTP slots & toast indicators.
+/// `heroui-drawer-enter-{top,bottom,left,right}` (`--ease-out-fluid`, 300ms).
+#[allow(dead_code)]
+pub fn drawer_slide_in<E: Element>(el: E, dx: f32, dy: f32) -> E {
+    drawer_slide(el, false, dx, dy)
+}
+
+/// `slot-value-in` subtle scale/fade for InputOTP slots.
 pub fn slot_pop_in<E: Element>(el: E) -> E {
     if reduce_motion() {
         return el;
@@ -182,7 +276,82 @@ pub fn slot_pop_in<E: Element>(el: E) -> E {
         .bind_transform(TransformKind::Scale, &sc)
 }
 
-/// `toast-indicator-scale` + fade entrance for newly pushed toasts.
+/// `toast-indicator-fade` (150ms) + `toast-indicator-scale` (200ms, `0.92 -> 1.0`).
+pub fn indicator_swap_in<E: Element>(el: E) -> E {
+    if reduce_motion() {
+        return el;
+    }
+    let op = animated_value(0.0);
+    let sc = animated_value(0.92);
+    let _ = Animation::parallel([
+        Animation::timing(&op, 1.0, Timing::new(150.0, bezier(EASE_OUT_FLUID))),
+        Animation::timing(&sc, 1.0, Timing::new(200.0, bezier(EASE_OUT_FLUID))),
+    ])
+    .start();
+    el.bind_opacity(&op)
+        .bind_transform(TransformKind::Scale, &sc)
+}
+
+/// Infinite horizontal shimmer sweep (`@keyframes skeleton`: `-100% -> 200%`, `2s linear infinite`).
+pub fn shimmer_sweep<E: Element>(el: E, width_px: f32, rtl: bool) -> E {
+    if reduce_motion() {
+        return el;
+    }
+    let span = width_px.max(120.0);
+    let (start_x, end_x) = if rtl {
+        (span, -span * 2.0)
+    } else {
+        (-span, span * 2.0)
+    };
+    let tx = animated_value(start_x);
+    let mut timing = KeyframeTiming::new(2000.0);
+    timing.easing = Easing::Linear;
+    timing.iterations = None;
+    let _ = tx.keyframes(
+        [Keyframe::at(0.0, start_x), Keyframe::at(1.0, end_x)],
+        timing,
+    );
+    el.bind_transform(TransformKind::TranslateX, &tx)
+}
+
+/// Infinite blinking caret (`@keyframes caret-blink`, `1.2s ease-out infinite`).
+pub fn caret_blink<E: Element>(el: E) -> E {
+    if reduce_motion() {
+        return el;
+    }
+    let op = animated_value(1.0);
+    let mut timing = KeyframeTiming::new(1200.0);
+    timing.easing = bezier(EASE_OUT);
+    timing.iterations = None;
+    let _ = op.keyframes(
+        [
+            Keyframe::at(0.0, 1.0),
+            Keyframe::at(0.20, 0.0),
+            Keyframe::at(0.50, 0.0),
+            Keyframe::at(0.70, 1.0),
+            Keyframe::at(1.0, 1.0),
+        ],
+        timing,
+    );
+    el.bind_opacity(&op)
+}
+
+/// Infinite indeterminate progress bar sweep (`@keyframes progress-bar-indeterminate`).
+pub fn indeterminate_sweep<E: Element>(el: E, track_width_px: f32) -> E {
+    if reduce_motion() {
+        return el;
+    }
+    let w = track_width_px.max(160.0);
+    let tx = animated_value(-w * 0.45);
+    let mut timing = KeyframeTiming::new(1500.0);
+    timing.easing = bezier(EASE_IN_OUT_CUBIC);
+    timing.iterations = None;
+    let _ = tx.keyframes([Keyframe::at(0.0, -w * 0.45), Keyframe::at(1.0, w)], timing);
+    el.bind_transform(TransformKind::TranslateX, &tx)
+}
+
+/// `toast-enter` physics helper (`350ms var(--ease-out-fluid)`).
+#[allow(dead_code)]
 pub fn toast_enter<E: Element>(el: E) -> E {
-    overlay_pop_in(el, 0.94, 0.0, 12.0, 220.0)
+    overlay_pop_in(el, 0.96, 0.0, 24.0, DUR_FIELD_ERROR)
 }

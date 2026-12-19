@@ -697,51 +697,224 @@ pub fn sheet() -> impl IntoElement {
 
 pub fn toast() -> impl IntoElement {
     let last_id = signal(0_u64);
+    let placement = signal(hero::ToastPlacement::BottomEnd);
+    let action_clicks = signal(0_u32);
     view()
         .flex_col()
         .gap_6()
         .child(preview_section(
             "Trigger Toasts",
-            r#"push_toast("Changes saved", "Your settings are up to date.", HeroColor::Success);"#,
-            r#"<Toaster />"#,
+            r#"push_toast_with(
+    "Event created",
+    "Monday, January 3rd at 6:00pm",
+    HeroColor::Success,
+    ToastOptions {
+        action_label: Some("Undo".into()),
+        timeout_ms: Some(4000),
+        ..Default::default()
+    },
+);"#,
+            r#"toast.success("Event created", {
+  description: "Monday, January 3rd at 6:00pm",
+  actionProps: { children: "Undo", onPress: () => {} },
+});"#,
             move || {
                 view()
-                    .flex_row()
-                    .flex_wrap()
-                    .gap_2()
+                    .flex_col()
+                    .items_center()
+                    .gap_3()
                     .child(
-                        hero::button("Success Toast")
-                            .variant(ButtonVariant::Primary)
-                            .on_press(move || {
-                                let id = push_toast(
-                                    "Changes saved",
-                                    "Your settings are up to date.",
-                                    HeroColor::Success,
-                                );
-                                last_id.set(id);
-                            }),
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .justify_center()
+                            .gap_2()
+                            .child(
+                                hero::button("Success + Action")
+                                    .variant(ButtonVariant::Primary)
+                                    .on_press(move || {
+                                        let id = hero::push_toast_with(
+                                            "Changes saved",
+                                            "Your settings are up to date.",
+                                            HeroColor::Success,
+                                            hero::ToastOptions {
+                                                timeout_ms: Some(5000),
+                                                action_label: Some("Undo".into()),
+                                                on_action: Some(std::rc::Rc::new(move || {
+                                                    action_clicks.update(|c| *c += 1);
+                                                })),
+                                                loading: false,
+                                            },
+                                        );
+                                        last_id.set(id);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Stack 3 Toasts")
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        push_toast(
+                                            "Queued upload",
+                                            "report-q4.pdf waiting in queue.",
+                                            HeroColor::Default,
+                                        );
+                                        push_toast(
+                                            "Syncing files",
+                                            "3 items remaining.",
+                                            HeroColor::Accent,
+                                        );
+                                        let id = push_toast(
+                                            "Upload complete",
+                                            "Hover stack to expand.",
+                                            HeroColor::Success,
+                                        );
+                                        last_id.set(id);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Promise Toast")
+                                    .variant(ButtonVariant::Tertiary)
+                                    .on_press(move || {
+                                        let id = hero::push_toast_with(
+                                            "Saving changes...",
+                                            "Syncing with remote server.",
+                                            HeroColor::Accent,
+                                            hero::ToastOptions {
+                                                loading: true,
+                                                ..Default::default()
+                                            },
+                                        );
+                                        last_id.set(id);
+                                        spawn(async move {
+                                            nsh_core::element::timer(
+                                                std::time::Duration::from_millis(1600),
+                                            )
+                                            .await;
+                                            hero::update_toast(
+                                                id,
+                                                "Saved cleanly",
+                                                "All changes synced.",
+                                                HeroColor::Success,
+                                                false,
+                                                Some(4000),
+                                            );
+                                        });
+                                    }),
+                            )
+                            .child(
+                                hero::button("Dismiss Latest")
+                                    .variant(ButtonVariant::Ghost)
+                                    .on_press(move || {
+                                        let id = last_id.get();
+                                        if id > 0 {
+                                            dismiss_toast(id);
+                                        }
+                                    }),
+                            ),
                     )
                     .child(
-                        hero::button("Danger Toast")
-                            .variant(ButtonVariant::DangerSoft)
-                            .on_press(move || {
-                                let id = push_toast(
-                                    "Action failed",
-                                    "Please retry in a moment.",
-                                    HeroColor::Danger,
-                                );
-                                last_id.set(id);
-                            }),
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .justify_center()
+                            .gap_2()
+                            .child(
+                                hero::button("Top")
+                                    .size(hero::ButtonSize::Sm)
+                                    .variant(move || {
+                                        if placement.get() == hero::ToastPlacement::Top {
+                                            ButtonVariant::Primary
+                                        } else {
+                                            ButtonVariant::Outline
+                                        }
+                                    })
+                                    .on_press(move || {
+                                        placement.set(hero::ToastPlacement::Top);
+                                        hero::set_toast_placement(hero::ToastPlacement::Top);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Top Start")
+                                    .size(hero::ButtonSize::Sm)
+                                    .variant(move || {
+                                        if placement.get() == hero::ToastPlacement::TopStart {
+                                            ButtonVariant::Primary
+                                        } else {
+                                            ButtonVariant::Outline
+                                        }
+                                    })
+                                    .on_press(move || {
+                                        placement.set(hero::ToastPlacement::TopStart);
+                                        hero::set_toast_placement(hero::ToastPlacement::TopStart);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Top End")
+                                    .size(hero::ButtonSize::Sm)
+                                    .variant(move || {
+                                        if placement.get() == hero::ToastPlacement::TopEnd {
+                                            ButtonVariant::Primary
+                                        } else {
+                                            ButtonVariant::Outline
+                                        }
+                                    })
+                                    .on_press(move || {
+                                        placement.set(hero::ToastPlacement::TopEnd);
+                                        hero::set_toast_placement(hero::ToastPlacement::TopEnd);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Bottom")
+                                    .size(hero::ButtonSize::Sm)
+                                    .variant(move || {
+                                        if placement.get() == hero::ToastPlacement::Bottom {
+                                            ButtonVariant::Primary
+                                        } else {
+                                            ButtonVariant::Outline
+                                        }
+                                    })
+                                    .on_press(move || {
+                                        placement.set(hero::ToastPlacement::Bottom);
+                                        hero::set_toast_placement(hero::ToastPlacement::Bottom);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Bottom Start")
+                                    .size(hero::ButtonSize::Sm)
+                                    .variant(move || {
+                                        if placement.get() == hero::ToastPlacement::BottomStart {
+                                            ButtonVariant::Primary
+                                        } else {
+                                            ButtonVariant::Outline
+                                        }
+                                    })
+                                    .on_press(move || {
+                                        placement.set(hero::ToastPlacement::BottomStart);
+                                        hero::set_toast_placement(
+                                            hero::ToastPlacement::BottomStart,
+                                        );
+                                    }),
+                            )
+                            .child(
+                                hero::button("Bottom End")
+                                    .size(hero::ButtonSize::Sm)
+                                    .variant(move || {
+                                        if placement.get() == hero::ToastPlacement::BottomEnd {
+                                            ButtonVariant::Primary
+                                        } else {
+                                            ButtonVariant::Outline
+                                        }
+                                    })
+                                    .on_press(move || {
+                                        placement.set(hero::ToastPlacement::BottomEnd);
+                                        hero::set_toast_placement(hero::ToastPlacement::BottomEnd);
+                                    }),
+                            ),
                     )
                     .child(
-                        hero::button("Dismiss Latest")
-                            .variant(ButtonVariant::Ghost)
-                            .on_press(move || {
-                                let id = last_id.get();
-                                if id > 0 {
-                                    dismiss_toast(id);
-                                }
-                            }),
+                        text(move || format!("Undo actions clicked: {}", action_clicks.get()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
                     )
             },
         ))

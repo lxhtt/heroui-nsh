@@ -150,129 +150,182 @@ pub fn docs_shell() -> impl IntoElement {
                         SearchFieldEvent::Submit { value } => sidebar_filter.set(value.to_string()),
                     }),
             )
-            // Scrollable Nav Tree
+            // Scrollable Nav Tree with top 8px / bottom 48px fade mask (`sidebar.tsx:45`)
             .child(
-                scroll()
+                view()
+                    .relative()
                     .flex_1()
-                    .scrollbar(nsh_core::ScrollbarSetting::Hidden)
+                    .min_h(px(0.0))
                     .child(
-                        view()
-                            .flex_col()
-                            .gap_4()
-                            .pb_6()
+                        scroll()
+                            .flex_1()
+                            .h(pct_full)
+                            .scrollbar(nsh_core::ScrollbarSetting::Hidden)
                             .child(
                                 view()
                                     .flex_col()
-                                    .gap(px(2.0))
-                                    .child(nav_item(
-                                        move || tr("Overview", "概览"),
-                                        CompId::Overview,
-                                        active_page,
-                                        active_toc,
-                                        last_pushed,
-                                        mobile_nav_open,
-                                        close_on_nav,
-                                    ))
-                                    .child(nav_item(
-                                        move || tr("Themes", "主题"),
-                                        CompId::Themes,
-                                        active_page,
-                                        active_toc,
-                                        last_pushed,
-                                        mobile_nav_open,
-                                        close_on_nav,
-                                    )),
-                            )
-                            .child(dynamic(move || {
-                                let q = sidebar_filter.get().trim().to_lowercase();
-                                let col_set = collapsed.get();
-                                let mut list = view().flex_col().gap_4();
-                                for group in GROUPS {
-                                    let gname = group.name;
-                                    let gtitle = category_label(gname);
-                                    let matching: Vec<CompId> = group
-                                        .items
-                                        .iter()
-                                        .copied()
-                                        .filter(|&id| {
-                                            if q.is_empty() {
-                                                return true;
-                                            }
-                                            let meta = entry(id);
-                                            meta.title.to_lowercase().contains(&q)
-                                                || comp_title_zh(meta.slug, meta.title)
-                                                    .to_lowercase()
-                                                    .contains(&q)
-                                                || meta.slug.contains(&q)
-                                                || gname.to_lowercase().contains(&q)
-                                                || category_label_zh(gname)
-                                                    .to_lowercase()
-                                                    .contains(&q)
-                                        })
-                                        .collect();
-                                    if matching.is_empty() {
-                                        continue;
-                                    }
-                                    let is_closed = q.is_empty() && col_set.contains(gname);
-                                    let mut section = view().flex_col().gap(px(1.0)).child(
+                                    .gap_3()
+                                    .pt_1()
+                                    .pb_14()
+                                    .child(
                                         view()
-                                            .role(AccessibilityRole::Button)
-                                            .flex_row()
-                                            .items_center()
-                                            .justify_between()
-                                            .px_2()
-                                            .py(px(5.0))
-                                            .rounded(px(8.0))
-                                            .hover(|s| s.bg(move || docs_tokens().item_hover))
-                                            .cursor_pointer()
-                                            .on_press(move || {
-                                                collapsed.update(|set| {
-                                                    if !set.remove(gname) {
-                                                        set.insert(gname);
-                                                    }
-                                                });
-                                            })
-                                            .child(
-                                                text(gtitle)
-                                                    .text_size(px(12.0))
-                                                    .line_height(px(16.0))
-                                                    .font_weight(FontWeight::MEDIUM)
-                                                    .text_color(move || docs_tokens().fg_subtle),
-                                            )
-                                            .child(if is_closed {
-                                                icon_chevron_right(docs_tokens().fg_subtle, 11.0)
-                                                    .into_element()
-                                            } else {
-                                                icon_chevron_down(docs_tokens().fg_subtle, 11.0)
-                                                    .into_element()
-                                            }),
-                                    );
-                                    if !is_closed {
-                                        for id in matching {
-                                            let meta = entry(id);
-                                            section = section.child(nav_item(
-                                                move || comp_title(meta.slug, meta.title),
-                                                id,
+                                            .flex_col()
+                                            .gap(px(2.0))
+                                            .child(nav_item(
+                                                move || tr("Overview", "概览"),
+                                                CompId::Overview,
                                                 active_page,
                                                 active_toc,
                                                 last_pushed,
                                                 mobile_nav_open,
                                                 close_on_nav,
-                                            ));
+                                            ))
+                                            .child(nav_item(
+                                                move || tr("Themes", "主题"),
+                                                CompId::Themes,
+                                                active_page,
+                                                active_toc,
+                                                last_pushed,
+                                                mobile_nav_open,
+                                                close_on_nav,
+                                            )),
+                                    )
+                                    .child(dynamic(move || {
+                                        let q = sidebar_filter.get().trim().to_lowercase();
+                                        let col_set = collapsed.get();
+                                        let mut list = view().flex_col().gap_2();
+                                        for group in GROUPS {
+                                            let gname = group.name;
+                                            let gtitle = category_label(gname);
+                                            let matching: Vec<CompId> = group
+                                                .items
+                                                .iter()
+                                                .copied()
+                                                .filter(|&id| {
+                                                    if q.is_empty() {
+                                                        return true;
+                                                    }
+                                                    let meta = entry(id);
+                                                    meta.title.to_lowercase().contains(&q)
+                                                        || comp_title_zh(meta.slug, meta.title)
+                                                            .to_lowercase()
+                                                            .contains(&q)
+                                                        || meta.slug.contains(&q)
+                                                        || gname.to_lowercase().contains(&q)
+                                                        || category_label_zh(gname)
+                                                            .to_lowercase()
+                                                            .contains(&q)
+                                                })
+                                                .collect();
+                                            if matching.is_empty() {
+                                                continue;
+                                            }
+                                            let is_closed = q.is_empty() && col_set.contains(gname);
+                                            let mut section =
+                                                view().flex_col().gap(px(2.0)).mt_2().child(
+                                                    view()
+                                                        .role(AccessibilityRole::Button)
+                                                        .flex_row()
+                                                        .items_center()
+                                                        .justify_between()
+                                                        .h(px(28.0))
+                                                        .px_2()
+                                                        .rounded(px(8.0))
+                                                        .hover(|s| {
+                                                            s.bg(move || docs_tokens().item_hover)
+                                                        })
+                                                        .cursor_pointer()
+                                                        .on_press(move || {
+                                                            collapsed.update(|set| {
+                                                                if !set.remove(gname) {
+                                                                    set.insert(gname);
+                                                                }
+                                                            });
+                                                        })
+                                                        .child(
+                                                            text(gtitle)
+                                                                .text_size(px(13.0))
+                                                                .line_height(px(18.0))
+                                                                .font_weight(FontWeight::MEDIUM)
+                                                                .text_color(move || {
+                                                                    docs_tokens().fg_subtle
+                                                                }),
+                                                        )
+                                                        .child(if is_closed {
+                                                            icon_chevron_right(
+                                                                docs_tokens().fg_subtle,
+                                                                11.0,
+                                                            )
+                                                            .into_element()
+                                                        } else {
+                                                            icon_chevron_down(
+                                                                docs_tokens().fg_subtle,
+                                                                11.0,
+                                                            )
+                                                            .into_element()
+                                                        }),
+                                                );
+                                            if !is_closed {
+                                                for id in matching {
+                                                    let meta = entry(id);
+                                                    section = section.child(nav_item(
+                                                        move || comp_title(meta.slug, meta.title),
+                                                        id,
+                                                        active_page,
+                                                        active_toc,
+                                                        last_pushed,
+                                                        mobile_nav_open,
+                                                        close_on_nav,
+                                                    ));
+                                                }
+                                            }
+                                            list = list.child(section);
                                         }
-                                    }
-                                    list = list.child(section);
-                                }
-                                list.into_element()
-                            })),
+                                        list.into_element()
+                                    })),
+                            ),
+                    )
+                    .child(
+                        view()
+                            .absolute()
+                            .top(px(0.0))
+                            .left(px(0.0))
+                            .right(px(0.0))
+                            .h(px(8.0))
+                            .pointer_events(PointerEvents::None)
+                            .bg_linear_to_b()
+                            .gradient_from(move || AdaptiveColor::from(active_theme().background))
+                            .gradient_to(move || {
+                                AdaptiveColor::from(hero::with_alpha(
+                                    active_theme().background,
+                                    0.0,
+                                ))
+                            }),
+                    )
+                    .child(
+                        view()
+                            .absolute()
+                            .bottom(px(0.0))
+                            .left(px(0.0))
+                            .right(px(0.0))
+                            .h(px(48.0))
+                            .pointer_events(PointerEvents::None)
+                            .bg_linear_to_b()
+                            .gradient_from(move || {
+                                AdaptiveColor::from(hero::with_alpha(
+                                    active_theme().background,
+                                    0.0,
+                                ))
+                            })
+                            .gradient_to(move || AdaptiveColor::from(active_theme().background)),
                     ),
             )
-            // In mobile drawer, show GitHub & Language actions at bottom
+            // Mobile drawer footer: compact `DocsActions` (`GitHub` + `Language` + `AppearancePill`)
             .child(close_on_nav.then(|| {
                 view()
                     .flex_row()
+                    .flex_wrap()
                     .items_center()
-                    .justify_between()
                     .gap_2()
                     .pt_3()
                     .border_t(px(1.0))
@@ -298,8 +351,42 @@ pub fn docs_shell() -> impl IntoElement {
                             })
                             .child(
                                 text(move || match active_locale() {
-                                    Locale::En => "EN → 中文",
-                                    Locale::ZhCn => "中文 → EN",
+                                    Locale::En => "EN",
+                                    Locale::ZhCn => "中文",
+                                })
+                                .text_size(px(12.0))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(move || active_theme().foreground),
+                            ),
+                    )
+                    .child(
+                        view()
+                            .role(AccessibilityRole::Button)
+                            .h(px(32.0))
+                            .px_3()
+                            .flex_row()
+                            .items_center()
+                            .gap_2()
+                            .rounded(px(999.0))
+                            .bg(move || docs_tokens().control)
+                            .cursor_pointer()
+                            .on_press(cycle_theme_preference)
+                            .child(dynamic(move || match theme_preference() {
+                                HeroThemePreference::Light => {
+                                    icon_sun(active_theme().foreground, 14.0).into_element()
+                                }
+                                HeroThemePreference::Dark => {
+                                    icon_moon(active_theme().foreground, 14.0).into_element()
+                                }
+                                HeroThemePreference::System => {
+                                    icon_display(active_theme().foreground, 14.0).into_element()
+                                }
+                            }))
+                            .child(
+                                text(move || match theme_preference() {
+                                    HeroThemePreference::Light => tr("Light", "浅色"),
+                                    HeroThemePreference::Dark => tr("Dark", "深色"),
+                                    HeroThemePreference::System => tr("System", "跟随系统"),
                                 })
                                 .text_size(px(12.0))
                                 .font_weight(FontWeight::MEDIUM)
@@ -317,9 +404,9 @@ pub fn docs_shell() -> impl IntoElement {
         .h(pct_full)
         .bg(move || active_theme().background)
         .text_color(move || active_theme().foreground)
-        // Left persistent sidebar (`>= 1024px`)
+        // Left persistent sidebar (`>= 768px`, matching official `max-md:hidden`)
         .child(dynamic(move || {
-            let wide = nsh_core::element::window().width.0 >= 1024.0;
+            let wide = nsh_core::element::window().width.0 >= 768.0;
             wide.then(|| {
                 view()
                     .w(px(264.0))
@@ -416,69 +503,35 @@ pub fn docs_shell() -> impl IntoElement {
                 .flex_col()
                 .h(pct_full)
                 .min_w(px(0.0))
-                // Top action bar (`docs-actions.tsx` + mobile hamburger)
-                .child(
-                    view()
-                        .flex_row()
-                        .items_center()
-                        .justify_between()
-                        .h(px(56.0))
-                        .px(move || {
-                            if nsh_core::element::window().width.0 < 640.0 {
-                                px(16.0)
-                            } else {
-                                px(24.0)
-                            }
-                        })
-                        .gap_2()
-                        // Left slot: mobile hamburger + logo (< 1024px)
-                        .child(dynamic(move || {
-                            let is_mobile = nsh_core::element::window().width.0 < 1024.0;
-                            if !is_mobile {
-                                return view().into_element();
-                            }
-                            view()
-                                .flex_row()
-                                .items_center()
-                                .gap_2()
-                                .child(
-                                    view()
-                                        .role(AccessibilityRole::Button)
-                                        .label(move || tr("Open navigation", "打开导航"))
-                                        .w(px(34.0))
-                                        .h(px(34.0))
-                                        .items_center()
-                                        .justify_center()
-                                        .rounded(px(999.0))
-                                        .bg(move || docs_tokens().control)
-                                        .cursor_pointer()
-                                        .on_press(move || mobile_nav_open.set(true))
-                                        .child(dynamic(move || {
-                                            icon_menu(active_theme().foreground, 16.0)
-                                                .into_element()
-                                        })),
-                                )
-                                .child(
-                                    view()
-                                        .cursor_pointer()
-                                        .on_press(move || {
-                                            last_pushed.set(CompId::Overview);
-                                            push_route(CompId::Overview, active_page, active_toc);
-                                        })
-                                        .child(dynamic(move || heroui_logo(19.0).into_element())),
-                                )
-                                .into_element()
-                        }))
-                        // Right slot: Search + (desktop: GitHub + Language) + AppearancePill
-                        .child(
-                            view()
-                                .flex_row()
-                                .items_center()
-                                .gap_2()
-                                // Search pill (compact icon on phone)
-                                .child(dynamic(move || {
-                                    let phone = nsh_core::element::window().width.0 < 640.0;
-                                    if phone {
+                // Top action bar: mobile `h-14` (`left Logo | right Search + Bars`, matching `notebook/index.tsx`), desktop `h-[72px]` sticky fade
+                .child(dynamic(move || {
+                    let is_mobile = nsh_core::element::window().width.0 < 768.0;
+                    if is_mobile {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .h(px(56.0))
+                            .px_4()
+                            .gap_2()
+                            .bg(move || active_theme().background)
+                            // LEFT: Logo
+                            .child(
+                                view()
+                                    .cursor_pointer()
+                                    .on_press(move || {
+                                        last_pushed.set(CompId::Overview);
+                                        push_route(CompId::Overview, active_page, active_toc);
+                                    })
+                                    .child(dynamic(move || heroui_logo(19.0).into_element())),
+                            )
+                            // RIGHT: Search icon pill + Bars menu button
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap(px(6.0))
+                                    .child(
                                         view()
                                             .role(AccessibilityRole::Button)
                                             .label(move || tr("Search", "搜索"))
@@ -491,181 +544,201 @@ pub fn docs_shell() -> impl IntoElement {
                                             .cursor_pointer()
                                             .on_press(move || search_open.set(true))
                                             .child(dynamic(move || {
-                                                icon_search(docs_tokens().fg_muted, 14.0)
+                                                icon_search(docs_tokens().fg_muted, 15.0)
                                                     .into_element()
-                                            }))
-                                            .into_element()
-                                    } else {
+                                            })),
+                                    )
+                                    .child(
                                         view()
                                             .role(AccessibilityRole::Button)
-                                            .flex_row()
-                                            .items_center()
-                                            .gap_2()
+                                            .label(move || tr("Open navigation", "打开导航"))
+                                            .w(px(32.0))
                                             .h(px(32.0))
-                                            .px_3()
+                                            .items_center()
+                                            .justify_center()
                                             .rounded(px(999.0))
                                             .bg(move || docs_tokens().control)
+                                            .cursor_pointer()
+                                            .on_press(move || mobile_nav_open.set(true))
+                                            .child(dynamic(move || {
+                                                icon_menu(active_theme().foreground, 15.0)
+                                                    .into_element()
+                                            })),
+                                    ),
+                            )
+                            .into_element()
+                    } else {
+                        view()
+                            .relative()
+                            .flex_row()
+                            .items_center()
+                            .justify_end()
+                            .h(px(72.0))
+                            .pr_10()
+                            .pl_6()
+                            .gap_2()
+                            .bg(move || active_theme().background)
+                            .child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .h(px(32.0))
+                                    .px_3()
+                                    .rounded(px(999.0))
+                                    .bg(move || docs_tokens().control)
+                                    .hover(|s| s.bg(move || docs_tokens().control_hover))
+                                    .transition_colors()
+                                    .duration(150.0)
+                                    .cursor_pointer()
+                                    .on_press(move || search_open.set(true))
+                                    .child(dynamic(move || {
+                                        icon_search(docs_tokens().fg_muted, 14.0).into_element()
+                                    }))
+                                    .child(
+                                        text(move || tr("Search...", "搜索..."))
+                                            .text_size(px(12.5))
+                                            .text_color(move || docs_tokens().fg_muted),
+                                    )
+                                    .child(hero::kbd("⌘K")),
+                            )
+                            .child(github_pill())
+                            .child(
+                                view()
+                                    .element_ref(&lang_ref)
+                                    .role(AccessibilityRole::Button)
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_1()
+                                    .h(px(32.0))
+                                    .px_3()
+                                    .rounded(px(999.0))
+                                    .bg(move || docs_tokens().control)
+                                    .hover(|s| s.bg(move || docs_tokens().control_hover))
+                                    .transition_colors()
+                                    .duration(150.0)
+                                    .cursor_pointer()
+                                    .on_press(move || lang_open.update(|o| *o = !*o))
+                                    .child(
+                                        text(move || match active_locale() {
+                                            Locale::En => "EN",
+                                            Locale::ZhCn => "中文",
+                                        })
+                                        .text_size(px(12.0))
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_color(move || active_theme().foreground),
+                                    )
+                                    .child(dynamic(move || {
+                                        icon_chevron_down(docs_tokens().fg_muted, 11.0)
+                                            .into_element()
+                                    })),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap(px(2.0))
+                                    .h(px(32.0))
+                                    .p(px(2.0))
+                                    .rounded(px(999.0))
+                                    .bg(move || docs_tokens().control)
+                                    .child(
+                                        view()
+                                            .role(AccessibilityRole::Button)
+                                            .label(move || match theme_preference() {
+                                                HeroThemePreference::System => {
+                                                    tr("System mode", "跟随系统")
+                                                }
+                                                HeroThemePreference::Light => {
+                                                    tr("Light mode", "浅色模式")
+                                                }
+                                                HeroThemePreference::Dark => {
+                                                    tr("Dark mode", "深色模式")
+                                                }
+                                            })
+                                            .w(px(30.0))
+                                            .h(px(28.0))
+                                            .items_center()
+                                            .justify_center()
+                                            .rounded(px(999.0))
                                             .hover(|s| s.bg(move || docs_tokens().control_hover))
                                             .transition_colors()
                                             .duration(150.0)
                                             .cursor_pointer()
-                                            .on_press(move || search_open.set(true))
-                                            .child(dynamic(move || {
-                                                icon_search(docs_tokens().fg_muted, 14.0)
-                                                    .into_element()
-                                            }))
-                                            .child(
-                                                text(move || tr("Search...", "搜索..."))
-                                                    .text_size(px(12.5))
-                                                    .text_color(move || docs_tokens().fg_muted),
-                                            )
-                                            .child(hero::kbd("⌘K"))
-                                            .into_element()
-                                    }
-                                }))
-                                // Desktop-only GitHub + Language pills (`>= 1024px`)
-                                .child(dynamic(move || {
-                                    let wide = nsh_core::element::window().width.0 >= 1024.0;
-                                    wide.then(|| {
+                                            .on_press(cycle_theme_preference)
+                                            .child(dynamic(move || match theme_preference() {
+                                                HeroThemePreference::Light => {
+                                                    icon_sun(active_theme().foreground, 14.0)
+                                                        .into_element()
+                                                }
+                                                HeroThemePreference::Dark => {
+                                                    icon_moon(active_theme().foreground, 14.0)
+                                                        .into_element()
+                                                }
+                                                HeroThemePreference::System => {
+                                                    icon_display(active_theme().foreground, 14.0)
+                                                        .into_element()
+                                                }
+                                            })),
+                                    )
+                                    .child(
                                         view()
+                                            .w(px(1.0))
+                                            .h(px(12.0))
+                                            .bg(move || docs_tokens().divider),
+                                    )
+                                    .child(
+                                        view()
+                                            .element_ref(&theme_ref)
+                                            .role(AccessibilityRole::Button)
                                             .flex_row()
                                             .items_center()
-                                            .gap_2()
-                                            .child(github_pill())
+                                            .gap_1()
+                                            .h(px(28.0))
+                                            .px_2()
+                                            .rounded(px(999.0))
+                                            .hover(|s| s.bg(move || docs_tokens().control_hover))
+                                            .transition_colors()
+                                            .duration(150.0)
+                                            .cursor_pointer()
+                                            .on_press(move || theme_menu_open.update(|o| *o = !*o))
                                             .child(
                                                 view()
-                                                    .element_ref(&lang_ref)
-                                                    .role(AccessibilityRole::Button)
-                                                    .flex_row()
-                                                    .items_center()
-                                                    .gap_1()
-                                                    .h(px(32.0))
-                                                    .px_3()
+                                                    .w(px(14.0))
+                                                    .h(px(14.0))
                                                     .rounded(px(999.0))
-                                                    .bg(move || docs_tokens().control)
-                                                    .hover(|s| {
-                                                        s.bg(move || docs_tokens().control_hover)
-                                                    })
-                                                    .transition_colors()
-                                                    .duration(150.0)
-                                                    .cursor_pointer()
-                                                    .on_press(move || {
-                                                        lang_open.update(|o| *o = !*o)
-                                                    })
-                                                    .child(
-                                                        text(move || match active_locale() {
-                                                            Locale::En => "EN",
-                                                            Locale::ZhCn => "中文",
-                                                        })
-                                                        .text_size(px(12.0))
-                                                        .font_weight(FontWeight::MEDIUM)
-                                                        .text_color(move || {
-                                                            active_theme().foreground
-                                                        }),
-                                                    )
-                                                    .child(dynamic(move || {
-                                                        icon_chevron_down(
-                                                            docs_tokens().fg_muted,
-                                                            11.0,
-                                                        )
-                                                        .into_element()
-                                                    })),
+                                                    .bg(move || active_theme().accent),
                                             )
-                                            .into_element()
+                                            .child(dynamic(move || {
+                                                icon_chevron_down(docs_tokens().fg_muted, 11.0)
+                                                    .into_element()
+                                            })),
+                                    ),
+                            )
+                            // Bottom 16px fade (matching `#nd-nav-actions::after`)
+                            .child(
+                                view()
+                                    .absolute()
+                                    .left(px(0.0))
+                                    .right(px(0.0))
+                                    .bottom(px(-16.0))
+                                    .h(px(16.0))
+                                    .pointer_events(PointerEvents::None)
+                                    .bg_linear_to_b()
+                                    .gradient_from(move || {
+                                        AdaptiveColor::from(active_theme().background)
                                     })
-                                }))
-                                // Appearance Pill (`appearance-pill.tsx`): Dark -> Light -> System | divider | Accent picker
-                                .child(
-                                    view()
-                                        .flex_row()
-                                        .items_center()
-                                        .gap(px(2.0))
-                                        .h(px(32.0))
-                                        .p(px(2.0))
-                                        .rounded(px(999.0))
-                                        .bg(move || docs_tokens().control)
-                                        .child(
-                                            view()
-                                                .role(AccessibilityRole::Button)
-                                                .label(move || match theme_preference() {
-                                                    HeroThemePreference::System => {
-                                                        tr("System mode", "跟随系统")
-                                                    }
-                                                    HeroThemePreference::Light => {
-                                                        tr("Light mode", "浅色模式")
-                                                    }
-                                                    HeroThemePreference::Dark => {
-                                                        tr("Dark mode", "深色模式")
-                                                    }
-                                                })
-                                                .w(px(30.0))
-                                                .h(px(28.0))
-                                                .items_center()
-                                                .justify_center()
-                                                .rounded(px(999.0))
-                                                .hover(|s| {
-                                                    s.bg(move || docs_tokens().control_hover)
-                                                })
-                                                .transition_colors()
-                                                .duration(150.0)
-                                                .cursor_pointer()
-                                                .on_press(cycle_theme_preference)
-                                                .child(dynamic(move || match theme_preference() {
-                                                    HeroThemePreference::Light => {
-                                                        icon_sun(active_theme().foreground, 14.0)
-                                                            .into_element()
-                                                    }
-                                                    HeroThemePreference::Dark => {
-                                                        icon_moon(active_theme().foreground, 14.0)
-                                                            .into_element()
-                                                    }
-                                                    HeroThemePreference::System => icon_display(
-                                                        active_theme().foreground,
-                                                        14.0,
-                                                    )
-                                                    .into_element(),
-                                                })),
-                                        )
-                                        .child(
-                                            view()
-                                                .w(px(1.0))
-                                                .h(px(12.0))
-                                                .bg(move || docs_tokens().divider),
-                                        )
-                                        .child(
-                                            view()
-                                                .element_ref(&theme_ref)
-                                                .role(AccessibilityRole::Button)
-                                                .flex_row()
-                                                .items_center()
-                                                .gap_1()
-                                                .h(px(28.0))
-                                                .px_2()
-                                                .rounded(px(999.0))
-                                                .hover(|s| {
-                                                    s.bg(move || docs_tokens().control_hover)
-                                                })
-                                                .transition_colors()
-                                                .duration(150.0)
-                                                .cursor_pointer()
-                                                .on_press(move || {
-                                                    theme_menu_open.update(|o| *o = !*o)
-                                                })
-                                                .child(
-                                                    view()
-                                                        .w(px(14.0))
-                                                        .h(px(14.0))
-                                                        .rounded(px(999.0))
-                                                        .bg(move || active_theme().accent),
-                                                )
-                                                .child(dynamic(move || {
-                                                    icon_chevron_down(docs_tokens().fg_muted, 11.0)
-                                                        .into_element()
-                                                })),
-                                        ),
-                                ),
-                        ),
-                )
+                                    .gradient_to(move || {
+                                        AdaptiveColor::from(hero::with_alpha(
+                                            active_theme().background,
+                                            0.0,
+                                        ))
+                                    }),
+                            )
+                            .into_element()
+                    }
+                }))
                 // Language anchored portal popover
                 .child(dynamic(move || {
                     lang_open.get().then(|| {
@@ -1078,7 +1151,7 @@ pub fn docs_shell() -> impl IntoElement {
                                         })),
                                 ),
                         )
-                        // Right "On this page" TOC (`>= 1280px`, `228px`, hairline track)
+                        // Right "On this page" TOC (`>= 1280px`, `228px`, flat borderless matching `toc-items.tsx`)
                         .child(dynamic(move || {
                             let show_toc = nsh_core::element::window().width.0 >= 1280.0;
                             show_toc.then(|| {
@@ -1097,27 +1170,13 @@ pub fn docs_shell() -> impl IntoElement {
                                     )
                                     .child(dynamic(move || {
                                         let meta = entry(active_page.get());
-                                        let mut col = view().flex_col();
+                                        let mut col = view().flex_col().gap(px(2.0));
                                         for (idx, heading) in meta.toc.iter().enumerate() {
                                             col = col.child(
                                                 view()
                                                     .role(AccessibilityRole::Button)
-                                                    .pl_3()
-                                                    .py(px(5.0))
-                                                    .border_l(move || {
-                                                        if active_toc.get() == idx {
-                                                            px(2.0)
-                                                        } else {
-                                                            px(1.0)
-                                                        }
-                                                    })
-                                                    .border_color(move || {
-                                                        if active_toc.get() == idx {
-                                                            active_theme().foreground
-                                                        } else {
-                                                            docs_tokens().divider
-                                                        }
-                                                    })
+                                                    .min_h(px(24.0))
+                                                    .py(px(2.0))
                                                     .cursor_pointer()
                                                     .on_press(move || {
                                                         active_toc.set(idx);
@@ -1150,7 +1209,7 @@ pub fn docs_shell() -> impl IntoElement {
                                                         let active = active_toc.get() == idx;
                                                         text(heading_label(heading))
                                                             .text_size(px(13.0))
-                                                            .line_height(px(18.0))
+                                                            .line_height(px(20.0))
                                                             .font_weight(if active {
                                                                 FontWeight::MEDIUM
                                                             } else {
@@ -1159,8 +1218,19 @@ pub fn docs_shell() -> impl IntoElement {
                                                             .text_color(if active {
                                                                 active_theme().foreground
                                                             } else {
-                                                                docs_tokens().fg_muted
+                                                                docs_tokens().fg_subtle
                                                             })
+                                                            .hover(move |s| {
+                                                                s.text_color(move || {
+                                                                    if active {
+                                                                        active_theme().foreground
+                                                                    } else {
+                                                                        docs_tokens().fg
+                                                                    }
+                                                                })
+                                                            })
+                                                            .transition_colors()
+                                                            .duration(150.0)
                                                             .into_element()
                                                     })),
                                             );
@@ -1172,12 +1242,12 @@ pub fn docs_shell() -> impl IntoElement {
                         })),
                 ),
         )
-        // Mobile Navigation Drawer (`< 1024px`)
+        // Mobile Navigation Drawer (`< 768px`, RIGHT-SIDE `w-[85%] max-w-[320px]` matching `sidebar.tsx:101`)
         .child(
             hero::drawer()
                 .open(move || mobile_nav_open.get())
-                .placement(hero::DrawerPlacement::Left)
-                .size(292.0)
+                .placement(hero::DrawerPlacement::Right)
+                .size(move || (nsh_core::element::window().width.0 * 0.85).min(320.0))
                 .title(move || tr("Navigation", "导航菜单"))
                 .on_close(move || mobile_nav_open.set(false))
                 .child(nav_sidebar_content(true)),
@@ -1413,9 +1483,10 @@ fn nav_item(
 ) -> impl IntoElement {
     view()
         .role(AccessibilityRole::Button)
+        .min_h(px(28.0))
         .px_2()
-        .py(px(6.0))
-        .rounded(px(10.0))
+        .py(px(5.0))
+        .rounded(px(8.0))
         .bg(move || {
             if active_page.get() == id {
                 docs_tokens().item_active
@@ -1449,14 +1520,15 @@ fn nav_item(
         })
         .child(
             text(label)
-                .text_size(px(13.5))
+                .text_size(px(13.0))
                 .line_height(px(18.0))
                 .font_weight(FontWeight::MEDIUM)
+                // Official HeroUI v3 `sidebar.tsx`: default `--docs-fg` (90%), active `foreground` (100%)
                 .text_color(move || {
                     if active_page.get() == id {
                         active_theme().foreground
                     } else {
-                        docs_tokens().fg_muted
+                        docs_tokens().fg
                     }
                 }),
         )

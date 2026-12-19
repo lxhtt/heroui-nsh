@@ -3,14 +3,21 @@
 //! `select`, `combo-box`, `autocomplete`, `number-field`, `input-otp`, `slider`, `toast`.
 
 use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::time::Duration;
 
+use nsh_core::TransformKind;
+use nsh_core::element::{Animation, Timing, animated_value, reduce_motion, timer};
 use nsh_core::prelude::*;
 
 use crate::motion::{
-    DUR_CONTROL, DUR_PANEL, drawer_slide_in, overlay_fade_in, overlay_pop_in, toast_enter,
+    DUR_CONTROL, DUR_FAST, DUR_PANEL, EASE_OUT_FLUID, bezier, caret_blink, drawer_slide,
+    indicator_swap_in, overlay_fade, overlay_pop, overlay_pop_in, slot_pop_in, use_presence,
 };
 use crate::theme::{active_theme, with_alpha};
-use crate::ui::helpers::{HeroColor, clear, icon_chevron_down, icon_x, pct, solid_colors};
+use crate::ui::helpers::{
+    HeroColor, clear, icon_chevron_down, icon_x, inline_svg, pct, rgba_hex, soft_fg, solid_colors,
+};
 
 // ---------------------------------------------------------------------------
 // Shared overlay events
@@ -61,16 +68,19 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
     let desc = props.description;
     let max_w = props.max_width;
 
+    let (mounted, exiting) = use_presence(open, DUR_FAST);
+
     dynamic(move || {
-        if !open.get() {
+        if !mounted.get() {
             return None;
         }
+        let is_exit = exiting.get();
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
-                    overlay_fade_in(
+                    overlay_fade(
                         view()
                             .absolute()
                             .top(px(0.0))
@@ -83,10 +93,12 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                             .bg(move || active_theme().backdrop)
                             .backdrop_blur(px(8.0))
                             .on_press(move || cx.emit(OpenChangeEvent::Close)),
+                        is_exit,
                         DUR_CONTROL,
+                        DUR_FAST,
                     )
                     .child(
-                        overlay_pop_in(
+                        overlay_pop(
                             view()
                                 .w(move || px(max_w.get()))
                                 .flex_col()
@@ -98,10 +110,12 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                                 .border_color(move || active_theme().border)
                                 .shadow_xl()
                                 .on_press(|| {}),
+                            is_exit,
                             1.05,
                             0.0,
                             4.0,
                             DUR_PANEL,
+                            DUR_FAST,
                         )
                         .child(
                             view()
@@ -172,16 +186,19 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
     let confirm = props.confirm_label;
     let status = props.status;
 
+    let (mounted, exiting) = use_presence(open, DUR_FAST);
+
     dynamic(move || {
-        if !open.get() {
+        if !mounted.get() {
             return None;
         }
+        let is_exit = exiting.get();
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(AlertDialogEvent::Cancel))
                 .child(
-                    overlay_fade_in(
+                    overlay_fade(
                         view()
                             .absolute()
                             .top(px(0.0))
@@ -194,10 +211,12 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                             .bg(move || active_theme().backdrop)
                             .backdrop_blur(px(8.0))
                             .on_press(move || cx.emit(AlertDialogEvent::Cancel)),
+                        is_exit,
                         DUR_CONTROL,
+                        DUR_FAST,
                     )
                     .child(
-                        overlay_pop_in(
+                        overlay_pop(
                             view()
                                 .w(px(400.0))
                                 .flex_col()
@@ -209,10 +228,12 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                                 .border(px(1.0))
                                 .border_color(move || active_theme().border)
                                 .on_press(|| {}),
+                            is_exit,
                             1.05,
                             0.0,
                             0.0,
                             DUR_PANEL,
+                            DUR_FAST,
                         )
                         .child(
                             view()
@@ -317,10 +338,13 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
     let placement = props.placement;
     let size = props.size;
 
+    let (mounted, exiting) = use_presence(open, 220.0);
+
     dynamic(move || {
-        if !open.get() {
+        if !mounted.get() {
             return None;
         }
+        let is_exit = exiting.get();
         let p = placement.get();
         let panel = view()
             .flex_col()
@@ -380,8 +404,8 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
             DrawerPlacement::Top => (0.0, -32.0),
             DrawerPlacement::Bottom => (0.0, 32.0),
         };
-        let panel = drawer_slide_in(panel, dx, dy);
-        let backdrop = overlay_fade_in(backdrop, DUR_CONTROL);
+        let panel = drawer_slide(panel, is_exit, dx, dy);
+        let backdrop = overlay_fade(backdrop, is_exit, DUR_CONTROL, 180.0);
 
         Some(
             overlay()
@@ -406,16 +430,18 @@ pub struct SheetProps {
 pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement {
     let open = props.open;
     let title = props.title;
+    let (mounted, exiting) = use_presence(open, 220.0);
     dynamic(move || {
-        if !open.get() {
+        if !mounted.get() {
             return None;
         }
+        let is_exit = exiting.get();
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
-                    overlay_fade_in(
+                    overlay_fade(
                         view()
                             .absolute()
                             .top(px(0.0))
@@ -427,10 +453,12 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                             .bg(move || active_theme().backdrop)
                             .backdrop_blur(px(6.0))
                             .on_press(move || cx.emit(OpenChangeEvent::Close)),
+                        is_exit,
                         DUR_CONTROL,
+                        180.0,
                     )
                     .child(
-                        drawer_slide_in(
+                        drawer_slide(
                             view()
                                 .w(pct(1.0))
                                 .flex_col()
@@ -442,6 +470,7 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                                 .border(px(1.0))
                                 .border_color(move || active_theme().border)
                                 .on_press(|| {}),
+                            is_exit,
                             0.0,
                             40.0,
                         )
@@ -1247,12 +1276,24 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<ValueStringEvent>) -> impl IntoE
                         .shadow_xs()
                         .transition_colors()
                         .duration(120.0)
-                        .child(
-                            text(ch.map(|c| c.to_string()).unwrap_or_default())
-                                .text_size(px(18.0))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_color(move || active_theme().foreground),
-                        ),
+                        .child(match ch {
+                            Some(c) => slot_pop_in(
+                                text(c.to_string())
+                                    .text_size(px(18.0))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_color(move || active_theme().foreground),
+                            )
+                            .into_element(),
+                            None if is_active => caret_blink(
+                                view()
+                                    .w(px(2.0))
+                                    .h(px(20.0))
+                                    .rounded(px(999.0))
+                                    .bg(move || active_theme().accent),
+                            )
+                            .into_element(),
+                            None => view().into_element(),
+                        }),
                 );
             }
             Some(row.into_element())
@@ -1452,19 +1493,82 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
 }
 
 // ---------------------------------------------------------------------------
-// Toast Queue & Toaster (toast.css)
+// Toast Queue & Toaster (1:1 port of official `toast.css`)
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Clone, PartialEq)]
+/// All 6 official HeroUI v3 `ToastRegion` placements.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum ToastPlacement {
+    Top,
+    #[prop(rename = "top-start")]
+    TopStart,
+    #[prop(rename = "top-end")]
+    TopEnd,
+    Bottom,
+    #[prop(rename = "bottom-start")]
+    BottomStart,
+    #[default]
+    #[prop(rename = "bottom-end")]
+    BottomEnd,
+}
+
+#[derive(Clone)]
 pub struct ToastItem {
     pub id: u64,
     pub title: String,
     pub description: String,
     pub color: HeroColor,
+    pub loading: bool,
+    pub swapped: bool,
+    pub exiting: bool,
+    pub timeout_ms: u64,
+    pub action_label: Option<String>,
+    pub on_action: Option<Rc<dyn Fn()>>,
 }
+
+impl std::fmt::Debug for ToastItem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToastItem")
+            .field("id", &self.id)
+            .field("title", &self.title)
+            .field("description", &self.description)
+            .field("color", &self.color)
+            .field("loading", &self.loading)
+            .field("exiting", &self.exiting)
+            .finish()
+    }
+}
+
+impl PartialEq for ToastItem {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+            && self.title == other.title
+            && self.description == other.description
+            && self.color == other.color
+            && self.loading == other.loading
+            && self.swapped == other.swapped
+            && self.exiting == other.exiting
+            && self.timeout_ms == other.timeout_ms
+            && self.action_label == other.action_label
+    }
+}
+
+/// Optional settings when pushing a toast.
+#[derive(Default)]
+pub struct ToastOptions {
+    pub timeout_ms: Option<u64>,
+    pub loading: bool,
+    pub action_label: Option<String>,
+    pub on_action: Option<Rc<dyn Fn()>>,
+}
+
+const DEFAULT_TOAST_TIMEOUT_MS: u64 = 4000;
+const MAX_VISIBLE_TOASTS: usize = 3;
 
 thread_local! {
     static TOAST_SIGNAL: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<Vec<ToastItem>>)>> = const { RefCell::new(None) };
+    static TOAST_PLACEMENT: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<ToastPlacement>)>> = const { RefCell::new(None) };
+    static TOAST_HOVERED: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<bool>)>> = const { RefCell::new(None) };
     static NEXT_TOAST_ID: Cell<u64> = const { Cell::new(1) };
 }
 
@@ -1481,16 +1585,85 @@ fn ensure_toast_signal() -> Signal<Vec<ToastItem>> {
     })
 }
 
-pub fn push_toast(
+fn ensure_toast_placement() -> Signal<ToastPlacement> {
+    TOAST_PLACEMENT.with(|cell| {
+        if let Some((owner, sig)) = *cell.borrow()
+            && owner.is_live()
+        {
+            return sig;
+        }
+        let (owner, sig) =
+            nsh_core::element::reactive::create_root(|| signal(ToastPlacement::BottomEnd));
+        *cell.borrow_mut() = Some((owner, sig));
+        sig
+    })
+}
+
+fn ensure_toast_hovered() -> Signal<bool> {
+    TOAST_HOVERED.with(|cell| {
+        if let Some((owner, sig)) = *cell.borrow()
+            && owner.is_live()
+        {
+            return sig;
+        }
+        let (owner, sig) = nsh_core::element::reactive::create_root(|| signal(false));
+        *cell.borrow_mut() = Some((owner, sig));
+        sig
+    })
+}
+
+/// Update the active [`ToastPlacement`] for the global [`Toaster`].
+pub fn set_toast_placement(placement: ToastPlacement) {
+    ensure_toast_placement().set(placement);
+}
+
+/// Read the active [`ToastPlacement`].
+pub fn toast_placement() -> ToastPlacement {
+    ensure_toast_placement().get()
+}
+
+fn schedule_auto_dismiss(id: u64, timeout_ms: u64) {
+    if timeout_ms == 0 {
+        return;
+    }
+    let hovered = ensure_toast_hovered();
+    let sig = ensure_toast_signal();
+    spawn(async move {
+        let mut remaining = timeout_ms;
+        while remaining > 0 {
+            timer(Duration::from_millis(100)).await;
+            let alive = sig
+                .get_untracked()
+                .iter()
+                .find(|t| t.id == id && !t.exiting && !t.loading)
+                .is_some();
+            if !alive {
+                return;
+            }
+            if !hovered.get_untracked() {
+                remaining = remaining.saturating_sub(100);
+            }
+        }
+        dismiss_toast(id);
+    });
+}
+
+pub fn push_toast_with(
     title: impl Into<String>,
     description: impl Into<String>,
     color: HeroColor,
+    options: ToastOptions,
 ) -> u64 {
     let id = NEXT_TOAST_ID.with(|c| {
         let v = c.get();
         c.set(v + 1);
         v
     });
+    let timeout_ms = if options.loading {
+        0
+    } else {
+        options.timeout_ms.unwrap_or(DEFAULT_TOAST_TIMEOUT_MS)
+    };
     let sig = ensure_toast_signal();
     let mut items = sig.get_untracked();
     items.push(ToastItem {
@@ -1498,16 +1671,109 @@ pub fn push_toast(
         title: title.into(),
         description: description.into(),
         color,
+        loading: options.loading,
+        swapped: false,
+        exiting: false,
+        timeout_ms,
+        action_label: options.action_label,
+        on_action: options.on_action,
     });
     sig.set(items);
+    if timeout_ms > 0 {
+        schedule_auto_dismiss(id, timeout_ms);
+    }
     id
 }
 
+pub fn push_toast(
+    title: impl Into<String>,
+    description: impl Into<String>,
+    color: HeroColor,
+) -> u64 {
+    push_toast_with(title, description, color, ToastOptions::default())
+}
+
+/// Update an existing toast (used for promise/async loading -> success/danger transitions).
+pub fn update_toast(
+    id: u64,
+    title: impl Into<String>,
+    description: impl Into<String>,
+    color: HeroColor,
+    loading: bool,
+    timeout_ms: Option<u64>,
+) {
+    let sig = ensure_toast_signal();
+    let mut items = sig.get_untracked();
+    let mut should_schedule = None;
+    if let Some(item) = items.iter_mut().find(|t| t.id == id) {
+        let was_loading = item.loading;
+        item.title = title.into();
+        item.description = description.into();
+        item.color = color;
+        item.loading = loading;
+        if was_loading && !loading {
+            item.swapped = true;
+        }
+        let next_timeout = if loading {
+            0
+        } else {
+            timeout_ms.unwrap_or(DEFAULT_TOAST_TIMEOUT_MS)
+        };
+        item.timeout_ms = next_timeout;
+        if next_timeout > 0 {
+            should_schedule = Some(next_timeout);
+        }
+    }
+    sig.set(items);
+    if let Some(ms) = should_schedule {
+        schedule_auto_dismiss(id, ms);
+    }
+}
+
+/// Gracefully dismiss a toast with official exit animation (`250ms` frontmost / `200ms` behind).
 pub fn dismiss_toast(id: u64) {
     let sig = ensure_toast_signal();
     let mut items = sig.get_untracked();
-    items.retain(|t| t.id != id);
+    let Some(pos) = items.iter().position(|t| t.id == id && !t.exiting) else {
+        return;
+    };
+    let is_front = pos + 1 == items.len();
+    if reduce_motion() {
+        items.remove(pos);
+        sig.set(items);
+        return;
+    }
+    items[pos].exiting = true;
     sig.set(items);
+    let wait_ms = if is_front { 250 } else { 200 };
+    spawn(async move {
+        timer(Duration::from_millis(wait_ms)).await;
+        let mut cur = sig.get_untracked();
+        cur.retain(|t| t.id != id);
+        sig.set(cur);
+    });
+}
+
+fn toast_indicator_icon(color: HeroColor, tint: Rgba) -> impl IntoElement {
+    let hex = rgba_hex(tint);
+    let path = match color {
+        HeroColor::Success => {
+            r#"<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.2 2.2 4.8-5.2"/>"#
+        }
+        HeroColor::Warning => {
+            r#"<path d="M12 3 2.5 19.5h19L12 3Z"/><path d="M12 9v4.5M12 16.5h.01"/>"#
+        }
+        HeroColor::Danger => {
+            r#"<circle cx="12" cy="12" r="9"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/>"#
+        }
+        HeroColor::Accent | HeroColor::Default => {
+            r#"<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11.5v5"/>"#
+        }
+    };
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{path}</svg>"#
+    );
+    inline_svg(markup, 16.0)
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -1516,67 +1782,303 @@ pub struct ToasterProps {}
 #[component]
 pub fn Toaster(_props: ToasterProps) -> impl IntoElement {
     let sig = ensure_toast_signal();
+    let placement_sig = ensure_toast_placement();
+    let hovered = ensure_toast_hovered();
+
     dynamic(move || {
         let items = sig.get();
         if items.is_empty() {
+            hovered.set(false);
             return None;
         }
-        let mut stack = view()
+        let placement = placement_sig.get();
+        let is_top = matches!(
+            placement,
+            ToastPlacement::Top | ToastPlacement::TopStart | ToastPlacement::TopEnd
+        );
+        let dir: f32 = if is_top { 1.0 } else { -1.0 };
+        let vw = nsh_core::element::window().width.0;
+        let is_mobile = vw < 640.0;
+        let card_w = if is_mobile {
+            (vw - 32.0).max(240.0)
+        } else {
+            356.0
+        };
+        let is_expanded = hovered.get();
+        let total = items.len();
+        let card_est_h = 70.0_f32;
+        let container_h = if is_expanded {
+            (total.min(MAX_VISIBLE_TOASTS + 2) as f32) * (card_est_h + 12.0)
+        } else {
+            card_est_h + ((total.min(MAX_VISIBLE_TOASTS) - 1) as f32) * 14.0
+        };
+
+        let mut region = view()
             .absolute()
-            .bottom(px(20.0))
-            .right(px(20.0))
-            .w(px(320.0))
-            .flex_col()
-            .gap_2();
-        for item in items {
+            .w(px(card_w))
+            .h(px(container_h))
+            .pointer_events(PointerEvents::Auto)
+            .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
+            .on_mouse_leave(move |_: &MouseEvent| hovered.set(false));
+
+        region = match placement {
+            ToastPlacement::BottomEnd => region.bottom(px(16.0)).right(px(16.0)),
+            ToastPlacement::BottomStart => region.bottom(px(16.0)).left(px(16.0)),
+            ToastPlacement::Bottom => region
+                .bottom(px(16.0))
+                .left(px(((vw - card_w) * 0.5).max(16.0))),
+            ToastPlacement::TopEnd => region.top(px(16.0)).right(px(16.0)),
+            ToastPlacement::TopStart => region.top(px(16.0)).left(px(16.0)),
+            ToastPlacement::Top => region
+                .top(px(16.0))
+                .left(px(((vw - card_w) * 0.5).max(16.0))),
+        };
+
+        // Render oldest first so frontmost paints on top in stacking order.
+        for (i, item) in items.iter().enumerate() {
+            let depth = total - 1 - i;
+            let is_front = depth == 0;
+            let hidden = depth >= MAX_VISIBLE_TOASTS && !is_expanded;
             let id = item.id;
-            let accent = solid_colors(active_theme(), item.color).0;
-            stack = stack.child(
-                toast_enter(
-                    view()
-                        .flex_row()
-                        .items_start()
-                        .justify_between()
-                        .gap_3()
-                        .p_3()
-                        .rounded(move || px(active_theme().radius_2xl()))
-                        .bg(move || active_theme().overlay)
-                        .border(px(1.0))
-                        .border_color(with_alpha(accent, 0.35)),
-                )
-                .child(
-                    view()
-                        .flex_1()
-                        .flex_col()
-                        .gap(px(2.0))
-                        .child(
-                            text(item.title)
-                                .text_size(px(13.0))
-                                .text_color(move || active_theme().overlay_foreground),
+            let color = item.color;
+            let is_loading = item.loading;
+            let is_swapped = item.swapped;
+            let is_exiting = item.exiting;
+            let title_str = item.title.clone();
+            let desc_str = item.description.clone();
+            let action_lbl = item.action_label.clone();
+            let action_cb = item.on_action.clone();
+
+            let target_y = if is_expanded {
+                (depth as f32) * (card_est_h + 10.0) * dir
+            } else {
+                (depth.min(MAX_VISIBLE_TOASTS - 1) as f32) * 12.0 * dir
+            };
+            let target_scale = if is_expanded {
+                1.0
+            } else {
+                (1.0 - (depth as f32) * 0.05).max(0.85)
+            };
+            let target_opacity = if hidden || is_exiting { 0.0 } else { 1.0 };
+
+            let enter_y = if is_exiting {
+                if is_front {
+                    target_y - 36.0 * dir
+                } else {
+                    target_y
+                }
+            } else {
+                target_y
+            };
+            let anim_scale = if is_exiting && !is_front {
+                target_scale * 0.96
+            } else {
+                target_scale
+            };
+
+            let start_y = if is_exiting {
+                target_y
+            } else {
+                target_y - 32.0 * dir
+            };
+            let ty = animated_value(start_y);
+            let sc = animated_value(if is_exiting { target_scale } else { anim_scale });
+            let op = animated_value(if is_exiting { 1.0 } else { 0.0 });
+            if !reduce_motion() {
+                let dur_pos = if is_exiting {
+                    if is_front { 250.0 } else { 200.0 }
+                } else {
+                    350.0
+                };
+                let _ = Animation::parallel([
+                    Animation::timing(&ty, enter_y, Timing::new(dur_pos, bezier(EASE_OUT_FLUID))),
+                    Animation::timing(
+                        &sc,
+                        anim_scale,
+                        Timing::new(dur_pos, bezier(EASE_OUT_FLUID)),
+                    ),
+                    Animation::timing(
+                        &op,
+                        target_opacity,
+                        Timing::new(150.0, bezier(EASE_OUT_FLUID)),
+                    ),
+                ])
+                .start();
+            } else {
+                ty.set(enter_y);
+                sc.set(anim_scale);
+                op.set(target_opacity);
+            }
+
+            let t = active_theme();
+            let tint = match color {
+                HeroColor::Default => t.overlay_foreground,
+                c => soft_fg(t, c),
+            };
+            let title_color = match color {
+                HeroColor::Default => t.overlay_foreground,
+                c => soft_fg(t, c),
+            };
+
+            let indicator_el = if is_loading {
+                view()
+                    .w(px(16.0))
+                    .h(px(16.0))
+                    .items_center()
+                    .justify_center()
+                    .child(
+                        inline_svg(
+                            format!(
+                                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{}" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>"#,
+                                rgba_hex(t.muted)
+                            ),
+                            16.0,
                         )
-                        .child(dynamic(move || {
-                            (!item.description.is_empty()).then(|| {
-                                text(item.description.clone())
-                                    .text_size(px(12.0))
-                                    .text_color(move || active_theme().muted)
-                                    .into_element()
-                            })
-                        })),
+                        .animate_spin(),
+                    )
+                    .into_element()
+            } else if is_swapped {
+                indicator_swap_in(view().child(toast_indicator_icon(color, tint))).into_element()
+            } else {
+                toast_indicator_icon(color, tint).into_element()
+            };
+
+            let action_el = action_lbl.map(|lbl| {
+                let cb = action_cb.clone();
+                view()
+                    .role(AccessibilityRole::Button)
+                    .h(px(28.0))
+                    .px_3()
+                    .items_center()
+                    .justify_center()
+                    .flex_shrink_0()
+                    .rounded(px(999.0))
+                    .bg(move || active_theme().default)
+                    .hover(|s| s.bg(move || active_theme().default_hover))
+                    .transition_colors()
+                    .duration(150.0)
+                    .cursor_pointer()
+                    .on_press(move || {
+                        if let Some(f) = &cb {
+                            f();
+                        }
+                        dismiss_toast(id);
+                    })
+                    .child(
+                        text(lbl)
+                            .text_size(px(12.0))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(move || active_theme().default_foreground),
+                    )
+            });
+
+            let show_content = is_front || is_expanded;
+            let show_close = (is_front || is_expanded) && is_expanded && !is_exiting;
+            let radius = t.radius_3xl().min(32.0);
+
+            let content_col = view()
+                .flex_1()
+                .min_w(px(0.0))
+                .flex_col()
+                .gap(px(2.0))
+                .opacity(if show_content { 1.0 } else { 0.0 })
+                .child(
+                    text(title_str)
+                        .text_size(px(14.0))
+                        .line_height(px(20.0))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(title_color),
                 )
+                .child((!desc_str.is_empty()).then(|| {
+                    text(desc_str)
+                        .text_size(px(13.0))
+                        .line_height(px(18.0))
+                        .text_color(move || active_theme().muted)
+                }))
+                .child(
+                    is_mobile
+                        .then_some(action_el.clone())
+                        .flatten()
+                        .map(|a| view().pt_2().child(a)),
+                );
+
+            let mut card = view()
+                .absolute()
+                .left(px(0.0))
+                .right(px(0.0))
+                .px_4()
+                .py_3()
+                .rounded(px(radius))
+                .bg(move || active_theme().surface)
+                .border(px(1.0))
+                .border_color(move || with_alpha(active_theme().border, 0.7))
+                .shadow_lg()
+                .flex_row()
+                .items_start()
+                .gap_2()
+                .pointer_events(if hidden || is_exiting {
+                    PointerEvents::None
+                } else {
+                    PointerEvents::Auto
+                })
+                .child(view().p(px(2.0)).flex_shrink_0().child(indicator_el))
+                .child(content_col)
+                .child((!is_mobile).then_some(action_el).flatten())
+                // Floating circular close button at `-end-1 -top-1` revealed on hover
                 .child(
                     view()
                         .role(AccessibilityRole::Button)
+                        .label("Dismiss notification")
+                        .absolute()
+                        .top(px(-5.0))
+                        .right(px(-5.0))
+                        .w(px(20.0))
+                        .h(px(20.0))
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(999.0))
+                        .bg(move || active_theme().overlay)
+                        .border(px(1.0))
+                        .border_color(move || active_theme().border)
+                        .shadow_sm()
+                        .opacity(if show_close { 1.0 } else { 0.0 })
+                        .transition_opacity()
+                        .duration(150.0)
+                        .cursor_pointer()
+                        .pointer_events(if show_close {
+                            PointerEvents::Auto
+                        } else {
+                            PointerEvents::None
+                        })
+                        .hover(|s| s.bg(move || active_theme().default))
                         .on_press(move || dismiss_toast(id))
-                        .child(icon_x(active_theme().muted, 13.0)),
-                ),
-            );
+                        .child(icon_x(active_theme().muted, 11.0)),
+                )
+                .bind_transform(TransformKind::TranslateY, &ty)
+                .bind_transform(TransformKind::Scale, &sc)
+                .bind_opacity(&op);
+
+            card = if is_top {
+                card.top(px(0.0))
+            } else {
+                card.bottom(px(0.0))
+            };
+
+            region = region.child(card);
         }
+
+        let front_id = items.last().map(|t| t.id);
         Some(
             overlay()
                 .inset_0()
                 .pointer_events(PointerEvents::BoxNone)
                 .escape_only(true)
-                .child(stack.pointer_events(PointerEvents::Auto).shadow_xl())
+                .on_cancel(move || {
+                    if let Some(fid) = front_id {
+                        dismiss_toast(fid);
+                    }
+                })
+                .child(region)
                 .into_element(),
         )
     })

@@ -230,18 +230,113 @@ hero::progress_circle().value(90.0).color(HeroColor::Success).size(HeroSize::Lg)
 }
 
 pub fn skeleton() -> impl IntoElement {
-    preview_section(
+    let anim = signal(hero::SkeletonAnimationType::Shimmer);
+    let loaded = signal(false);
+    let anim_name = |a: hero::SkeletonAnimationType| match a {
+        hero::SkeletonAnimationType::Shimmer => ("SkeletonAnimationType::Shimmer", "shimmer"),
+        hero::SkeletonAnimationType::Pulse => ("SkeletonAnimationType::Pulse", "pulse"),
+        hero::SkeletonAnimationType::None => ("SkeletonAnimationType::None", "none"),
+    };
+    crate::components::preview_section_with_controls(
         "Card Skeleton",
-        r#"hero::skeleton().width(240.0).height(16.0)"#,
-        r#"<Skeleton width={240} height={16} />"#,
-        || {
+        move || {
+            let (ra, _) = anim_name(anim.get());
+            format!(
+                "hero::skeleton()\n    .animation_type({ra})\n    .loaded({})\n    .child(hero::skeleton().width(260.0).height(16.0))\n    .child(hero::skeleton().width(200.0).height(16.0))\n    .child(hero::skeleton().width(140.0).height(12.0))",
+                loaded.get()
+            )
+        },
+        move || {
+            let (_, ta) = anim_name(anim.get());
+            format!(
+                "<Skeleton animationType=\"{ta}\" isLoaded={{{}}}>\n  <Skeleton className=\"h-4 w-64 rounded-sm\" />\n  <Skeleton className=\"h-4 w-48 rounded-sm\" />\n  <Skeleton className=\"h-3 w-32 rounded-sm\" />\n</Skeleton>",
+                loaded.get()
+            )
+        },
+        move || anim.get() != hero::SkeletonAnimationType::Shimmer || loaded.get(),
+        move || {
+            anim.set(hero::SkeletonAnimationType::Shimmer);
+            loaded.set(false);
+        },
+        move || {
+            // Parent synchronized shimmer container over multiple child skeletons
+            view().flex_col().gap_4().w(px(300.0)).child(
+                hero::skeleton()
+                    .animation_type(move || anim.get())
+                    .loaded(move || loaded.get())
+                    .child(
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .p_4()
+                            .rounded(px(16.0))
+                            .bg(move || active_theme().surface)
+                            .border(px(1.0))
+                            .border_color(move || active_theme().border)
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_3()
+                                    .child(
+                                        hero::skeleton()
+                                            .width(40.0)
+                                            .height(40.0)
+                                            .loaded(move || loaded.get())
+                                            .animation_type(move || anim.get()),
+                                    )
+                                    .child(
+                                        view()
+                                            .flex_1()
+                                            .flex_col()
+                                            .gap_2()
+                                            .child(
+                                                hero::skeleton()
+                                                    .width(160.0)
+                                                    .height(14.0)
+                                                    .loaded(move || loaded.get())
+                                                    .animation_type(move || anim.get()),
+                                            )
+                                            .child(
+                                                hero::skeleton()
+                                                    .width(110.0)
+                                                    .height(11.0)
+                                                    .loaded(move || loaded.get())
+                                                    .animation_type(move || anim.get()),
+                                            ),
+                                    ),
+                            )
+                            .child(
+                                hero::skeleton()
+                                    .width(260.0)
+                                    .height(14.0)
+                                    .loaded(move || loaded.get())
+                                    .animation_type(move || anim.get()),
+                            )
+                            .child(
+                                hero::skeleton()
+                                    .width(200.0)
+                                    .height(14.0)
+                                    .loaded(move || loaded.get())
+                                    .animation_type(move || anim.get()),
+                            ),
+                    ),
+            )
+        },
+        move || {
             view()
                 .flex_col()
-                .gap_2()
-                .w(px(280.0))
-                .child(hero::skeleton().width(260.0).height(16.0))
-                .child(hero::skeleton().width(200.0).height(16.0))
-                .child(hero::skeleton().width(140.0).height(12.0))
+                .gap_4()
+                .child(crate::components::control_segmented(
+                    "animationType",
+                    anim,
+                    &[
+                        ("shimmer", hero::SkeletonAnimationType::Shimmer),
+                        ("pulse", hero::SkeletonAnimationType::Pulse),
+                        ("none", hero::SkeletonAnimationType::None),
+                    ],
+                ))
+                .child(crate::components::control_switch("isLoaded", loaded))
         },
     )
 }

@@ -493,7 +493,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Calendar",
         category: "Date and Time",
         description: "Month grid allowing single-date selection and month navigation.",
-        toc: &["Interactive Calendar"],
+        toc: &["Interactive Calendar", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -502,7 +502,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "DateField",
         category: "Date and Time",
         description: "Structured date entry field.",
-        toc: &["Date Entry"],
+        toc: &["Date Entry", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -511,7 +511,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "DatePicker",
         category: "Date and Time",
         description: "Trigger button combining a date display with a Calendar popover.",
-        toc: &["Popover Picker"],
+        toc: &["Popover Picker", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -529,7 +529,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "RangeCalendar",
         category: "Date and Time",
         description: "Month grid highlighting a contiguous selected date range.",
-        toc: &["Date Range"],
+        toc: &["Date Range", "Controlled Presets"],
         css_only: false,
     },
     CatalogEntry {
@@ -538,7 +538,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "TimeField",
         category: "Date and Time",
         description: "Structured time entry field.",
-        toc: &["Time Entry"],
+        toc: &["Time Entry", "Controlled Presets"],
         css_only: false,
     },
     // Navigation
@@ -931,7 +931,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ColorArea",
         category: "Colors",
         description: "2D saturation/brightness gradient picker derived from the active hue.",
-        toc: &["2D Color Area"],
+        toc: &["2D Color Area", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -940,7 +940,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ColorField",
         category: "Colors",
         description: "Text field for editing hex color strings with live swatch preview.",
-        toc: &["Hex Input"],
+        toc: &["Hex Input", "Controlled Presets"],
         css_only: false,
     },
     CatalogEntry {
@@ -949,7 +949,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ColorPicker",
         category: "Colors",
         description: "Composed swatch trigger revealing ColorArea, ColorSlider, and ColorField.",
-        toc: &["Complete Picker"],
+        toc: &["Complete Picker", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -958,7 +958,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ColorSlider",
         category: "Colors",
         description: "Continuous hue spectrum slider with pointer and touch dragging.",
-        toc: &["Hue Slider"],
+        toc: &["Hue Slider", "Controlled Presets"],
         css_only: false,
     },
     CatalogEntry {
@@ -967,7 +967,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ColorSwatch",
         category: "Colors",
         description: "Rounded square displaying a single color sample.",
-        toc: &["Swatches"],
+        toc: &["Swatches", "Sizes"],
         css_only: false,
     },
     CatalogEntry {
@@ -976,7 +976,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ColorSwatchPicker",
         category: "Colors",
         description: "Selectable row of ColorSwatch options.",
-        toc: &["Preset Palette"],
+        toc: &["Preset Palette", "Variants"],
         css_only: false,
     },
     // Utilities

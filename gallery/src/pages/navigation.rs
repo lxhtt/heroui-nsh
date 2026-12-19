@@ -219,56 +219,127 @@ pub fn disclosure_group() -> impl IntoElement {
     let g1 = signal(true);
     let g2 = signal(false);
     let g3 = signal(false);
-    preview_section(
-        "Grouped Panels",
-        r#"hero::disclosure_group()
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Grouped Panels",
+            r#"hero::disclosure_group()
     .child(hero::disclosure("Design Tokens")...)
     .child(hero::disclosure("Accessibility")...)
     .child(hero::disclosure("Packaging")...)"#,
-        r#"<DisclosureGroup>
+            r#"<DisclosureGroup>
   <Disclosure id="tokens">...</Disclosure>
   <Disclosure id="a11y">...</Disclosure>
 </DisclosureGroup>"#,
-        move || {
-            hero::disclosure_group()
-                .child(
-                    hero::disclosure("Design Tokens")
-                        .expanded(move || g1.get())
-                        .on_change(move |ev: &ExpandedEvent| {
-                            let ExpandedEvent::Change { expanded } = ev;
-                            g1.set(*expanded);
-                        })
-                        .child(
-                            text("Semantic colors derived from @heroui/styles 3.2.9.")
-                                .text_size(px(13.0)),
-                        ),
-                )
-                .child(
-                    hero::disclosure("Accessibility")
-                        .expanded(move || g2.get())
-                        .on_change(move |ev: &ExpandedEvent| {
-                            let ExpandedEvent::Change { expanded } = ev;
-                            g2.set(*expanded);
-                        })
-                        .child(
-                            text("Roles and checked/selected states wired via NSH.")
-                                .text_size(px(13.0)),
-                        ),
-                )
-                .child(
-                    hero::disclosure("Packaging")
-                        .expanded(move || g3.get())
-                        .on_change(move |ev: &ExpandedEvent| {
-                            let ExpandedEvent::Change { expanded } = ev;
-                            g3.set(*expanded);
-                        })
-                        .child(
-                            text("Pre-compressed brotli/gzip web output via nsh package.")
-                                .text_size(px(13.0)),
-                        ),
-                )
-        },
-    )
+            move || {
+                hero::disclosure_group()
+                    .child(
+                        hero::disclosure("Design Tokens")
+                            .expanded(move || g1.get())
+                            .on_change(move |ev: &ExpandedEvent| {
+                                let ExpandedEvent::Change { expanded } = ev;
+                                g1.set(*expanded);
+                            })
+                            .child(
+                                text("Semantic colors derived from @heroui/styles 3.2.9.")
+                                    .text_size(px(13.0)),
+                            ),
+                    )
+                    .child(
+                        hero::disclosure("Accessibility")
+                            .expanded(move || g2.get())
+                            .on_change(move |ev: &ExpandedEvent| {
+                                let ExpandedEvent::Change { expanded } = ev;
+                                g2.set(*expanded);
+                            })
+                            .child(
+                                text("Roles and checked/selected states wired via NSH.")
+                                    .text_size(px(13.0)),
+                            ),
+                    )
+                    .child(
+                        hero::disclosure("Packaging")
+                            .expanded(move || g3.get())
+                            .on_change(move |ev: &ExpandedEvent| {
+                                let ExpandedEvent::Change { expanded } = ev;
+                                g3.set(*expanded);
+                            })
+                            .child(
+                                text("Pre-compressed brotli/gzip web output via nsh package.")
+                                    .text_size(px(13.0)),
+                            ),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Controlled",
+            r#"hero::disclosure_group()
+    .child(hero::disclosure("General").expanded(move || active_idx.get() == 0))
+    .child(hero::disclosure("Billing").expanded(move || active_idx.get() == 1))"#,
+            r#"<DisclosureGroup expandedKeys={keys} onExpandedChange={setKeys}>...</DisclosureGroup>"#,
+            || {
+                let active_idx = signal(0_u8);
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                    .child(
+                        view()
+                            .flex_row()
+                            .gap_2()
+                            .child(
+                                hero::button(move || crate::i18n::tr("Open 1st", "展开第 1 项"))
+                                    .variant(hero::ButtonVariant::Secondary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || active_idx.set(0)),
+                            )
+                            .child(
+                                hero::button(move || crate::i18n::tr("Open 2nd", "展开第 2 项"))
+                                    .variant(hero::ButtonVariant::Secondary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || active_idx.set(1)),
+                            ),
+                    )
+                    .child(
+                        hero::disclosure_group()
+                            .child(
+                                hero::disclosure(move || crate::i18n::tr("General", "常规设置"))
+                                    .expanded(move || active_idx.get() == 0)
+                                    .on_change(move |ev: &ExpandedEvent| {
+                                        let ExpandedEvent::Change { expanded } = ev;
+                                        active_idx.set(if *expanded { 0 } else { 99 });
+                                    })
+                                    .child(
+                                        text(move || {
+                                            crate::i18n::tr(
+                                                "Workspace name, theme preference, and language.",
+                                                "工作空间名称、主题偏好与界面语言。",
+                                            )
+                                        })
+                                        .text_size(px(13.0)),
+                                    ),
+                            )
+                            .child(
+                                hero::disclosure(move || crate::i18n::tr("Billing", "账单与订阅"))
+                                    .expanded(move || active_idx.get() == 1)
+                                    .on_change(move |ev: &ExpandedEvent| {
+                                        let ExpandedEvent::Change { expanded } = ev;
+                                        active_idx.set(if *expanded { 1 } else { 99 });
+                                    })
+                                    .child(
+                                        text(move || {
+                                            crate::i18n::tr(
+                                                "Invoices, seats, and payment methods.",
+                                                "发票记录、成员席位与支付方式。",
+                                            )
+                                        })
+                                        .text_size(px(13.0)),
+                                    ),
+                            ),
+                    )
+            },
+        ))
 }
 
 pub fn link() -> impl IntoElement {

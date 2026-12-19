@@ -296,66 +296,162 @@ hero::surface().variant(SurfaceVariant::Tertiary)"#,
 
 pub fn toolbar() -> impl IntoElement {
     let last = signal("Ready".to_string());
-    preview_section(
-        "Action Toolbar",
-        r#"hero::toolbar()
+    let mode = signal("Bold".to_string());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Action Toolbar",
+            r#"hero::toolbar()
     .child(hero::button("Cut").variant(ButtonVariant::Ghost).size(ButtonSize::Sm))
     .child(hero::button("Copy").variant(ButtonVariant::Ghost).size(ButtonSize::Sm))
     .child(hero::button("Paste").variant(ButtonVariant::Ghost).size(ButtonSize::Sm))"#,
-        r#"<Toolbar>
+            r#"<Toolbar>
   <Button variant="ghost" size="sm">Cut</Button>
   <Button variant="ghost" size="sm">Copy</Button>
   <Button variant="ghost" size="sm">Paste</Button>
 </Toolbar>"#,
-        move || {
-            view()
-                .flex_col()
-                .items_center()
-                .gap_3()
-                .child(
-                    hero::toolbar()
-                        .child(
-                            hero::button("Cut")
-                                .variant(ButtonVariant::Ghost)
-                                .size(ButtonSize::Sm)
-                                .on_press(move || last.set("Cut".to_string())),
-                        )
-                        .child(
-                            hero::button("Copy")
-                                .variant(ButtonVariant::Ghost)
-                                .size(ButtonSize::Sm)
-                                .on_press(move || last.set("Copy".to_string())),
-                        )
-                        .child(hero::separator().orientation(SeparatorOrientation::Vertical))
-                        .child(
-                            hero::button("Paste")
-                                .variant(ButtonVariant::Ghost)
-                                .size(ButtonSize::Sm)
-                                .on_press(move || last.set("Paste".to_string())),
+            move || {
+                view()
+                    .flex_col()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        hero::toolbar()
+                            .child(
+                                hero::button("Cut")
+                                    .variant(ButtonVariant::Ghost)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || last.set("Cut".to_string())),
+                            )
+                            .child(
+                                hero::button("Copy")
+                                    .variant(ButtonVariant::Ghost)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || last.set("Copy".to_string())),
+                            )
+                            .child(hero::separator().orientation(SeparatorOrientation::Vertical))
+                            .child(
+                                hero::button("Paste")
+                                    .variant(ButtonVariant::Ghost)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || last.set("Paste".to_string())),
+                            ),
+                    )
+                    .child(
+                        text(move || format!("Action: {}", last.get()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "With ButtonGroup",
+            r#"hero::toolbar().child(hero::button_group().child(...))"#,
+            r#"<Toolbar>
+  <ButtonGroup><Button>B</Button><Button>I</Button><Button>U</Button></ButtonGroup>
+</Toolbar>"#,
+            move || {
+                view()
+                    .flex_col()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        hero::toolbar().child(
+                            hero::button_group()
+                                .child(
+                                    hero::button("B")
+                                        .variant(move || {
+                                            if mode.get() == "Bold" {
+                                                ButtonVariant::Primary
+                                            } else {
+                                                ButtonVariant::Secondary
+                                            }
+                                        })
+                                        .size(ButtonSize::Sm)
+                                        .on_press(move || mode.set("Bold".to_string())),
+                                )
+                                .child(
+                                    hero::button("I")
+                                        .variant(move || {
+                                            if mode.get() == "Italic" {
+                                                ButtonVariant::Primary
+                                            } else {
+                                                ButtonVariant::Secondary
+                                            }
+                                        })
+                                        .size(ButtonSize::Sm)
+                                        .on_press(move || mode.set("Italic".to_string())),
+                                )
+                                .child(
+                                    hero::button("U")
+                                        .variant(move || {
+                                            if mode.get() == "Underline" {
+                                                ButtonVariant::Primary
+                                            } else {
+                                                ButtonVariant::Secondary
+                                            }
+                                        })
+                                        .size(ButtonSize::Sm)
+                                        .on_press(move || mode.set("Underline".to_string())),
+                                ),
                         ),
-                )
-                .child(
-                    text(move || format!("Action: {}", last.get()))
-                        .text_size(px(12.0))
-                        .text_color(move || active_theme().muted),
-                )
-        },
-    )
+                    )
+                    .child(
+                        text(move || format!("Style: {}", mode.get()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    )
+            },
+        ))
 }
 
 pub fn scroll_shadow() -> impl IntoElement {
-    preview_section(
-        "Overflow Container",
-        r#"hero::scroll_shadow().max_height(140.0).child(...)"#,
-        r#"<ScrollShadow className="h-[140px]">...</ScrollShadow>"#,
-        || {
-            let mut rows = view().flex_col().gap_2().p_3();
-            for i in 1..=12 {
-                rows = rows.child(text(format!("Scrollable item #{i}")).text_size(px(13.5)));
-            }
-            view()
-                .w(px(320.0))
-                .child(hero::scroll_shadow().max_height(140.0).child(rows))
-        },
-    )
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Overflow Container",
+            r#"hero::scroll_shadow().max_height(140.0).child(...)"#,
+            r#"<ScrollShadow className="h-[140px]">...</ScrollShadow>"#,
+            || {
+                let mut rows = view().flex_col().gap_2().p_3();
+                for i in 1..=12 {
+                    rows = rows.child(text(format!("Scrollable item #{i}")).text_size(px(13.5)));
+                }
+                view()
+                    .w(px(320.0))
+                    .child(hero::scroll_shadow().max_height(140.0).child(rows))
+            },
+        ))
+        .child(preview_section(
+            "With Card",
+            r#"hero::card().child(hero::scroll_shadow().max_height(150.0).child(...))"#,
+            r#"<Card><ScrollShadow className="h-[150px]">...</ScrollShadow></Card>"#,
+            || {
+                let mut items = view().flex_col().gap_2().p_2();
+                for i in 1..=10 {
+                    items = items.child(
+                        view()
+                            .flex_row()
+                            .justify_between()
+                            .py_1()
+                            .child(text(format!("Release v3.2.{i}")).text_size(px(13.0)))
+                            .child(
+                                hero::chip("Stable")
+                                    .size(ChipSize::Sm)
+                                    .variant(ChipVariant::Soft)
+                                    .color(ChipColor::Success),
+                            ),
+                    );
+                }
+                view().w(px(340.0)).child(
+                    hero::card()
+                        .child(hero::card_header().child(hero::card_title(move || {
+                            crate::i18n::tr("Changelog", "更新日志")
+                        })))
+                        .child(hero::scroll_shadow().max_height(150.0).child(items)),
+                )
+            },
+        ))
 }

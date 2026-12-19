@@ -402,7 +402,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Form",
         category: "Forms",
         description: "Semantic form container emitting submit events.",
-        toc: &["Profile Form"],
+        toc: &["Profile Form", "Validation"],
         css_only: false,
     },
     CatalogEntry {
@@ -520,7 +520,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "DateRangePicker",
         category: "Date and Time",
         description: "Start and end date picker backed by RangeCalendar.",
-        toc: &["Range Picker"],
+        toc: &["Range Picker", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -575,7 +575,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "DisclosureGroup",
         category: "Navigation",
         description: "Coordinates multiple Disclosure panels together.",
-        toc: &["Grouped Panels"],
+        toc: &["Grouped Panels", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -736,7 +736,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Alert",
         category: "Feedback",
         description: "Callout banner communicating status across semantic colors.",
-        toc: &["Statuses"],
+        toc: &["Statuses", "Interactive"],
         css_only: false,
     },
     CatalogEntry {
@@ -827,7 +827,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Toolbar",
         category: "Layout",
         description: "Horizontal container grouping related controls and actions.",
-        toc: &["Action Toolbar"],
+        toc: &["Action Toolbar", "With ButtonGroup"],
         css_only: false,
     },
     // Media
@@ -846,7 +846,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "AvatarGroup",
         category: "Media",
         description: "Overlapping horizontal stack of Avatar components.",
-        toc: &["Stacked Group"],
+        toc: &["Stacked Group", "Max & Grid"],
         css_only: false,
     },
     // Pickers
@@ -893,7 +893,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Typography",
         category: "Typography",
         description: "Consistent type scale covering headings, body text, and muted labels.",
-        toc: &["Type Scale"],
+        toc: &["Type Scale", "Prose"],
         css_only: false,
     },
     // Data Display
@@ -986,7 +986,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ScrollShadow",
         category: "Utilities",
         description: "Scrollable container applying subtle top/bottom edge shadows.",
-        toc: &["Overflow Container"],
+        toc: &["Overflow Container", "With Card"],
         css_only: false,
     },
 ];

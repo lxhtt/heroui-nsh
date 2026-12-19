@@ -562,4 +562,58 @@ pub fn date_range_picker() -> impl IntoElement {
                     .child(control_switch("showLabel", show_label))
             },
         ))
+        .child(preview_section(
+            "Controlled",
+            r#"hero::date_range_picker()
+    .label("Sprint")
+    .start(move || s2.get())
+    .end(move || e2.get())"#,
+            r#"<DateRangePicker value={{ start, end }} onChange={setRange} />"#,
+            || {
+                let s2 = signal("2026-06-01".to_string());
+                let e2 = signal("2026-06-14".to_string());
+                let o2 = signal(false);
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .items_center()
+                    .child(
+                        hero::date_range_picker()
+                            .label(move || crate::i18n::tr("Sprint window", "迭代周期"))
+                            .open(move || o2.get())
+                            .start(move || s2.get())
+                            .end(move || e2.get())
+                            .on_toggle(move || o2.update(|v| *v = !*v))
+                            .on_change(move |ev: &RangePickerEvent| {
+                                if let RangePickerEvent::Change { start: s, end: e } = ev {
+                                    s2.set(s.to_string());
+                                    e2.set(e.to_string());
+                                }
+                            }),
+                    )
+                    .child(
+                        view()
+                            .flex_row()
+                            .gap_2()
+                            .child(
+                                hero::button(move || crate::i18n::tr("1 Week", "1 周"))
+                                    .variant(ButtonVariant::Secondary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || {
+                                        s2.set("2026-06-01".to_string());
+                                        e2.set("2026-06-07".to_string());
+                                    }),
+                            )
+                            .child(
+                                hero::button(move || crate::i18n::tr("2 Weeks", "2 周"))
+                                    .variant(ButtonVariant::Secondary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || {
+                                        s2.set("2026-06-01".to_string());
+                                        e2.set("2026-06-14".to_string());
+                                    }),
+                            ),
+                    )
+            },
+        ))
 }

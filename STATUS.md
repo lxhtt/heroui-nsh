@@ -5,7 +5,7 @@
 - Official `DemoControlsPanel` definitions (`controls:`): **26 / 26** wired with live `preview_section_with_controls` (plus `Skeleton` = **27** live controls panels)
 - Implemented component groups in `heroui-nsh` + `gallery/`: **73 / 73** (plus `header` & `EmptyState`)
 - Registered TSX components in `#[native_module("heroui-nsh")]`: **92** (+ `HeroUI` theme module)
-- Gallery interactive sections (`preview_section` / `preview_section_with_controls`): **168** across **76** pages + **auto-generated official EN/ZH-CN MDX reference** (`gallery/src/docs_ref.rs`: **73** components, **353** API & CSS class tables, **1,574** rows, full MDX example index)
+- Gallery interactive sections (`preview_section` / `preview_section_with_controls`): **184** across **76** pages (**every** component group now has `>= 2` live interactive sections) + **auto-generated official EN/ZH-CN MDX reference** (`gallery/src/docs_ref.rs`: **73** components, **353** API & CSS class tables, **1,574** rows, full MDX example index)
 - Runtime dependencies of `heroui-nsh`: **`nsh-core = "0.10.1"` only** (zero bloat)
 - Repository URL: `https://github.com/lxhtt/heroui-nsh` (zero stale `heroui-inc` links)
 

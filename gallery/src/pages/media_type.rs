@@ -66,27 +66,62 @@ hero::avatar("Danger").variant(AvatarVariant::Soft).color(HeroColor::Danger)"#,
 }
 
 pub fn avatar_group() -> impl IntoElement {
-    preview_section(
-        "Stacked Group",
-        r#"hero::avatar_group()
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Stacked Group",
+            r#"hero::avatar_group()
     .child(hero::avatar("AL").color(HeroColor::Accent))
     .child(hero::avatar("GH").color(HeroColor::Success))
     .child(hero::avatar("LT").color(HeroColor::Warning))
     .child(hero::avatar("KH").color(HeroColor::Danger))"#,
-        r#"<AvatarGroup>
+            r#"<AvatarGroup>
   <Avatar name="AL" color="accent" />
   <Avatar name="GH" color="success" />
   <Avatar name="LT" color="warning" />
   <Avatar name="KH" color="danger" />
 </AvatarGroup>"#,
-        || {
-            hero::avatar_group()
-                .child(hero::avatar("AL").color(HeroColor::Accent))
-                .child(hero::avatar("GH").color(HeroColor::Success))
-                .child(hero::avatar("LT").color(HeroColor::Warning))
-                .child(hero::avatar("KH").color(HeroColor::Danger))
-        },
-    )
+            || {
+                hero::avatar_group()
+                    .child(hero::avatar("AL").color(HeroColor::Accent))
+                    .child(hero::avatar("GH").color(HeroColor::Success))
+                    .child(hero::avatar("LT").color(HeroColor::Warning))
+                    .child(hero::avatar("KH").color(HeroColor::Danger))
+            },
+        ))
+        .child(preview_section(
+            "Max & Grid",
+            r#"hero::avatar_group().max_count(3).total(8)
+    .child(hero::avatar("AL").color(HeroColor::Accent))
+    .child(hero::avatar("GH").color(HeroColor::Success))
+    .child(hero::avatar("LT").color(HeroColor::Warning))"#,
+            r#"<AvatarGroup max={3} total={8} isGrid>...</AvatarGroup>"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .items_center()
+                    .child(
+                        hero::avatar_group()
+                            .max_count(3)
+                            .total(8)
+                            .child(hero::avatar("AL").color(HeroColor::Accent))
+                            .child(hero::avatar("GH").color(HeroColor::Success))
+                            .child(hero::avatar("LT").color(HeroColor::Warning)),
+                    )
+                    .child(
+                        hero::avatar_group()
+                            .grid(true)
+                            .max_count(4)
+                            .total(12)
+                            .child(hero::avatar("JD").color(HeroColor::Default))
+                            .child(hero::avatar("MK").color(HeroColor::Accent))
+                            .child(hero::avatar("RS").color(HeroColor::Success))
+                            .child(hero::avatar("LW").color(HeroColor::Danger)),
+                    )
+            },
+        ))
 }
 
 pub fn badge() -> impl IntoElement {
@@ -333,28 +368,71 @@ hero::kbd("Enter")"#,
 }
 
 pub fn typography() -> impl IntoElement {
-    preview_section(
-        "Type Scale",
-        r#"hero::typography("Heading 1").variant(TextVariant::Display)
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Type Scale",
+            r#"hero::typography("Heading 1").variant(TextVariant::Display)
 hero::typography("Body text").variant(TextVariant::Body)
 hero::typography("let x = 42;").variant(TextVariant::Code)"#,
-        r#"<Typography variant="display">Display</Typography>
+            r#"<Typography variant="display">Display</Typography>
 <Typography variant="body">Body copy</Typography>
 <Typography variant="code">let x = 42;</Typography>"#,
-        || {
-            view()
-                .flex_col()
-                .gap_2()
-                .child(hero::typography("Display").variant(TextVariant::Display))
-                .child(hero::typography("Title").variant(TextVariant::Title))
-                .child(hero::typography("Subtitle").variant(TextVariant::Subtitle))
-                .child(
-                    hero::typography("Body copy with balanced line height.")
+            || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .child(hero::typography("Display").variant(TextVariant::Display))
+                    .child(hero::typography("Title").variant(TextVariant::Title))
+                    .child(hero::typography("Subtitle").variant(TextVariant::Subtitle))
+                    .child(
+                        hero::typography("Body copy with balanced line height.")
+                            .variant(TextVariant::Body),
+                    )
+                    .child(hero::typography("Caption text.").variant(TextVariant::Caption))
+                    .child(hero::typography("Muted helper text.").variant(TextVariant::Muted))
+                    .child(hero::typography("let x = 42;").variant(TextVariant::Code))
+            },
+        ))
+        .child(preview_section(
+            "Prose",
+            r#"view().flex_col().gap_2()
+    .child(hero::typography("Design Principles").variant(TextVariant::Title))
+    .child(hero::typography("Balanced contrast and clear hierarchy.").variant(TextVariant::Body))"#,
+            r#"<article className="prose">
+  <h2>Design Principles</h2>
+  <p>Balanced contrast and clear hierarchy.</p>
+</article>"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(360.0))
+                    .child(
+                        hero::typography(move || {
+                            crate::i18n::tr("Design Principles", "设计原则")
+                        })
+                        .variant(TextVariant::Title),
+                    )
+                    .child(
+                        hero::typography(move || {
+                            crate::i18n::tr(
+                                "HeroUI v3 pairs crisp contrast, semantic surfaces, and responsive rhythm.",
+                                "HeroUI v3 结合了清晰的对比度、语义表面层次与一致的排版节奏。",
+                            )
+                        })
                         .variant(TextVariant::Body),
-                )
-                .child(hero::typography("Caption text.").variant(TextVariant::Caption))
-                .child(hero::typography("Muted helper text.").variant(TextVariant::Muted))
-                .child(hero::typography("let x = 42;").variant(TextVariant::Code))
-        },
-    )
+                    )
+                    .child(
+                        hero::typography(move || {
+                            crate::i18n::tr(
+                                "Updated for NSH 0.10.1 · @heroui/styles 3.2.9",
+                                "适配 NSH 0.10.1 · @heroui/styles 3.2.9",
+                            )
+                        })
+                        .variant(TextVariant::Muted),
+                    )
+            },
+        ))
 }

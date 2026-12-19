@@ -501,98 +501,155 @@ pub fn form() -> impl IntoElement {
     let email = signal(String::new());
     let submitted = signal(0_u32);
     let err = signal(String::new());
-    view().flex_col().gap_6().child(preview_section(
-        "Profile Form",
-        r#"hero::form()
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Profile Form",
+            r#"hero::form()
     .child(hero::text_field()...)
     .child(hero::button("Save").variant(ButtonVariant::Primary))
     .on_submit(...)"#,
-        r#"<Form onSubmit={handleSubmit}>
+            r#"<Form onSubmit={handleSubmit}>
   <TextField name="name" isRequired><Label>Full name</Label><Input /></TextField>
   <TextField name="email" isRequired><Label>Email</Label><Input type="email" /></TextField>
   <Button type="submit">Save</Button>
 </Form>"#,
-        move || {
-            view().w(px(360.0)).child(
-                hero::form()
-                    .on_submit(move || {
-                        if name.get().trim().is_empty() || !email.get().contains('@') {
-                            err.set("Enter a name and valid email.".to_string());
-                        } else {
-                            err.set(String::new());
-                            submitted.update(|n| *n += 1);
-                        }
-                    })
-                    .child(
-                        hero::text_field()
-                            .child(hero::label("Full name").required(true))
-                            .child(
-                                hero::input_field()
-                                    .placeholder("Jane Doe")
-                                    .value(move || name.get())
-                                    .on_change(move |ev: &InputEvent| {
-                                        if let InputEvent::Change { value } = ev {
-                                            name.set(value.to_string());
-                                        }
-                                    }),
-                            ),
-                    )
-                    .child(
-                        hero::text_field()
-                            .child(hero::label("Email").required(true))
-                            .child(
-                                hero::input_field()
-                                    .placeholder("jane@example.com")
-                                    .value(move || email.get())
-                                    .on_change(move |ev: &InputEvent| {
-                                        if let InputEvent::Change { value } = ev {
-                                            email.set(value.to_string());
-                                        }
-                                    }),
-                            )
-                            .child(hero::description("Visible on your public profile.")),
-                    )
-                    .child(dynamic(move || {
-                        let e = err.get();
-                        (!e.is_empty()).then(|| hero::field_error(e).into_element())
-                    }))
-                    .child(
-                        view()
-                            .flex_row()
-                            .items_center()
-                            .gap_3()
-                            .child(
-                                hero::button("Save")
-                                    .variant(ButtonVariant::Primary)
-                                    .on_press(move || {
-                                        if name.get().trim().is_empty()
-                                            || !email.get().contains('@')
-                                        {
-                                            err.set("Enter a name and valid email.".to_string());
-                                        } else {
+            move || {
+                view().w(px(360.0)).child(
+                    hero::form()
+                        .on_submit(move || {
+                            if name.get().trim().is_empty() || !email.get().contains('@') {
+                                err.set("Enter a name and valid email.".to_string());
+                            } else {
+                                err.set(String::new());
+                                submitted.update(|n| *n += 1);
+                            }
+                        })
+                        .child(
+                            hero::text_field()
+                                .child(hero::label("Full name").required(true))
+                                .child(
+                                    hero::input_field()
+                                        .placeholder("Jane Doe")
+                                        .value(move || name.get())
+                                        .on_change(move |ev: &InputEvent| {
+                                            if let InputEvent::Change { value } = ev {
+                                                name.set(value.to_string());
+                                            }
+                                        }),
+                                ),
+                        )
+                        .child(
+                            hero::text_field()
+                                .child(hero::label("Email").required(true))
+                                .child(
+                                    hero::input_field()
+                                        .placeholder("jane@example.com")
+                                        .value(move || email.get())
+                                        .on_change(move |ev: &InputEvent| {
+                                            if let InputEvent::Change { value } = ev {
+                                                email.set(value.to_string());
+                                            }
+                                        }),
+                                )
+                                .child(hero::description("Visible on your public profile.")),
+                        )
+                        .child(dynamic(move || {
+                            let e = err.get();
+                            (!e.is_empty()).then(|| hero::field_error(e).into_element())
+                        }))
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .gap_3()
+                                .child(
+                                    hero::button("Save")
+                                        .variant(ButtonVariant::Primary)
+                                        .on_press(move || {
+                                            if name.get().trim().is_empty()
+                                                || !email.get().contains('@')
+                                            {
+                                                err.set(
+                                                    "Enter a name and valid email.".to_string(),
+                                                );
+                                            } else {
+                                                err.set(String::new());
+                                                submitted.update(|n| *n += 1);
+                                            }
+                                        }),
+                                )
+                                .child(
+                                    hero::button("Reset")
+                                        .variant(ButtonVariant::Ghost)
+                                        .on_press(move || {
+                                            name.set(String::new());
+                                            email.set(String::new());
                                             err.set(String::new());
-                                            submitted.update(|n| *n += 1);
+                                        }),
+                                )
+                                .child(
+                                    text(move || format!("Saved: {}", submitted.get()))
+                                        .text_size(px(12.5))
+                                        .text_color(move || active_theme().muted),
+                                ),
+                        ),
+                )
+            },
+        ))
+        .child(preview_section(
+            "Validation",
+            r#"hero::form()
+    .child(hero::text_field()...)
+    .child(hero::field_error("Password must be at least 8 characters."))"#,
+            r#"<Form validationErrors={errors}>
+  <TextField name="password" isRequired isInvalid>
+    <Label>Password</Label>
+    <Input type="password" />
+    <FieldError />
+  </TextField>
+</Form>"#,
+            || {
+                let pw = signal("short".to_string());
+                let too_short = move || pw.get().len() < 8;
+                view().w(px(360.0)).child(
+                    hero::form().child(
+                        hero::text_field()
+                            .child(
+                                hero::label(move || crate::i18n::tr("Password", "密码"))
+                                    .required(true),
+                            )
+                            .child(
+                                hero::input_field()
+                                    .value(move || pw.get())
+                                    .invalid(too_short)
+                                    .on_change(move |ev: &InputEvent| {
+                                        if let InputEvent::Change { value } = ev {
+                                            pw.set(value.to_string());
                                         }
                                     }),
                             )
-                            .child(
-                                hero::button("Reset")
-                                    .variant(ButtonVariant::Ghost)
-                                    .on_press(move || {
-                                        name.set(String::new());
-                                        email.set(String::new());
-                                        err.set(String::new());
-                                    }),
-                            )
-                            .child(
-                                text(move || format!("Saved: {}", submitted.get()))
-                                    .text_size(px(12.5))
-                                    .text_color(move || active_theme().muted),
-                            ),
+                            .child(dynamic(move || {
+                                if too_short() {
+                                    hero::field_error(move || {
+                                        crate::i18n::tr(
+                                            "Password must be at least 8 characters.",
+                                            "密码长度至少需要 8 位字符。",
+                                        )
+                                    })
+                                    .into_element()
+                                } else {
+                                    hero::description(move || {
+                                        crate::i18n::tr("Looks good!", "密码强度符合要求！")
+                                    })
+                                    .into_element()
+                                }
+                            })),
                     ),
-            )
-        },
-    ))
+                )
+            },
+        ))
 }
 
 pub fn input() -> impl IntoElement {

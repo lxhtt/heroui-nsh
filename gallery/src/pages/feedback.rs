@@ -7,48 +7,90 @@ use nsh_core::prelude::*;
 use crate::components::preview_section;
 
 pub fn alert() -> impl IntoElement {
-    preview_section(
-        "Statuses",
-        r#"hero::alert("Information").description("Updates are available.").status(AlertStatus::Info)
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Statuses",
+            r#"hero::alert("Information").description("Updates are available.").status(AlertStatus::Info)
 hero::alert("Success").description("Build completed cleanly.").status(AlertStatus::Success)
 hero::alert("Warning").description("Check disk quota soon.").status(AlertStatus::Warning)
 hero::alert("Danger").description("Connection lost.").status(AlertStatus::Danger)"#,
-        r#"<Alert title="Information" status="info" description="Updates are available." />
+            r#"<Alert title="Information" status="info" description="Updates are available." />
 <Alert title="Success" status="success" description="Build completed cleanly." />
 <Alert title="Warning" status="warning" description="Check disk quota soon." />
 <Alert title="Danger" status="danger" description="Connection lost." />"#,
-        || {
-            view()
-                .flex_col()
-                .gap_3()
-                .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
-                .child(
-                    hero::alert("Default")
-                        .description("Neutral status callout.")
-                        .status(AlertStatus::Default),
-                )
-                .child(
-                    hero::alert("Information")
-                        .description("New release v3.2.9 tokens are active.")
-                        .status(AlertStatus::Accent),
-                )
-                .child(
-                    hero::alert("Success")
-                        .description("All unit tests passed.")
-                        .status(AlertStatus::Success),
-                )
-                .child(
-                    hero::alert("Warning")
-                        .description("Approach rate limit threshold.")
-                        .status(AlertStatus::Warning),
-                )
-                .child(
-                    hero::alert("Danger")
-                        .description("Unable to save changes.")
-                        .status(AlertStatus::Danger),
-                )
-        },
-    )
+            || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                    .child(
+                        hero::alert("Default")
+                            .description("Neutral status callout.")
+                            .status(AlertStatus::Default),
+                    )
+                    .child(
+                        hero::alert("Information")
+                            .description("New release v3.2.9 tokens are active.")
+                            .status(AlertStatus::Accent),
+                    )
+                    .child(
+                        hero::alert("Success")
+                            .description("All unit tests passed.")
+                            .status(AlertStatus::Success),
+                    )
+                    .child(
+                        hero::alert("Warning")
+                            .description("Approach rate limit threshold.")
+                            .status(AlertStatus::Warning),
+                    )
+                    .child(
+                        hero::alert("Danger")
+                            .description("Unable to save changes.")
+                            .status(AlertStatus::Danger),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Interactive",
+            r#"hero::alert("Update ready").description("Restart to apply v3.2.9.").status(AlertStatus::Accent)"#,
+            r#"<Alert status="accent"><Alert.Title>Update ready</Alert.Title></Alert>"#,
+            || {
+                let dismissed = signal(false);
+                dynamic(move || {
+                    if dismissed.get() {
+                        hero::button(move || crate::i18n::tr("Restore Alert", "恢复提示"))
+                            .variant(hero::ButtonVariant::Secondary)
+                            .size(hero::ButtonSize::Sm)
+                            .on_press(move || dismissed.set(false))
+                            .into_element()
+                    } else {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(
+                                hero::alert(move || crate::i18n::tr("Update ready", "更新已就绪"))
+                                    .description(move || {
+                                        crate::i18n::tr(
+                                            "Restart the app to apply HeroUI v3.2.9 tokens.",
+                                            "重启应用即可应用 HeroUI v3.2.9 设计令牌。",
+                                        )
+                                    })
+                                    .status(AlertStatus::Accent),
+                            )
+                            .child(
+                                hero::button(move || crate::i18n::tr("Dismiss", "关闭"))
+                                    .variant(hero::ButtonVariant::Ghost)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || dismissed.set(true)),
+                            )
+                            .into_element()
+                    }
+                })
+            },
+        ))
 }
 
 pub fn meter() -> impl IntoElement {

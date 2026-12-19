@@ -77,6 +77,7 @@ pub enum CodeLang {
 thread_local! {
     static GLOBAL_LANG: std::cell::RefCell<Option<(nsh_core::element::reactive::Owner, Signal<CodeLang>)>> = const { std::cell::RefCell::new(None) };
     static SECTION_REFS: std::cell::RefCell<std::collections::HashMap<String, ElementRef>> = std::cell::RefCell::new(std::collections::HashMap::new());
+    static CURRENT_DEMO_SLOT: std::cell::RefCell<Option<&'static str>> = const { std::cell::RefCell::new(None) };
 }
 
 pub fn clear_section_refs() {
@@ -340,6 +341,7 @@ where
     if !title.is_empty() {
         register_section_ref(title, section_ref);
     }
+    let demo_key = CURRENT_DEMO_SLOT.with(|c| *c.borrow());
     let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
 
     view()
@@ -397,13 +399,31 @@ where
                                 .child(code_lang_switch(global_lang, copied))
                                 .child(copy_pill(copied, move || match global_lang.get() {
                                     CodeLang::Rust => rust_code.to_owned(),
-                                    CodeLang::Tsx => tsx_code.to_owned(),
+                                    CodeLang::Tsx => demo_key
+                                        .and_then(|d| {
+                                            crate::demo_sources::official_tsx(
+                                                d,
+                                                crate::i18n::active_locale()
+                                                    == crate::i18n::Locale::ZhCn,
+                                            )
+                                        })
+                                        .unwrap_or(tsx_code)
+                                        .to_owned(),
                                 })),
                         )
                         .child(code_block_dynamic(
                             move || match global_lang.get() {
                                 CodeLang::Rust => rust_code.to_owned(),
-                                CodeLang::Tsx => tsx_code.to_owned(),
+                                CodeLang::Tsx => demo_key
+                                    .and_then(|d| {
+                                        crate::demo_sources::official_tsx(
+                                            d,
+                                            crate::i18n::active_locale()
+                                                == crate::i18n::Locale::ZhCn,
+                                        )
+                                    })
+                                    .unwrap_or(tsx_code)
+                                    .to_owned(),
                             },
                             global_lang,
                             true,
@@ -1084,7 +1104,10 @@ where
                 );
             }
             crate::docs_ref::DocBlock::Preview { demo } => {
-                if let Some(slot) = crate::pages::demo_slot(slug, demo) {
+                CURRENT_DEMO_SLOT.with(|c| *c.borrow_mut() = Some(demo));
+                let slot_opt = crate::pages::demo_slot(slug, demo);
+                CURRENT_DEMO_SLOT.with(|c| *c.borrow_mut() = None);
+                if let Some(slot) = slot_opt {
                     mounted_interactive = true;
                     root = root.child(slot);
                 } else if !mounted_interactive {

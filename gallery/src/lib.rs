@@ -2,6 +2,7 @@
 
 mod catalog;
 mod components;
+mod demo_sources;
 mod docs_ref;
 mod highlight;
 mod i18n;

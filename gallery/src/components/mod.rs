@@ -319,7 +319,9 @@ where
     let copied = signal(false);
     let global_lang = global_lang_signal();
     let section_ref = element_ref();
-    register_section_ref(title, section_ref);
+    if !title.is_empty() {
+        register_section_ref(title, section_ref);
+    }
     let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
 
     view()
@@ -327,13 +329,13 @@ where
         .flex_col()
         .gap_3()
         .w(pct_full)
-        .child(
+        .child((!title.is_empty()).then(|| {
             text(move || heading_label(title))
                 .text_size(px(19.0))
                 .line_height(px(26.0))
                 .font_weight(FontWeight::SEMIBOLD)
-                .text_color(move || active_theme().foreground),
-        )
+                .text_color(move || active_theme().foreground)
+        }))
         // Outer `--docs-demo` frame (`rounded-[20px] p-2`)
         .child(
             view()
@@ -436,13 +438,13 @@ where
         .flex_col()
         .gap_3()
         .w(pct_full)
-        .child(
+        .child((!title.is_empty()).then(|| {
             text(move || heading_label(title))
                 .text_size(px(19.0))
                 .line_height(px(26.0))
                 .font_weight(FontWeight::SEMIBOLD)
-                .text_color(move || active_theme().foreground),
-        )
+                .text_color(move || active_theme().foreground)
+        }))
         .child(
             view()
                 .flex_col()
@@ -1064,7 +1066,10 @@ where
                 );
             }
             crate::docs_ref::DocBlock::Preview { demo } => {
-                if !mounted_interactive {
+                if let Some(slot) = crate::pages::demo_slot(slug, demo) {
+                    mounted_interactive = true;
+                    root = root.child(slot);
+                } else if !mounted_interactive {
                     mounted_interactive = true;
                     if let Some(el) = interactive_opt.take() {
                         root = root.child(el);

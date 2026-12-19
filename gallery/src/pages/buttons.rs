@@ -8,6 +8,427 @@ use crate::components::{
     control_segmented, control_switch, preview_section, preview_section_with_controls,
 };
 
+/// Renders each official `button.mdx` `<ComponentPreview name="..." />` inline in its exact
+/// official MDX slot with zero duplicate headings.
+pub fn button_demo_slot(demo: &str) -> Option<AnyElement> {
+    match demo {
+        "button-basic" => {
+            let clicks = signal(0_u32);
+            let demo_variant = signal(ButtonVariant::Primary);
+            let demo_size = signal(ButtonSize::Md);
+            let demo_disabled = signal(false);
+            let demo_pending = signal(false);
+            let demo_full = signal(false);
+            let variant_name = |v: ButtonVariant| match v {
+                ButtonVariant::Primary => ("ButtonVariant::Primary", "primary"),
+                ButtonVariant::Secondary => ("ButtonVariant::Secondary", "secondary"),
+                ButtonVariant::Tertiary => ("ButtonVariant::Tertiary", "tertiary"),
+                ButtonVariant::Outline => ("ButtonVariant::Outline", "outline"),
+                ButtonVariant::Ghost => ("ButtonVariant::Ghost", "ghost"),
+                ButtonVariant::Danger => ("ButtonVariant::Danger", "danger"),
+                ButtonVariant::DangerSoft => ("ButtonVariant::DangerSoft", "danger-soft"),
+            };
+            let size_name = |s: ButtonSize| match s {
+                ButtonSize::Sm => ("ButtonSize::Sm", "sm"),
+                ButtonSize::Md => ("ButtonSize::Md", "md"),
+                ButtonSize::Lg => ("ButtonSize::Lg", "lg"),
+            };
+            Some(
+                preview_section_with_controls(
+                    "",
+                    move || {
+                        let (rv, _) = variant_name(demo_variant.get());
+                        let (rs, _) = size_name(demo_size.get());
+                        let mut code = format!(
+                            "hero::button(\"Button\")\n    .variant({rv})\n    .size({rs})"
+                        );
+                        if demo_full.get() {
+                            code.push_str("\n    .full_width(true)");
+                        }
+                        if demo_disabled.get() {
+                            code.push_str("\n    .disabled(true)");
+                        }
+                        if demo_pending.get() {
+                            code.push_str("\n    .pending(true)");
+                        }
+                        code
+                    },
+                    move || {
+                        let (_, tv) = variant_name(demo_variant.get());
+                        let (_, ts) = size_name(demo_size.get());
+                        let mut attrs = format!("variant=\"{tv}\" size=\"{ts}\"");
+                        if demo_full.get() {
+                            attrs.push_str(" fullWidth");
+                        }
+                        if demo_disabled.get() {
+                            attrs.push_str(" isDisabled");
+                        }
+                        if demo_pending.get() {
+                            attrs.push_str(" isPending");
+                        }
+                        format!("<Button {attrs}>Button</Button>")
+                    },
+                    move || {
+                        demo_variant.get() != ButtonVariant::Primary
+                            || demo_size.get() != ButtonSize::Md
+                            || demo_disabled.get()
+                            || demo_pending.get()
+                            || demo_full.get()
+                    },
+                    move || {
+                        demo_variant.set(ButtonVariant::Primary);
+                        demo_size.set(ButtonSize::Md);
+                        demo_disabled.set(false);
+                        demo_pending.set(false);
+                        demo_full.set(false);
+                    },
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::button("Button")
+                                    .variant(move || demo_variant.get())
+                                    .size(move || demo_size.get())
+                                    .full_width(move || demo_full.get())
+                                    .disabled(move || demo_disabled.get())
+                                    .pending(move || demo_pending.get())
+                                    .on_press(move || clicks.update(|c| *c += 1)),
+                            )
+                            .child(
+                                text(move || format!("Clicks: {}", clicks.get()))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_4()
+                            .child(control_segmented(
+                                "variant",
+                                demo_variant,
+                                &[
+                                    ("primary", ButtonVariant::Primary),
+                                    ("secondary", ButtonVariant::Secondary),
+                                    ("tertiary", ButtonVariant::Tertiary),
+                                    ("outline", ButtonVariant::Outline),
+                                    ("ghost", ButtonVariant::Ghost),
+                                    ("danger", ButtonVariant::Danger),
+                                    ("soft", ButtonVariant::DangerSoft),
+                                ],
+                            ))
+                            .child(control_segmented(
+                                "size",
+                                demo_size,
+                                &[
+                                    ("sm", ButtonSize::Sm),
+                                    ("md", ButtonSize::Md),
+                                    ("lg", ButtonSize::Lg),
+                                ],
+                            ))
+                            .child(control_switch("fullWidth", demo_full))
+                            .child(control_switch("isDisabled", demo_disabled))
+                            .child(control_switch("isPending", demo_pending))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "button-variants" => Some(
+            preview_section(
+                "",
+                r#"hero::button("Primary").variant(ButtonVariant::Primary)
+hero::button("Secondary").variant(ButtonVariant::Secondary)
+hero::button("Tertiary").variant(ButtonVariant::Tertiary)
+hero::button("Outline").variant(ButtonVariant::Outline)
+hero::button("Ghost").variant(ButtonVariant::Ghost)
+hero::button("Danger").variant(ButtonVariant::Danger)
+hero::button("Danger Soft").variant(ButtonVariant::DangerSoft)"#,
+                r#"<Button variant="primary">Primary</Button>
+<Button variant="secondary">Secondary</Button>
+<Button variant="tertiary">Tertiary</Button>
+<Button variant="outline">Outline</Button>
+<Button variant="ghost">Ghost</Button>
+<Button variant="danger">Danger</Button>
+<Button variant="danger-soft">Danger Soft</Button>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .justify_center()
+                        .gap_2()
+                        .child(hero::button("Primary").variant(ButtonVariant::Primary))
+                        .child(hero::button("Secondary").variant(ButtonVariant::Secondary))
+                        .child(hero::button("Tertiary").variant(ButtonVariant::Tertiary))
+                        .child(hero::button("Outline").variant(ButtonVariant::Outline))
+                        .child(hero::button("Ghost").variant(ButtonVariant::Ghost))
+                        .child(hero::button("Danger").variant(ButtonVariant::Danger))
+                        .child(hero::button("Danger Soft").variant(ButtonVariant::DangerSoft))
+                },
+            )
+            .into_element(),
+        ),
+        "button-sizes" => Some(
+            preview_section(
+                "",
+                r#"hero::button("Small").size(ButtonSize::Sm)
+hero::button("Medium").size(ButtonSize::Md)
+hero::button("Large").size(ButtonSize::Lg)"#,
+                r#"<Button size="sm">Small</Button>
+<Button size="md">Medium</Button>
+<Button size="lg">Large</Button>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .items_center()
+                        .gap_3()
+                        .child(hero::button("Small").size(ButtonSize::Sm))
+                        .child(hero::button("Medium").size(ButtonSize::Md))
+                        .child(hero::button("Large").size(ButtonSize::Lg))
+                },
+            )
+            .into_element(),
+        ),
+        "button-with-icons" => Some(
+            preview_section(
+                "",
+                r#"hero::button("⌕ Search").variant(ButtonVariant::Primary)
+hero::button("+ Add Member").variant(ButtonVariant::Secondary)
+hero::button("↗ Open Docs").variant(ButtonVariant::Tertiary)
+hero::button("× Delete").variant(ButtonVariant::Danger)"#,
+                r#"<Button><Globe /> Search</Button>
+<Button variant="secondary"><Plus /> Add Member</Button>
+<Button variant="tertiary"><Envelope /> Open Docs</Button>
+<Button variant="danger"><TrashBin /> Delete</Button>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .gap_3()
+                        .child(hero::button("⌕ Search").variant(ButtonVariant::Primary))
+                        .child(hero::button("+ Add Member").variant(ButtonVariant::Secondary))
+                        .child(hero::button("↗ Open Docs").variant(ButtonVariant::Tertiary))
+                        .child(hero::button("× Delete").variant(ButtonVariant::Danger))
+                },
+            )
+            .into_element(),
+        ),
+        "button-icon-only" => {
+            let liked = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::button(move || if liked.get() { "♥" } else { "♡" })
+    .icon_only(true)
+    .variant(ButtonVariant::Secondary)
+    .on_press(move || liked.update(|v| *v = !*v))"#,
+                    r#"<Button isIconOnly variant="secondary" aria-label="Like">
+  <Heart />
+</Button>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::button("+")
+                                    .icon_only(true)
+                                    .variant(ButtonVariant::Primary),
+                            )
+                            .child(
+                                hero::button(move || if liked.get() { "♥" } else { "♡" })
+                                    .icon_only(true)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || liked.update(|v| *v = !*v)),
+                            )
+                            .child(
+                                hero::button("✎")
+                                    .icon_only(true)
+                                    .variant(ButtonVariant::Tertiary),
+                            )
+                            .child(
+                                hero::button("×")
+                                    .icon_only(true)
+                                    .variant(ButtonVariant::DangerSoft),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "button-loading" => Some(
+            preview_section(
+                "",
+                r#"hero::button("Uploading...").pending(true)"#,
+                r#"<Button isPending>Uploading...</Button>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .gap_3()
+                        .child(hero::button("Uploading...").pending(true))
+                        .child(
+                            hero::button("Saving...")
+                                .variant(ButtonVariant::Secondary)
+                                .pending(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "button-loading-state" => {
+            let loading = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::button(move || if loading.get() { "Uploading..." } else { "Upload File" })
+    .pending(move || loading.get())
+    .on_press(move || loading.set(true))"#,
+                    r#"<Button isPending={isLoading} onPress={handlePress}>
+  {isLoading ? "Uploading..." : "Upload File"}
+</Button>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::button(move || {
+                                    if loading.get() {
+                                        "Uploading..."
+                                    } else {
+                                        "Upload File"
+                                    }
+                                })
+                                .variant(ButtonVariant::Primary)
+                                .pending(move || loading.get())
+                                .on_press(move || loading.set(true)),
+                            )
+                            .child(
+                                hero::button(move || {
+                                    if loading.get() {
+                                        "Reset"
+                                    } else {
+                                        "Toggle Loading"
+                                    }
+                                })
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || loading.update(|v| *v = !*v)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "button-full-width" => Some(
+            preview_section(
+                "",
+                r#"hero::button("Continue").full_width(true)"#,
+                r#"<Button fullWidth>Continue</Button>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .w(px(360.0))
+                        .child(hero::button("Continue").full_width(true))
+                        .child(
+                            hero::button("Cancel")
+                                .variant(ButtonVariant::Secondary)
+                                .full_width(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "button-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::button("Primary").variant(ButtonVariant::Primary).disabled(true)
+hero::button("Secondary").variant(ButtonVariant::Secondary).disabled(true)
+hero::button("Outline").variant(ButtonVariant::Outline).disabled(true)
+hero::button("Danger").variant(ButtonVariant::Danger).disabled(true)"#,
+                r#"<Button isDisabled>Primary</Button>
+<Button variant="secondary" isDisabled>Secondary</Button>
+<Button variant="outline" isDisabled>Outline</Button>
+<Button variant="danger" isDisabled>Danger</Button>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .gap_2()
+                        .child(hero::button("Primary").disabled(true))
+                        .child(
+                            hero::button("Secondary")
+                                .variant(ButtonVariant::Secondary)
+                                .disabled(true),
+                        )
+                        .child(
+                            hero::button("Outline")
+                                .variant(ButtonVariant::Outline)
+                                .disabled(true),
+                        )
+                        .child(
+                            hero::button("Danger")
+                                .variant(ButtonVariant::Danger)
+                                .disabled(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "button-social" => {
+            let social_clicks = signal("None".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::button("Continue with Google").variant(ButtonVariant::Outline)
+hero::button("Continue with GitHub").variant(ButtonVariant::Secondary)
+hero::button("Continue with Apple").variant(ButtonVariant::Tertiary)"#,
+                    r#"<Button variant="outline"><Google /> Continue with Google</Button>
+<Button variant="secondary"><GitHub /> Continue with GitHub</Button>
+<Button variant="tertiary"><Apple /> Continue with Apple</Button>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_3()
+                            .w(px(280.0))
+                            .child(
+                                hero::button("G  Continue with Google")
+                                    .variant(ButtonVariant::Outline)
+                                    .full_width(true)
+                                    .on_press(move || social_clicks.set("Google".to_string())),
+                            )
+                            .child(
+                                hero::button("⌘  Continue with GitHub")
+                                    .variant(ButtonVariant::Secondary)
+                                    .full_width(true)
+                                    .on_press(move || social_clicks.set("GitHub".to_string())),
+                            )
+                            .child(
+                                hero::button("  Continue with Apple")
+                                    .variant(ButtonVariant::Tertiary)
+                                    .full_width(true)
+                                    .on_press(move || social_clicks.set("Apple".to_string())),
+                            )
+                            .child(
+                                text(move || format!("Last provider: {}", social_clicks.get()))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        _ => None,
+    }
+}
+
 pub fn button() -> impl IntoElement {
     let clicks = signal(0_u32);
     let loading = signal(false);

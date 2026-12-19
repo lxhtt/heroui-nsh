@@ -748,7 +748,7 @@ fn input_slot(demo: &str) -> Option<AnyElement> {
         | "input-types"
         | "input-controlled"
         | "input-custom-styles" => {
-            let val = signal("hello@heroui.com".to_string());
+            let val = signal("hello@example.com".to_string());
             let is_surf = demo == "input-on-surface";
             let is_types = demo == "input-types";
             Some(

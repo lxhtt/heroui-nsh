@@ -1194,6 +1194,85 @@ fn card_slot(demo: &str) -> Option<AnyElement> {
     if !demo.starts_with("card-") {
         return None;
     }
+    if demo == "card-variants" {
+        return Some(
+            preview_section(
+                "",
+                r#"hero::card().variant(CardVariant::Default | Secondary | Tertiary)"#,
+                r#"<Card variant="default|secondary|tertiary">...</Card>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .w(px(360.0))
+                        .child(
+                            hero::card().variant(CardVariant::Default).child(
+                                hero::card_header()
+                                    .child(hero::card_title(move || tr("Default", "默认"))),
+                            ),
+                        )
+                        .child(
+                            hero::card().variant(CardVariant::Secondary).child(
+                                hero::card_header()
+                                    .child(hero::card_title(move || tr("Secondary", "次级"))),
+                            ),
+                        )
+                        .child(
+                            hero::card().variant(CardVariant::Tertiary).child(
+                                hero::card_header()
+                                    .child(hero::card_title(move || tr("Tertiary", "三级"))),
+                            ),
+                        )
+                },
+            )
+            .into_element(),
+        );
+    }
+    if demo == "card-with-avatar" {
+        return Some(
+            preview_section(
+                "",
+                r#"hero::card().child(view().flex_row().items_center().gap_3().child(hero::avatar("AL"))...)"#,
+                r#"<Card><Avatar /><Card.Title>Ada Lovelace</Card.Title></Card>"#,
+                || {
+                    view().w(px(360.0)).child(
+                        hero::card().child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .gap_3()
+                                .child(hero::avatar("AL").color(HeroColor::Accent))
+                                .child(
+                                    view()
+                                        .flex_col()
+                                        .child(hero::card_title("Ada Lovelace"))
+                                        .child(hero::card_description(move || tr("Design Engineer", "设计工程师"))),
+                                ),
+                        ),
+                    )
+                },
+            )
+            .into_element(),
+        );
+    }
+    if demo == "card-with-form" {
+        return Some(
+            preview_section(
+                "",
+                r#"hero::card().child(hero::card_header()...).child(hero::input_field()...).child(hero::card_footer()...)"#,
+                r#"<Card><Input /><Button>Sign in</Button></Card>"#,
+                || {
+                    view().w(px(360.0)).child(
+                        hero::card()
+                            .child(hero::card_header().child(hero::card_title(move || tr("Sign in", "登录"))))
+                            .child(view().flex_col().gap_2().child(hero::input_field().placeholder("you@example.com")).child(hero::input_field().placeholder(move || tr("Password", "密码")).masked(true)))
+                            .child(hero::card_footer().child(hero::button(move || tr("Continue", "继续")).size(ButtonSize::Sm))),
+                    )
+                },
+            )
+            .into_element(),
+        );
+    }
     Some(
         preview_section(
             "",
@@ -1223,6 +1302,48 @@ fn card_slot(demo: &str) -> Option<AnyElement> {
 fn separator_slot(demo: &str) -> Option<AnyElement> {
     if !demo.starts_with("separator-") {
         return None;
+    }
+    if demo == "separator-vertical" {
+        return Some(
+            preview_section(
+                "",
+                r#"hero::separator().orientation(SeparatorOrientation::Vertical)"#,
+                r#"<Separator orientation="vertical" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .h(px(28.0))
+                        .child(text(move || tr("Docs", "文档")).text_size(px(13.5)))
+                        .child(hero::separator().orientation(SeparatorOrientation::Vertical))
+                        .child(text(move || tr("Themes", "主题")).text_size(px(13.5)))
+                        .child(hero::separator().orientation(SeparatorOrientation::Vertical))
+                        .child(text(move || tr("API", "接口")).text_size(px(13.5)))
+                },
+            )
+            .into_element(),
+        );
+    }
+    if demo == "separator-with-content" {
+        return Some(
+            preview_section(
+                "",
+                r#"view().flex_row().items_center().gap_3().child(hero::separator()).child(text("OR")).child(hero::separator())"#,
+                r#"<div className="flex items-center gap-3"><Separator /><span>OR</span><Separator /></div>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .w(px(340.0))
+                        .child(view().flex_1().child(hero::separator()))
+                        .child(text(move || tr("OR", "或")).text_size(px(11.5)).text_color(move || active_theme().muted))
+                        .child(view().flex_1().child(hero::separator()))
+                },
+            )
+            .into_element(),
+        );
     }
     Some(
         preview_section(
@@ -1682,19 +1803,36 @@ fn pagination_slot(demo: &str) -> Option<AnyElement> {
         return None;
     }
     let page = signal(2_u32);
+    let is_dis = demo == "pagination-disabled";
+    let show_sum = demo == "pagination-with-summary";
     Some(
         preview_section(
             "",
             r#"hero::pagination().page(move || page.get()).total(8)"#,
             r#"<Pagination total={8} page={page} onChange={setPage} />"#,
             move || {
-                hero::pagination()
+                let p = hero::pagination()
                     .page(move || page.get())
                     .total(8)
                     .on_change(move |ev: &PageChangeEvent| {
-                        let PageChangeEvent::Change { page: p } = ev;
-                        page.set(*p);
-                    })
+                        if !is_dis {
+                            let PageChangeEvent::Change { page: next } = ev;
+                            page.set(*next);
+                        }
+                    });
+                let mut col = view().flex_col().items_center().gap_2().child(if is_dis {
+                    view().opacity(0.5).child(p)
+                } else {
+                    view().child(p)
+                });
+                if show_sum {
+                    col = col.child(
+                        text(move || format!("{} {} / 8", tr("Page", "第"), page.get()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                    );
+                }
+                col
             },
         )
         .into_element(),
@@ -1706,34 +1844,54 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
         return None;
     }
     let active = signal("overview".to_string());
+    let is_dis = demo == "tabs-disabled";
+    let with_sep = demo == "tabs-with-separator";
     Some(
         preview_section(
             "",
             r#"hero::tabs().child(hero::tab("Overview")...)..."#,
             r#"<Tabs><Tabs.List><Tabs.Tab id="overview">Overview</Tabs.Tab></Tabs.List></Tabs>"#,
             move || {
+                let mut t = hero::tabs().child(
+                    hero::tab(move || tr("Overview", "概览"))
+                        .selected(move || active.get() == "overview")
+                        .on_press(move || {
+                            if !is_dis {
+                                active.set("overview".to_string());
+                            }
+                        }),
+                );
+                if with_sep {
+                    t = t.child(hero::separator().orientation(SeparatorOrientation::Vertical));
+                }
+                t = t
+                    .child(
+                        hero::tab(move || tr("Tokens", "令牌"))
+                            .selected(move || active.get() == "tokens")
+                            .on_press(move || {
+                                if !is_dis {
+                                    active.set("tokens".to_string());
+                                }
+                            }),
+                    )
+                    .child(
+                        hero::tab(move || tr("Motion", "动效"))
+                            .selected(move || active.get() == "motion")
+                            .on_press(move || {
+                                if !is_dis {
+                                    active.set("motion".to_string());
+                                }
+                            }),
+                    );
                 view()
                     .flex_col()
                     .items_center()
                     .gap_3()
-                    .child(
-                        hero::tabs()
-                            .child(
-                                hero::tab("Overview")
-                                    .selected(move || active.get() == "overview")
-                                    .on_press(move || active.set("overview".to_string())),
-                            )
-                            .child(
-                                hero::tab("Tokens")
-                                    .selected(move || active.get() == "tokens")
-                                    .on_press(move || active.set("tokens".to_string())),
-                            )
-                            .child(
-                                hero::tab("Motion")
-                                    .selected(move || active.get() == "motion")
-                                    .on_press(move || active.set("motion".to_string())),
-                            ),
-                    )
+                    .child(if is_dis {
+                        view().opacity(0.5).child(t)
+                    } else {
+                        view().child(t)
+                    })
                     .child(
                         text(move || format!("{}: {}", tr("Active tab", "当前标签"), active.get()))
                             .text_size(px(12.0))

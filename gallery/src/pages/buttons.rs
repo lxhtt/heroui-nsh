@@ -91,7 +91,7 @@ pub fn button_demo_slot(demo: &str) -> Option<AnyElement> {
                             .items_center()
                             .gap_3()
                             .child(
-                                hero::button("Button")
+                                hero::button(move || tr("Button", "按钮"))
                                     .variant(move || demo_variant.get())
                                     .size(move || demo_size.get())
                                     .full_width(move || demo_full.get())
@@ -100,9 +100,11 @@ pub fn button_demo_slot(demo: &str) -> Option<AnyElement> {
                                     .on_press(move || clicks.update(|c| *c += 1)),
                             )
                             .child(
-                                text(move || format!("Clicks: {}", clicks.get()))
-                                    .text_size(px(12.0))
-                                    .text_color(move || active_theme().muted),
+                                text(move || {
+                                    format!("{}: {}", tr("Clicks", "点击次数"), clicks.get())
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
                             )
                     },
                     move || {

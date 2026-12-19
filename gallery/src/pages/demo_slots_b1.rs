@@ -40,46 +40,99 @@ pub fn demo_slot_b1(slug: &str, demo: &str) -> Option<AnyElement> {
 fn button_group_slot(demo: &str) -> Option<AnyElement> {
     match demo {
         "button-group-basic" => {
-            let last = signal("Center".to_string());
+            let merge_open = signal(false);
+            let merge_mode = signal(0usize);
             Some(
                 preview_section(
                     "",
                     r#"hero::button_group()
-    .child(hero::button("Left").variant(ButtonVariant::Secondary))
-    .child(hero::button("Center").variant(ButtonVariant::Secondary))
-    .child(hero::button("Right").variant(ButtonVariant::Secondary))"#,
-                    r#"<ButtonGroup variant="secondary">
-  <Button>Left</Button>
-  <Button>Center</Button>
-  <Button>Right</Button>
+    .child(hero::button("Merge pull request"))
+    .child(hero::button("▾").icon_only(true))"#,
+                    r#"<ButtonGroup>
+  <Button>Merge pull request</Button>
+  <Dropdown><Button isIconOnly><ChevronDown /></Button>...</Dropdown>
 </ButtonGroup>"#,
                     move || {
+                        let modes = [
+                            tr("Merge pull request", "合并拉取请求"),
+                            tr("Squash and merge", "压缩并合并"),
+                            tr("Rebase and merge", "变基并合并"),
+                        ];
                         view()
                             .flex_col()
-                            .items_center()
-                            .gap_3()
+                            .items_start()
+                            .gap_5()
                             .child(
                                 hero::button_group()
+                                    .child(hero::button(move || modes[merge_mode.get() % 3]))
                                     .child(
-                                        hero::button("Left")
-                                            .variant(ButtonVariant::Secondary)
-                                            .on_press(move || last.set("Left".to_string())),
+                                        hero::button("▾")
+                                            .icon_only(true)
+                                            .on_press(move || merge_open.update(|o| *o = !*o)),
+                                    ),
+                            )
+                            .child(dynamic(move || {
+                                merge_open.get().then(|| {
+                                    view()
+                                        .flex_col()
+                                        .gap_1()
+                                        .p_2()
+                                        .rounded(px(14.0))
+                                        .bg(move || active_theme().overlay)
+                                        .border(px(1.0))
+                                        .border_color(move || active_theme().border)
+                                        .shadow_lg()
+                                        .child(
+                                            hero::button(move || tr("Create a merge commit", "创建合并提交"))
+                                                .variant(ButtonVariant::Ghost)
+                                                .size(ButtonSize::Sm)
+                                                .on_press(move || { merge_mode.set(0); merge_open.set(false); }),
+                                        )
+                                        .child(
+                                            hero::button(move || tr("Squash and merge", "压缩并合并"))
+                                                .variant(ButtonVariant::Ghost)
+                                                .size(ButtonSize::Sm)
+                                                .on_press(move || { merge_mode.set(1); merge_open.set(false); }),
+                                        )
+                                        .child(
+                                            hero::button(move || tr("Rebase and merge", "变基并合并"))
+                                                .variant(ButtonVariant::Ghost)
+                                                .size(ButtonSize::Sm)
+                                                .on_press(move || { merge_mode.set(2); merge_open.set(false); }),
+                                        )
+                                })
+                            }))
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .flex_wrap()
+                                    .gap_2()
+                                    .child(
+                                        hero::button_group()
+                                            .child(hero::button("Fork · 24").variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                                            .child(hero::button("▾").icon_only(true).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
                                     )
                                     .child(
-                                        hero::button("Center")
-                                            .variant(ButtonVariant::Secondary)
-                                            .on_press(move || last.set("Center".to_string())),
+                                        hero::button_group()
+                                            .child(hero::button("👍 2.4K").variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                                            .child(hero::button("👎").icon_only(true).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
                                     )
                                     .child(
-                                        hero::button("Right")
-                                            .variant(ButtonVariant::Secondary)
-                                            .on_press(move || last.set("Right".to_string())),
+                                        hero::button_group()
+                                            .child(hero::button("★ Star").variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                                            .child(hero::button("104").variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
                                     ),
                             )
                             .child(
-                                text(move || format!("{}: {}", tr("Selected", "当前选中"), last.get()))
-                                    .text_size(px(12.0))
-                                    .text_color(move || active_theme().muted),
+                                hero::button_group()
+                                    .child(hero::button(move || tr("‹ Previous", "‹ 上一页")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                                    .child(hero::button(move || tr("Next ›", "下一页 ›")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
+                            )
+                            .child(
+                                hero::button_group()
+                                    .child(hero::button(move || tr("Left", "左")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                                    .child(hero::button(move || tr("Center", "中")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                                    .child(hero::button(move || tr("Right", "右")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
                             )
                     },
                 )
@@ -89,25 +142,40 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
         "button-group-variants" => Some(
             preview_section(
                 "",
-                r#"hero::button_group().child(hero::button("Save").variant(ButtonVariant::Primary))..."#,
-                r#"<ButtonGroup variant="primary">...</ButtonGroup>
-<ButtonGroup variant="secondary">...</ButtonGroup>
-<ButtonGroup variant="outline">...</ButtonGroup>"#,
+                r#"// Primary, Secondary, Tertiary, Outline, Ghost, Danger"#,
+                r#"<ButtonGroup variant="primary|secondary|tertiary|outline|ghost|danger">
+  <Button>First</Button><Button>Second</Button><Button>Third</Button>
+</ButtonGroup>"#,
                 || {
-                    view()
-                        .flex_col()
-                        .items_center()
-                        .gap_3()
-                        .child(
-                            hero::button_group()
-                                .child(hero::button("Save").variant(ButtonVariant::Primary))
-                                .child(hero::button("Share").variant(ButtonVariant::Primary)),
-                        )
-                        .child(
-                            hero::button_group()
-                                .child(hero::button("Edit").variant(ButtonVariant::Outline))
-                                .child(hero::button("Copy").variant(ButtonVariant::Outline)),
-                        )
+                    let vars = [
+                        ("Primary", "主要", ButtonVariant::Primary),
+                        ("Secondary", "次要", ButtonVariant::Secondary),
+                        ("Tertiary", "第三", ButtonVariant::Tertiary),
+                        ("Outline", "线框", ButtonVariant::Outline),
+                        ("Ghost", "幽灵", ButtonVariant::Ghost),
+                        ("Danger", "危险", ButtonVariant::Danger),
+                    ];
+                    let mut col = view().flex_col().gap_4();
+                    for (en, cn, v) in vars {
+                        col = col.child(
+                            view()
+                                .flex_col()
+                                .items_start()
+                                .gap_1()
+                                .child(
+                                    text(move || tr(en, cn))
+                                        .text_size(px(12.5))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(
+                                    hero::button_group()
+                                        .child(hero::button(move || tr("First", "第一项")).variant(v))
+                                        .child(hero::button(move || tr("Second", "第二项")).variant(v))
+                                        .child(hero::button(move || tr("Third", "第三项")).variant(v)),
+                                ),
+                        );
+                    }
+                    col
                 },
             )
             .into_element(),
@@ -115,24 +183,35 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
         "button-group-sizes" => Some(
             preview_section(
                 "",
-                r#"hero::button_group().child(hero::button("A").size(ButtonSize::Sm))..."#,
-                r#"<ButtonGroup size="sm|md|lg">...</ButtonGroup>"#,
+                r#"hero::button_group().child(hero::button("First").size(ButtonSize::Sm | Md | Lg))..."#,
+                r#"<ButtonGroup size="sm|md|lg"><Button>First</Button>...</ButtonGroup>"#,
                 || {
-                    view()
-                        .flex_col()
-                        .items_center()
-                        .gap_3()
-                        .child(
-                            hero::button_group()
-                                .child(hero::button("S").size(ButtonSize::Sm))
-                                .child(hero::button("M").size(ButtonSize::Sm))
-                                .child(hero::button("L").size(ButtonSize::Sm)),
-                        )
-                        .child(
-                            hero::button_group()
-                                .child(hero::button("Small").size(ButtonSize::Lg).variant(ButtonVariant::Secondary))
-                                .child(hero::button("Large").size(ButtonSize::Lg).variant(ButtonVariant::Secondary)),
-                        )
+                    let sizes = [
+                        ("Small", "小", ButtonSize::Sm),
+                        ("Medium (default)", "中（默认）", ButtonSize::Md),
+                        ("Large", "大", ButtonSize::Lg),
+                    ];
+                    let mut col = view().flex_col().gap_4();
+                    for (en, cn, s) in sizes {
+                        col = col.child(
+                            view()
+                                .flex_col()
+                                .items_start()
+                                .gap_1()
+                                .child(
+                                    text(move || tr(en, cn))
+                                        .text_size(px(12.5))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(
+                                    hero::button_group()
+                                        .child(hero::button(move || tr("First", "第一项")).size(s).variant(ButtonVariant::Secondary))
+                                        .child(hero::button(move || tr("Second", "第二项")).size(s).variant(ButtonVariant::Secondary))
+                                        .child(hero::button(move || tr("Third", "第三项")).size(s).variant(ButtonVariant::Secondary)),
+                                ),
+                        );
+                    }
+                    col
                 },
             )
             .into_element(),
@@ -140,14 +219,42 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
         "button-group-orientation" => Some(
             preview_section(
                 "",
-                r#"hero::button_group().vertical(true)..."#,
-                r#"<ButtonGroup orientation="vertical">...</ButtonGroup>"#,
+                r#"hero::button_group() // horizontal
+hero::button_group().vertical(true) // vertical"#,
+                r#"<ButtonGroup orientation="horizontal" />
+<ButtonGroup orientation="vertical" />"#,
                 || {
-                    hero::button_group()
-                        .vertical(true)
-                        .child(hero::button("Top").variant(ButtonVariant::Secondary))
-                        .child(hero::button("Middle").variant(ButtonVariant::Secondary))
-                        .child(hero::button("Bottom").variant(ButtonVariant::Secondary))
+                    view()
+                        .flex_col()
+                        .items_start()
+                        .gap_4()
+                        .child(
+                            view()
+                                .flex_col()
+                                .items_start()
+                                .gap_1()
+                                .child(text(move || tr("Horizontal", "横向")).text_size(px(12.5)).text_color(move || active_theme().muted))
+                                .child(
+                                    hero::button_group()
+                                        .child(hero::button(move || tr("First", "第一项")).variant(ButtonVariant::Secondary))
+                                        .child(hero::button(move || tr("Second", "第二项")).variant(ButtonVariant::Secondary))
+                                        .child(hero::button(move || tr("Third", "第三项")).variant(ButtonVariant::Secondary)),
+                                ),
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .items_start()
+                                .gap_1()
+                                .child(text(move || tr("Vertical", "纵向")).text_size(px(12.5)).text_color(move || active_theme().muted))
+                                .child(
+                                    hero::button_group()
+                                        .vertical(true)
+                                        .child(hero::button(move || tr("First", "第一项")).variant(ButtonVariant::Secondary))
+                                        .child(hero::button(move || tr("Second", "第二项")).variant(ButtonVariant::Secondary))
+                                        .child(hero::button(move || tr("Third", "第三项")).variant(ButtonVariant::Secondary)),
+                                ),
+                        )
                 },
             )
             .into_element(),
@@ -155,13 +262,40 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
         "button-group-disabled" => Some(
             preview_section(
                 "",
-                r#"hero::button_group().child(hero::button("One").disabled(true))..."#,
-                r#"<ButtonGroup isDisabled>...</ButtonGroup>"#,
+                r#"// All buttons disabled vs single button override"#,
+                r#"<ButtonGroup isDisabled>...</ButtonGroup>
+<ButtonGroup isDisabled><Button isDisabled={false}>Third (enabled)</Button></ButtonGroup>"#,
                 || {
-                    hero::button_group()
-                        .child(hero::button("One").disabled(true))
-                        .child(hero::button("Two").disabled(true))
-                        .child(hero::button("Three").disabled(true))
+                    view()
+                        .flex_col()
+                        .items_start()
+                        .gap_4()
+                        .child(
+                            view()
+                                .flex_col()
+                                .items_start()
+                                .gap_1()
+                                .child(text(move || tr("All buttons disabled", "全部禁用")).text_size(px(12.5)).text_color(move || active_theme().muted))
+                                .child(
+                                    hero::button_group()
+                                        .child(hero::button(move || tr("First", "第一项")).disabled(true))
+                                        .child(hero::button(move || tr("Second", "第二项")).disabled(true))
+                                        .child(hero::button(move || tr("Third", "第三项")).disabled(true)),
+                                ),
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .items_start()
+                                .gap_1()
+                                .child(text(move || tr("Group disabled, but one button overrides", "组已禁用，但单个按钮可覆盖")).text_size(px(12.5)).text_color(move || active_theme().muted))
+                                .child(
+                                    hero::button_group()
+                                        .child(hero::button(move || tr("First", "第一项")).disabled(true))
+                                        .child(hero::button(move || tr("Second", "第二项")).disabled(true))
+                                        .child(hero::button(move || tr("Third (enabled)", "第三项（启用）"))),
+                                ),
+                        )
                 },
             )
             .into_element(),

@@ -101,7 +101,7 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
             return None;
         }
         let is_exit = exiting.get();
-        let bd = backdrop_variant.get();
+        let bd = backdrop_variant.get_untracked();
         Some(
             overlay()
                 .inset_0()
@@ -225,7 +225,7 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
             return None;
         }
         let is_exit = exiting.get();
-        let bd = backdrop_variant.get();
+        let bd = backdrop_variant.get_untracked();
         Some(
             overlay()
                 .inset_0()
@@ -383,8 +383,8 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
             return None;
         }
         let is_exit = exiting.get();
-        let p = placement.get();
-        let bd = backdrop_variant.get();
+        let p = placement.get_untracked();
+        let bd = backdrop_variant.get_untracked();
         let has_title = !title.get().is_empty();
         let mut panel = view()
             .relative()
@@ -503,7 +503,7 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
             return None;
         }
         let is_exit = exiting.get();
-        let bd = backdrop_variant.get();
+        let bd = backdrop_variant.get_untracked();
         Some(
             overlay()
                 .inset_0()

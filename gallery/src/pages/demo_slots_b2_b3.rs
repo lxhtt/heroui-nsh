@@ -1645,24 +1645,39 @@ fn alert_dialog_slot(demo: &str) -> Option<AnyElement> {
             Some(
                 preview_section(
                     "",
-                    r#"hero::alert_dialog().open(move || open.get()).title("Delete project?")"#,
-                    r#"<AlertDialog><AlertDialog.Dialog>...</AlertDialog.Dialog></AlertDialog>"#,
+                    r#"hero::alert_dialog()
+    .open(move || open.get())
+    .title("Delete project permanently?")
+    .status(HeroColor::Danger)"#,
+                    r#"<AlertDialog>
+  <Button variant="danger">Delete Project</Button>
+  <AlertDialog.Backdrop><AlertDialog.Container>
+    <AlertDialog.Dialog className="sm:max-w-[400px]">
+      <AlertDialog.Icon status="danger" />
+      <AlertDialog.Heading>Delete project permanently?</AlertDialog.Heading>
+      ...
+    </AlertDialog.Dialog>
+  </AlertDialog.Container></AlertDialog.Backdrop>
+</AlertDialog>"#,
                     move || {
                         view()
                             .child(
                                 hero::button(move || tr("Delete Project", "删除项目"))
-                                    .variant(ButtonVariant::DangerSoft)
+                                    .variant(ButtonVariant::Danger)
                                     .on_press(move || open.set(true)),
                             )
                             .child(
                                 hero::alert_dialog()
                                     .open(move || open.get())
-                                    .title(move || tr("Delete project?", "确认删除项目？"))
+                                    .title(move || tr("Delete project permanently?", "永久删除项目？"))
                                     .description(move || {
-                                        tr("This action cannot be undone.", "此操作无法撤销。")
+                                        tr(
+                                            "This will permanently delete My Awesome Project and all of its data. This action cannot be undone.",
+                                            "这将永久删除“我的项目”及其所有数据。此操作无法撤销。",
+                                        )
                                     })
                                     .status(HeroColor::Danger)
-                                    .confirm_label(move || tr("Confirm Delete", "确认删除"))
+                                    .confirm_label(move || tr("Delete Project", "删除项目"))
                                     .cancel_label(move || tr("Cancel", "取消"))
                                     .on_cancel(move || open.set(false))
                                     .on_confirm(move || open.set(false)),
@@ -1673,29 +1688,72 @@ fn alert_dialog_slot(demo: &str) -> Option<AnyElement> {
             )
         }
         "alert-dialog-statuses" => {
-            let status = signal(HeroColor::Danger);
+            let idx = signal(0usize);
             let open = signal(false);
             Some(
                 preview_section(
                     "",
-                    r#"hero::alert_dialog().status(HeroColor::Success | Warning | Danger | Accent)..."#,
-                    r#"<AlertDialog.Icon status="default|accent|success|warning|danger" />"#,
+                    r#"hero::alert_dialog().status(HeroColor::Accent | Success | Warning | Danger)..."#,
+                    r#"<AlertDialog.Icon status="accent|success|warning|danger" />"#,
                     move || {
-                        let choices = [
-                            ("Default", HeroColor::Default),
-                            ("Accent", HeroColor::Accent),
-                            ("Success", HeroColor::Success),
-                            ("Warning", HeroColor::Warning),
-                            ("Danger", HeroColor::Danger),
+                        let examples = [
+                            (
+                                ("Sign Out", "退出登录"),
+                                ("Sign out of your account?", "退出当前账户？"),
+                                (
+                                    "You'll need to sign in again to access your account. Any unsaved changes will be lost.",
+                                    "重新登录后才能访问账户，未保存的更改将会丢失。",
+                                ),
+                                ("Stay Signed In", "保持登录"),
+                                ("Sign Out", "退出登录"),
+                                HeroColor::Accent,
+                                ButtonVariant::Secondary,
+                            ),
+                            (
+                                ("Complete Task", "完成任务"),
+                                ("Complete this task?", "确认完成此任务？"),
+                                (
+                                    "This will mark the task as complete and notify all team members. The task will be moved to your completed list.",
+                                    "这会将任务标记为已完成并通知所有团队成员，任务将移至已完成列表。",
+                                ),
+                                ("Not Yet", "暂不"),
+                                ("Mark Complete", "标记完成"),
+                                HeroColor::Success,
+                                ButtonVariant::Secondary,
+                            ),
+                            (
+                                ("Discard Changes", "放弃更改"),
+                                ("Discard unsaved changes?", "放弃未保存的更改？"),
+                                (
+                                    "You have unsaved changes that will be permanently lost. Are you sure you want to discard them?",
+                                    "你有未保存的更改，放弃后将永久丢失。确定继续吗？",
+                                ),
+                                ("Keep Editing", "继续编辑"),
+                                ("Discard", "放弃"),
+                                HeroColor::Warning,
+                                ButtonVariant::Secondary,
+                            ),
+                            (
+                                ("Delete Account", "删除账户"),
+                                ("Delete your account?", "删除你的账户？"),
+                                (
+                                    "This will permanently delete your account and remove all your data from our servers. This action is irreversible.",
+                                    "这将永久删除你的账户并移除服务器上的所有数据，此操作不可逆。",
+                                ),
+                                ("Cancel", "取消"),
+                                ("Delete Account", "删除账户"),
+                                HeroColor::Danger,
+                                ButtonVariant::Danger,
+                            ),
                         ];
-                        let mut row = view().flex_row().flex_wrap().justify_center().gap_2();
-                        for (lbl, c) in choices {
+                        let mut row = view().flex_row().flex_wrap().justify_center().gap_3();
+                        for (i, ex) in examples.iter().enumerate() {
+                            let trig = ex.0;
                             row = row.child(
-                                hero::button(lbl)
-                                    .size(ButtonSize::Sm)
-                                    .variant(ButtonVariant::Secondary)
+                                hero::button(move || tr(trig.0, trig.1))
+                                    .variant(ex.6)
                                     .on_press(move || {
-                                        status.set(c);
+                                        idx.set(i);
                                         open.set(true);
                                     }),
                             );
@@ -1705,11 +1763,23 @@ fn alert_dialog_slot(demo: &str) -> Option<AnyElement> {
                             .child(
                                 hero::alert_dialog()
                                     .open(move || open.get())
-                                    .title(move || tr("Status AlertDialog", "状态确认对话框"))
-                                    .description(move || tr("Matches HeroUI alert dialog status icon and confirm button colors.", "匹配官方 AlertDialog 状态图标与确认按钮配色。"))
-                                    .status(move || status.get())
-                                    .confirm_label(move || tr("Confirm", "确认"))
-                                    .cancel_label(move || tr("Cancel", "取消"))
+                                    .title(move || {
+                                        let ex = examples[idx.get() % 4];
+                                        tr(ex.1.0, ex.1.1)
+                                    })
+                                    .description(move || {
+                                        let ex = examples[idx.get() % 4];
+                                        tr(ex.2.0, ex.2.1)
+                                    })
+                                    .status(move || examples[idx.get() % 4].5)
+                                    .cancel_label(move || {
+                                        let ex = examples[idx.get() % 4];
+                                        tr(ex.3.0, ex.3.1)
+                                    })
+                                    .confirm_label(move || {
+                                        let ex = examples[idx.get() % 4];
+                                        tr(ex.4.0, ex.4.1)
+                                    })
                                     .on_cancel(move || open.set(false))
                                     .on_confirm(move || open.set(false)),
                             )
@@ -2034,51 +2104,97 @@ fn modal_slot(demo: &str) -> Option<AnyElement> {
             Some(
                 preview_section(
                     "",
-                    r#"hero::modal().open(move || open.get()).title("Edit Profile")"#,
-                    r#"<Modal><Modal.Dialog>...</Modal.Dialog></Modal>"#,
+                    r#"hero::modal()
+    .open(move || open.get())
+    .max_width(360.0)
+    .title("Welcome to HeroUI")"#,
+                    r#"<Modal>
+  <Button variant="secondary">Open Modal</Button>
+  <Modal.Backdrop><Modal.Container>
+    <Modal.Dialog className="sm:max-w-[360px]">
+      <Modal.Heading>Welcome to HeroUI</Modal.Heading>
+      ...
+    </Modal.Dialog>
+  </Modal.Container></Modal.Backdrop>
+</Modal>"#,
                     move || {
                         view()
                             .child(
                                 hero::button(move || tr("Open Modal", "打开模态框"))
-                                    .variant(ButtonVariant::Primary)
+                                    .variant(ButtonVariant::Secondary)
                                     .on_press(move || open.set(true)),
                             )
                             .child(
                                 hero::modal()
                                     .open(move || open.get())
-                                    .title(move || tr("Edit Profile", "编辑资料"))
+                                    .max_width(360.0)
+                                    .title(move || tr("Welcome to HeroUI", "欢迎使用 HeroUI"))
                                     .description(move || {
                                         tr(
-                                            "Update your display name and press Save.",
-                                            "更新显示名称后点击保存。",
+                                            "A beautiful, fast, and modern UI library for building accessible and customizable applications with ease.",
+                                            "美观、快速且现代的 UI 组件库，让你轻松构建无障碍且高度可定制的应用。",
                                         )
                                     })
                                     .on_close(move || open.set(false))
                                     .child(
-                                        view()
-                                            .flex_col()
-                                            .gap_3()
-                                            .child(hero::input_field().placeholder("Ada Lovelace"))
-                                            .child(
-                                                view()
-                                                    .flex_row()
-                                                    .justify_end()
-                                                    .gap_2()
-                                                    .child(
-                                                        hero::button(move || tr("Cancel", "取消"))
-                                                            .variant(ButtonVariant::Ghost)
-                                                            .size(ButtonSize::Sm)
-                                                            .on_press(move || open.set(false)),
-                                                    )
-                                                    .child(
-                                                        hero::button(move || tr("Save", "保存"))
-                                                            .variant(ButtonVariant::Primary)
-                                                            .size(ButtonSize::Sm)
-                                                            .on_press(move || open.set(false)),
-                                                    ),
-                                            ),
+                                        hero::button(move || tr("Continue", "继续"))
+                                            .full_width(true)
+                                            .on_press(move || open.set(false)),
                                     ),
                             )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-sizes" => {
+            let open = signal(false);
+            let mw = signal(440.0_f32);
+            let label = signal("Md");
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::modal().max_width(360.0 | 440.0 | 560.0 | 720.0 | 960.0)"#,
+                    r#"<Modal.Container size="xs|sm|md|lg|cover|full">...</Modal.Container>"#,
+                    move || {
+                        let sizes = [
+                            ("Xs", 320.0_f32),
+                            ("Sm", 384.0_f32),
+                            ("Md", 448.0_f32),
+                            ("Lg", 560.0_f32),
+                            ("Cover", 760.0_f32),
+                            ("Full", 960.0_f32),
+                        ];
+                        let mut row = view().flex_row().flex_wrap().justify_center().gap_3();
+                        for (lbl, w) in sizes {
+                            row = row.child(
+                                hero::button(lbl)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        label.set(lbl);
+                                        mw.set(w);
+                                        open.set(true);
+                                    }),
+                            );
+                        }
+                        view().child(row).child(
+                            hero::modal()
+                                .open(move || open.get())
+                                .max_width(move || mw.get())
+                                .title(move || format!("Size: {}", label.get()))
+                                .description(move || {
+                                    tr(
+                                        "Adapts cleanly across mobile and desktop viewports.",
+                                        "在移动端和桌面端视口下自动适配尺寸。",
+                                    )
+                                })
+                                .on_close(move || open.set(false))
+                                .child(
+                                    hero::button(move || tr("Continue", "继续"))
+                                        .full_width(true)
+                                        .on_press(move || open.set(false)),
+                                ),
+                        )
                     },
                 )
                 .into_element(),
@@ -2162,8 +2278,7 @@ fn modal_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "modal-sizes"
-        | "modal-placements"
+        "modal-placements"
         | "modal-scroll-comparison"
         | "modal-controlled"
         | "modal-with-form"

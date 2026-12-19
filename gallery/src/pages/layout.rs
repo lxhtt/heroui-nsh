@@ -1,7 +1,8 @@
 //! Layout & Utilities category demos (6 groups: Card, Header, Separator, Surface, Toolbar, ScrollShadow).
 
 use hero::{
-    ButtonSize, ButtonVariant, CardVariant, SeparatorOrientation, SeparatorVariant, SurfaceVariant,
+    ButtonSize, ButtonVariant, CardVariant, ChipColor, ChipSize, ChipVariant, HeroColor,
+    SeparatorOrientation, SeparatorVariant, SurfaceVariant, active_theme,
 };
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
@@ -9,6 +10,7 @@ use nsh_core::prelude::*;
 use crate::components::preview_section;
 
 pub fn card() -> impl IntoElement {
+    let saved = signal(false);
     view()
         .flex_col()
         .gap_6()
@@ -21,12 +23,12 @@ pub fn card() -> impl IntoElement {
     .child(hero::card_content().child(text("Card body")))
     .child(hero::card_footer().child(hero::button("Confirm")))"#,
             r#"<Card>
-  <CardHeader>
-    <CardTitle text="Default Card" />
-    <CardDescription text="Semantic surface with border." />
-  </CardHeader>
-  <CardContent>...</CardContent>
-  <CardFooter><Button label="Confirm" /></CardFooter>
+  <Card.Header>
+    <Card.Title>Default Card</Card.Title>
+    <Card.Description>Semantic surface with border.</Card.Description>
+  </Card.Header>
+  <Card.Content>Card body</Card.Content>
+  <Card.Footer><Button>Confirm</Button></Card.Footer>
 </Card>"#,
             || {
                 view().w(px(380.0)).child(
@@ -80,15 +82,107 @@ hero::card().variant(CardVariant::Tertiary)"#,
                     )
             },
         ))
+        .child(preview_section(
+            "Interactive",
+            r#"hero::card()
+    .child(hero::card_header().child(hero::avatar("Ada Lovelace"))...)
+    .child(hero::card_footer().child(hero::button("Follow")...))"#,
+            r#"<Card><Card.Header><Avatar name="Ada" /></Card.Header>...</Card>"#,
+            move || {
+                view().w(px(360.0)).child(
+                    hero::card()
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
+                                .child(
+                                    view()
+                                        .flex_row()
+                                        .items_center()
+                                        .gap_3()
+                                        .child(
+                                            hero::avatar("Ada Lovelace").color(HeroColor::Accent),
+                                        )
+                                        .child(
+                                            view()
+                                                .flex_col()
+                                                .child(hero::card_title("Ada Lovelace"))
+                                                .child(hero::card_description("@ada · Systems")),
+                                        ),
+                                )
+                                .child(
+                                    hero::chip("Pro")
+                                        .color(ChipColor::Success)
+                                        .variant(ChipVariant::Soft)
+                                        .size(ChipSize::Sm),
+                                ),
+                        )
+                        .child(
+                            hero::card_content().child(
+                                text("Building native cross-platform interfaces with Rust.")
+                                    .text_size(px(13.0))
+                                    .text_color(move || active_theme().muted),
+                            ),
+                        )
+                        .child(
+                            hero::card_footer().child(
+                                hero::button(
+                                    move || {
+                                        if saved.get() { "Following" } else { "Follow" }
+                                    },
+                                )
+                                .variant(move || {
+                                    if saved.get() {
+                                        ButtonVariant::Secondary
+                                    } else {
+                                        ButtonVariant::Primary
+                                    }
+                                })
+                                .size(ButtonSize::Sm)
+                                .on_press(move || saved.update(|v| *v = !*v)),
+                            ),
+                        ),
+                )
+            },
+        ))
 }
 
 pub fn header() -> impl IntoElement {
-    preview_section(
-        "Section Header",
-        r#"hero::header("Preferences")"#,
-        r#"<Header title="Preferences" />"#,
-        || hero::header("Preferences"),
-    )
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Section Header",
+            r#"hero::header("Preferences")"#,
+            r#"<Header>Preferences</Header>"#,
+            || hero::header("Preferences"),
+        ))
+        .child(preview_section(
+            "Sections & Items",
+            r#"view().flex_col().gap_2()
+    .child(hero::header("Account"))
+    .child(hero::button("Profile").variant(ButtonVariant::Ghost))"#,
+            r#"<Header>Account</Header>"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(px(260.0))
+                    .child(hero::header("Account"))
+                    .child(
+                        hero::button("Profile Settings")
+                            .variant(ButtonVariant::Secondary)
+                            .full_width(true),
+                    )
+                    .child(hero::header("Workspace"))
+                    .child(
+                        hero::button("Members & Roles")
+                            .variant(ButtonVariant::Ghost)
+                            .full_width(true),
+                    )
+            },
+        ))
 }
 
 pub fn separator() -> impl IntoElement {
@@ -123,9 +217,11 @@ hero::separator().variant(SeparatorVariant::Tertiary)"#,
                     .items_center()
                     .gap_3()
                     .h(px(24.0))
-                    .child(text("Left"))
+                    .child(text("Blog"))
                     .child(hero::separator().orientation(SeparatorOrientation::Vertical))
-                    .child(text("Right"))
+                    .child(text("Docs"))
+                    .child(hero::separator().orientation(SeparatorOrientation::Vertical))
+                    .child(text("Source"))
             },
         ))
 }
@@ -164,6 +260,7 @@ hero::surface().variant(SurfaceVariant::Tertiary)"#,
 }
 
 pub fn toolbar() -> impl IntoElement {
+    let last = signal("Ready".to_string());
     preview_section(
         "Action Toolbar",
         r#"hero::toolbar()
@@ -171,26 +268,41 @@ pub fn toolbar() -> impl IntoElement {
     .child(hero::button("Copy").variant(ButtonVariant::Ghost).size(ButtonSize::Sm))
     .child(hero::button("Paste").variant(ButtonVariant::Ghost).size(ButtonSize::Sm))"#,
         r#"<Toolbar>
-  <Button label="Cut" variant="ghost" size="sm" />
-  <Button label="Copy" variant="ghost" size="sm" />
-  <Button label="Paste" variant="ghost" size="sm" />
+  <Button variant="ghost" size="sm">Cut</Button>
+  <Button variant="ghost" size="sm">Copy</Button>
+  <Button variant="ghost" size="sm">Paste</Button>
 </Toolbar>"#,
-        || {
-            hero::toolbar()
+        move || {
+            view()
+                .flex_col()
+                .items_center()
+                .gap_3()
                 .child(
-                    hero::button("Cut")
-                        .variant(ButtonVariant::Ghost)
-                        .size(ButtonSize::Sm),
+                    hero::toolbar()
+                        .child(
+                            hero::button("Cut")
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::Sm)
+                                .on_press(move || last.set("Cut".to_string())),
+                        )
+                        .child(
+                            hero::button("Copy")
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::Sm)
+                                .on_press(move || last.set("Copy".to_string())),
+                        )
+                        .child(hero::separator().orientation(SeparatorOrientation::Vertical))
+                        .child(
+                            hero::button("Paste")
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::Sm)
+                                .on_press(move || last.set("Paste".to_string())),
+                        ),
                 )
                 .child(
-                    hero::button("Copy")
-                        .variant(ButtonVariant::Ghost)
-                        .size(ButtonSize::Sm),
-                )
-                .child(
-                    hero::button("Paste")
-                        .variant(ButtonVariant::Ghost)
-                        .size(ButtonSize::Sm),
+                    text(move || format!("Action: {}", last.get()))
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted),
                 )
         },
     )
@@ -200,10 +312,10 @@ pub fn scroll_shadow() -> impl IntoElement {
     preview_section(
         "Overflow Container",
         r#"hero::scroll_shadow().max_height(140.0).child(...)"#,
-        r#"<ScrollShadow maxHeight={140}>...</ScrollShadow>"#,
+        r#"<ScrollShadow className="h-[140px]">...</ScrollShadow>"#,
         || {
             let mut rows = view().flex_col().gap_2().p_3();
-            for i in 1..=8 {
+            for i in 1..=12 {
                 rows = rows.child(text(format!("Scrollable item #{i}")).text_size(px(13.5)));
             }
             view()

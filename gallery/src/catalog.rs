@@ -548,7 +548,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Accordion",
         category: "Navigation",
         description: "Vertically stacked expandable sections with chevron indicators.",
-        toc: &["FAQ Accordion"],
+        toc: &["FAQ Accordion", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -557,7 +557,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Breadcrumbs",
         category: "Navigation",
         description: "Displays the current page location within a hierarchy.",
-        toc: &["Navigation Trail"],
+        toc: &["Navigation Trail", "Interactive"],
         css_only: false,
     },
     CatalogEntry {
@@ -566,7 +566,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Disclosure",
         category: "Navigation",
         description: "Single collapsible content region toggled by a header button.",
-        toc: &["Collapsible"],
+        toc: &["Collapsible", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -584,7 +584,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Link",
         category: "Navigation",
         description: "Styled inline anchor supporting underline modes and external URLs.",
-        toc: &["Underline Modes"],
+        toc: &["Underline Modes", "With Icons"],
         css_only: false,
     },
     CatalogEntry {
@@ -593,7 +593,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Pagination",
         category: "Navigation",
         description: "Navigates across paged datasets with previous, next, and page controls.",
-        toc: &["Interactive Pages"],
+        toc: &["Interactive Pages", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -602,7 +602,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Tabs",
         category: "Navigation",
         description: "Organizes related views under a segmented tab bar.",
-        toc: &["Segmented Tabs"],
+        toc: &["Segmented Tabs", "Controlled"],
         css_only: false,
     },
     // Overlays
@@ -621,7 +621,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Drawer",
         category: "Overlays",
         description: "Edge-docked sliding panel supporting left, right, top, and bottom placement.",
-        toc: &["Placements"],
+        toc: &["Placements", "Sizes"],
         css_only: false,
     },
     CatalogEntry {
@@ -745,7 +745,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Meter",
         category: "Feedback",
         description: "Represents a scalar measurement within a known range.",
-        toc: &["Storage Meter"],
+        toc: &["Storage Meter", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -754,7 +754,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ProgressBar",
         category: "Feedback",
         description: "Linear indicator showing completion progress.",
-        toc: &["Colors & Values"],
+        toc: &["Colors & Values", "Controlled"],
         css_only: false,
     },
     CatalogEntry {
@@ -791,7 +791,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Card",
         category: "Layout",
         description: "Groups related content with header, title, description, content, and footer.",
-        toc: &["Default Card", "Surface Variants"],
+        toc: &["Default Card", "Surface Variants", "Interactive"],
         css_only: false,
     },
     CatalogEntry {
@@ -800,7 +800,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Header",
         category: "Layout",
         description: "Section heading component from @heroui/styles header.css.",
-        toc: &["Section Header"],
+        toc: &["Section Header", "Sections & Items"],
         css_only: true,
     },
     CatalogEntry {
@@ -837,7 +837,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Avatar",
         category: "Media",
         description: "Displays user initials or profile artwork in circular form.",
-        toc: &["Sizes & Colors"],
+        toc: &["Sizes & Colors", "Variants"],
         css_only: false,
     },
     CatalogEntry {
@@ -884,7 +884,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Kbd",
         category: "Typography",
         description: "Keyboard shortcut keycap styled with subtle border and surface.",
-        toc: &["Shortcuts"],
+        toc: &["Shortcuts", "Usage"],
         css_only: false,
     },
     CatalogEntry {
@@ -903,7 +903,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Badge",
         category: "Data Display",
         description: "Small count or status indicator anchored to another element.",
-        toc: &["Placements", "Sizes"],
+        toc: &["Variants & Placements", "Placements"],
         css_only: false,
     },
     CatalogEntry {
@@ -912,7 +912,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Chip",
         category: "Data Display",
         description: "Compact pill labeling status, category, or metadata.",
-        toc: &["Soft Statuses", "Primary Solid & Sizes"],
+        toc: &["Soft Statuses", "Primary Solid & Sizes", "Variants"],
         css_only: false,
     },
     CatalogEntry {

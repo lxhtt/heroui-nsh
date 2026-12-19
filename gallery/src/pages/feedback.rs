@@ -52,57 +52,147 @@ hero::alert("Danger").description("Connection lost.").status(AlertStatus::Danger
 }
 
 pub fn meter() -> impl IntoElement {
-    preview_section(
-        "Storage Meter",
-        r#"hero::meter().label("Storage used").value(64.0).color(HeroColor::Accent)"#,
-        r#"<Meter label="Storage used" value={64} color="accent" />"#,
-        || {
-            view()
-                .flex_col()
-                .gap_3()
-                .w(px(360.0))
-                .child(
-                    hero::meter()
-                        .label("Storage used")
-                        .value(64.0)
-                        .color(HeroColor::Accent),
-                )
-                .child(
-                    hero::meter()
-                        .label("Memory")
-                        .value(82.0)
-                        .color(HeroColor::Warning),
-                )
-        },
-    )
+    let usage = signal(64.0_f32);
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Storage Meter",
+            r#"hero::meter().label("Storage used").value(64.0).color(HeroColor::Accent)"#,
+            r#"<Meter label="Storage used" value={64} color="accent" />"#,
+            || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(360.0))
+                    .child(
+                        hero::meter()
+                            .label("Storage used")
+                            .value(64.0)
+                            .color(HeroColor::Accent),
+                    )
+                    .child(
+                        hero::meter()
+                            .label("Memory")
+                            .value(82.0)
+                            .color(HeroColor::Warning),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Controlled",
+            r#"hero::meter().label("Quota").value(move || usage.get())"#,
+            r#"<Meter label="Quota" value={usage} />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(360.0))
+                    .child(
+                        hero::meter()
+                            .label("Quota")
+                            .value(move || usage.get())
+                            .color(move || {
+                                if usage.get() >= 85.0 {
+                                    HeroColor::Danger
+                                } else if usage.get() >= 65.0 {
+                                    HeroColor::Warning
+                                } else {
+                                    HeroColor::Success
+                                }
+                            }),
+                    )
+                    .child(
+                        view()
+                            .flex_row()
+                            .gap_2()
+                            .child(
+                                hero::button("35%")
+                                    .variant(hero::ButtonVariant::Secondary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || usage.set(35.0)),
+                            )
+                            .child(
+                                hero::button("72%")
+                                    .variant(hero::ButtonVariant::Secondary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || usage.set(72.0)),
+                            )
+                            .child(
+                                hero::button("94%")
+                                    .variant(hero::ButtonVariant::Secondary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || usage.set(94.0)),
+                            ),
+                    )
+            },
+        ))
 }
 
 pub fn progress_bar() -> impl IntoElement {
-    preview_section(
-        "Colors & Values",
-        r#"hero::progress_bar().label("Downloading").value(45.0).color(HeroColor::Accent)
+    let pct = signal(45.0_f32);
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Colors & Values",
+            r#"hero::progress_bar().label("Downloading").value(45.0).color(HeroColor::Accent)
 hero::progress_bar().label("Verified").value(100.0).color(HeroColor::Success)"#,
-        r#"<ProgressBar label="Downloading" value={45} color="accent" />
+            r#"<ProgressBar label="Downloading" value={45} color="accent" />
 <ProgressBar label="Verified" value={100} color="success" />"#,
-        || {
-            view()
-                .flex_col()
-                .gap_3()
-                .w(px(360.0))
-                .child(
-                    hero::progress_bar()
-                        .label("Downloading")
-                        .value(45.0)
-                        .color(HeroColor::Accent),
-                )
-                .child(
-                    hero::progress_bar()
-                        .label("Verified")
-                        .value(100.0)
-                        .color(HeroColor::Success),
-                )
-        },
-    )
+            || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(360.0))
+                    .child(
+                        hero::progress_bar()
+                            .label("Downloading")
+                            .value(45.0)
+                            .color(HeroColor::Accent),
+                    )
+                    .child(
+                        hero::progress_bar()
+                            .label("Verified")
+                            .value(100.0)
+                            .color(HeroColor::Success),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "Controlled",
+            r#"hero::progress_bar().label("Upload").value(move || pct.get())"#,
+            r#"<ProgressBar label="Upload" value={pct} />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(360.0))
+                    .child(
+                        hero::progress_bar()
+                            .label("Upload progress")
+                            .value(move || pct.get())
+                            .color(HeroColor::Accent),
+                    )
+                    .child(
+                        view()
+                            .flex_row()
+                            .gap_2()
+                            .child(
+                                hero::button("-15%")
+                                    .variant(hero::ButtonVariant::Secondary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || pct.update(|v| *v = (*v - 15.0).max(0.0))),
+                            )
+                            .child(
+                                hero::button("+15%")
+                                    .variant(hero::ButtonVariant::Primary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || pct.update(|v| *v = (*v + 15.0).min(100.0))),
+                            ),
+                    )
+            },
+        ))
 }
 
 pub fn progress_circle() -> impl IntoElement {

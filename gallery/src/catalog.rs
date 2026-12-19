@@ -676,7 +676,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Dropdown",
         category: "Collections",
         description: "Displays a menu of actions triggered from a button.",
-        toc: &["Action Menu"],
+        toc: &["Action Menu", "Sections & Items"],
         css_only: false,
     },
     CatalogEntry {
@@ -685,7 +685,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "ListBox",
         category: "Collections",
         description: "Selectable list of options grouped into optional sections.",
-        toc: &["Sections & Items"],
+        toc: &["Sections & Items", "With Description"],
         css_only: false,
     },
     CatalogEntry {
@@ -694,7 +694,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "TagGroup",
         category: "Collections",
         description: "Interactive collection of removable and selectable tags.",
-        toc: &["Removable Tags"],
+        toc: &["Removable Tags", "Selection Mode"],
         css_only: false,
     },
     // Controls
@@ -874,7 +874,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Select",
         category: "Pickers",
         description: "Dropdown menu for choosing a single value from a list.",
-        toc: &["Single Select"],
+        toc: &["Single Select", "Controlled"],
         css_only: false,
     },
     // Typography
@@ -921,7 +921,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Table",
         category: "Data Display",
         description: "Structured rows and columns with header styling.",
-        toc: &["Data Table"],
+        toc: &["Data Table", "Interactive"],
         css_only: false,
     },
     // Colors

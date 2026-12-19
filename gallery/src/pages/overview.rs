@@ -135,9 +135,14 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                                         .text_color(move || active_theme().foreground),
                                 )
                                 .child(
-                                    text("One Rust implementation exporting both heroui_nsh::* builders and TSX #[native_module(\"heroui-nsh\")] components.")
-                                        .text_size(px(13.5))
-                                        .text_color(move || docs_tokens().fg_muted),
+                                    text(move || {
+                                        tr(
+                                            "One Rust implementation exporting both heroui_nsh::* builders and TSX #[native_module(\"heroui-nsh\")] components.",
+                                            "同一份 Rust 实现同时导出 heroui_nsh::* 构造器与 TSX #[native_module(\"heroui-nsh\")] 组件。",
+                                        )
+                                    })
+                                    .text_size(px(13.5))
+                                    .text_color(move || docs_tokens().fg_muted),
                                 ),
                         )
                         .child(
@@ -167,7 +172,7 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                 .flex_col()
                 .gap_3()
                 .child(
-                    text("Default Theme Preview")
+                    text(move || tr("Default Theme Preview", "默认主题预览"))
                         .text_size(px(18.0))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(move || active_theme().foreground),
@@ -242,21 +247,24 @@ pub fn render_themes() -> impl IntoElement {
         .child(
             hero::card()
                 .variant(hero::CardVariant::Secondary)
-                .child(hero::card_title("Appearance Mode"))
-                .child(hero::card_description(
-                    "Switch between official HeroUI v3 light and dark palettes.",
-                ))
+                .child(hero::card_title(move || tr("Appearance Mode", "外观模式")))
+                .child(hero::card_description(move || {
+                    tr(
+                        "Switch between official HeroUI v3 light and dark palettes.",
+                        "在官方 HeroUI v3 浅色与深色色板之间切换。",
+                    )
+                }))
                 .child(
                     view()
                         .flex_row()
                         .gap_2()
                         .child(
-                            hero::button("Light")
+                            hero::button(move || tr("Light", "浅色"))
                                 .variant(ButtonVariant::Secondary)
                                 .on_press(move || set_theme_mode(HeroThemeMode::Light)),
                         )
                         .child(
-                            hero::button("Dark")
+                            hero::button(move || tr("Dark", "深色"))
                                 .variant(ButtonVariant::Primary)
                                 .on_press(move || set_theme_mode(HeroThemeMode::Dark)),
                         ),
@@ -265,10 +273,15 @@ pub fn render_themes() -> impl IntoElement {
         .child(
             hero::card()
                 .variant(hero::CardVariant::Secondary)
-                .child(hero::card_title("Accent Swatches"))
-                .child(hero::card_description(
-                    "Updates every reactive component instantaneously.",
-                ))
+                .child(hero::card_title(move || {
+                    tr("Accent Swatches", "强调色色板")
+                }))
+                .child(hero::card_description(move || {
+                    tr(
+                        "Updates every reactive component instantaneously.",
+                        "即时更新所有响应式组件。",
+                    )
+                }))
                 .child(presets),
         )
         .child(
@@ -276,7 +289,7 @@ pub fn render_themes() -> impl IntoElement {
                 .flex_col()
                 .gap_3()
                 .child(
-                    text("Semantic Tokens")
+                    text(move || tr("Semantic Tokens", "语义令牌"))
                         .text_size(px(18.0))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(move || active_theme().foreground),

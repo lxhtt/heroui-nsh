@@ -64,6 +64,7 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
         }
         Some(
             overlay()
+                .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
                     view()
@@ -169,6 +170,7 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
         }
         Some(
             overlay()
+                .inset_0()
                 .on_cancel(move || cx.emit(AlertDialogEvent::Cancel))
                 .child(
                     view()
@@ -357,6 +359,7 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
             .right(px(0.0))
             .bottom(px(0.0))
             .bg(move || active_theme().backdrop)
+            .backdrop_blur(px(6.0))
             .on_press(move || cx.emit(OpenChangeEvent::Close));
 
         backdrop = match p {
@@ -368,6 +371,7 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
 
         Some(
             overlay()
+                .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(backdrop.child(panel))
                 .into_element(),
@@ -394,6 +398,7 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
         }
         Some(
             overlay()
+                .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
                     view()
@@ -1462,8 +1467,10 @@ pub fn Toaster(_props: ToasterProps) -> impl IntoElement {
         }
         Some(
             overlay()
+                .inset_0()
+                .pointer_events(PointerEvents::BoxNone)
                 .escape_only(true)
-                .child(stack.shadow_xl())
+                .child(stack.pointer_events(PointerEvents::Auto).shadow_xl())
                 .into_element(),
         )
     })

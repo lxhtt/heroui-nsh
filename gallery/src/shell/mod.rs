@@ -683,15 +683,27 @@ pub fn docs_shell() -> impl IntoElement {
                                                 .cursor_pointer()
                                                 .on_press(move || active_toc.set(idx))
                                                 .child(
-                                                    text(*heading).text_size(px(13.0)).text_color(
-                                                        move || {
-                                                            if active_toc.get() == idx {
-                                                                active_theme().foreground
-                                                            } else {
-                                                                docs_tokens().fg_muted
+                                                    text(move || {
+                                                        let h = *heading;
+                                                        match (active_locale(), h) {
+                                                            (Locale::ZhCn, "Overview") => "概览",
+                                                            (Locale::ZhCn, "Default Theme") => {
+                                                                "默认主题"
                                                             }
-                                                        },
-                                                    ),
+                                                            (Locale::ZhCn, "Component Index") => {
+                                                                "组件索引"
+                                                            }
+                                                            _ => h,
+                                                        }
+                                                    })
+                                                    .text_size(px(13.0))
+                                                    .text_color(move || {
+                                                        if active_toc.get() == idx {
+                                                            active_theme().foreground
+                                                        } else {
+                                                            docs_tokens().fg_muted
+                                                        }
+                                                    }),
                                                 ),
                                         );
                                     }

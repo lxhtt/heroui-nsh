@@ -4,7 +4,7 @@ use hero::{AlertStatus, HeroColor, HeroSize, ToggleChangeEvent, ValueNumberEvent
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
-use crate::components::{note_banner, preview_section};
+use crate::components::preview_section;
 
 pub fn alert() -> impl IntoElement {
     preview_section(
@@ -179,35 +179,29 @@ hero::spinner().size(HeroSize::Lg).color(HeroColor::Success)"#,
 
 pub fn slider() -> impl IntoElement {
     let val = signal(60.0_f32);
-    view()
-        .flex_col()
-        .gap_4()
-        .child(preview_section(
-            "Value Slider",
-            r#"hero::slider()
+    preview_section(
+        "Value Slider",
+        r#"hero::slider()
     .label("Volume")
     .value(move || val.get())
-    .min(0.0).max(100.0).step(10.0)
+    .min(0.0).max(100.0).step(1.0)
     .on_change(...)"#,
-            r#"<Slider label="Volume" value={val()} min={0} max={100} step={10} />"#,
-            move || {
-                view().w(px(360.0)).child(
-                    hero::slider()
-                        .label("Volume")
-                        .value(move || val.get())
-                        .min(0.0)
-                        .max(100.0)
-                        .step(10.0)
-                        .on_change(move |ev: &ValueNumberEvent| {
-                            let ValueNumberEvent::Change { value } = ev;
-                            val.set(*value);
-                        }),
-                )
-            },
-        ))
-        .child(note_banner(
-            "Slider uses discrete clickable step segments because NSH 0.10.1 lacks continuous drag gesture capture.",
-        ))
+        r#"<Slider label="Volume" value={val()} min={0} max={100} step={1} />"#,
+        move || {
+            view().w(px(360.0)).child(
+                hero::slider()
+                    .label("Volume")
+                    .value(move || val.get())
+                    .min(0.0)
+                    .max(100.0)
+                    .step(1.0)
+                    .on_change(move |ev: &ValueNumberEvent| {
+                        let ValueNumberEvent::Change { value } = ev;
+                        val.set(*value);
+                    }),
+            )
+        },
+    )
 }
 
 pub fn switch() -> impl IntoElement {

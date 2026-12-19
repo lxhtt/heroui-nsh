@@ -908,6 +908,58 @@ pub fn ColorSlider(props: ColorSliderProps, cx: Scope<HueChangeEvent>) -> impl I
     let hue = props.hue;
     let label = props.label;
 
+    let rail_width = stored(0.0_f32);
+    let drag_from = stored(None::<f32>);
+    let dragging = signal(false);
+    let pending_hue = signal(None::<f32>);
+
+    let shown_hue = move || {
+        pending_hue
+            .get()
+            .unwrap_or_else(|| hue.get().clamp(0.0, 360.0))
+    };
+
+    let apply_at = move |at_px: f32| {
+        let width = rail_width.get();
+        if width <= 0.0 {
+            return;
+        }
+        let next = ((at_px / width).clamp(0.0, 1.0) * 360.0).round();
+        if pending_hue.get_untracked() != Some(next) {
+            pending_hue.set(Some(next));
+            cx.emit(HueChangeEvent::Change { hue: next });
+        }
+    };
+
+    let end_drag = move || {
+        drag_from.replace(None);
+        dragging.set(false);
+        pending_hue.set(None);
+    };
+
+    let mut rainbow = view()
+        .relative()
+        .flex_row()
+        .h(px(20.0))
+        .w(pct(1.0))
+        .rounded(px(999.0))
+        .overflow_hidden()
+        .pointer_events(PointerEvents::None);
+    for i in 0..6 {
+        let h0 = (i as f32) * 60.0;
+        let h1 = ((i + 1) as f32) * 60.0;
+        let c0 = hsv_to_rgba(h0, 1.0, 1.0);
+        let c1 = hsv_to_rgba(h1, 1.0, 1.0);
+        rainbow = rainbow.child(
+            view()
+                .flex_1()
+                .h(pct(1.0))
+                .bg_linear_to_r()
+                .gradient_from(AdaptiveColor::from(c0))
+                .gradient_to(AdaptiveColor::from(c1)),
+        );
+    }
+
     view()
         .flex_col()
         .gap_2()
@@ -922,53 +974,71 @@ pub fn ColorSlider(props: ColorSliderProps, cx: Scope<HueChangeEvent>) -> impl I
                         .text_color(move || active_theme().foreground),
                 )
                 .child(
-                    text(move || format!("{:.0}°", hue.get()))
+                    text(move || format!("{:.0}°", shown_hue()))
                         .text_size(px(12.0))
                         .text_color(move || active_theme().muted),
                 ),
         )
-        .child(dynamic(move || {
-            let cur_hue = hue.get().rem_euclid(360.0);
-            let active_idx = ((cur_hue / 30.0).round() as usize) % 12;
-            let mut strip = view()
-                .relative()
-                .flex_row()
-                .items_center()
-                .h(px(22.0))
-                .w(pct(1.0))
-                .rounded(px(999.0))
-                .overflow_hidden();
-            for i in 0..12 {
-                let h = (i as f32) * 30.0;
-                let is_active = i == active_idx;
-                strip = strip.child(
-                    view()
-                        .role(AccessibilityRole::Button)
-                        .flex_1()
-                        .h(pct(1.0))
-                        .items_center()
-                        .justify_center()
-                        .cursor_pointer()
-                        .bg(hsv_to_rgba(h, 0.9, 0.95))
-                        .on_press(move || cx.emit(HueChangeEvent::Change { hue: h }))
-                        .child(is_active.then(|| {
-                            view()
-                                .w(px(16.0))
-                                .h(px(16.0))
-                                .rounded(px(999.0))
-                                .border(px(2.5))
-                                .border_color(Rgba {
-                                    r: 1.0,
-                                    g: 1.0,
-                                    b: 1.0,
-                                    a: 1.0,
-                                })
-                                .shadow_sm()
-                        })),
-                );
-            }
-            strip.into_element()
-        }))
+        .child(
+            view().w(pct(1.0)).px(px(10.0)).child(
+                view()
+                    .relative()
+                    .w(pct(1.0))
+                    .h(px(26.0))
+                    .flex_row()
+                    .items_center()
+                    .cursor_pointer()
+                    .accessible(true)
+                    .role(AccessibilityRole::Adjustable)
+                    .on_layout(move |frame: &Bounds<Points>| {
+                        rail_width.replace(frame.size.width.0.max(0.0));
+                    })
+                    .claim_touches(TouchClaim::on_start().ask(|request: &ClaimRequest| {
+                        request.claim();
+                    }))
+                    .keep_touches(true)
+                    .on_responder_grant(move |e: &ResponderEvent| {
+                        let at = e.location.x.0;
+                        drag_from.replace(Some(at));
+                        dragging.set(true);
+                        apply_at(at);
+                    })
+                    .on_responder_move(move |e: &ResponderEvent| {
+                        if let Some(from) = drag_from.get() {
+                            apply_at(from + e.gesture.delta.x.0);
+                        }
+                    })
+                    .on_responder_release(move |_: &ResponderEvent| end_drag())
+                    .on_responder_terminate(move |_: &ResponderEvent| end_drag())
+                    .child(rainbow)
+                    .child(
+                        view()
+                            .absolute()
+                            .top(relative(0.5))
+                            .w(px(20.0))
+                            .h(px(20.0))
+                            .rounded(px(999.0))
+                            .border(px(2.5))
+                            .border_color(Rgba {
+                                r: 1.0,
+                                g: 1.0,
+                                b: 1.0,
+                                a: 1.0,
+                            })
+                            .shadow_md()
+                            .pointer_events(PointerEvents::None)
+                            .translate_x(relative(-0.5))
+                            .translate_y(relative(-0.5))
+                            .style_with(move |s| {
+                                let h = shown_hue();
+                                let s = s
+                                    .left(relative((h / 360.0).clamp(0.0, 1.0)))
+                                    .bg(AdaptiveColor::from(hsv_to_rgba(h, 1.0, 1.0)));
+                                if dragging.get() { s.scale(1.1) } else { s }
+                            }),
+                    ),
+            ),
+        )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -980,38 +1050,132 @@ pub struct ColorAreaProps {
 #[component]
 pub fn ColorArea(props: ColorAreaProps, cx: Scope<StringChangeEvent>) -> impl IntoElement {
     let hue = props.hue;
-    dynamic(move || {
-        let h = hue.get();
-        let mut grid = view()
-            .flex_col()
-            .w(px(192.0))
-            .h(px(144.0))
-            .rounded(move || px(active_theme().radius_xl()))
-            .overflow_hidden()
-            .border(px(1.0))
-            .border_color(move || active_theme().border);
-        for row_idx in 0..6 {
-            let v = 1.0 - (row_idx as f32) / 5.0;
-            let mut row = view().flex_row().flex_1();
-            for col_idx in 0..8 {
-                let s = (col_idx as f32) / 7.0;
-                let c = hsv_to_rgba(h, s, v);
-                let hex = rgba_hex(c);
-                row = row.child(
-                    view()
-                        .role(AccessibilityRole::Button)
-                        .flex_1()
-                        .h(pct(1.0))
-                        .bg(c)
-                        .on_press(move || {
-                            cx.emit(StringChangeEvent::Change { value: hex.clone() })
-                        }),
-                );
-            }
-            grid = grid.child(row);
+    let sat = signal(0.95_f32);
+    let val = signal(0.95_f32);
+    let area_size = stored((0.0_f32, 0.0_f32));
+    let drag_from = stored(None::<(f32, f32)>);
+    let dragging = signal(false);
+
+    let white = Rgba {
+        r: 1.0,
+        g: 1.0,
+        b: 1.0,
+        a: 1.0,
+    };
+    let white_clear = Rgba {
+        r: 1.0,
+        g: 1.0,
+        b: 1.0,
+        a: 0.0,
+    };
+    let black = Rgba {
+        r: 0.0,
+        g: 0.0,
+        b: 0.0,
+        a: 1.0,
+    };
+    let black_clear = Rgba {
+        r: 0.0,
+        g: 0.0,
+        b: 0.0,
+        a: 0.0,
+    };
+
+    let apply_at = move |x: f32, y: f32| {
+        let (w, h) = area_size.get();
+        if w <= 0.0 || h <= 0.0 {
+            return;
         }
-        Some(grid.into_element())
-    })
+        let s = (x / w).clamp(0.0, 1.0);
+        let v = (1.0 - y / h).clamp(0.0, 1.0);
+        sat.set(s);
+        val.set(v);
+        let hex = rgba_hex(hsv_to_rgba(hue.get_untracked(), s, v));
+        cx.emit(StringChangeEvent::Change { value: hex });
+    };
+
+    let end_drag = move || {
+        drag_from.replace(None);
+        dragging.set(false);
+    };
+
+    view()
+        .relative()
+        .w(px(192.0))
+        .h(px(144.0))
+        .rounded(move || px(active_theme().radius_xl()))
+        .border(px(1.0))
+        .border_color(move || active_theme().border)
+        .cursor_pointer()
+        .accessible(true)
+        .role(AccessibilityRole::Adjustable)
+        .on_layout(move |frame: &Bounds<Points>| {
+            area_size.replace((frame.size.width.0.max(0.0), frame.size.height.0.max(0.0)));
+        })
+        .claim_touches(TouchClaim::on_start().ask(|request: &ClaimRequest| {
+            request.claim();
+        }))
+        .keep_touches(true)
+        .on_responder_grant(move |e: &ResponderEvent| {
+            let at = (e.location.x.0, e.location.y.0);
+            drag_from.replace(Some(at));
+            dragging.set(true);
+            apply_at(at.0, at.1);
+        })
+        .on_responder_move(move |e: &ResponderEvent| {
+            if let Some((fx, fy)) = drag_from.get() {
+                apply_at(fx + e.gesture.delta.x.0, fy + e.gesture.delta.y.0);
+            }
+        })
+        .on_responder_release(move |_: &ResponderEvent| end_drag())
+        .on_responder_terminate(move |_: &ResponderEvent| end_drag())
+        .child(
+            view()
+                .absolute()
+                .inset_0()
+                .rounded(move || px(active_theme().radius_xl()))
+                .overflow_hidden()
+                .pointer_events(PointerEvents::None)
+                .bg(move || hsv_to_rgba(hue.get(), 1.0, 1.0))
+                .child(
+                    view()
+                        .absolute()
+                        .inset_0()
+                        .bg_linear_to_r()
+                        .gradient_from(AdaptiveColor::from(white))
+                        .gradient_to(AdaptiveColor::from(white_clear)),
+                )
+                .child(
+                    view()
+                        .absolute()
+                        .inset_0()
+                        .bg_linear_to_b()
+                        .gradient_from(AdaptiveColor::from(black_clear))
+                        .gradient_to(AdaptiveColor::from(black)),
+                ),
+        )
+        .child(
+            view()
+                .absolute()
+                .w(px(18.0))
+                .h(px(18.0))
+                .rounded(px(999.0))
+                .border(px(2.5))
+                .border_color(white)
+                .shadow_md()
+                .pointer_events(PointerEvents::None)
+                .translate_x(relative(-0.5))
+                .translate_y(relative(-0.5))
+                .style_with(move |s| {
+                    let cur_s = sat.get();
+                    let cur_v = val.get();
+                    let s = s
+                        .left(relative(cur_s))
+                        .top(relative(1.0 - cur_v))
+                        .bg(AdaptiveColor::from(hsv_to_rgba(hue.get(), cur_s, cur_v)));
+                    if dragging.get() { s.scale(1.12) } else { s }
+                }),
+        )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -1130,7 +1294,7 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<PickerToggleEvent>) -> imp
                             .flex_col()
                             .gap_3()
                             .p_3()
-                            .w(px(236.0))
+                            .w(px(218.0))
                             .rounded(move || px(active_theme().radius_2xl()))
                             .bg(move || active_theme().overlay)
                             .border(px(1.0))
@@ -1146,7 +1310,10 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<PickerToggleEvent>) -> imp
                                 move |ev: &HueChangeEvent| {
                                     let HueChangeEvent::Change { hue: h } = ev;
                                     hue.set(*h);
-                                    let hex = rgba_hex(hsv_to_rgba(*h, 0.9, 0.95));
+                                    let (_, s, v) = parse_hex_color(&value.get_untracked())
+                                        .map(rgba_to_hsv)
+                                        .unwrap_or((0.0, 0.9, 0.95));
+                                    let hex = rgba_hex(hsv_to_rgba(*h, s.max(0.05), v.max(0.05)));
                                     cx.emit(PickerToggleEvent::Change { value: hex });
                                 },
                             ))

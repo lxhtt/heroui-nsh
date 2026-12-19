@@ -1199,10 +1199,7 @@ pub struct SliderProps {
     pub label: Prop<SharedString>,
 }
 
-/// HeroUI v3 `Slider`.
-///
-/// NOTE: NSH 0.10.1 desktop/web `View` tracks button presses cleanly; this control provides
-/// step buttons and discrete clickable track segments for reliable cross-platform stepping.
+/// HeroUI v3 `Slider` with native continuous pointer/touch dragging via NSH responder events.
 #[component]
 pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoElement {
     let value = props.value;
@@ -1211,9 +1208,44 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
     let step = props.step;
     let label = props.label;
 
+    let rail_width = stored(0.0_f32);
+    let drag_from = stored(None::<f32>);
+    let dragging = signal(false);
+    let pending = signal(None::<f32>);
+
+    let shown = move || pending.get().unwrap_or_else(|| value.get());
     let ratio = move || {
-        let span = (max.get() - min.get()).max(0.001);
-        ((value.get() - min.get()) / span).clamp(0.0, 1.0)
+        let lo = min.get();
+        let hi = max.get();
+        let span = (hi - lo).max(0.001);
+        ((shown() - lo) / span).clamp(0.0, 1.0)
+    };
+
+    let apply_at = move |at_px: f32| {
+        let width = rail_width.get();
+        if width <= 0.0 {
+            return;
+        }
+        let frac = (at_px / width).clamp(0.0, 1.0);
+        let lo = min.get_untracked();
+        let hi = max.get_untracked().max(lo);
+        let raw = lo + (hi - lo) * frac;
+        let st = step.get_untracked();
+        let next = if st > 0.0 {
+            (((raw - lo) / st).round() * st + lo).clamp(lo, hi)
+        } else {
+            raw.clamp(lo, hi)
+        };
+        if pending.get_untracked() != Some(next) {
+            pending.set(Some(next));
+            cx.emit(ValueNumberEvent::Change { value: next });
+        }
+    };
+
+    let end_drag = move || {
+        drag_from.replace(None);
+        dragging.set(false);
+        pending.set(None);
     };
 
     view()
@@ -1231,119 +1263,87 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
                         .text_color(move || active_theme().foreground),
                 )
                 .child(
-                    text(move || format!("{:.0}", value.get()))
-                        .text_size(px(12.0))
-                        .text_color(move || active_theme().muted),
+                    text(move || {
+                        let v = shown();
+                        let st = step.get();
+                        if st > 0.0 && (st - st.round()).abs() > 1e-4 {
+                            format!("{v:.1}")
+                        } else {
+                            format!("{v:.0}")
+                        }
+                    })
+                    .text_size(px(12.0))
+                    .text_color(move || active_theme().muted),
                 ),
         )
         .child(
-            view()
-                .flex_row()
-                .items_center()
-                .gap_2()
-                .child(
-                    view()
-                        .role(AccessibilityRole::Button)
-                        .w(px(24.0))
-                        .h(px(24.0))
-                        .items_center()
-                        .justify_center()
-                        .rounded(px(999.0))
-                        .bg(move || active_theme().default)
-                        .on_press(move || {
-                            let next = (value.get() - step.get()).max(min.get());
-                            cx.emit(ValueNumberEvent::Change { value: next });
-                        })
-                        .child(text("−").text_size(px(13.0))),
-                )
-                .child(
-                    view()
-                        .relative()
-                        .flex_1()
-                        .h(px(24.0))
-                        .flex_row()
-                        .items_center()
-                        .child(
-                            view()
-                                .relative()
-                                .w(pct(1.0))
-                                .h(px(8.0))
-                                .rounded(px(999.0))
-                                .bg(move || active_theme().default)
-                                .overflow_hidden()
-                                .child(
-                                    view()
-                                        .h(pct(1.0))
-                                        .w(move || pct(ratio()))
-                                        .rounded(px(999.0))
-                                        .bg(move || active_theme().accent)
-                                        .transition_all()
-                                        .duration(120.0),
-                                ),
-                        )
-                        .child(dynamic(move || {
-                            let cur_ratio = ratio();
-                            let active_i = (cur_ratio * 10.0).round() as usize;
-                            let mut row = view()
-                                .absolute()
-                                .top(px(0.0))
-                                .left(px(0.0))
-                                .right(px(0.0))
-                                .bottom(px(0.0))
-                                .flex_row()
-                                .items_center()
-                                .justify_between();
-                            for i in 0..=10usize {
-                                let frac = i as f32 / 10.0;
-                                let is_thumb = i == active_i;
-                                row = row.child(
-                                    view()
-                                        .role(AccessibilityRole::Button)
-                                        .w(px(18.0))
-                                        .h(px(22.0))
-                                        .items_center()
-                                        .justify_center()
-                                        .cursor_pointer()
-                                        .on_press(move || {
-                                            let lo = min.get();
-                                            let hi = max.get();
-                                            let raw = lo + (hi - lo) * frac;
-                                            let st = step.get().max(0.001);
-                                            let snapped = ((raw - lo) / st).round() * st + lo;
-                                            cx.emit(ValueNumberEvent::Change {
-                                                value: snapped.clamp(lo, hi),
-                                            });
-                                        })
-                                        .child(is_thumb.then(|| {
-                                            view()
-                                                .w(px(18.0))
-                                                .h(px(18.0))
-                                                .rounded(px(999.0))
-                                                .bg(move || active_theme().white)
-                                                .border(px(2.5))
-                                                .border_color(move || active_theme().accent)
-                                                .shadow_sm()
-                                        })),
-                                );
-                            }
-                            row.into_element()
-                        })),
-                )
-                .child(
-                    view()
-                        .role(AccessibilityRole::Button)
-                        .w(px(24.0))
-                        .h(px(24.0))
-                        .items_center()
-                        .justify_center()
-                        .rounded(px(999.0))
-                        .bg(move || active_theme().default)
-                        .on_press(move || {
-                            let next = (value.get() + step.get()).min(max.get());
-                            cx.emit(ValueNumberEvent::Change { value: next });
-                        })
-                        .child(text("+").text_size(px(13.0))),
-                ),
+            view().w(pct(1.0)).px(px(10.0)).child(
+                view()
+                    .relative()
+                    .w(pct(1.0))
+                    .h(px(28.0))
+                    .flex_row()
+                    .items_center()
+                    .cursor_pointer()
+                    .accessible(true)
+                    .role(AccessibilityRole::Adjustable)
+                    .on_layout(move |frame: &Bounds<Points>| {
+                        rail_width.replace(frame.size.width.0.max(0.0));
+                    })
+                    .claim_touches(TouchClaim::on_start().ask(|request: &ClaimRequest| {
+                        request.claim();
+                    }))
+                    .keep_touches(true)
+                    .on_responder_grant(move |e: &ResponderEvent| {
+                        let at = e.location.x.0;
+                        drag_from.replace(Some(at));
+                        dragging.set(true);
+                        apply_at(at);
+                    })
+                    .on_responder_move(move |e: &ResponderEvent| {
+                        if let Some(from) = drag_from.get() {
+                            apply_at(from + e.gesture.delta.x.0);
+                        }
+                    })
+                    .on_responder_release(move |_: &ResponderEvent| end_drag())
+                    .on_responder_terminate(move |_: &ResponderEvent| end_drag())
+                    .child(
+                        view()
+                            .relative()
+                            .w(pct(1.0))
+                            .h(px(8.0))
+                            .rounded(px(999.0))
+                            .bg(move || active_theme().default)
+                            .overflow_hidden()
+                            .pointer_events(PointerEvents::None)
+                            .child(
+                                view()
+                                    .h(pct(1.0))
+                                    .w(move || pct(ratio()))
+                                    .rounded(px(999.0))
+                                    .bg(move || active_theme().accent),
+                            ),
+                    )
+                    .child(
+                        view()
+                            .absolute()
+                            .top(relative(0.5))
+                            .w(px(20.0))
+                            .h(px(20.0))
+                            .rounded(px(999.0))
+                            .bg(move || active_theme().white)
+                            .border(px(2.5))
+                            .border_color(move || active_theme().accent)
+                            .shadow_sm()
+                            .pointer_events(PointerEvents::None)
+                            .translate_x(relative(-0.5))
+                            .translate_y(relative(-0.5))
+                            .style_with(move |s| {
+                                let s = s.left(relative(ratio()));
+                                if dragging.get() { s.scale(1.1) } else { s }
+                            }),
+                    ),
+            ),
         )
 }
 

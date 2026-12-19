@@ -4,10 +4,10 @@
 - Implemented (dual Rust + TSX + interactive Gallery page): **73 / 73** (plus `header` from `packages/styles/components/header.css` and `EmptyState`)
 - Registered TSX components in `#[native_module("heroui-nsh")]`: **92** (+ `HeroUI` theme module)
 
-## NSH 0.10.1 Primitive Limitations (Honestly Documented)
+## NSH 0.10.1 Native Upgrades & Notes
 
-- **`Slider`, `ColorSlider`, `ColorArea`**: Implemented with discrete clickable segments/grid cells (NSH 0.10.1 has `on_pan_start`/`on_pan_end` primitives, continuous track dragging is not yet wired to exact element-local coordinates).
-- **`Modal`, `AlertDialog`, `Drawer`, `Sheet`, `Toaster`**: Rendered via absolute positioning within the root container with `backdrop_blur` and `shadow_xl` (no separate OS native portal window).
+- **`Slider`, `ColorSlider`, `ColorArea`**: Upgraded to native continuous pointer/touch dragging using `nsh-core`'s responder APIs (`claim_touches`, `keep_touches`, `on_responder_grant`/`move`/`release`/`terminate`, `on_layout`) with smooth linear-gradient rainbow/SB surfaces (zero extra dependencies; keeps `heroui-nsh` on `nsh-core` only).
+- **`Modal`, `AlertDialog`, `Drawer`, `Sheet`, `Toaster`**: Rendered via native `overlay()` portals with `.inset_0()`, `backdrop_blur`, and `shadow_xl`.
 - **`Spinner` / `Skeleton` / `ScrollShadow`**: Upgraded to native `.animate_spin()`, `.animate_pulse()`, and `.mask_linear(...)` gradient masks.
 
 ## Component Parity Matrix

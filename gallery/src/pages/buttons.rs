@@ -151,26 +151,34 @@ hero::button("Outline").variant(ButtonVariant::Outline)
 hero::button("Ghost").variant(ButtonVariant::Ghost)
 hero::button("Danger").variant(ButtonVariant::Danger)
 hero::button("Danger Soft").variant(ButtonVariant::DangerSoft)"#,
-                r#"<Button variant="primary">Primary</Button>
-<Button variant="secondary">Secondary</Button>
-<Button variant="tertiary">Tertiary</Button>
-<Button variant="outline">Outline</Button>
-<Button variant="ghost">Ghost</Button>
-<Button variant="danger">Danger</Button>
-<Button variant="danger-soft">Danger Soft</Button>"#,
+                r#"import {Button} from "@heroui/react";
+
+export function Variants() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button>Primary</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="tertiary">Tertiary</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="danger">Danger</Button>
+      <Button variant="danger-soft">Danger Soft</Button>
+    </div>
+  );
+}"#,
                 || {
                     view()
                         .flex_row()
                         .flex_wrap()
                         .justify_center()
-                        .gap_2()
-                        .child(hero::button("Primary").variant(ButtonVariant::Primary))
-                        .child(hero::button("Secondary").variant(ButtonVariant::Secondary))
-                        .child(hero::button("Tertiary").variant(ButtonVariant::Tertiary))
-                        .child(hero::button("Outline").variant(ButtonVariant::Outline))
-                        .child(hero::button("Ghost").variant(ButtonVariant::Ghost))
-                        .child(hero::button("Danger").variant(ButtonVariant::Danger))
-                        .child(hero::button("Danger Soft").variant(ButtonVariant::DangerSoft))
+                        .gap_3()
+                        .child(hero::button(move || tr("Primary", "主要")).variant(ButtonVariant::Primary))
+                        .child(hero::button(move || tr("Secondary", "次要")).variant(ButtonVariant::Secondary))
+                        .child(hero::button(move || tr("Tertiary", "第三")).variant(ButtonVariant::Tertiary))
+                        .child(hero::button(move || tr("Outline", "线框")).variant(ButtonVariant::Outline))
+                        .child(hero::button(move || tr("Ghost", "幽灵")).variant(ButtonVariant::Ghost))
+                        .child(hero::button(move || tr("Danger", "危险")).variant(ButtonVariant::Danger))
+                        .child(hero::button(move || tr("Danger Soft", "柔和危险")).variant(ButtonVariant::DangerSoft))
                 },
             )
             .into_element(),
@@ -181,18 +189,26 @@ hero::button("Danger Soft").variant(ButtonVariant::DangerSoft)"#,
                 r#"hero::button("Small").size(ButtonSize::Sm)
 hero::button("Medium").size(ButtonSize::Md)
 hero::button("Large").size(ButtonSize::Lg)"#,
-                r#"<Button size="sm">Small</Button>
-<Button size="md">Medium</Button>
-<Button size="lg">Large</Button>"#,
+                r#"import {Button} from "@heroui/react";
+
+export function Sizes() {
+  return (
+    <div className="flex items-center gap-3">
+      <Button size="sm">Small</Button>
+      <Button size="md">Medium</Button>
+      <Button size="lg">Large</Button>
+    </div>
+  );
+}"#,
                 || {
                     view()
                         .flex_row()
                         .flex_wrap()
                         .items_center()
                         .gap_3()
-                        .child(hero::button("Small").size(ButtonSize::Sm))
-                        .child(hero::button("Medium").size(ButtonSize::Md))
-                        .child(hero::button("Large").size(ButtonSize::Lg))
+                        .child(hero::button(move || tr("Small", "小")).size(ButtonSize::Sm))
+                        .child(hero::button(move || tr("Medium", "中")).size(ButtonSize::Md))
+                        .child(hero::button(move || tr("Large", "大")).size(ButtonSize::Lg))
                 },
             )
             .into_element(),
@@ -200,87 +216,99 @@ hero::button("Large").size(ButtonSize::Lg)"#,
         "button-with-icons" => Some(
             preview_section(
                 "",
-                r#"hero::button("⌕ Search").variant(ButtonVariant::Primary)
-hero::button("+ Add Member").variant(ButtonVariant::Secondary)
-hero::button("↗ Open Docs").variant(ButtonVariant::Tertiary)
-hero::button("× Delete").variant(ButtonVariant::Danger)"#,
-                r#"<Button><Globe /> Search</Button>
-<Button variant="secondary"><Plus /> Add Member</Button>
-<Button variant="tertiary"><Envelope /> Open Docs</Button>
-<Button variant="danger"><TrashBin /> Delete</Button>"#,
+                r#"hero::button("Search").variant(ButtonVariant::Primary)
+hero::button("Add Member").variant(ButtonVariant::Secondary)
+hero::button("Email").variant(ButtonVariant::Tertiary)
+hero::button("Delete").variant(ButtonVariant::Danger)"#,
+                r#"import {Envelope, Globe, Plus, TrashBin} from "@gravity-ui/icons";
+import {Button} from "@heroui/react";
+
+export function WithIcons() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button><Globe /> Search</Button>
+      <Button variant="secondary"><Plus /> Add Member</Button>
+      <Button variant="tertiary"><Envelope /> Email</Button>
+      <Button variant="danger"><TrashBin /> Delete</Button>
+    </div>
+  );
+}"#,
                 || {
                     view()
                         .flex_row()
                         .flex_wrap()
                         .gap_3()
-                        .child(hero::button("⌕ Search").variant(ButtonVariant::Primary))
-                        .child(hero::button("+ Add Member").variant(ButtonVariant::Secondary))
-                        .child(hero::button("↗ Open Docs").variant(ButtonVariant::Tertiary))
-                        .child(hero::button("× Delete").variant(ButtonVariant::Danger))
+                        .child(hero::button(move || tr("⌕  Search", "⌕  搜索")).variant(ButtonVariant::Primary))
+                        .child(hero::button(move || tr("+  Add Member", "+  添加成员")).variant(ButtonVariant::Secondary))
+                        .child(hero::button(move || tr("✉  Email", "✉  邮件")).variant(ButtonVariant::Tertiary))
+                        .child(hero::button(move || tr("✕  Delete", "✕  删除")).variant(ButtonVariant::Danger))
                 },
             )
             .into_element(),
         ),
-        "button-icon-only" => {
-            let liked = signal(false);
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::button(move || if liked.get() { "♥" } else { "♡" })
-    .icon_only(true)
-    .variant(ButtonVariant::Secondary)
-    .on_press(move || liked.update(|v| *v = !*v))"#,
-                    r#"<Button isIconOnly variant="secondary" aria-label="Like">
-  <Heart />
-</Button>"#,
-                    move || {
-                        view()
-                            .flex_row()
-                            .items_center()
-                            .gap_3()
-                            .child(
-                                hero::button("+")
-                                    .icon_only(true)
-                                    .variant(ButtonVariant::Primary),
-                            )
-                            .child(
-                                hero::button(move || if liked.get() { "♥" } else { "♡" })
-                                    .icon_only(true)
-                                    .variant(ButtonVariant::Secondary)
-                                    .on_press(move || liked.update(|v| *v = !*v)),
-                            )
-                            .child(
-                                hero::button("✎")
-                                    .icon_only(true)
-                                    .variant(ButtonVariant::Tertiary),
-                            )
-                            .child(
-                                hero::button("×")
-                                    .icon_only(true)
-                                    .variant(ButtonVariant::DangerSoft),
-                            )
-                    },
-                )
-                .into_element(),
+        "button-icon-only" => Some(
+            preview_section(
+                "",
+                r#"hero::button("⋯").icon_only(true).variant(ButtonVariant::Tertiary)
+hero::button("⚙").icon_only(true).variant(ButtonVariant::Secondary)
+hero::button("✕").icon_only(true).variant(ButtonVariant::Danger)"#,
+                r#"import {Ellipsis, Gear, TrashBin} from "@gravity-ui/icons";
+import {Button} from "@heroui/react";
+
+export function IconOnly() {
+  return (
+    <div className="flex gap-3">
+      <Button isIconOnly aria-label="More options" variant="tertiary"><Ellipsis /></Button>
+      <Button isIconOnly aria-label="Settings" variant="secondary"><Gear /></Button>
+      <Button isIconOnly aria-label="Delete" variant="danger"><TrashBin /></Button>
+    </div>
+  );
+}"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(
+                            hero::button("⋯")
+                                .icon_only(true)
+                                .variant(ButtonVariant::Tertiary),
+                        )
+                        .child(
+                            hero::button("⚙")
+                                .icon_only(true)
+                                .variant(ButtonVariant::Secondary),
+                        )
+                        .child(
+                            hero::button("✕")
+                                .icon_only(true)
+                                .variant(ButtonVariant::Danger),
+                        )
+                },
             )
-        }
+            .into_element(),
+        ),
         "button-loading" => Some(
             preview_section(
                 "",
                 r#"hero::button("Uploading...").pending(true)"#,
-                r#"<Button isPending>Uploading...</Button>"#,
-                || {
-                    view()
-                        .flex_row()
-                        .flex_wrap()
-                        .gap_3()
-                        .child(hero::button("Uploading...").pending(true))
-                        .child(
-                            hero::button("Saving...")
-                                .variant(ButtonVariant::Secondary)
-                                .pending(true),
-                        )
-                },
+                r#""use client";
+
+import {Button, Spinner} from "@heroui/react";
+
+export function Loading() {
+  return (
+    <Button isPending>
+      {({isPending}) => (
+        <>
+          {isPending ? <Spinner color="current" size="sm" /> : null}
+          Uploading...
+        </>
+      )}
+    </Button>
+  );
+}"#,
+                || hero::button(move || tr("Uploading...", "上传中…")).pending(true),
             )
             .into_element(),
         ),
@@ -289,41 +317,50 @@ hero::button("× Delete").variant(ButtonVariant::Danger)"#,
             Some(
                 preview_section(
                     "",
-                    r#"hero::button(move || if loading.get() { "Uploading..." } else { "Upload File" })
+                    r#"let loading = signal(false);
+hero::button(move || if loading.get() { "Uploading..." } else { "Upload File" })
     .pending(move || loading.get())
-    .on_press(move || loading.set(true))"#,
-                    r#"<Button isPending={isLoading} onPress={handlePress}>
-  {isLoading ? "Uploading..." : "Upload File"}
-</Button>"#,
+    .on_press(move || { loading.set(true); ... })"#,
+                    r#""use client";
+
+import {Paperclip} from "@gravity-ui/icons";
+import {Button, Spinner} from "@heroui/react";
+import React, {useState} from "react";
+
+export function LoadingState() {
+  const [isLoading, setLoading] = useState(false);
+  const handlePress = () => {
+    setLoading(true);
+    setTimeout(() => setLoading(false), 2000);
+  };
+  return (
+    <Button isPending={isLoading} onPress={handlePress}>
+      {({isPending}) => (
+        <>
+          {isPending ? <Spinner color="current" size="sm" /> : <Paperclip />}
+          {isPending ? "Uploading..." : "Upload File"}
+        </>
+      )}
+    </Button>
+  );
+}"#,
                     move || {
-                        view()
-                            .flex_row()
-                            .flex_wrap()
-                            .items_center()
-                            .gap_3()
-                            .child(
-                                hero::button(move || {
-                                    if loading.get() {
-                                        "Uploading..."
-                                    } else {
-                                        "Upload File"
-                                    }
-                                })
-                                .variant(ButtonVariant::Primary)
-                                .pending(move || loading.get())
-                                .on_press(move || loading.set(true)),
-                            )
-                            .child(
-                                hero::button(move || {
-                                    if loading.get() {
-                                        "Reset"
-                                    } else {
-                                        "Toggle Loading"
-                                    }
-                                })
-                                .variant(ButtonVariant::Secondary)
-                                .on_press(move || loading.update(|v| *v = !*v)),
-                            )
+                        hero::button(move || {
+                            if loading.get() {
+                                tr("Uploading...", "上传中…")
+                            } else {
+                                tr("Upload File", "上传文件")
+                            }
+                        })
+                        .variant(ButtonVariant::Primary)
+                        .pending(move || loading.get())
+                        .on_press(move || {
+                            loading.set(true);
+                            spawn(async move {
+                                timer(Duration::from_millis(2000)).await;
+                                loading.set(false);
+                            });
+                        })
                     },
                 )
                 .into_element(),
@@ -332,19 +369,26 @@ hero::button("× Delete").variant(ButtonVariant::Danger)"#,
         "button-full-width" => Some(
             preview_section(
                 "",
-                r#"hero::button("Continue").full_width(true)"#,
-                r#"<Button fullWidth>Continue</Button>"#,
+                r#"hero::button("Primary Button").full_width(true)
+hero::button("+ With Icon").full_width(true)"#,
+                r#"import {Plus} from "@gravity-ui/icons";
+import {Button} from "@heroui/react";
+
+export function FullWidth() {
+  return (
+    <div className="w-[400px] space-y-3">
+      <Button fullWidth>Primary Button</Button>
+      <Button fullWidth><Plus /> With Icon</Button>
+    </div>
+  );
+}"#,
                 || {
                     view()
                         .flex_col()
-                        .gap_2()
-                        .w(px(360.0))
-                        .child(hero::button("Continue").full_width(true))
-                        .child(
-                            hero::button("Cancel")
-                                .variant(ButtonVariant::Secondary)
-                                .full_width(true),
-                        )
+                        .gap_3()
+                        .w(px(400.0))
+                        .child(hero::button(move || tr("Primary Button", "主要按钮")).full_width(true))
+                        .child(hero::button(move || tr("+  With Icon", "+  带图标")).full_width(true))
                 },
             )
             .into_element(),
@@ -352,84 +396,85 @@ hero::button("× Delete").variant(ButtonVariant::Danger)"#,
         "button-disabled" => Some(
             preview_section(
                 "",
-                r#"hero::button("Primary").variant(ButtonVariant::Primary).disabled(true)
+                r#"hero::button("Primary").disabled(true)
 hero::button("Secondary").variant(ButtonVariant::Secondary).disabled(true)
+hero::button("Tertiary").variant(ButtonVariant::Tertiary).disabled(true)
 hero::button("Outline").variant(ButtonVariant::Outline).disabled(true)
+hero::button("Ghost").variant(ButtonVariant::Ghost).disabled(true)
 hero::button("Danger").variant(ButtonVariant::Danger).disabled(true)"#,
-                r#"<Button isDisabled>Primary</Button>
-<Button variant="secondary" isDisabled>Secondary</Button>
-<Button variant="outline" isDisabled>Outline</Button>
-<Button variant="danger" isDisabled>Danger</Button>"#,
+                r#"import {Button} from "@heroui/react";
+
+export function Disabled() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button isDisabled>Primary</Button>
+      <Button isDisabled variant="secondary">Secondary</Button>
+      <Button isDisabled variant="tertiary">Tertiary</Button>
+      <Button isDisabled variant="outline">Outline</Button>
+      <Button isDisabled variant="ghost">Ghost</Button>
+      <Button isDisabled variant="danger">Danger</Button>
+    </div>
+  );
+}"#,
                 || {
                     view()
                         .flex_row()
                         .flex_wrap()
-                        .gap_2()
-                        .child(hero::button("Primary").disabled(true))
+                        .justify_center()
+                        .gap_3()
+                        .child(hero::button(move || tr("Primary", "主要")).disabled(true))
+                        .child(hero::button(move || tr("Secondary", "次要")).variant(ButtonVariant::Secondary).disabled(true))
+                        .child(hero::button(move || tr("Tertiary", "第三")).variant(ButtonVariant::Tertiary).disabled(true))
+                        .child(hero::button(move || tr("Outline", "线框")).variant(ButtonVariant::Outline).disabled(true))
+                        .child(hero::button(move || tr("Ghost", "幽灵")).variant(ButtonVariant::Ghost).disabled(true))
+                        .child(hero::button(move || tr("Danger", "危险")).variant(ButtonVariant::Danger).disabled(true))
+                },
+            )
+            .into_element(),
+        ),
+        "button-social" => Some(
+            preview_section(
+                "",
+                r#"hero::button("Sign in with Google").variant(ButtonVariant::Tertiary).full_width(true)
+hero::button("Sign in with GitHub").variant(ButtonVariant::Tertiary).full_width(true)
+hero::button("Sign in with Apple").variant(ButtonVariant::Tertiary).full_width(true)"#,
+                r#"import {Button} from "@heroui/react";
+import {Icon} from "@iconify/react";
+
+export function Social() {
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-3">
+      <Button className="w-full" variant="tertiary"><Icon icon="devicon:google" /> Sign in with Google</Button>
+      <Button className="w-full" variant="tertiary"><Icon icon="mdi:github" /> Sign in with GitHub</Button>
+      <Button className="w-full" variant="tertiary"><Icon icon="ion:logo-apple" /> Sign in with Apple</Button>
+    </div>
+  );
+}"#,
+                || {
+                    view()
+                        .flex_col()
+                        .items_center()
+                        .gap_3()
+                        .w(px(320.0))
                         .child(
-                            hero::button("Secondary")
-                                .variant(ButtonVariant::Secondary)
-                                .disabled(true),
+                            hero::button(move || tr("G  Sign in with Google", "G  使用 Google 登录"))
+                                .variant(ButtonVariant::Tertiary)
+                                .full_width(true),
                         )
                         .child(
-                            hero::button("Outline")
-                                .variant(ButtonVariant::Outline)
-                                .disabled(true),
+                            hero::button(move || tr("⌘  Sign in with GitHub", "⌘  使用 GitHub 登录"))
+                                .variant(ButtonVariant::Tertiary)
+                                .full_width(true),
                         )
                         .child(
-                            hero::button("Danger")
-                                .variant(ButtonVariant::Danger)
-                                .disabled(true),
+                            hero::button(move || tr("  Sign in with Apple", "  使用 Apple 登录"))
+                                .variant(ButtonVariant::Tertiary)
+                                .full_width(true),
                         )
                 },
             )
             .into_element(),
         ),
-        "button-social" => {
-            let social_clicks = signal("None".to_string());
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::button("Continue with Google").variant(ButtonVariant::Outline)
-hero::button("Continue with GitHub").variant(ButtonVariant::Secondary)
-hero::button("Continue with Apple").variant(ButtonVariant::Tertiary)"#,
-                    r#"<Button variant="outline"><Google /> Continue with Google</Button>
-<Button variant="secondary"><GitHub /> Continue with GitHub</Button>
-<Button variant="tertiary"><Apple /> Continue with Apple</Button>"#,
-                    move || {
-                        view()
-                            .flex_col()
-                            .items_center()
-                            .gap_3()
-                            .w(px(280.0))
-                            .child(
-                                hero::button("G  Continue with Google")
-                                    .variant(ButtonVariant::Outline)
-                                    .full_width(true)
-                                    .on_press(move || social_clicks.set("Google".to_string())),
-                            )
-                            .child(
-                                hero::button("⌘  Continue with GitHub")
-                                    .variant(ButtonVariant::Secondary)
-                                    .full_width(true)
-                                    .on_press(move || social_clicks.set("GitHub".to_string())),
-                            )
-                            .child(
-                                hero::button("  Continue with Apple")
-                                    .variant(ButtonVariant::Tertiary)
-                                    .full_width(true)
-                                    .on_press(move || social_clicks.set("Apple".to_string())),
-                            )
-                            .child(
-                                text(move || format!("Last provider: {}", social_clicks.get()))
-                                    .text_size(px(12.0))
-                                    .text_color(move || active_theme().muted),
-                            )
-                    },
-                )
-                .into_element(),
-            )
-        }
         "button-render-function" => {
             let pressed = signal(false);
             let count = signal(0usize);

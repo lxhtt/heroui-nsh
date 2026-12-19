@@ -1854,13 +1854,18 @@ pub fn Toaster(_props: ToasterProps) -> impl IntoElement {
     let sig = ensure_toast_signal();
     let placement_sig = ensure_toast_placement();
     let hovered = ensure_toast_hovered();
+    let entered_ids = stored(Vec::<u64>::new());
 
     dynamic(move || {
         let items = sig.get();
         if items.is_empty() {
             hovered.set(false);
+            entered_ids.replace(Vec::new());
             return None;
         }
+        let prev_entered = entered_ids.get();
+        let next_entered: Vec<u64> = items.iter().map(|t| t.id).collect();
+        entered_ids.replace(next_entered);
         let placement = placement_sig.get();
         let is_top = matches!(
             placement,
@@ -1946,15 +1951,20 @@ pub fn Toaster(_props: ToasterProps) -> impl IntoElement {
                 target_scale
             };
 
-            let start_y = if is_exiting {
+            let already_entered = prev_entered.contains(&id);
+            let start_y = if is_exiting || already_entered {
                 target_y
             } else {
                 target_y - 32.0 * dir
             };
             let ty = animated_value(start_y);
             let sc = animated_value(if is_exiting { target_scale } else { anim_scale });
-            let op = animated_value(if is_exiting { 1.0 } else { 0.0 });
-            if !reduce_motion() {
+            let op = animated_value(if is_exiting || already_entered {
+                target_opacity
+            } else {
+                0.0
+            });
+            if !reduce_motion() && (is_exiting || !already_entered) {
                 let dur_pos = if is_exiting {
                     if is_front { 250.0 } else { 200.0 }
                 } else {

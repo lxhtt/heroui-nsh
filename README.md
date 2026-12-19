@@ -6,13 +6,16 @@ Dual **Rust + TSX** 1:1 port of **HeroUI v3** (`@heroui/styles` 3.2.9) for **Nat
 - **Single implementation, two APIs**: every component is written once in pure Rust and exported to both **Rust** (`use heroui_nsh as hero;`) and **TSX** (`#[native_module("heroui-nsh")]`).
 - **Official design tokens & states**: mapped directly from `@heroui/styles` 3.2.9 (`variables.css` and `components/*.css`), including light/dark themes, live accent overrides, press/hover/focus-visible states, native `overlay()` portals, `backdrop_blur`, `shadow_*`, `animate_spin` / `animate_pulse`, and `mask_linear`.
 - **Native continuous dragging**: `Slider`, `ColorSlider`, and `ColorArea` use `nsh-core`'s responder protocol (`claim_touches`, `keep_touches`, `on_responder_grant`/`move`/`release`/`terminate`, `on_layout`) with smooth linear-gradient rainbow and saturation/brightness surfaces.
-- **73 / 73 component groups** (plus `header` and `EmptyState`), **92** TSX component registrations, and **168** interactive gallery sections with **100%** TOC-to-section parity and **94/94** localized EN/ZH-CN section headings (see [`STATUS.md`](./STATUS.md)).
+- **73 / 73 component groups** (plus `header` and `EmptyState`), **92** TSX component registrations, **26 / 26** official `DemoControlsPanel` playgrounds (plus `Skeleton`), **168** interactive gallery sections, and auto-generated **EN/ZH-CN MDX reference** (`gallery/src/docs_ref.rs`: **353** API & CSS class tables, **1,574** rows, full MDX example index — see [`STATUS.md`](./STATUS.md)).
+- **1:1 Motion & Feedback (`src/motion.rs`)**: delayed-unmount `use_presence` enter/exit animations across all **13** overlays, true GPU linear-gradient `Skeleton` shimmer sweep (RTL-aware, parent-synchronized), Sonner-style 6-placement `Toast` stack (hover-to-expand, floating `×`, timeout pause, Promise `loading → success/danger` swap), `InputOTP` caret blink + slot pop-in, `ProgressBar`/`ProgressCircle` indeterminate sweeps, and `reduce_motion()` compliance.
 - **Interactive Documentation Gallery (`gallery/`)**: mirrors HeroUI v3 `apps/docs` notebook 3-column layout with:
-  - Collapsible EN / ZH-CN sidebar, `VersionSelector`, `Rust | TSX` switcher, and bilingual fuzzy search modal (`⌘K`)
-  - `AppearancePill` (light/dark toggle + live accent swatches) & language switcher (`EN` / `简体中文`)
-  - `Preview | Code` + `Rust | TSX` + clipboard `Copy` button
+  - Collapsible EN / ZH-CN sidebar (`264px`, `--docs-fg` items, top/bottom fade mask, no top-left Rust/TSX switcher), `VersionSelector`, and bilingual fuzzy search modal (`⌘K`)
+  - Real URL routing (`/<en|zh-CN>/docs/components/<slug>#<anchor>` with `HistoryBehavior::Push/Replace` and browser back/forward support)
+  - `AppearancePill` (`System` / `Light` / `Dark` cycle + live accent swatches) & system-default language switcher (`EN` / `简体中文`)
+  - `Preview | Code` + `Rust | TSX` + line numbers + collapsible `View code / Hide code` pill + clipboard `Copy` button
   - Zero-dependency monospace syntax highlighter matching HeroUI's official `docsLightTheme` / `docsDarkTheme` palette (`--font-mono`, exact Shiki token colors, horizontal scroll)
-  - Right-hand `On this page` TOC with real smooth scroll-to-section and `← Previous` / `Next →` footer navigation
+  - Flat borderless right-hand `On this page` TOC (`228px`) with smooth scroll-to-section and `← Previous` / `Next →` footer navigation
+  - Mobile `< 768px` parity: `h-14` topbar (left Logo | right Search + Bars), right-side borderless drawer (`85%` max `320px`, single `×`, bottom compact actions), compact `h-10` TOC bar (`< 1280px`), zero horizontal overflow
   - Hover `Tooltip` (`Top` / `Bottom` / `Left` / `Right`) and anchored `Popover` / `Modal` / `AlertDialog` / `Drawer` / `Sheet` native portals
 
 ## Project Structure
@@ -104,9 +107,9 @@ Measured on `gallery/` (all 73/73 component groups + full docs shell + syntax hi
 | Default `nsh dev` (unstripped) | 270 MB | — | — | Includes debug/name sections |
 | `nsh dev` + `strip` | 23.4 MB | 5.50 MB | — | Fast incremental dev builds |
 | Bare `[profile.web]` | 14.19 MB | 4.84 MB | 3.30 MB | Manual cargo web profile |
-| **`nsh package --target web`** | **6.93 MiB** (`7,269,260 B`) | **1.87 MiB** (`1,959,140 B`) | **1.48 MiB** (`1,550,196 B`) | `linkable` + `rust-app-parts` + lazy sidecars |
+| **`nsh package --target web`** | **6.86 MiB** (`7,198,189 B`) | **1.90 MiB** (`1,996,852 B`) | **1.54 MiB** (`1,615,834 B`) | `linkable` + `rust-app-parts` + 73 MDX ref tables + lazy sidecars |
 
-Initial page transfer with `nsh package --target web` is **1.56 MiB brotli (`1,635,910 B`) / 1.96 MiB gzip (`2,052,383 B`)** (`nsh.2b4744e07a.wasm` + `nsh.9092e24391.js` + `index.html` + `nsh-page.13ca3bf84b.css` + `nsh-start.c2514b10c2.js`). Heavy assets (`nsh-woff.e0d9108b7a.wasm`: 104 KB br, `nsh-syntaxes.ea0da56d04.bin`: 813 KB br, `nsh-emoji.7cbf0b728f.bin`: 33 KB br) are split out and loaded on demand.
+Initial page transfer with `nsh package --target web` is **1.62 MiB brotli (`1,701,552 B`) / 1.99 MiB gzip (`2,090,094 B`)** (`nsh.98c3514473.wasm` + `nsh.9092e24391.js` + `index.html` + `nsh-page.13ca3bf84b.css` + `nsh-start.c2514b10c2.js`). Heavy assets (`nsh-woff.ee3d9109c9.wasm`: 104 KB br, `nsh-syntaxes.ea0da56d04.bin`: 813 KB br, `nsh-emoji.7cbf0b728f.bin`: 33 KB br) are split out and loaded on demand. When deploying under deep SPA routes (e.g. `/zh-CN/docs/components/button`), configure your static host/CDN with `<base href="/">` or root-relative asset rewriting.
 
 ## Verification
 

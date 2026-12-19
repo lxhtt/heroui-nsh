@@ -5,6 +5,7 @@ pub mod collections;
 pub mod colors;
 pub mod datetime;
 pub mod demo_slots_b1;
+pub mod demo_slots_b2_b3;
 pub mod feedback;
 pub mod forms;
 pub mod layout;
@@ -25,6 +26,7 @@ pub fn demo_slot(slug: &str, demo: &str) -> Option<AnyElement> {
         return buttons::button_demo_slot(demo);
     }
     demo_slots_b1::demo_slot_b1(slug, demo)
+        .or_else(|| demo_slots_b2_b3::demo_slot_b2_b3(slug, demo))
 }
 
 pub fn render_page(id: CompId, active_page: Signal<CompId>) -> AnyElement {

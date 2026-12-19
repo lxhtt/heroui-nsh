@@ -380,3 +380,22 @@ pub mod prelude {
 fn native(registry: &mut Registry) {
     ui::register(registry);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn helpers_format_hex_and_ring_svg() {
+        assert_eq!(ui::helpers::rgba_hex(HERO_DEFAULT_ACCENT), "#0485f7");
+        let svg = ui::helpers::ring_svg(32.0, 4.0, hex_rgba(0xe5e5e5ff), HERO_DEFAULT_ACCENT, 0.5);
+        assert!(svg.contains("stroke=\"#0485f7\""));
+        assert!(svg.contains("stroke-width=\"4\""));
+    }
+
+    #[test]
+    fn native_module_registers_without_panic() {
+        let mut registry = Registry::default();
+        ui::register(&mut registry);
+    }
+}

@@ -1019,3 +1019,44 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<PickerToggleEvent>) -> imp
             })
         }))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn leap_years_and_days_in_month() {
+        assert!(is_leap_year(2000));
+        assert!(is_leap_year(2024));
+        assert!(!is_leap_year(1900));
+        assert!(!is_leap_year(2026));
+        assert_eq!(days_in_month(2024, 2), 29);
+        assert_eq!(days_in_month(2026, 2), 28);
+        assert_eq!(days_in_month(2026, 4), 30);
+        assert_eq!(days_in_month(2026, 12), 31);
+    }
+
+    #[test]
+    fn weekday_and_month_rollover() {
+        // 2026-01-01 was a Thursday (4 where Sunday=0).
+        assert_eq!(weekday_of_ymd(2026, 1, 1), 4);
+        assert_eq!(step_month(2026, 1, -1), (2025, 12));
+        assert_eq!(step_month(2026, 12, 1), (2027, 1));
+        assert_eq!(step_month(2026, 6, 3), (2026, 9));
+        assert_eq!(format_ymd(2026, 3, 5), "2026-03-05");
+        assert_eq!(month_name(1), "January");
+        assert_eq!(month_name(12), "December");
+    }
+
+    #[test]
+    fn hsv_rgba_round_trip() {
+        for &hue in &[0.0_f32, 45.0, 120.0, 210.0, 300.0] {
+            let rgba = hsv_to_rgba(hue, 0.8, 0.9);
+            let (h2, s2, v2) = rgba_to_hsv(rgba);
+            let dh = (h2 - hue).abs().min(360.0 - (h2 - hue).abs());
+            assert!(dh < 1.0, "hue mismatch: {hue} vs {h2}");
+            assert!((s2 - 0.8).abs() < 0.02);
+            assert!((v2 - 0.9).abs() < 0.02);
+        }
+    }
+}

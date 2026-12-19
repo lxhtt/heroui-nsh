@@ -1,9 +1,8 @@
-#![allow(dead_code)]
 //! Shared layout, color, and inline SVG helpers for `heroui-nsh` components.
 
 use nsh_core::prelude::*;
 
-use crate::theme::{HeroTheme, active_theme, with_alpha};
+use crate::theme::HeroTheme;
 
 /// Fractional length (`1.0` = `100%`).
 #[inline]
@@ -88,11 +87,6 @@ pub fn soft_fg(t: HeroTheme, color: HeroColor) -> Rgba {
         HeroColor::Warning => t.warning_soft_foreground,
         HeroColor::Danger => t.danger_soft_foreground,
     }
-}
-
-/// Helper for subtle neutral outline/divider hover fills.
-pub fn subtle_bg(alpha: f32) -> Rgba {
-    with_alpha(active_theme().foreground, alpha)
 }
 
 /// Generate a crisp circular arc SVG used by `Spinner`, `ProgressCircle`, and status icons.

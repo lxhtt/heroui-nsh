@@ -449,3 +449,60 @@ pub fn parse_hex_color(input: &str) -> Option<Rgba> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn approx_eq(a: f32, b: f32) -> bool {
+        (a - b).abs() < 1e-4
+    }
+
+    #[test]
+    fn hex_rgba_and_parse_hex_color() {
+        let parsed = parse_hex_color("#0485f7").unwrap();
+        assert_eq!(parsed, HERO_DEFAULT_ACCENT);
+        let with_a = parse_hex_color("0485f780").unwrap();
+        assert!(approx_eq(with_a.a, 0x80 as f32 / 255.0));
+        assert!(parse_hex_color("#12345").is_none());
+        assert!(parse_hex_color("zzzzzz").is_none());
+    }
+
+    #[test]
+    fn mix_rgba_and_with_alpha_clamp() {
+        let a = hex_rgba(0xff0000ff);
+        let b = hex_rgba(0x0000ffff);
+        let mid = mix_rgba(a, b, 0.5);
+        assert!(approx_eq(mid.r, 0.5));
+        assert!(approx_eq(mid.g, 0.0));
+        assert!(approx_eq(mid.b, 0.5));
+        assert!(approx_eq(mid.a, 1.0));
+        assert_eq!(mix_rgba(a, b, 2.0), a);
+        assert_eq!(mix_rgba(a, b, -1.0), b);
+
+        let alpha = with_alpha(a, 0.25);
+        assert!(approx_eq(alpha.a, 0.25));
+        assert!(approx_eq(with_alpha(a, 5.0).a, 1.0));
+        assert!(approx_eq(with_alpha(a, -2.0).a, 0.0));
+    }
+
+    #[test]
+    fn light_and_dark_theme_tokens_and_radii() {
+        let light = HeroTheme::light();
+        let dark = HeroTheme::dark();
+        assert_eq!(light.mode, HeroThemeMode::Light);
+        assert_eq!(dark.mode, HeroThemeMode::Dark);
+        assert_eq!(light.accent, HERO_DEFAULT_ACCENT);
+        assert_eq!(dark.accent, HERO_DEFAULT_ACCENT);
+        assert!(light.background.r > dark.background.r);
+        assert!(light.foreground.r < dark.foreground.r);
+        assert!(approx_eq(light.radius_xl(), 12.0));
+        assert!(approx_eq(light.radius_2xl(), 16.0));
+        assert!(approx_eq(light.radius_4xl(), 32.0));
+
+        let custom = parse_hex_color("#10b981").unwrap();
+        let themed = HeroTheme::build(HeroThemeMode::Dark, custom, light.white);
+        assert_eq!(themed.accent, custom);
+        assert_eq!(themed.focus, custom);
+    }
+}

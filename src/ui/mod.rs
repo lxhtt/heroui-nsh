@@ -2,6 +2,7 @@ pub mod button;
 pub mod card;
 pub mod chip;
 pub mod collections;
+pub mod datetime_color;
 pub mod display;
 pub mod forms;
 pub mod helpers;
@@ -97,4 +98,17 @@ pub(crate) fn register(registry: &mut Registry) {
     registry.register::<overlays::InputOtp>();
     registry.register::<overlays::Slider>();
     registry.register::<overlays::Toaster>();
+    // Batch 6
+    registry.register::<datetime_color::Calendar>();
+    registry.register::<datetime_color::RangeCalendar>();
+    registry.register::<datetime_color::DateField>();
+    registry.register::<datetime_color::TimeField>();
+    registry.register::<datetime_color::DatePicker>();
+    registry.register::<datetime_color::DateRangePicker>();
+    registry.register::<datetime_color::ColorSwatch>();
+    registry.register::<datetime_color::ColorSwatchPicker>();
+    registry.register::<datetime_color::ColorSlider>();
+    registry.register::<datetime_color::ColorArea>();
+    registry.register::<datetime_color::ColorField>();
+    registry.register::<datetime_color::ColorPicker>();
 }

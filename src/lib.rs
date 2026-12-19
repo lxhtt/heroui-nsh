@@ -31,6 +31,15 @@ pub use ui::collections::{
     TagEvent, TagGroup, TagGroupElement, ToggleButton, ToggleButtonElement, ToggleButtonEvent,
     ToggleButtonGroup, ToggleButtonGroupElement, Toolbar, ToolbarElement,
 };
+pub use ui::datetime_color::{
+    Calendar, CalendarElement, ColorArea, ColorAreaElement, ColorField, ColorFieldElement,
+    ColorPicker, ColorPickerElement, ColorSlider, ColorSliderElement, ColorSwatch,
+    ColorSwatchElement, ColorSwatchPicker, ColorSwatchPickerElement, DateEvent, DateField,
+    DateFieldElement, DatePicker, DatePickerElement, DateRangePicker, DateRangePickerElement,
+    HueChangeEvent, PickerToggleEvent, RangeCalendar, RangeCalendarElement, RangeDateEvent,
+    RangePickerEvent, StringChangeEvent, TimeField, TimeFieldElement, days_in_month, format_ymd,
+    hsv_to_rgba, is_leap_year, month_name, rgba_to_hsv, step_month, weekday_of_ymd,
+};
 pub use ui::display::{
     Alert, AlertElement, AlertStatus, Avatar, AvatarElement, AvatarGroup, AvatarGroupElement,
     AvatarVariant, Badge, BadgeAnchor, BadgeAnchorElement, BadgeElement, BadgePlacement,
@@ -317,6 +326,44 @@ pub fn slider() -> SliderElement {
 }
 pub fn toaster() -> ToasterElement {
     ui::overlays::toaster()
+}
+
+// Batch 6 constructors
+pub fn calendar() -> CalendarElement {
+    ui::datetime_color::calendar()
+}
+pub fn range_calendar() -> RangeCalendarElement {
+    ui::datetime_color::range_calendar()
+}
+pub fn date_field() -> DateFieldElement {
+    ui::datetime_color::date_field()
+}
+pub fn time_field() -> TimeFieldElement {
+    ui::datetime_color::time_field()
+}
+pub fn date_picker() -> DatePickerElement {
+    ui::datetime_color::date_picker()
+}
+pub fn date_range_picker() -> DateRangePickerElement {
+    ui::datetime_color::date_range_picker()
+}
+pub fn color_swatch() -> ColorSwatchElement {
+    ui::datetime_color::color_swatch()
+}
+pub fn color_swatch_picker() -> ColorSwatchPickerElement {
+    ui::datetime_color::color_swatch_picker()
+}
+pub fn color_slider() -> ColorSliderElement {
+    ui::datetime_color::color_slider()
+}
+pub fn color_area() -> ColorAreaElement {
+    ui::datetime_color::color_area()
+}
+pub fn color_field() -> ColorFieldElement {
+    ui::datetime_color::color_field()
+}
+pub fn color_picker() -> ColorPickerElement {
+    ui::datetime_color::color_picker()
 }
 
 pub mod prelude {

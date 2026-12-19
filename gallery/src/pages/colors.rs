@@ -12,19 +12,32 @@ pub fn color_area() -> impl IntoElement {
     let hex = signal("#0485f7".to_string());
     let linked_hue = signal(208.0_f32);
     let linked_hex = signal("#0485f7".to_string());
+    let area_hue = signal(208.0_f32);
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(crate::components::preview_section_with_controls(
             "2D Color Area",
-            r#"hero::color_area().hue(208.0).on_change(...)"#,
-            r#"<ColorArea hue={208} onChange={(e) => setHex(e.value)} />"#,
+            move || {
+                format!(
+                    "hero::color_area()\n    .hue({:.0})\n    .on_change(...)",
+                    area_hue.get()
+                )
+            },
+            move || {
+                format!(
+                    "<ColorArea hue={{{:.0}}} onChange={{(e) => setHex(e.value)}} />",
+                    area_hue.get()
+                )
+            },
+            move || (area_hue.get() - 208.0).abs() > 1.0,
+            move || area_hue.set(208.0),
             move || {
                 view()
                     .flex_row()
                     .items_center()
                     .gap_4()
-                    .child(hero::color_area().hue(208.0).on_change(
+                    .child(hero::color_area().hue(move || area_hue.get()).on_change(
                         move |ev: &StringChangeEvent| {
                             let StringChangeEvent::Change { value } = ev;
                             hex.set(value.to_string());
@@ -41,6 +54,17 @@ pub fn color_area() -> impl IntoElement {
                                     .text_color(move || active_theme().muted),
                             ),
                     )
+            },
+            move || {
+                view().flex_col().gap_4().child(
+                    hero::color_slider()
+                        .label("hue")
+                        .hue(move || area_hue.get())
+                        .on_change(move |ev: &HueChangeEvent| {
+                            let HueChangeEvent::Change { hue: h } = ev;
+                            area_hue.set(*h);
+                        }),
+                )
             },
         ))
         .child(preview_section(
@@ -93,23 +117,47 @@ hero::color_slider().hue(move || linked_hue.get())"#,
 pub fn color_field() -> impl IntoElement {
     let hex = signal("#0485f7".to_string());
     let accent = signal("#7c3aed".to_string());
+    let cf_label = signal(true);
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(crate::components::preview_section_with_controls(
             "Hex Input",
-            r#"hero::color_field().label("Brand color").value(move || hex.get())"#,
-            r#"<ColorField label="Brand color" value={hex()} />"#,
+            move || {
+                format!(
+                    "hero::color_field().label(\"{}\").value(\"{}\")",
+                    if cf_label.get() { "Brand color" } else { "" },
+                    hex.get(),
+                )
+            },
+            move || {
+                format!(
+                    "<ColorField label=\"{}\" value=\"{}\" />",
+                    if cf_label.get() { "Brand color" } else { "" },
+                    hex.get(),
+                )
+            },
+            move || !cf_label.get() || hex.get() != "#0485f7",
+            move || {
+                cf_label.set(true);
+                hex.set("#0485f7".to_string());
+            },
             move || {
                 view().w(px(260.0)).child(
                     hero::color_field()
-                        .label("Brand color")
+                        .label(move || if cf_label.get() { "Brand color" } else { "" })
                         .value(move || hex.get())
                         .on_change(move |ev: &StringChangeEvent| {
                             let StringChangeEvent::Change { value } = ev;
                             hex.set(value.to_string());
                         }),
                 )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(crate::components::control_switch("showLabel", cf_label))
             },
         ))
         .child(preview_section(
@@ -222,10 +270,12 @@ pub fn color_slider() -> impl IntoElement {
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(crate::components::preview_section_with_controls(
             "Hue Slider",
-            r#"hero::color_slider().label("Hue").hue(move || hue.get()).on_change(...)"#,
-            r#"<ColorSlider label="Hue" hue={hue()} onChange={(e) => hue.set(e.hue)} />"#,
+            move || format!("hero::color_slider().label(\"Hue\").hue({:.0})", hue.get()),
+            move || format!("<ColorSlider label=\"Hue\" hue={{{:.0}}} />", hue.get()),
+            move || (hue.get() - 208.0).abs() > 1.0,
+            move || hue.set(208.0),
             move || {
                 view().w(px(320.0)).child(
                     hero::color_slider()
@@ -236,6 +286,16 @@ pub fn color_slider() -> impl IntoElement {
                             hue.set(*h);
                         }),
                 )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(crate::components::control_segmented(
+                        "hue",
+                        hue,
+                        &[("0°", 0.0), ("120°", 120.0), ("208°", 208.0)],
+                    ))
             },
         ))
         .child(preview_section(
@@ -284,22 +344,65 @@ pub fn color_slider() -> impl IntoElement {
 }
 
 pub fn color_swatch() -> impl IntoElement {
+    let sw_size = signal(36.0_f32);
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(crate::components::preview_section_with_controls(
             "Swatches",
-            r##"hero::color_swatch().color("#0485f7").size(36.0)"##,
-            r##"<ColorSwatch color="#0485f7" size={36} />"##,
-            || {
+            move || {
+                format!(
+                    "hero::color_swatch().color(\"#0485f7\").size({:.0})",
+                    sw_size.get()
+                )
+            },
+            move || {
+                format!(
+                    "<ColorSwatch color=\"#0485f7\" size={{{:.0}}} />",
+                    sw_size.get()
+                )
+            },
+            move || (sw_size.get() - 36.0).abs() > 0.5,
+            move || sw_size.set(36.0),
+            move || {
                 view()
                     .flex_row()
                     .gap_3()
-                    .child(hero::color_swatch().color("#0485f7").size(36.0))
-                    .child(hero::color_swatch().color("#7c3aed").size(36.0))
-                    .child(hero::color_swatch().color("#10b981").size(36.0))
-                    .child(hero::color_swatch().color("#f59e0b").size(36.0))
-                    .child(hero::color_swatch().color("#e11d48").size(36.0))
+                    .child(
+                        hero::color_swatch()
+                            .color("#0485f7")
+                            .size(move || sw_size.get()),
+                    )
+                    .child(
+                        hero::color_swatch()
+                            .color("#7c3aed")
+                            .size(move || sw_size.get()),
+                    )
+                    .child(
+                        hero::color_swatch()
+                            .color("#10b981")
+                            .size(move || sw_size.get()),
+                    )
+                    .child(
+                        hero::color_swatch()
+                            .color("#f59e0b")
+                            .size(move || sw_size.get()),
+                    )
+                    .child(
+                        hero::color_swatch()
+                            .color("#e11d48")
+                            .size(move || sw_size.get()),
+                    )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(crate::components::control_segmented(
+                        "size",
+                        sw_size,
+                        &[("24", 24.0), ("36", 36.0), ("48", 48.0)],
+                    ))
             },
         ))
         .child(preview_section(
@@ -324,15 +427,36 @@ hero::color_swatch().color("#0485f7").size(48.0)"##,
 pub fn color_swatch_picker() -> impl IntoElement {
     let value = signal("#0485f7".to_string());
     let mono = signal("#52525b".to_string());
+    let palette_idx = signal(0_u8);
+    let palette_for = |idx: u8| match idx {
+        1 => "#18181b,#52525b,#a1a1aa,#d4d4d8,#f4f4f5",
+        2 => "#0ea5e9,#06b6d4,#14b8a6,#10b981,#22c55e",
+        _ => "#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48",
+    };
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(crate::components::preview_section_with_controls(
             "Preset Palette",
-            r##"hero::color_swatch_picker()
-    .colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48")
-    .value(move || value.get())"##,
-            r##"<ColorSwatchPicker colors="#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48" value={value()} />"##,
+            move || {
+                format!(
+                    "hero::color_swatch_picker()\n    .colors(\"{}\")\n    .value(\"{}\")",
+                    palette_for(palette_idx.get()),
+                    value.get(),
+                )
+            },
+            move || {
+                format!(
+                    "<ColorSwatchPicker colors=\"{}\" value=\"{}\" />",
+                    palette_for(palette_idx.get()),
+                    value.get(),
+                )
+            },
+            move || palette_idx.get() != 0 || value.get() != "#0485f7",
+            move || {
+                palette_idx.set(0);
+                value.set("#0485f7".to_string());
+            },
             move || {
                 view()
                     .flex_col()
@@ -340,7 +464,7 @@ pub fn color_swatch_picker() -> impl IntoElement {
                     .items_center()
                     .child(
                         hero::color_swatch_picker()
-                            .colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48")
+                            .colors(move || palette_for(palette_idx.get()))
                             .value(move || value.get())
                             .on_change(move |ev: &StringChangeEvent| {
                                 let StringChangeEvent::Change { value: v } = ev;
@@ -352,6 +476,16 @@ pub fn color_swatch_picker() -> impl IntoElement {
                             .text_size(px(12.5))
                             .text_color(move || active_theme().muted),
                     )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(crate::components::control_segmented(
+                        "palette",
+                        palette_idx,
+                        &[("Vibrant", 0), ("Neutral", 1), ("Ocean", 2)],
+                    ))
             },
         ))
         .child(preview_section(

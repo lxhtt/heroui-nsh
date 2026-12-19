@@ -5,7 +5,7 @@
 use nsh_core::prelude::*;
 
 use crate::motion::{indeterminate_sweep, shimmer_sweep};
-use crate::theme::{active_theme, with_alpha};
+use crate::theme::{HeroThemeMode, active_theme, with_alpha};
 use crate::ui::helpers::{
     HeroColor, HeroSize, clear, icon_x, inline_svg, pct, rgba_hex, ring_svg, soft_colors, soft_fg,
     solid_colors,
@@ -586,15 +586,27 @@ pub fn Skeleton(props: SkeletonProps) -> impl IntoElement {
         let rtl = nsh_core::element::locale().right_to_left();
         let band_w = (w * 0.55).max(88.0);
         let t = active_theme();
-        let peak = if is_parent_overlay {
+        let peak = if t.mode == HeroThemeMode::Dark {
             Rgba {
                 r: 1.0,
                 g: 1.0,
                 b: 1.0,
-                a: 0.45,
+                a: if is_parent_overlay { 0.14 } else { 0.18 },
+            }
+        } else if is_parent_overlay {
+            Rgba {
+                r: 1.0,
+                g: 1.0,
+                b: 1.0,
+                a: 0.62,
             }
         } else {
-            with_alpha(t.surface_tertiary, 0.95)
+            Rgba {
+                r: 1.0,
+                g: 1.0,
+                b: 1.0,
+                a: 0.68,
+            }
         };
         let edge = with_alpha(peak, 0.0);
         shimmer_sweep(
@@ -666,6 +678,7 @@ pub fn Skeleton(props: SkeletonProps) -> impl IntoElement {
                 track_width.set(w);
             }
         })
+        .child(props.children)
         .child(dynamic(move || {
             if loaded.get() || in_parent {
                 return None;
@@ -683,7 +696,6 @@ pub fn Skeleton(props: SkeletonProps) -> impl IntoElement {
                 SkeletonAnimationType::Shimmer => Some(shimmer_layer(has_children).into_element()),
             }
         }))
-        .child(props.children)
 }
 
 // ---------------------------------------------------------------------------

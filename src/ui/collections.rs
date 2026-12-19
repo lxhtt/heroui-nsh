@@ -5,6 +5,7 @@
 
 use nsh_core::prelude::*;
 
+use crate::motion::{DUR_PANEL, overlay_pop_in};
 use crate::theme::{active_theme, with_alpha};
 use crate::ui::helpers::{HeroSize, clear, icon_chevron_down, icon_chevron_right, icon_x, pct};
 
@@ -497,7 +498,16 @@ pub fn Disclosure(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl Into
         )
         .child(dynamic(move || {
             if expanded.get() {
-                Some(view().px_4().pb_4().child(props.children).into_element())
+                Some(
+                    overlay_pop_in(
+                        view().px_4().pb_4().child(props.children),
+                        1.0,
+                        0.0,
+                        -6.0,
+                        DUR_PANEL,
+                    )
+                    .into_element(),
+                )
             } else {
                 None
             }
@@ -561,7 +571,16 @@ pub fn AccordionItem(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl I
         )
         .child(dynamic(move || {
             if expanded.get() {
-                Some(view().px_4().pb_4().child(props.children).into_element())
+                Some(
+                    overlay_pop_in(
+                        view().px_4().pb_4().child(props.children),
+                        1.0,
+                        0.0,
+                        -6.0,
+                        DUR_PANEL,
+                    )
+                    .into_element(),
+                )
             } else {
                 None
             }

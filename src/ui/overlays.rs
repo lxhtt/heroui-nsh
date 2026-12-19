@@ -12,7 +12,7 @@ use nsh_core::prelude::*;
 
 use crate::motion::{
     DUR_CONTROL, DUR_FAST, DUR_PANEL, EASE_OUT_FLUID, bezier, caret_blink, drawer_slide,
-    indicator_swap_in, overlay_fade, overlay_pop, overlay_pop_in, slot_pop_in, use_presence,
+    indicator_swap_in, overlay_fade, overlay_pop, slot_pop_in, use_presence, use_presence_signal,
 };
 use crate::theme::{active_theme, with_alpha};
 use crate::ui::helpers::{
@@ -346,13 +346,14 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
         }
         let is_exit = exiting.get();
         let p = placement.get();
-        let panel = view()
+        let has_title = !title.get().is_empty();
+        let mut panel = view()
+            .relative()
             .flex_col()
-            .gap_4()
-            .p_5()
+            .gap(if has_title { px(16.0) } else { px(0.0) })
+            .p(if has_title { px(20.0) } else { px(0.0) })
             .bg(move || active_theme().overlay)
-            .border(px(1.0))
-            .border_color(move || active_theme().border)
+            .shadow_xl()
             .w(move || match p {
                 DrawerPlacement::Left | DrawerPlacement::Right => Length::from(px(size.get())),
                 DrawerPlacement::Top | DrawerPlacement::Bottom => pct(1.0),
@@ -361,25 +362,47 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
                 DrawerPlacement::Left | DrawerPlacement::Right => pct(1.0),
                 DrawerPlacement::Top | DrawerPlacement::Bottom => Length::from(px(size.get())),
             })
-            .on_press(|| {})
-            .child(
+            .on_press(|| {});
+
+        if has_title {
+            panel = panel
+                .child(
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            text(move || title.get())
+                                .text_size(px(16.0))
+                                .text_color(move || active_theme().overlay_foreground),
+                        )
+                        .child(
+                            view()
+                                .role(AccessibilityRole::Button)
+                                .on_press(move || cx.emit(OpenChangeEvent::Close))
+                                .child(icon_x(active_theme().muted, 16.0)),
+                        ),
+                )
+                .child(props.children);
+        } else {
+            panel = panel.child(props.children).child(
                 view()
-                    .flex_row()
+                    .role(AccessibilityRole::Button)
+                    .absolute()
+                    .top(px(14.0))
+                    .right(px(14.0))
+                    .w(px(30.0))
+                    .h(px(30.0))
                     .items_center()
-                    .justify_between()
-                    .child(
-                        text(move || title.get())
-                            .text_size(px(16.0))
-                            .text_color(move || active_theme().overlay_foreground),
-                    )
-                    .child(
-                        view()
-                            .role(AccessibilityRole::Button)
-                            .on_press(move || cx.emit(OpenChangeEvent::Close))
-                            .child(icon_x(active_theme().muted, 16.0)),
-                    ),
-            )
-            .child(props.children);
+                    .justify_center()
+                    .rounded(px(999.0))
+                    .bg(move || active_theme().default)
+                    .hover(move |s| s.bg(move || active_theme().default_hover))
+                    .cursor_pointer()
+                    .on_press(move || cx.emit(OpenChangeEvent::Close))
+                    .child(dynamic(move || icon_x(active_theme().foreground, 14.0))),
+            );
+        }
 
         let mut backdrop = view()
             .absolute()
@@ -527,27 +550,37 @@ pub struct PopoverProps {
 pub fn Popover(props: PopoverProps) -> impl IntoElement {
     let open = props.open;
     let title = props.title;
+    let (mounted, exiting) = use_presence(open, DUR_FAST);
     dynamic(move || {
-        open.get().then(|| {
-            view()
-                .flex_col()
-                .gap_2()
-                .p_3()
-                .rounded(move || px(active_theme().radius_2xl()))
-                .bg(move || active_theme().overlay)
-                .border(px(1.0))
-                .border_color(move || active_theme().border)
-                .child(dynamic(move || {
-                    let s = title.get();
-                    (!s.is_empty()).then(|| {
-                        text(s)
-                            .text_size(px(13.0))
-                            .text_color(move || active_theme().overlay_foreground)
-                            .into_element()
-                    })
-                }))
-                .child(props.children)
-                .into_element()
+        mounted.get().then(|| {
+            overlay_pop(
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .p_3()
+                    .rounded(move || px(active_theme().radius_2xl()))
+                    .bg(move || active_theme().overlay)
+                    .border(px(1.0))
+                    .border_color(move || active_theme().border)
+                    .shadow_xl()
+                    .child(dynamic(move || {
+                        let s = title.get();
+                        (!s.is_empty()).then(|| {
+                            text(s)
+                                .text_size(px(13.0))
+                                .text_color(move || active_theme().overlay_foreground)
+                                .into_element()
+                        })
+                    }))
+                    .child(props.children),
+                exiting.get(),
+                0.95,
+                0.0,
+                -4.0,
+                DUR_CONTROL,
+                DUR_FAST,
+            )
+            .into_element()
         })
     })
 }
@@ -591,6 +624,11 @@ pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
     let open = props.open;
     let placement = props.placement;
     let hovered = signal(false);
+    let shown = signal(open.get_untracked());
+    effect(move || {
+        shown.set(hovered.get() || open.get());
+    });
+    let (mounted, exiting) = use_presence_signal(shown, DUR_FAST);
     let trigger_ref = element_ref();
 
     let has_trigger = !props.children.get_untracked().is_empty();
@@ -601,7 +639,7 @@ pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
             TooltipPlacement::Left => (4.0, 0.0),
             TooltipPlacement::Right => (-4.0, 0.0),
         };
-        overlay_pop_in(
+        overlay_pop(
             view()
                 .px_3()
                 .py(px(6.0))
@@ -613,10 +651,12 @@ pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
                         .text_size(px(12.0))
                         .text_color(move || active_theme().background),
                 ),
+            exiting.get(),
             0.95,
             dx,
             dy,
             DUR_CONTROL,
+            DUR_FAST,
         )
     };
 
@@ -630,7 +670,7 @@ pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
                     .child(props.children),
             )
             .child(dynamic(move || {
-                (hovered.get() || open.get()).then(|| {
+                mounted.get().then(|| {
                     overlay()
                         .anchor(&trigger_ref)
                         .placement(placement.get().to_nsh())
@@ -643,7 +683,7 @@ pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
             }))
             .into_element()
     } else {
-        dynamic(move || open.get().then(|| bubble().into_element())).into_element()
+        dynamic(move || mounted.get().then(|| bubble().into_element())).into_element()
     }
 }
 
@@ -666,6 +706,7 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
     let open = props.open;
     let trigger = props.trigger_label;
     let trigger_ref = element_ref();
+    let (mounted, exiting) = use_presence(open, DUR_FAST);
 
     view()
         .flex_col()
@@ -697,7 +738,7 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
                 })),
         )
         .child(dynamic(move || {
-            open.get().then(|| {
+            mounted.get().then(|| {
                 overlay()
                     .anchor(&trigger_ref)
                     .placement(Placement::Bottom)
@@ -705,7 +746,7 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
                     .offset(px(6.0))
                     .on_press_outside(move |_: &Point<Points>| cx.emit(DropdownEvent::Toggle))
                     .on_cancel(move || cx.emit(DropdownEvent::Toggle))
-                    .child(overlay_pop_in(
+                    .child(overlay_pop(
                         view()
                             .flex_col()
                             .min_w(px(168.0))
@@ -717,10 +758,12 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
                             .border(px(1.0))
                             .border_color(move || active_theme().border)
                             .child(props.children),
+                        exiting.get(),
                         0.95,
                         0.0,
                         -4.0,
                         DUR_CONTROL,
+                        DUR_FAST,
                     ))
                     .into_element()
             })
@@ -768,6 +811,7 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
     let options = props.options;
     let open = props.open;
     let trigger_ref = element_ref();
+    let (mounted, exiting) = use_presence(open, DUR_FAST);
 
     view()
         .flex_col()
@@ -820,7 +864,7 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                 })),
         )
         .child(dynamic(move || {
-            if !open.get() {
+            if !mounted.get() {
                 return None;
             }
             let opts = parse_csv_options(&options.get());
@@ -885,7 +929,15 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                     .offset(px(6.0))
                     .on_press_outside(move |_: &Point<Points>| cx.emit(PickerEvent::Toggle))
                     .on_cancel(move || cx.emit(PickerEvent::Toggle))
-                    .child(overlay_pop_in(list, 0.95, 0.0, -4.0, DUR_CONTROL))
+                    .child(overlay_pop(
+                        list,
+                        exiting.get(),
+                        0.95,
+                        0.0,
+                        -4.0,
+                        DUR_CONTROL,
+                        DUR_FAST,
+                    ))
                     .into_element(),
             )
         }))
@@ -917,6 +969,7 @@ pub fn ComboBox(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> impl 
     let options = props.options;
     let open = signal(false);
     let input_ref = element_ref();
+    let (mounted, exiting) = use_presence_signal(open, DUR_FAST);
 
     view()
         .flex_col()
@@ -970,7 +1023,7 @@ pub fn ComboBox(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> impl 
                 ),
         )
         .child(dynamic(move || {
-            if !open.get() {
+            if !mounted.get() {
                 return None;
             }
             let q = query.get().to_lowercase();
@@ -1022,7 +1075,15 @@ pub fn ComboBox(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> impl 
                     .offset(px(6.0))
                     .on_press_outside(move |_: &Point<Points>| open.set(false))
                     .on_cancel(move || open.set(false))
-                    .child(overlay_pop_in(box_view, 0.95, 0.0, -4.0, DUR_CONTROL))
+                    .child(overlay_pop(
+                        box_view,
+                        exiting.get(),
+                        0.95,
+                        0.0,
+                        -4.0,
+                        DUR_CONTROL,
+                        DUR_FAST,
+                    ))
                     .into_element(),
             )
         }))
@@ -1036,6 +1097,7 @@ pub fn Autocomplete(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> i
     let options = props.options;
     let open = signal(false);
     let input_ref = element_ref();
+    let (mounted, exiting) = use_presence_signal(open, DUR_FAST);
 
     view()
         .flex_col()
@@ -1080,7 +1142,7 @@ pub fn Autocomplete(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> i
                 ),
         )
         .child(dynamic(move || {
-            if !open.get() {
+            if !mounted.get() {
                 return None;
             }
             let q = query.get().to_lowercase();
@@ -1132,7 +1194,15 @@ pub fn Autocomplete(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> i
                     .offset(px(6.0))
                     .on_press_outside(move |_: &Point<Points>| open.set(false))
                     .on_cancel(move || open.set(false))
-                    .child(overlay_pop_in(box_view, 0.95, 0.0, -4.0, DUR_CONTROL))
+                    .child(overlay_pop(
+                        box_view,
+                        exiting.get(),
+                        0.95,
+                        0.0,
+                        -4.0,
+                        DUR_CONTROL,
+                        DUR_FAST,
+                    ))
                     .into_element(),
             )
         }))

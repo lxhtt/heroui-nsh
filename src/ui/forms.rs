@@ -6,6 +6,7 @@
 use nsh_core::Checked;
 use nsh_core::prelude::*;
 
+use crate::motion::{DUR_FIELD_ERROR, overlay_pop_in};
 use crate::theme::active_theme;
 use crate::ui::helpers::{HeroSize, clear, icon_check, icon_search, icon_x, pct};
 
@@ -89,10 +90,16 @@ pub fn FieldError(props: TextMetaProps) -> impl IntoElement {
             None
         } else {
             Some(
-                text(s)
-                    .text_size(px(12.0))
-                    .text_color(move || active_theme().danger)
-                    .into_element(),
+                overlay_pop_in(
+                    text(s)
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().danger),
+                    1.0,
+                    0.0,
+                    -4.0,
+                    DUR_FIELD_ERROR,
+                )
+                .into_element(),
             )
         }
     })

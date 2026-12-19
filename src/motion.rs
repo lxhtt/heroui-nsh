@@ -132,6 +132,41 @@ pub fn use_presence(open: Prop<bool>, exit_ms: f32) -> (Signal<bool>, Signal<boo
     (mounted, exiting)
 }
 
+/// Same as [`use_presence`], for overlays backed by a local `Signal<bool>`.
+pub fn use_presence_signal(open: Signal<bool>, exit_ms: f32) -> (Signal<bool>, Signal<bool>) {
+    let mounted = signal(open.get_untracked());
+    let exiting = signal(false);
+    let generation = stored(0_u64);
+
+    effect(move || {
+        let is_open = open.get();
+        let cur_gen = generation.get().wrapping_add(1);
+        generation.replace(cur_gen);
+
+        if is_open {
+            exiting.set(false);
+            mounted.set(true);
+        } else if mounted.get_untracked() {
+            let d = duration_ms(exit_ms);
+            if d <= 0.0 {
+                exiting.set(false);
+                mounted.set(false);
+            } else {
+                exiting.set(true);
+                spawn(async move {
+                    timer(Duration::from_millis(d.round() as u64)).await;
+                    if generation.get() == cur_gen && !open.get_untracked() {
+                        exiting.set(false);
+                        mounted.set(false);
+                    }
+                });
+            }
+        }
+    });
+
+    (mounted, exiting)
+}
+
 // ---------------------------------------------------------------------------
 // Keyframe-backed entrance & exit animations (`overlay-motion.css` & `drawer.css`)
 // ---------------------------------------------------------------------------

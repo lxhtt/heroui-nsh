@@ -621,22 +621,65 @@ pub fn toggle_button() -> impl IntoElement {
     let bold = signal(true);
     let italic = signal(false);
     let star = signal(true);
+    let tb_size = signal(HeroSize::Md);
+    let tb_disabled = signal(false);
+    let size_name = |s: HeroSize| match s {
+        HeroSize::Sm => ("HeroSize::Sm", "sm"),
+        HeroSize::Md => ("HeroSize::Md", "md"),
+        HeroSize::Lg => ("HeroSize::Lg", "lg"),
+    };
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Default",
-            r#"hero::toggle_button("Pin")
-    .selected(move || basic.get())
-    .on_change(move |ToggleButtonEvent::Change { selected }| basic.set(*selected))"#,
-            r#"<ToggleButton>Pin</ToggleButton>"#,
+            move || {
+                let (rs, _) = size_name(tb_size.get());
+                format!(
+                    "hero::toggle_button(\"Pin\")\n    .size({rs})\n    .selected({})\n    .disabled({})",
+                    basic.get(),
+                    tb_disabled.get()
+                )
+            },
+            move || {
+                let (_, ts) = size_name(tb_size.get());
+                format!(
+                    "<ToggleButton size=\"{ts}\" isSelected={{{}}} isDisabled={{{}}}>\n  Pin\n</ToggleButton>",
+                    basic.get(),
+                    tb_disabled.get()
+                )
+            },
+            move || tb_size.get() != HeroSize::Md || tb_disabled.get() || basic.get(),
+            move || {
+                tb_size.set(HeroSize::Md);
+                tb_disabled.set(false);
+                basic.set(false);
+            },
             move || {
                 hero::toggle_button(move || if basic.get() { "Pinned" } else { "Pin" })
+                    .size(move || tb_size.get())
                     .selected(move || basic.get())
+                    .disabled(move || tb_disabled.get())
                     .on_change(move |ev: &ToggleButtonEvent| {
                         let ToggleButtonEvent::Change { selected } = ev;
                         basic.set(*selected);
                     })
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(control_segmented(
+                        "size",
+                        tb_size,
+                        &[
+                            ("sm", HeroSize::Sm),
+                            ("md", HeroSize::Md),
+                            ("lg", HeroSize::Lg),
+                        ],
+                    ))
+                    .child(control_switch("isSelected", basic))
+                    .child(control_switch("isDisabled", tb_disabled))
             },
         ))
         .child(preview_section(
@@ -748,37 +791,83 @@ pub fn toggle_button_group() -> impl IntoElement {
     let align = signal(0_usize);
     let multi = signal(0b01_u8);
     let vert = signal(0_usize);
+    let tbg_vertical = signal(false);
+    let tbg_detached = signal(false);
+    let tbg_size = signal(HeroSize::Md);
+    let size_name = |s: HeroSize| match s {
+        HeroSize::Sm => ("HeroSize::Sm", "sm"),
+        HeroSize::Md => ("HeroSize::Md", "md"),
+        HeroSize::Lg => ("HeroSize::Lg", "lg"),
+    };
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Segmented Selection",
-            r#"hero::toggle_button_group()
-    .child(hero::toggle_button("Left").selected(move || align.get() == 0).on_change(...))
-    .child(hero::toggle_button("Center").selected(move || align.get() == 1).on_change(...))
-    .child(hero::toggle_button("Right").selected(move || align.get() == 2).on_change(...))"#,
-            r#"<ToggleButtonGroup>
-  <ToggleButton id="left">Left</ToggleButton>
-  <ToggleButton id="center">Center</ToggleButton>
-  <ToggleButton id="right">Right</ToggleButton>
-</ToggleButtonGroup>"#,
+            move || {
+                let (rs, _) = size_name(tbg_size.get());
+                format!(
+                    "hero::toggle_button_group()\n    .vertical({})\n    .detached({})\n    .child(hero::toggle_button(\"Left\").size({rs}).selected(move || align.get() == 0))\n    .child(hero::toggle_button(\"Center\").size({rs}).selected(move || align.get() == 1))\n    .child(hero::toggle_button(\"Right\").size({rs}).selected(move || align.get() == 2))",
+                    tbg_vertical.get(),
+                    tbg_detached.get()
+                )
+            },
+            move || {
+                let (_, ts) = size_name(tbg_size.get());
+                let ori = if tbg_vertical.get() {
+                    "vertical"
+                } else {
+                    "horizontal"
+                };
+                format!(
+                    "<ToggleButtonGroup size=\"{ts}\" orientation=\"{ori}\" isDetached={{{}}}>\n  <ToggleButton id=\"left\">Left</ToggleButton>\n  <ToggleButton id=\"center\">Center</ToggleButton>\n  <ToggleButton id=\"right\">Right</ToggleButton>\n</ToggleButtonGroup>",
+                    tbg_detached.get()
+                )
+            },
+            move || tbg_vertical.get() || tbg_detached.get() || tbg_size.get() != HeroSize::Md,
+            move || {
+                tbg_vertical.set(false);
+                tbg_detached.set(false);
+                tbg_size.set(HeroSize::Md);
+            },
             move || {
                 hero::toggle_button_group()
+                    .vertical(move || tbg_vertical.get())
+                    .detached(move || tbg_detached.get())
                     .child(
                         hero::toggle_button("Left")
+                            .size(move || tbg_size.get())
                             .selected(move || align.get() == 0)
                             .on_change(move |_: &ToggleButtonEvent| align.set(0)),
                     )
                     .child(
                         hero::toggle_button("Center")
+                            .size(move || tbg_size.get())
                             .selected(move || align.get() == 1)
                             .on_change(move |_: &ToggleButtonEvent| align.set(1)),
                     )
                     .child(
                         hero::toggle_button("Right")
+                            .size(move || tbg_size.get())
                             .selected(move || align.get() == 2)
                             .on_change(move |_: &ToggleButtonEvent| align.set(2)),
                     )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(control_segmented(
+                        "size",
+                        tbg_size,
+                        &[
+                            ("sm", HeroSize::Sm),
+                            ("md", HeroSize::Md),
+                            ("lg", HeroSize::Lg),
+                        ],
+                    ))
+                    .child(control_switch("vertical", tbg_vertical))
+                    .child(control_switch("isDetached", tbg_detached))
             },
         ))
         .child(preview_section(

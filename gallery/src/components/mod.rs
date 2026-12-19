@@ -865,6 +865,7 @@ pub fn note_banner(message: &'static str) -> impl IntoElement {
 
 /// Soft borderless color swatch tile matching official HeroUI v3 docs styling.
 pub fn swatch_card(name: &'static str, color: impl Fn() -> Rgba + 'static) -> impl IntoElement {
+    let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
     view()
         .flex_row()
         .items_center()
@@ -873,6 +874,13 @@ pub fn swatch_card(name: &'static str, color: impl Fn() -> Rgba + 'static) -> im
         .py(px(10.0))
         .rounded(px(14.0))
         .bg(move || docs_tokens().card)
+        .w(move || {
+            if nsh_core::element::window().width.0 < 640.0 {
+                pct_full
+            } else {
+                auto()
+            }
+        })
         .min_w(px(180.0))
         .child(
             view()

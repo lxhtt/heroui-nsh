@@ -1248,7 +1248,6 @@ pub fn docs_shell() -> impl IntoElement {
                 .open(move || mobile_nav_open.get())
                 .placement(hero::DrawerPlacement::Right)
                 .size(move || (nsh_core::element::window().width.0 * 0.85).min(320.0))
-                .title(move || tr("Navigation", "导航菜单"))
                 .on_close(move || mobile_nav_open.set(false))
                 .child(nav_sidebar_content(true)),
         )

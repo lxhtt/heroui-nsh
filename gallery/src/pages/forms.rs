@@ -7,7 +7,9 @@ use hero::{
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
-use crate::components::preview_section;
+use crate::components::{
+    control_segmented, control_switch, preview_section, preview_section_with_controls,
+};
 
 pub fn checkbox() -> impl IntoElement {
     let basic = signal(false);
@@ -17,15 +19,40 @@ pub fn checkbox() -> impl IntoElement {
     let opt_a = signal(true);
     let opt_b = signal(false);
 
+    let cb_invalid = signal(false);
+    let cb_disabled = signal(false);
+    let cb_indeterminate = signal(false);
+
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Default & States",
-            r#"hero::checkbox("Accept terms")
-    .checked(move || basic.get())
-    .on_change(move |ToggleChangeEvent::Change { checked }| basic.set(*checked))"#,
-            r#"<Checkbox isSelected={checked} onChange={setChecked}>Accept terms</Checkbox>"#,
+            move || {
+                format!(
+                    "hero::checkbox(\"Accept terms and conditions\")\n    .checked({})\n    .indeterminate({})\n    .invalid({})\n    .disabled({})",
+                    basic.get(),
+                    cb_indeterminate.get(),
+                    cb_invalid.get(),
+                    cb_disabled.get()
+                )
+            },
+            move || {
+                format!(
+                    "<Checkbox isSelected={{{}}} isIndeterminate={{{}}} isInvalid={{{}}} isDisabled={{{}}}>\n  Accept terms and conditions\n</Checkbox>",
+                    basic.get(),
+                    cb_indeterminate.get(),
+                    cb_invalid.get(),
+                    cb_disabled.get()
+                )
+            },
+            move || basic.get() || cb_indeterminate.get() || cb_invalid.get() || cb_disabled.get(),
+            move || {
+                basic.set(false);
+                cb_indeterminate.set(false);
+                cb_invalid.set(false);
+                cb_disabled.set(false);
+            },
             move || {
                 view()
                     .flex_col()
@@ -33,8 +60,12 @@ pub fn checkbox() -> impl IntoElement {
                     .child(
                         hero::checkbox("Accept terms and conditions")
                             .checked(move || basic.get())
+                            .indeterminate(move || cb_indeterminate.get())
+                            .invalid(move || cb_invalid.get())
+                            .disabled(move || cb_disabled.get())
                             .on_change(move |ev: &ToggleChangeEvent| {
                                 let ToggleChangeEvent::Change { checked } = ev;
+                                cb_indeterminate.set(false);
                                 basic.set(*checked);
                             }),
                     )
@@ -49,6 +80,15 @@ pub fn checkbox() -> impl IntoElement {
                         .text_size(px(12.0))
                         .text_color(move || active_theme().muted),
                     )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(control_switch("isSelected", basic))
+                    .child(control_switch("isIndeterminate", cb_indeterminate))
+                    .child(control_switch("isInvalid", cb_invalid))
+                    .child(control_switch("isDisabled", cb_disabled))
             },
         ))
         .child(preview_section(
@@ -558,24 +598,50 @@ pub fn form() -> impl IntoElement {
 pub fn input() -> impl IntoElement {
     let val = signal(String::new());
     let pwd = signal("secret-token".to_string());
+    let inp_var = signal(InputVariant::Primary);
+    let inp_inv = signal(false);
+    let inp_dis = signal(false);
+    let var_name = |v: InputVariant| match v {
+        InputVariant::Primary => ("InputVariant::Primary", "primary"),
+        InputVariant::Secondary => ("InputVariant::Secondary", "secondary"),
+    };
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Variants",
-            r#"hero::input_field().placeholder("Primary input")
-hero::input_field().variant(InputVariant::Secondary).placeholder("Secondary")
-hero::input_field().invalid(true).placeholder("Invalid")"#,
-            r#"<Input placeholder="Primary input" />
-<Input variant="secondary" placeholder="Secondary" />
-<Input isInvalid placeholder="Invalid" />"#,
+            move || {
+                let (rv, _) = var_name(inp_var.get());
+                format!(
+                    "hero::input_field()\n    .variant({rv})\n    .invalid({})\n    .disabled({})\n    .placeholder(\"Enter your email\")",
+                    inp_inv.get(),
+                    inp_dis.get()
+                )
+            },
+            move || {
+                let (_, tv) = var_name(inp_var.get());
+                format!(
+                    "<Input variant=\"{tv}\" isInvalid={{{}}} isDisabled={{{}}} placeholder=\"Enter your email\" />",
+                    inp_inv.get(),
+                    inp_dis.get()
+                )
+            },
+            move || inp_var.get() != InputVariant::Primary || inp_inv.get() || inp_dis.get(),
+            move || {
+                inp_var.set(InputVariant::Primary);
+                inp_inv.set(false);
+                inp_dis.set(false);
+            },
             move || {
                 view()
                     .flex_col()
                     .gap_3()
-                    .w(px(320.0))
+                    .w(px(300.0))
                     .child(
                         hero::input_field()
+                            .variant(move || inp_var.get())
+                            .invalid(move || inp_inv.get())
+                            .disabled(move || inp_dis.get())
                             .placeholder("Enter your email")
                             .value(move || val.get())
                             .on_change(move |ev: &InputEvent| {
@@ -589,11 +655,21 @@ hero::input_field().invalid(true).placeholder("Invalid")"#,
                             .variant(InputVariant::Secondary)
                             .placeholder("Secondary surface input"),
                     )
-                    .child(
-                        hero::input_field()
-                            .invalid(true)
-                            .placeholder("Invalid state"),
-                    )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(control_segmented(
+                        "variant",
+                        inp_var,
+                        &[
+                            ("primary", InputVariant::Primary),
+                            ("secondary", InputVariant::Secondary),
+                        ],
+                    ))
+                    .child(control_switch("isInvalid", inp_inv))
+                    .child(control_switch("isDisabled", inp_dis))
             },
         ))
         .child(preview_section(
@@ -830,31 +906,60 @@ hero::label("Nickname")"#,
 pub fn number_field() -> impl IntoElement {
     let qty = signal(2_f32);
     let step_val = signal(10_f32);
+    let nf_step = signal(1_f32);
+    let nf_max = signal(10_f32);
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Stepper",
-            r#"hero::number_field()
-    .label("Quantity")
-    .value(move || qty.get())
-    .min(0.0).max(10.0).step(1.0)
-    .on_change(...)"#,
-            r#"<NumberField value={qty} minValue={0} maxValue={10} step={1}>
-  <Label>Quantity</Label>
-  <NumberField.Group />
-</NumberField>"#,
+            move || {
+                format!(
+                    "hero::number_field()\n    .label(\"Quantity\")\n    .value(move || qty.get())\n    .min(0.0).max({:.0}).step({:.0})\n    .on_change(...)",
+                    nf_max.get(),
+                    nf_step.get(),
+                )
+            },
+            move || {
+                format!(
+                    "<NumberField value={{{:.0}}} minValue={{0}} maxValue={{{:.0}}} step={{{:.0}}}>\n  <Label>Quantity</Label>\n  <NumberField.Group />\n</NumberField>",
+                    qty.get(),
+                    nf_max.get(),
+                    nf_step.get(),
+                )
+            },
+            move || (nf_step.get() - 1.0).abs() > 0.1 || (nf_max.get() - 10.0).abs() > 0.1,
+            move || {
+                nf_step.set(1.0);
+                nf_max.set(10.0);
+                qty.set(2.0);
+            },
             move || {
                 hero::number_field()
                     .label("Quantity")
                     .value(move || qty.get())
                     .min(0.0)
-                    .max(10.0)
-                    .step(1.0)
+                    .max(move || nf_max.get())
+                    .step(move || nf_step.get())
                     .on_change(move |ev: &ValueNumberEvent| {
                         let ValueNumberEvent::Change { value } = ev;
                         qty.set(*value);
                     })
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(control_segmented(
+                        "step",
+                        nf_step,
+                        &[("1", 1.0), ("5", 5.0), ("10", 10.0)],
+                    ))
+                    .child(control_segmented(
+                        "maxValue",
+                        nf_max,
+                        &[("10", 10.0), ("50", 50.0), ("100", 100.0)],
+                    ))
             },
         ))
         .child(preview_section(
@@ -902,21 +1007,39 @@ pub fn number_field() -> impl IntoElement {
 pub fn radio_group() -> impl IntoElement {
     let plan = signal("pro".to_string());
     let shipping = signal("standard".to_string());
+    let rg_disabled = signal(false);
+    let rg_desc = signal(false);
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Plans",
-            r#"hero::radio_group()
-    .label("Billing plan")
-    .child(hero::radio("Starter").selected(move || plan.get() == "starter"))
-    .child(hero::radio("Pro").selected(move || plan.get() == "pro"))"#,
-            r#"<RadioGroup value={plan} onChange={setPlan}>
-  <Label>Billing plan</Label>
-  <Radio value="starter">Starter</Radio>
-  <Radio value="pro">Pro</Radio>
-  <Radio value="enterprise">Enterprise</Radio>
-</RadioGroup>"#,
+            move || {
+                let mut code = format!(
+                    "hero::radio_group()\n    .label(\"Billing plan\")\n    .child(hero::radio(\"Starter\"){} .selected(move || plan.get() == \"starter\"))",
+                    if rg_disabled.get() {
+                        ".disabled(true)"
+                    } else {
+                        ""
+                    },
+                );
+                if rg_desc.get() {
+                    code.push_str("\n    // descriptions enabled");
+                }
+                code
+            },
+            move || {
+                format!(
+                    "<RadioGroup value=\"{}\"{}>\n  <Label>Billing plan</Label>\n  <Radio value=\"starter\">Starter</Radio>\n  <Radio value=\"pro\">Pro</Radio>\n  <Radio value=\"enterprise\">Enterprise</Radio>\n</RadioGroup>",
+                    plan.get(),
+                    if rg_disabled.get() { " isDisabled" } else { "" },
+                )
+            },
+            move || rg_disabled.get() || rg_desc.get(),
+            move || {
+                rg_disabled.set(false);
+                rg_desc.set(false);
+            },
             move || {
                 view()
                     .flex_col()
@@ -926,16 +1049,40 @@ pub fn radio_group() -> impl IntoElement {
                             .label("Billing plan")
                             .child(
                                 hero::radio("Starter")
+                                    .description(move || {
+                                        if rg_desc.get() {
+                                            "For personal projects."
+                                        } else {
+                                            ""
+                                        }
+                                    })
+                                    .disabled(move || rg_disabled.get())
                                     .selected(move || plan.get() == "starter")
                                     .on_select(move || plan.set("starter".to_string())),
                             )
                             .child(
                                 hero::radio("Pro")
+                                    .description(move || {
+                                        if rg_desc.get() {
+                                            "For growing teams."
+                                        } else {
+                                            ""
+                                        }
+                                    })
+                                    .disabled(move || rg_disabled.get())
                                     .selected(move || plan.get() == "pro")
                                     .on_select(move || plan.set("pro".to_string())),
                             )
                             .child(
                                 hero::radio("Enterprise")
+                                    .description(move || {
+                                        if rg_desc.get() {
+                                            "Custom SLAs and support."
+                                        } else {
+                                            ""
+                                        }
+                                    })
+                                    .disabled(move || rg_disabled.get())
                                     .selected(move || plan.get() == "enterprise")
                                     .on_select(move || plan.set("enterprise".to_string())),
                             ),
@@ -945,6 +1092,13 @@ pub fn radio_group() -> impl IntoElement {
                             .text_size(px(12.0))
                             .text_color(move || active_theme().muted),
                     )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(control_switch("isDisabled", rg_disabled))
+                    .child(control_switch("showDescription", rg_desc))
             },
         ))
         .child(preview_section(
@@ -985,26 +1139,35 @@ pub fn radio_group() -> impl IntoElement {
 pub fn search_field() -> impl IntoElement {
     let q = signal(String::new());
     let submitted = signal("None".to_string());
+    let sf_dis = signal(false);
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Interactive Search",
-            r#"hero::search_field()
-    .placeholder("Search components...")
-    .value(move || q.get())
-    .on_change(...)"#,
-            r#"<SearchField value={q} onChange={setQ} onSubmit={handleSubmit}>
-  <SearchField.Group><SearchField.Input placeholder="Search components..." /></SearchField.Group>
-</SearchField>"#,
+            move || {
+                format!(
+                    "hero::search_field()\n    .placeholder(\"Search components...\")\n    .disabled({})\n    .value(move || q.get())",
+                    sf_dis.get()
+                )
+            },
+            move || {
+                format!(
+                    "<SearchField isDisabled={{{}}} value={{q}} onChange={{setQ}}>\n  <SearchField.Group><SearchField.Input placeholder=\"Search components...\" /></SearchField.Group>\n</SearchField>",
+                    sf_dis.get()
+                )
+            },
+            move || sf_dis.get(),
+            move || sf_dis.set(false),
             move || {
                 view()
                     .flex_col()
                     .gap_2()
-                    .w(px(320.0))
+                    .w(px(300.0))
                     .child(
                         hero::search_field()
                             .placeholder("Search components...")
+                            .disabled(move || sf_dis.get())
                             .value(move || q.get())
                             .on_change(move |ev: &SearchFieldEvent| match ev {
                                 SearchFieldEvent::Change { value } => q.set(value.to_string()),
@@ -1022,6 +1185,7 @@ pub fn search_field() -> impl IntoElement {
                         .text_color(move || active_theme().muted),
                     )
             },
+            move || view().flex_col().gap_4().child(control_switch("isDisabled", sf_dis)),
         ))
         .child(preview_section(
             "Disabled",
@@ -1039,23 +1203,42 @@ pub fn search_field() -> impl IntoElement {
 
 pub fn textarea() -> impl IntoElement {
     let bio = signal(String::new());
+    let ta_inv = signal(false);
+    let ta_dis = signal(false);
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Variants",
-            r#"hero::text_area().placeholder("Write a description...")
-hero::text_area().height(128.0).invalid(true).placeholder("Invalid feedback")"#,
-            r#"<TextArea placeholder="Write a description..." />
-<TextArea isInvalid placeholder="Invalid feedback" />"#,
+            move || {
+                format!(
+                    "hero::text_area()\n    .placeholder(\"Write a short bio...\")\n    .invalid({})\n    .disabled({})",
+                    ta_inv.get(),
+                    ta_dis.get()
+                )
+            },
+            move || {
+                format!(
+                    "<TextArea isInvalid={{{}}} isDisabled={{{}}} placeholder=\"Write a short bio...\" />",
+                    ta_inv.get(),
+                    ta_dis.get()
+                )
+            },
+            move || ta_inv.get() || ta_dis.get(),
+            move || {
+                ta_inv.set(false);
+                ta_dis.set(false);
+            },
             move || {
                 view()
                     .flex_col()
                     .gap_3()
-                    .w(px(340.0))
+                    .w(px(320.0))
                     .child(
                         hero::text_area()
                             .placeholder("Write a short bio...")
+                            .invalid(move || ta_inv.get())
+                            .disabled(move || ta_dis.get())
                             .value(move || bio.get())
                             .on_change(move |ev: &InputEvent| {
                                 if let InputEvent::Change { value } = ev {
@@ -1068,6 +1251,13 @@ hero::text_area().height(128.0).invalid(true).placeholder("Invalid feedback")"#,
                             .text_size(px(12.0))
                             .text_color(move || active_theme().muted),
                     )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(control_switch("isInvalid", ta_inv))
+                    .child(control_switch("isDisabled", ta_dis))
             },
         ))
         .child(preview_section(
@@ -1099,36 +1289,79 @@ hero::text_area().height(84.0).placeholder("Disabled").disabled(true)"#,
 
 pub fn textfield() -> impl IntoElement {
     let email = signal(String::new());
+    let tf_req = signal(true);
+    let tf_inv = signal(false);
+    let tf_dis = signal(false);
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Complete Field",
-            r#"hero::text_field()
-    .child(hero::label("Email").required(true))
-    .child(hero::input_field().placeholder("you@example.com"))
-    .child(hero::description("Used for sign-in notifications."))"#,
-            r#"<TextField isRequired>
-  <Label>Email</Label>
-  <Input placeholder="you@example.com" />
-  <Description>Used for sign-in notifications.</Description>
-</TextField>"#,
+            move || {
+                let mut code = format!(
+                    "hero::text_field()\n    .child(hero::label(\"Email\").required({}))\n    .child(hero::input_field().placeholder(\"you@example.com\").invalid({}).disabled({}))",
+                    tf_req.get(),
+                    tf_inv.get(),
+                    tf_dis.get(),
+                );
+                if tf_inv.get() {
+                    code.push_str("\n    .child(hero::field_error(\"Enter a valid email address.\"))");
+                } else {
+                    code.push_str("\n    .child(hero::description(\"Used for sign-in notifications.\"))");
+                }
+                code
+            },
+            move || {
+                format!(
+                    "<TextField{}{}{}>\n  <Label>Email</Label>\n  <Input placeholder=\"you@example.com\" />\n  {}\n</TextField>",
+                    if tf_req.get() { " isRequired" } else { "" },
+                    if tf_inv.get() { " isInvalid" } else { "" },
+                    if tf_dis.get() { " isDisabled" } else { "" },
+                    if tf_inv.get() {
+                        "<FieldError>Enter a valid email address.</FieldError>"
+                    } else {
+                        "<Description>Used for sign-in notifications.</Description>"
+                    },
+                )
+            },
+            move || !tf_req.get() || tf_inv.get() || tf_dis.get(),
+            move || {
+                tf_req.set(true);
+                tf_inv.set(false);
+                tf_dis.set(false);
+            },
             move || {
                 view().w(px(340.0)).child(
                     hero::text_field()
-                        .child(hero::label("Email").required(true))
+                        .child(hero::label("Email").required(move || tf_req.get()))
                         .child(
                             hero::input_field()
                                 .placeholder("you@example.com")
                                 .value(move || email.get())
+                                .invalid(move || tf_inv.get())
+                                .disabled(move || tf_dis.get())
                                 .on_change(move |ev: &InputEvent| {
                                     if let InputEvent::Change { value } = ev {
                                         email.set(value.to_string());
                                     }
                                 }),
                         )
-                        .child(hero::description("Used for sign-in notifications.")),
+                        .child(dynamic(move || {
+                            if tf_inv.get() {
+                                hero::field_error("Enter a valid email address.").into_element()
+                            } else {
+                                hero::description("Used for sign-in notifications.").into_element()
+                            }
+                        })),
                 )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(control_switch("isRequired", tf_req))
+                    .child(control_switch("isInvalid", tf_inv))
+                    .child(control_switch("isDisabled", tf_dis))
             },
         ))
         .child(preview_section(

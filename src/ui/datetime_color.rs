@@ -4,7 +4,7 @@
 
 use nsh_core::prelude::*;
 
-use crate::motion::{DUR_CONTROL, overlay_pop_in};
+use crate::motion::{DUR_CONTROL, DUR_FAST, overlay_pop, use_presence};
 use crate::theme::{active_theme, parse_hex_color};
 use crate::ui::helpers::{clear, icon_chevron_down, icon_chevron_right, pct, rgba_hex};
 
@@ -595,6 +595,7 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
     let trigger_ref = element_ref();
     let initial_ym = parse_iso_ym(&value.get()).unwrap_or((2026, 4));
     let view_ym = signal(initial_ym);
+    let (mounted, exiting) = use_presence(open, DUR_FAST);
 
     view()
         .flex_col()
@@ -644,7 +645,7 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
                 })),
         )
         .child(dynamic(move || {
-            open.get().then(|| {
+            mounted.get().then(|| {
                 overlay()
                     .anchor(&trigger_ref)
                     .placement(Placement::Bottom)
@@ -653,14 +654,16 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
                     .on_press_outside(move |_: &Point<Points>| cx.emit(PickerToggleEvent::Toggle))
                     .on_cancel(move || cx.emit(PickerToggleEvent::Toggle))
                     .child(
-                        overlay_pop_in(
+                        overlay_pop(
                             view()
                                 .shadow_xl()
                                 .rounded(move || px(active_theme().radius_3xl())),
+                            exiting.get(),
                             0.95,
                             0.0,
                             -4.0,
                             DUR_CONTROL,
+                            DUR_FAST,
                         )
                         .child(
                             calendar()
@@ -712,6 +715,7 @@ pub fn DateRangePicker(
     let trigger_ref = element_ref();
     let initial_ym = parse_iso_ym(&start.get()).unwrap_or((2026, 4));
     let view_ym = signal(initial_ym);
+    let (mounted, exiting) = use_presence(open, DUR_FAST);
 
     view()
         .flex_col()
@@ -771,7 +775,7 @@ pub fn DateRangePicker(
                 })),
         )
         .child(dynamic(move || {
-            open.get().then(|| {
+            mounted.get().then(|| {
                 overlay()
                     .anchor(&trigger_ref)
                     .placement(Placement::Bottom)
@@ -780,14 +784,16 @@ pub fn DateRangePicker(
                     .on_press_outside(move |_: &Point<Points>| cx.emit(RangePickerEvent::Toggle))
                     .on_cancel(move || cx.emit(RangePickerEvent::Toggle))
                     .child(
-                        overlay_pop_in(
+                        overlay_pop(
                             view()
                                 .shadow_xl()
                                 .rounded(move || px(active_theme().radius_3xl())),
+                            exiting.get(),
                             0.95,
                             0.0,
                             -4.0,
                             DUR_CONTROL,
+                            DUR_FAST,
                         )
                         .child(
                             range_calendar()
@@ -1264,6 +1270,7 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<PickerToggleEvent>) -> imp
             .unwrap_or(210.0),
     );
     let trigger_ref = element_ref();
+    let (mounted, exiting) = use_presence(open, DUR_FAST);
 
     view()
         .flex_col()
@@ -1294,7 +1301,7 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<PickerToggleEvent>) -> imp
                 ),
         )
         .child(dynamic(move || {
-            open.get().then(|| {
+            mounted.get().then(|| {
                 overlay()
                     .anchor(&trigger_ref)
                     .placement(Placement::Bottom)
@@ -1303,7 +1310,7 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<PickerToggleEvent>) -> imp
                     .on_press_outside(move |_: &Point<Points>| cx.emit(PickerToggleEvent::Toggle))
                     .on_cancel(move || cx.emit(PickerToggleEvent::Toggle))
                     .child(
-                        overlay_pop_in(
+                        overlay_pop(
                             view()
                                 .flex_col()
                                 .gap_3()
@@ -1314,10 +1321,12 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<PickerToggleEvent>) -> imp
                                 .border(px(1.0))
                                 .border_color(move || active_theme().border)
                                 .shadow_xl(),
+                            exiting.get(),
                             0.95,
                             0.0,
                             -4.0,
                             DUR_CONTROL,
+                            DUR_FAST,
                         )
                         .child(color_area().hue(move || hue.get()).on_change(
                             move |ev: &StringChangeEvent| {

@@ -1671,6 +1671,110 @@ fn alert_dialog_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "alert-dialog-statuses" => {
+            let status = signal(HeroColor::Danger);
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::alert_dialog().status(HeroColor::Success | Warning | Danger | Accent)..."#,
+                    r#"<AlertDialog.Icon status="default|accent|success|warning|danger" />"#,
+                    move || {
+                        let choices = [
+                            ("Default", HeroColor::Default),
+                            ("Accent", HeroColor::Accent),
+                            ("Success", HeroColor::Success),
+                            ("Warning", HeroColor::Warning),
+                            ("Danger", HeroColor::Danger),
+                        ];
+                        let mut row = view().flex_row().flex_wrap().justify_center().gap_2();
+                        for (lbl, c) in choices {
+                            row = row.child(
+                                hero::button(lbl)
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        status.set(c);
+                                        open.set(true);
+                                    }),
+                            );
+                        }
+                        view()
+                            .child(row)
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .title(move || tr("Status AlertDialog", "状态确认对话框"))
+                                    .description(move || tr("Matches HeroUI alert dialog status icon and confirm button colors.", "匹配官方 AlertDialog 状态图标与确认按钮配色。"))
+                                    .status(move || status.get())
+                                    .confirm_label(move || tr("Confirm", "确认"))
+                                    .cancel_label(move || tr("Cancel", "取消"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "alert-dialog-placements"
+        | "alert-dialog-sizes"
+        | "alert-dialog-controlled"
+        | "alert-dialog-custom-icon"
+        | "alert-dialog-custom-trigger"
+        | "alert-dialog-backdrop-variants"
+        | "alert-dialog-custom-backdrop"
+        | "alert-dialog-dismiss-behavior"
+        | "alert-dialog-close-methods"
+        | "alert-dialog-custom-animations"
+        | "alert-dialog-custom-portal"
+        | "alert-dialog-custom-styles" => {
+            let open = signal(false);
+            let btn_lbl = match demo {
+                "alert-dialog-sizes" => ("Open sized dialog", "打开尺寸对话框"),
+                "alert-dialog-placements" => ("Open dialog placement", "打开位置对话框"),
+                "alert-dialog-backdrop-variants" | "alert-dialog-custom-backdrop" => {
+                    ("Open with blur backdrop", "打开模糊遮罩")
+                }
+                "alert-dialog-dismiss-behavior" => ("Open non-dismissable", "打开禁用外部关闭"),
+                "alert-dialog-custom-icon" => ("Open custom icon", "打开自定义图标"),
+                _ => ("Open AlertDialog", "打开警告对话框"),
+            };
+            let title = match demo {
+                "alert-dialog-sizes" => ("Confirm workspace upgrade", "确认升级工作区"),
+                "alert-dialog-controlled" => ("Controlled AlertDialog", "受控警告对话框"),
+                "alert-dialog-custom-styles" => ("Styled AlertDialog", "自定义样式对话框"),
+                _ => ("Are you sure?", "确认继续操作吗？"),
+            };
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::alert_dialog().open(move || open.get()).title("...").status(HeroColor::Warning)"#,
+                    r#"<AlertDialog isOpen={open} onOpenChange={setOpen}>...</AlertDialog>"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr(btn_lbl.0, btn_lbl.1))
+                                    .variant(ButtonVariant::Secondary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .title(move || tr(title.0, title.1))
+                                    .description(move || tr("Interactive overlay portal with Escape & backdrop close + exit animation.", "交互式浮层，支持 Escape / 遮罩关闭与平滑退出动画。"))
+                                    .status(HeroColor::Warning)
+                                    .confirm_label(move || tr("Continue", "继续"))
+                                    .cancel_label(move || tr("Cancel", "取消"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         _ => None,
     }
 }
@@ -1699,6 +1803,109 @@ fn drawer_slot(demo: &str) -> Option<AnyElement> {
                                     .title(move || tr("Details", "详情面板"))
                                     .on_close(move || open.set(false))
                                     .child(text(move || tr("Drawer content slides smoothly in and out.", "抽屉内容支持平滑滑入与滑出动画。")).text_size(px(13.5))),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "drawer-placements" => {
+            let pl = signal(DrawerPlacement::Right);
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::drawer().placement(DrawerPlacement::Left | Right | Top | Bottom)..."#,
+                    r#"<Drawer placement="left|right|top|bottom">...</Drawer>"#,
+                    move || {
+                        let choices = [
+                            ("Left", DrawerPlacement::Left),
+                            ("Right", DrawerPlacement::Right),
+                            ("Top", DrawerPlacement::Top),
+                            ("Bottom", DrawerPlacement::Bottom),
+                        ];
+                        let mut row = view().flex_row().flex_wrap().justify_center().gap_2();
+                        for (lbl, p) in choices {
+                            row = row.child(
+                                hero::button(lbl)
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        pl.set(p);
+                                        open.set(true);
+                                    }),
+                            );
+                        }
+                        view()
+                            .child(row)
+                            .child(
+                                hero::drawer()
+                                    .open(move || open.get())
+                                    .placement(move || pl.get())
+                                    .size(320.0)
+                                    .title(move || tr("Drawer Placement", "抽屉弹出方向"))
+                                    .on_close(move || open.set(false))
+                                    .child(text(move || tr("Supports all 4 directions with slide enter/exit animation.", "支持上下左右四个方向滑入与滑出动画。")).text_size(px(13.5))),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "drawer-non-dismissable"
+        | "drawer-scrollable-content"
+        | "drawer-controlled"
+        | "drawer-with-form"
+        | "drawer-navigation"
+        | "drawer-backdrop-variants"
+        | "drawer-custom-styles" => {
+            let open = signal(false);
+            let is_form = demo == "drawer-with-form";
+            let is_scroll = demo == "drawer-scrollable-content";
+            let title = match demo {
+                "drawer-with-form" => ("Edit settings", "编辑设置"),
+                "drawer-navigation" => ("Navigation", "导航菜单"),
+                "drawer-scrollable-content" => ("Release notes", "更新日志"),
+                _ => ("Drawer", "抽屉面板"),
+            };
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::drawer().open(move || open.get()).placement(DrawerPlacement::Right).title("...")"#,
+                    r#"<Drawer isOpen={open} onOpenChange={setOpen}>...</Drawer>"#,
+                    move || {
+                        let body = if is_form {
+                            view()
+                                .flex_col()
+                                .gap_3()
+                                .child(hero::label(move || tr("Project name", "项目名称")))
+                                .child(hero::input_field().placeholder("heroui-nsh"))
+                                .child(hero::button(move || tr("Save", "保存")).size(ButtonSize::Sm).on_press(move || open.set(false)))
+                                .into_element()
+                        } else if is_scroll {
+                            let mut col = view().flex_col().gap_2();
+                            for i in 1..=14 {
+                                col = col.child(text(format!("v3.2.{i} — Component polish and motion updates")).text_size(px(13.0)).text_color(move || active_theme().muted));
+                            }
+                            col.into_element()
+                        } else {
+                            text(move || tr("Interactive drawer panel with smooth slide transition.", "支持平滑滑动过渡动画的交互式抽屉面板。")).text_size(px(13.5)).into_element()
+                        };
+                        view()
+                            .child(
+                                hero::button(move || tr("Open Drawer", "打开抽屉"))
+                                    .variant(ButtonVariant::Secondary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::drawer()
+                                    .open(move || open.get())
+                                    .placement(DrawerPlacement::Right)
+                                    .size(340.0)
+                                    .title(move || tr(title.0, title.1))
+                                    .on_close(move || open.set(false))
+                                    .child(body),
                             )
                     },
                 )
@@ -1766,6 +1973,66 @@ fn modal_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "modal-sizes"
+        | "modal-placements"
+        | "modal-scroll-comparison"
+        | "modal-controlled"
+        | "modal-with-form"
+        | "modal-custom-trigger"
+        | "modal-backdrop-variants"
+        | "modal-custom-backdrop"
+        | "modal-dismiss-behavior"
+        | "modal-close-methods"
+        | "modal-custom-animations"
+        | "modal-custom-portal"
+        | "modal-custom-styles" => {
+            let open = signal(false);
+            let is_form = demo == "modal-with-form";
+            let lbl = match demo {
+                "modal-sizes" => ("Open sized Modal", "打开尺寸模态框"),
+                "modal-with-form" => ("Open form Modal", "打开表单模态框"),
+                "modal-backdrop-variants" | "modal-custom-backdrop" => {
+                    ("Open blur Modal", "打开模糊背景模态框")
+                }
+                _ => ("Open Modal", "打开模态框"),
+            };
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::modal().open(move || open.get()).title("Dialog Title")"#,
+                    r#"<Modal isOpen={open} onOpenChange={setOpen}>...</Modal>"#,
+                    move || {
+                        let body = if is_form {
+                            view()
+                                .flex_col()
+                                .gap_3()
+                                .child(hero::label(move || tr("Email", "邮箱")))
+                                .child(hero::input_field().placeholder("user@example.com"))
+                                .child(hero::button(move || tr("Submit", "提交")).size(ButtonSize::Sm).on_press(move || open.set(false)))
+                                .into_element()
+                        } else {
+                            view()
+                                .flex_col()
+                                .gap_3()
+                                .child(text(move || tr("Modal uses native overlay() portal with backdrop blur and enter/exit animation.", "模态框基于原生 overlay() 传送门实现，带背景模糊与进出动画。")).text_size(px(13.5)).text_color(move || active_theme().muted))
+                                .child(view().flex_row().justify_end().child(hero::button(move || tr("Close", "关闭")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(false))))
+                                .into_element()
+                        };
+                        view()
+                            .child(hero::button(move || tr(lbl.0, lbl.1)).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true)))
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .title(move || tr("Modal Dialog", "模态对话框"))
+                                    .description(move || tr("Press Escape or click outside to dismiss.", "按 Escape 或点击外部区域关闭。"))
+                                    .on_close(move || open.set(false))
+                                    .child(body),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         _ => None,
     }
 }
@@ -1795,6 +2062,40 @@ fn popover_slot(demo: &str) -> Option<AnyElement> {
                                     .title(move || tr("Quick Info", "快捷说明"))
                                     .child(text(move || tr("Contextual panel with smooth enter/exit animation.", "支持平滑进出动画的上下文弹出面板。")).text_size(px(13.0))),
                             )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "popover-with-arrow"
+        | "popover-interactive"
+        | "popover-placement"
+        | "popover-render-function"
+        | "popover-custom-styles" => {
+            let open = signal(false);
+            let is_inter = demo == "popover-interactive";
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::popover().open(move || open.get()).title("Popover")"#,
+                    r#"<Popover><Popover.Trigger>Open</Popover.Trigger><Popover.Content>...</Popover.Content></Popover>"#,
+                    move || {
+                        let content = if is_inter {
+                            view()
+                                .flex_col()
+                                .gap_2()
+                                .child(hero::input_field().placeholder(move || tr("Quick note...", "快速备注...")))
+                                .child(hero::button(move || tr("Save", "保存")).size(ButtonSize::Sm).on_press(move || open.set(false)))
+                                .into_element()
+                        } else {
+                            text(move || tr("Anchored contextual panel.", "锚定于触发按钮的上下文面板。")).text_size(px(13.0)).into_element()
+                        };
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(hero::button(move || tr("Toggle Popover", "切换弹出框")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.update(|v| *v = !*v)))
+                            .child(hero::popover().open(move || open.get()).title(move || tr("Popover", "弹出框")).child(content))
                     },
                 )
                 .into_element(),
@@ -1847,6 +2148,54 @@ fn sheet_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "sheet-placements"
+        | "sheet-snap-points"
+        | "sheet-snap-points-sequential"
+        | "sheet-snap-points-custom-fade"
+        | "sheet-backdrop-variants"
+        | "sheet-non-dismissable"
+        | "sheet-scrollable-content"
+        | "sheet-with-form"
+        | "sheet-detached"
+        | "sheet-controlled"
+        | "sheet-handle-only"
+        | "sheet-nested"
+        | "sheet-professions-picker" => {
+            let open = signal(false);
+            let title = match demo {
+                "sheet-with-form" => ("Create note", "新建笔记"),
+                "sheet-professions-picker" => ("Choose profession", "选择职业"),
+                "sheet-snap-points" | "sheet-snap-points-sequential" => {
+                    ("Snap points sheet", "吸附档位面板")
+                }
+                _ => ("Bottom Sheet", "底部面板"),
+            };
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::sheet().open(move || open.get()).title("Sheet Title")"#,
+                    r#"<Sheet isOpen={open} onOpenChange={setOpen}>...</Sheet>"#,
+                    move || {
+                        view()
+                            .child(hero::button(move || tr("Open Sheet", "打开底部面板")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true)))
+                            .child(
+                                hero::sheet()
+                                    .open(move || open.get())
+                                    .title(move || tr(title.0, title.1))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .gap_3()
+                                            .child(text(move || tr("Interactive bottom sheet with backdrop blur and slide exit animation.", "带背景模糊与滑出退出动画的交互式底部面板。")).text_size(px(13.5)).text_color(move || active_theme().muted))
+                                            .child(hero::button(move || tr("Done", "完成")).size(ButtonSize::Sm).on_press(move || open.set(false))),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         _ => None,
     }
 }
@@ -1881,6 +2230,19 @@ hero::tooltip("Bottom").placement(TooltipPlacement::Bottom)..."#,
                         .child(hero::tooltip("Bottom").placement(TooltipPlacement::Bottom).child(hero::button("Bottom").size(ButtonSize::Sm).variant(ButtonVariant::Secondary)))
                         .child(hero::tooltip("Left").placement(TooltipPlacement::Left).child(hero::button("Left").size(ButtonSize::Sm).variant(ButtonVariant::Secondary)))
                         .child(hero::tooltip("Right").placement(TooltipPlacement::Right).child(hero::button("Right").size(ButtonSize::Sm).variant(ButtonVariant::Secondary)))
+                },
+            )
+            .into_element(),
+        ),
+        "tooltip-with-arrow" | "tooltip-custom-trigger" | "tooltip-render-function" | "tooltip-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::tooltip("Helpful hint").placement(TooltipPlacement::Top).child(hero::button("Hover"))"#,
+                r#"<Tooltip><Button>Hover</Button><Tooltip.Content>Helpful hint</Tooltip.Content></Tooltip>"#,
+                || {
+                    hero::tooltip(move || tr("Helpful keyboard hint (⌘K)", "快捷键提示 (⌘K)"))
+                        .placement(TooltipPlacement::Top)
+                        .child(hero::button(move || tr("Hover trigger", "悬停触发")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary))
                 },
             )
             .into_element(),

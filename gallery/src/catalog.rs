@@ -203,7 +203,6 @@ pub const GROUPS: &[CatalogGroup] = &[
         name: "Layout",
         items: &[
             CompId::Card,
-            CompId::Header,
             CompId::Separator,
             CompId::Surface,
             CompId::Toolbar,

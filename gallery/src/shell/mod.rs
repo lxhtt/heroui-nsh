@@ -19,7 +19,7 @@ use crate::catalog::{ALL_ENTRIES, CompId, GROUPS, entry};
 use crate::components::{
     clear_section_refs, doc_header, docs_tokens, get_section_ref, heroui_logo, icon_chevron_down,
     icon_chevron_right, icon_display, icon_github, icon_menu, icon_moon, icon_search, icon_sun,
-    render_docs_ref,
+    render_official_doc,
 };
 use crate::i18n::{
     Locale, active_locale, category_label, category_label_zh, comp_desc_for, comp_title,
@@ -925,17 +925,19 @@ pub fn docs_shell() -> impl IntoElement {
                             .child(dynamic(move || {
                                 mobile_toc_open.get().then(|| {
                                     let meta = entry(active_page.get());
-                                    let mut headings: Vec<&'static str> = meta.toc.to_vec();
-                                    if let Some(dref) = crate::docs_ref::doc_ref(meta.slug) {
-                                        if !dref.examples.is_empty() {
-                                            headings.push("Official Examples");
-                                        }
-                                        if !dref.tables.is_empty() {
-                                            headings.push("API Reference");
-                                        }
-                                    }
+                                    let items: Vec<(&'static str, &'static str, bool)> =
+                                        if let Some(doc) = crate::docs_ref::official_doc(meta.slug)
+                                        {
+                                            doc.toc.iter().map(|t| (t.en, t.cn, t.is_h3)).collect()
+                                        } else {
+                                            meta.toc
+                                                .iter()
+                                                .map(|h| (*h, heading_label(h), false))
+                                                .collect()
+                                        };
                                     let mut list = view().flex_col().px_4().pb_3().gap_1();
-                                    for (idx, key) in headings.into_iter().enumerate() {
+                                    for (idx, (key, cn_lbl, is_h3)) in items.into_iter().enumerate()
+                                    {
                                         list = list.child(
                                             view()
                                                 .role(AccessibilityRole::Button)
@@ -962,8 +964,9 @@ pub fn docs_shell() -> impl IntoElement {
                                                         }
                                                     });
                                                 })
+                                                .pl(if is_h3 { px(12.0) } else { px(0.0) })
                                                 .child(
-                                                    text(move || heading_label(key))
+                                                    text(move || tr(key, cn_lbl))
                                                         .text_size(px(13.0))
                                                         .text_color(move || {
                                                             if active_toc.get() == idx {
@@ -1033,8 +1036,22 @@ pub fn docs_shell() -> impl IntoElement {
                                                     meta.description,
                                                     meta.css_only,
                                                 ))
-                                                .child(render_page(id, active_page))
-                                                .child(render_docs_ref(meta.slug))
+                                                .child(render_official_doc(
+                                                    meta.slug,
+                                                    render_page(id, active_page).into_element(),
+                                                    move |rslug| {
+                                                        if let Some(target) = ALL_ENTRIES
+                                                            .iter()
+                                                            .find(|e| e.slug == rslug)
+                                                        {
+                                                            push_route(
+                                                                target.id,
+                                                                active_page,
+                                                                active_toc,
+                                                            );
+                                                        }
+                                                    },
+                                                ))
                                                 .child(
                                                     (if is_phone {
                                                         view().flex_col()
@@ -1179,22 +1196,30 @@ pub fn docs_shell() -> impl IntoElement {
                                     )
                                     .child(dynamic(move || {
                                         let meta = entry(active_page.get());
-                                        let mut headings: Vec<&'static str> = meta.toc.to_vec();
-                                        if let Some(dref) = crate::docs_ref::doc_ref(meta.slug) {
-                                            if !dref.examples.is_empty() {
-                                                headings.push("Official Examples");
-                                            }
-                                            if !dref.tables.is_empty() {
-                                                headings.push("API Reference");
-                                            }
-                                        }
+                                        let items: Vec<(&'static str, &'static str, bool)> =
+                                            if let Some(doc) =
+                                                crate::docs_ref::official_doc(meta.slug)
+                                            {
+                                                doc.toc
+                                                    .iter()
+                                                    .map(|t| (t.en, t.cn, t.is_h3))
+                                                    .collect()
+                                            } else {
+                                                meta.toc
+                                                    .iter()
+                                                    .map(|h| (*h, heading_label(h), false))
+                                                    .collect()
+                                            };
                                         let mut col = view().flex_col().gap(px(2.0));
-                                        for (idx, heading) in headings.into_iter().enumerate() {
+                                        for (idx, (heading, cn_lbl, is_h3)) in
+                                            items.into_iter().enumerate()
+                                        {
                                             col = col.child(
                                                 view()
                                                     .role(AccessibilityRole::Button)
                                                     .min_h(px(24.0))
                                                     .py(px(2.0))
+                                                    .pl(if is_h3 { px(12.0) } else { px(0.0) })
                                                     .cursor_pointer()
                                                     .on_press(move || {
                                                         active_toc.set(idx);
@@ -1225,7 +1250,7 @@ pub fn docs_shell() -> impl IntoElement {
                                                     })
                                                     .child(dynamic(move || {
                                                         let active = active_toc.get() == idx;
-                                                        text(heading_label(heading))
+                                                        text(tr(heading, cn_lbl))
                                                             .text_size(px(13.0))
                                                             .line_height(px(20.0))
                                                             .font_weight(if active {

@@ -67,7 +67,7 @@ pub fn docs_shell() -> impl IntoElement {
                                     active_page.set(CompId::Overview);
                                     active_toc.set(0);
                                 })
-                                .child(heroui_logo(22.0))
+                                .child(dynamic(move || heroui_logo(22.0).into_element()))
                                 .child(
                                     view()
                                         .flex_row()
@@ -78,7 +78,10 @@ pub fn docs_shell() -> impl IntoElement {
                                                 .text_size(px(13.0))
                                                 .text_color(move || docs_tokens().fg_subtle),
                                         )
-                                        .child(icon_chevron_down(docs_tokens().fg_subtle, 11.0)),
+                                        .child(dynamic(move || {
+                                            icon_chevron_down(docs_tokens().fg_subtle, 11.0)
+                                                .into_element()
+                                        })),
                                 ),
                         )
                         // Segmented `Rust` / `TSX` switcher matching `frameworks-tabs.tsx`
@@ -219,7 +222,9 @@ pub fn docs_shell() -> impl IntoElement {
                                 .duration(150.0)
                                 .cursor_pointer()
                                 .on_press(move || search_open.set(true))
-                                .child(icon_search(docs_tokens().fg_muted, 14.0))
+                                .child(dynamic(move || {
+                                    icon_search(docs_tokens().fg_muted, 14.0).into_element()
+                                }))
                                 .child(
                                     text("Search...")
                                         .text_size(px(12.5))
@@ -286,7 +291,10 @@ pub fn docs_shell() -> impl IntoElement {
                                                 .rounded(px(999.0))
                                                 .bg(move || active_theme().accent),
                                         )
-                                        .child(icon_chevron_down(docs_tokens().fg_muted, 11.0)),
+                                        .child(dynamic(move || {
+                                            icon_chevron_down(docs_tokens().fg_muted, 11.0)
+                                                .into_element()
+                                        })),
                                 ),
                         )
                         // Theme Picker Popover

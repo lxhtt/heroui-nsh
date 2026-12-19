@@ -379,11 +379,7 @@ pub fn code_block_dynamic(
             14.0
         };
 
-        let mut lines = if is_col {
-            view().flex_col().px_4().pt_3().pb(px(44.0))
-        } else {
-            view().flex_col().px_4().py_3()
-        };
+        let mut lines = view().flex_col().px_4().py_3();
         for (idx, line) in all_lines.iter().enumerate() {
             if is_col && idx >= 5 {
                 break;
@@ -502,11 +498,11 @@ pub fn code_block_dynamic(
                         .bottom(px(0.0))
                         .left(px(0.0))
                         .right(px(0.0))
-                        .h(px(64.0))
+                        .h(px(72.0))
                         .flex_col()
                         .items_center()
                         .justify_end()
-                        .pb_2()
+                        .pb(px(12.0))
                         .bg_linear_to_b()
                         .gradient_from(AdaptiveColor::from(hero::with_alpha(demo_bg, 0.0)))
                         .gradient_to(AdaptiveColor::from(demo_bg))

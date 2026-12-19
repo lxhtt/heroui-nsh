@@ -3,8 +3,9 @@
 //! Zero duplicate headings — each box renders directly beneath its exact official MDX heading.
 
 use hero::{
-    ButtonSize, ButtonVariant, DrawerPlacement, HeroColor, InputEvent, SearchFieldEvent,
-    ToggleChangeEvent, TooltipPlacement, ValueNumberEvent, ValueStringEvent, active_theme,
+    BackdropVariant, ButtonSize, ButtonVariant, DrawerPlacement, HeroColor, InputEvent,
+    SearchFieldEvent, ToggleChangeEvent, TooltipPlacement, ValueNumberEvent, ValueStringEvent,
+    active_theme,
 };
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
@@ -1717,12 +1718,49 @@ fn alert_dialog_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "alert-dialog-backdrop-variants" => {
+            let open = signal(false);
+            let bd = signal(BackdropVariant::Opaque);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::alert_dialog().backdrop(BackdropVariant::Opaque | Blur | Transparent)"#,
+                    r#"<AlertDialog.Backdrop variant="opaque|blur|transparent" />"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .justify_center()
+                            .gap_2()
+                            .child(hero::button("Opaque").size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || { bd.set(BackdropVariant::Opaque); open.set(true); }))
+                            .child(hero::button("Blur").size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || { bd.set(BackdropVariant::Blur); open.set(true); }))
+                            .child(hero::button("Transparent").size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || { bd.set(BackdropVariant::Transparent); open.set(true); }))
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .backdrop(move || bd.get())
+                                    .title(move || match bd.get() {
+                                        BackdropVariant::Opaque => tr("Opaque Backdrop (default)", "不透明遮罩（默认，无模糊）"),
+                                        BackdropVariant::Blur => tr("Blur Backdrop", "模糊遮罩（blur-md）"),
+                                        BackdropVariant::Transparent => tr("Transparent Backdrop", "透明遮罩（无变暗无模糊）"),
+                                    })
+                                    .description(move || tr("Exact match to HeroUI alert-dialog.css modifiers.", "严格对照 HeroUI alert-dialog.css 修饰符。"))
+                                    .status(HeroColor::Warning)
+                                    .confirm_label(move || tr("Confirm", "确认"))
+                                    .cancel_label(move || tr("Cancel", "取消"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         "alert-dialog-placements"
         | "alert-dialog-sizes"
         | "alert-dialog-controlled"
         | "alert-dialog-custom-icon"
         | "alert-dialog-custom-trigger"
-        | "alert-dialog-backdrop-variants"
         | "alert-dialog-custom-backdrop"
         | "alert-dialog-dismiss-behavior"
         | "alert-dialog-close-methods"
@@ -1852,12 +1890,85 @@ fn drawer_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "drawer-backdrop-variants" => {
+            let open = signal(false);
+            let bd = signal(BackdropVariant::Opaque);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::drawer().backdrop(BackdropVariant::Opaque | Blur | Transparent)"#,
+                    r#"<Drawer.Backdrop variant="opaque|blur|transparent" />"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .justify_center()
+                            .gap_2()
+                            .child(
+                                hero::button("Opaque")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        bd.set(BackdropVariant::Opaque);
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Blur")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        bd.set(BackdropVariant::Blur);
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Transparent")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        bd.set(BackdropVariant::Transparent);
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::drawer()
+                                    .open(move || open.get())
+                                    .backdrop(move || bd.get())
+                                    .placement(DrawerPlacement::Right)
+                                    .size(320.0)
+                                    .title(move || match bd.get() {
+                                        BackdropVariant::Opaque => {
+                                            tr("Opaque Backdrop", "不透明遮罩（无模糊）")
+                                        }
+                                        BackdropVariant::Blur => {
+                                            tr("Blur Backdrop", "模糊遮罩（blur-md）")
+                                        }
+                                        BackdropVariant::Transparent => {
+                                            tr("Transparent Backdrop", "透明遮罩")
+                                        }
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        text(move || {
+                                            tr(
+                                                "Exact match to HeroUI drawer.css modifiers.",
+                                                "严格对照 HeroUI drawer.css 修饰符。",
+                                            )
+                                        })
+                                        .text_size(px(13.5)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         "drawer-non-dismissable"
         | "drawer-scrollable-content"
         | "drawer-controlled"
         | "drawer-with-form"
         | "drawer-navigation"
-        | "drawer-backdrop-variants"
         | "drawer-custom-styles" => {
             let open = signal(false);
             let is_form = demo == "drawer-with-form";
@@ -1973,13 +2084,90 @@ fn modal_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "modal-backdrop-variants" => {
+            let open = signal(false);
+            let bd = signal(BackdropVariant::Opaque);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::modal().backdrop(BackdropVariant::Opaque | Blur | Transparent)"#,
+                    r#"<Modal.Backdrop variant="opaque|blur|transparent" />"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .justify_center()
+                            .gap_2()
+                            .child(
+                                hero::button("Opaque")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        bd.set(BackdropVariant::Opaque);
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Blur")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        bd.set(BackdropVariant::Blur);
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Transparent")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        bd.set(BackdropVariant::Transparent);
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .backdrop(move || bd.get())
+                                    .title(move || match bd.get() {
+                                        BackdropVariant::Opaque => tr(
+                                            "Opaque Backdrop (default)",
+                                            "不透明遮罩（默认，无模糊）",
+                                        ),
+                                        BackdropVariant::Blur => {
+                                            tr("Blur Backdrop", "模糊遮罩（blur-md）")
+                                        }
+                                        BackdropVariant::Transparent => {
+                                            tr("Transparent Backdrop", "透明遮罩（无变暗无模糊）")
+                                        }
+                                    })
+                                    .description(move || {
+                                        tr(
+                                            "Exact match to HeroUI modal.css modifiers.",
+                                            "严格对照 HeroUI modal.css 修饰符。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        view().flex_row().justify_end().child(
+                                            hero::button(move || tr("Close", "关闭"))
+                                                .size(ButtonSize::Sm)
+                                                .variant(ButtonVariant::Secondary)
+                                                .on_press(move || open.set(false)),
+                                        ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         "modal-sizes"
         | "modal-placements"
         | "modal-scroll-comparison"
         | "modal-controlled"
         | "modal-with-form"
         | "modal-custom-trigger"
-        | "modal-backdrop-variants"
         | "modal-custom-backdrop"
         | "modal-dismiss-behavior"
         | "modal-close-methods"
@@ -2148,11 +2336,80 @@ fn sheet_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "sheet-backdrop-variants" => {
+            let open = signal(false);
+            let bd = signal(BackdropVariant::Opaque);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::sheet().backdrop(BackdropVariant::Opaque | Blur | Transparent)"#,
+                    r#"<Sheet.Backdrop variant="opaque|blur|transparent" />"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .justify_center()
+                            .gap_2()
+                            .child(
+                                hero::button("Opaque")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        bd.set(BackdropVariant::Opaque);
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Blur")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        bd.set(BackdropVariant::Blur);
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::button("Transparent")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        bd.set(BackdropVariant::Transparent);
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::sheet()
+                                    .open(move || open.get())
+                                    .backdrop(move || bd.get())
+                                    .title(move || match bd.get() {
+                                        BackdropVariant::Opaque => tr(
+                                            "Opaque Backdrop (default)",
+                                            "不透明遮罩（默认，无模糊）",
+                                        ),
+                                        BackdropVariant::Blur => tr(
+                                            "Blur Backdrop (sheet blur-sm, no dim)",
+                                            "模糊遮罩（sheet blur-sm，无变暗）",
+                                        ),
+                                        BackdropVariant::Transparent => {
+                                            tr("Transparent Backdrop", "透明遮罩")
+                                        }
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Done", "完成"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
         "sheet-placements"
         | "sheet-snap-points"
         | "sheet-snap-points-sequential"
         | "sheet-snap-points-custom-fade"
-        | "sheet-backdrop-variants"
         | "sheet-non-dismissable"
         | "sheet-scrollable-content"
         | "sheet-with-form"

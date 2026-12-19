@@ -48,6 +48,29 @@ pub enum ValueNumberEvent {
 // Modal & AlertDialog (modal.css, alert-dialog.css)
 // ---------------------------------------------------------------------------
 
+/// Official HeroUI backdrop modifier (`packages/styles/components/{modal,alert-dialog,drawer,sheet}.css`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+#[prop(rename_all = "kebab-case")]
+pub enum BackdropVariant {
+    #[default]
+    Opaque,
+    Blur,
+    Transparent,
+}
+
+fn apply_backdrop(el: View, variant: BackdropVariant, is_sheet: bool) -> View {
+    match (variant, is_sheet) {
+        (BackdropVariant::Opaque, _) => el.bg(move || active_theme().backdrop),
+        (BackdropVariant::Blur, false) => el
+            .bg(move || active_theme().backdrop)
+            .backdrop_blur(px(12.0)),
+        (BackdropVariant::Blur, true) => el
+            .bg(move || with_alpha(active_theme().background, 0.01))
+            .backdrop_blur(px(4.0)),
+        (BackdropVariant::Transparent, _) => el.bg(clear()),
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct ModalProps {
     #[prop(default)]
@@ -58,6 +81,8 @@ pub struct ModalProps {
     pub description: Prop<SharedString>,
     #[prop(default = 460.0)]
     pub max_width: Prop<f32>,
+    #[prop(default)]
+    pub backdrop: Prop<BackdropVariant>,
     pub children: Prop<Children>,
 }
 
@@ -67,6 +92,7 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
     let title = props.title;
     let desc = props.description;
     let max_w = props.max_width;
+    let backdrop_variant = props.backdrop;
 
     let (mounted, exiting) = use_presence(open, DUR_FAST);
 
@@ -75,24 +101,27 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
             return None;
         }
         let is_exit = exiting.get();
+        let bd = backdrop_variant.get();
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
                     overlay_fade(
-                        view()
-                            .absolute()
-                            .top(px(0.0))
-                            .left(px(0.0))
-                            .right(px(0.0))
-                            .bottom(px(0.0))
-                            .items_center()
-                            .justify_center()
-                            .p_4()
-                            .bg(move || active_theme().backdrop)
-                            .backdrop_blur(px(8.0))
-                            .on_press(move || cx.emit(OpenChangeEvent::Close)),
+                        apply_backdrop(
+                            view()
+                                .absolute()
+                                .top(px(0.0))
+                                .left(px(0.0))
+                                .right(px(0.0))
+                                .bottom(px(0.0))
+                                .items_center()
+                                .justify_center()
+                                .p_4(),
+                            bd,
+                            false,
+                        )
+                        .on_press(move || cx.emit(OpenChangeEvent::Close)),
                         is_exit,
                         DUR_CONTROL,
                         DUR_FAST,
@@ -175,6 +204,8 @@ pub struct AlertDialogProps {
     pub confirm_label: Prop<SharedString>,
     #[prop(default = HeroColor::Danger)]
     pub status: Prop<HeroColor>,
+    #[prop(default)]
+    pub backdrop: Prop<BackdropVariant>,
 }
 
 #[component]
@@ -185,6 +216,7 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
     let cancel = props.cancel_label;
     let confirm = props.confirm_label;
     let status = props.status;
+    let backdrop_variant = props.backdrop;
 
     let (mounted, exiting) = use_presence(open, DUR_FAST);
 
@@ -193,24 +225,27 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
             return None;
         }
         let is_exit = exiting.get();
+        let bd = backdrop_variant.get();
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(AlertDialogEvent::Cancel))
                 .child(
                     overlay_fade(
-                        view()
-                            .absolute()
-                            .top(px(0.0))
-                            .left(px(0.0))
-                            .right(px(0.0))
-                            .bottom(px(0.0))
-                            .items_center()
-                            .justify_center()
-                            .p_4()
-                            .bg(move || active_theme().backdrop)
-                            .backdrop_blur(px(8.0))
-                            .on_press(move || cx.emit(AlertDialogEvent::Cancel)),
+                        apply_backdrop(
+                            view()
+                                .absolute()
+                                .top(px(0.0))
+                                .left(px(0.0))
+                                .right(px(0.0))
+                                .bottom(px(0.0))
+                                .items_center()
+                                .justify_center()
+                                .p_4(),
+                            bd,
+                            false,
+                        )
+                        .on_press(move || cx.emit(AlertDialogEvent::Cancel)),
                         is_exit,
                         DUR_CONTROL,
                         DUR_FAST,
@@ -328,6 +363,8 @@ pub struct DrawerProps {
     pub placement: Prop<DrawerPlacement>,
     #[prop(default = 340.0)]
     pub size: Prop<f32>,
+    #[prop(default)]
+    pub backdrop: Prop<BackdropVariant>,
     pub children: Prop<Children>,
 }
 
@@ -337,6 +374,7 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
     let title = props.title;
     let placement = props.placement;
     let size = props.size;
+    let backdrop_variant = props.backdrop;
 
     let (mounted, exiting) = use_presence(open, 220.0);
 
@@ -346,6 +384,7 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
         }
         let is_exit = exiting.get();
         let p = placement.get();
+        let bd = backdrop_variant.get();
         let has_title = !title.get().is_empty();
         let mut panel = view()
             .relative()
@@ -404,15 +443,17 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
             );
         }
 
-        let mut backdrop = view()
-            .absolute()
-            .top(px(0.0))
-            .left(px(0.0))
-            .right(px(0.0))
-            .bottom(px(0.0))
-            .bg(move || active_theme().backdrop)
-            .backdrop_blur(px(6.0))
-            .on_press(move || cx.emit(OpenChangeEvent::Close));
+        let mut backdrop = apply_backdrop(
+            view()
+                .absolute()
+                .top(px(0.0))
+                .left(px(0.0))
+                .right(px(0.0))
+                .bottom(px(0.0)),
+            bd,
+            false,
+        )
+        .on_press(move || cx.emit(OpenChangeEvent::Close));
 
         backdrop = match p {
             DrawerPlacement::Right => backdrop.flex_row().justify_end(),
@@ -446,6 +487,8 @@ pub struct SheetProps {
     pub open: Prop<bool>,
     #[prop(default)]
     pub title: Prop<SharedString>,
+    #[prop(default)]
+    pub backdrop: Prop<BackdropVariant>,
     pub children: Prop<Children>,
 }
 
@@ -453,29 +496,33 @@ pub struct SheetProps {
 pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement {
     let open = props.open;
     let title = props.title;
+    let backdrop_variant = props.backdrop;
     let (mounted, exiting) = use_presence(open, 220.0);
     dynamic(move || {
         if !mounted.get() {
             return None;
         }
         let is_exit = exiting.get();
+        let bd = backdrop_variant.get();
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
                     overlay_fade(
-                        view()
-                            .absolute()
-                            .top(px(0.0))
-                            .left(px(0.0))
-                            .right(px(0.0))
-                            .bottom(px(0.0))
-                            .flex_col()
-                            .justify_end()
-                            .bg(move || active_theme().backdrop)
-                            .backdrop_blur(px(6.0))
-                            .on_press(move || cx.emit(OpenChangeEvent::Close)),
+                        apply_backdrop(
+                            view()
+                                .absolute()
+                                .top(px(0.0))
+                                .left(px(0.0))
+                                .right(px(0.0))
+                                .bottom(px(0.0))
+                                .flex_col()
+                                .justify_end(),
+                            bd,
+                            true,
+                        )
+                        .on_press(move || cx.emit(OpenChangeEvent::Close)),
                         is_exit,
                         DUR_CONTROL,
                         180.0,

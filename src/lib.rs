@@ -61,14 +61,14 @@ pub use ui::forms::{
 };
 pub use ui::helpers::{HeroColor, HeroSize};
 pub use ui::overlays::{
-    AlertDialog, AlertDialogElement, AlertDialogEvent, Autocomplete, AutocompleteElement, ComboBox,
-    ComboBoxElement, Drawer, DrawerElement, DrawerPlacement, Dropdown, DropdownElement,
-    DropdownEvent, FilterPickerEvent, InputOtp, InputOtpElement, Modal, ModalElement, NumberField,
-    NumberFieldElement, OpenChangeEvent, PickerEvent, Popover, PopoverElement, Select,
-    SelectElement, Sheet, SheetElement, Slider, SliderElement, ToastItem, ToastOptions,
-    ToastPlacement, Toaster, ToasterElement, Tooltip, TooltipElement, TooltipPlacement,
-    ValueNumberEvent, ValueStringEvent, dismiss_toast, push_toast, push_toast_with,
-    set_toast_placement, toast_placement, update_toast,
+    AlertDialog, AlertDialogElement, AlertDialogEvent, Autocomplete, AutocompleteElement,
+    BackdropVariant, ComboBox, ComboBoxElement, Drawer, DrawerElement, DrawerPlacement, Dropdown,
+    DropdownElement, DropdownEvent, FilterPickerEvent, InputOtp, InputOtpElement, Modal,
+    ModalElement, NumberField, NumberFieldElement, OpenChangeEvent, PickerEvent, Popover,
+    PopoverElement, Select, SelectElement, Sheet, SheetElement, Slider, SliderElement, ToastItem,
+    ToastOptions, ToastPlacement, Toaster, ToasterElement, Tooltip, TooltipElement,
+    TooltipPlacement, ValueNumberEvent, ValueStringEvent, dismiss_toast, push_toast,
+    push_toast_with, set_toast_placement, toast_placement, update_toast,
 };
 pub use ui::surface::{
     Separator, SeparatorElement, SeparatorOrientation, SeparatorVariant, Surface, SurfaceElement,

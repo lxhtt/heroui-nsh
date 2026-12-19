@@ -262,6 +262,24 @@ pub fn icon_copy(color: Rgba, size: f32) -> Svg {
         .h(px(size))
 }
 
+/// Circular reading-progress ring matching official `PageTOCPopoverTrigger`.
+pub fn icon_progress_ring(progress: f32, track: Rgba, color: Rgba, size: f32) -> Svg {
+    let p = progress.clamp(0.0, 1.0);
+    let stroke_w = 2.0_f32;
+    let r = (size - stroke_w) / 2.0;
+    let circ = 2.0 * std::f32::consts::PI * r;
+    let dash_offset = circ * (1.0 - p);
+    let c = size / 2.0;
+    let track_hex = rgba_hex(track);
+    let fg_hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" fill="none"><circle cx="{c}" cy="{c}" r="{r}" stroke="{track_hex}" stroke-width="{stroke_w}"/><circle cx="{c}" cy="{c}" r="{r}" stroke="{fg_hex}" stroke-width="{stroke_w}" stroke-dasharray="{circ:.2}" stroke-dashoffset="{dash_offset:.2}" stroke-linecap="round" transform="rotate(-90 {c} {c})"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
 /// Clean HeroUI v3 page heading block localized from official EN/CN MDX frontmatter.
 pub fn doc_header(
     slug: &'static str,

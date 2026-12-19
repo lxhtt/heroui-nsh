@@ -19,6 +19,7 @@ use crate::catalog::{ALL_ENTRIES, CompId, GROUPS, entry};
 use crate::components::{
     clear_section_refs, doc_header, docs_tokens, get_section_ref, heroui_logo, icon_chevron_down,
     icon_chevron_right, icon_display, icon_github, icon_menu, icon_moon, icon_search, icon_sun,
+    render_docs_ref,
 };
 use crate::i18n::{
     Locale, active_locale, category_label, category_label_zh, comp_desc_for, comp_title,
@@ -1026,6 +1027,7 @@ pub fn docs_shell() -> impl IntoElement {
                                                     meta.css_only,
                                                 ))
                                                 .child(render_page(id, active_page))
+                                                .child(render_docs_ref(meta.slug))
                                                 .child(
                                                     (if is_phone {
                                                         view().flex_col()
@@ -1170,8 +1172,17 @@ pub fn docs_shell() -> impl IntoElement {
                                     )
                                     .child(dynamic(move || {
                                         let meta = entry(active_page.get());
+                                        let mut headings: Vec<&'static str> = meta.toc.to_vec();
+                                        if let Some(dref) = crate::docs_ref::doc_ref(meta.slug) {
+                                            if !dref.examples.is_empty() {
+                                                headings.push("Official Examples");
+                                            }
+                                            if !dref.tables.is_empty() {
+                                                headings.push("API Reference");
+                                            }
+                                        }
                                         let mut col = view().flex_col().gap(px(2.0));
-                                        for (idx, heading) in meta.toc.iter().enumerate() {
+                                        for (idx, heading) in headings.into_iter().enumerate() {
                                             col = col.child(
                                                 view()
                                                     .role(AccessibilityRole::Button)
@@ -1180,7 +1191,7 @@ pub fn docs_shell() -> impl IntoElement {
                                                     .cursor_pointer()
                                                     .on_press(move || {
                                                         active_toc.set(idx);
-                                                        let key = *heading;
+                                                        let key = heading;
                                                         push_anchor(
                                                             active_page.get_untracked(),
                                                             key,

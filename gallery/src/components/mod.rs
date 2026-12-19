@@ -898,3 +898,238 @@ pub fn swatch_card(name: &'static str, color: impl Fn() -> Rgba + 'static) -> im
                 .text_color(move || docs_tokens().fg),
         )
 }
+
+/// Inline monospace code badge matching official `global.css` (`--docs-code-inline`, `0.85em`).
+pub fn inline_code(label: &'static str) -> impl IntoElement {
+    view()
+        .px(px(6.0))
+        .py(px(2.0))
+        .rounded(px(6.0))
+        .bg(move || {
+            let t = active_theme();
+            let alpha = if t.mode == HeroThemeMode::Dark {
+                0.09
+            } else {
+                0.05
+            };
+            mix_rgba(t.foreground, t.background, alpha)
+        })
+        .self_start()
+        .flex_shrink_0()
+        .child(
+            text(label)
+                .font_family(crate::highlight::MONO_FONT)
+                .text_size(px(12.0))
+                .text_color(move || docs_tokens().fg),
+        )
+}
+
+/// Renders the auto-generated official EN/ZH-CN MDX Examples Index, CSS classes tables,
+/// and API Reference Props tables for a component slug.
+pub fn render_docs_ref(slug: &'static str) -> impl IntoElement {
+    let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
+    let Some(doc) = crate::docs_ref::doc_ref(slug) else {
+        return view().into_element();
+    };
+
+    let mut root = view().flex_col().gap_8().w(pct_full);
+
+    // 1. Official Examples Index (exact MDX order, EN/ZH-CN titles + summaries)
+    if !doc.examples.is_empty() {
+        let ex_ref = element_ref();
+        register_section_ref("Official Examples", ex_ref);
+        let mut ex_list = view()
+            .flex_col()
+            .w(pct_full)
+            .rounded(px(16.0))
+            .bg(move || docs_tokens().card)
+            .overflow_hidden();
+
+        for (i, ex) in doc.examples.iter().enumerate() {
+            let is_last = i + 1 == doc.examples.len();
+            let title_en = ex.title_en;
+            let title_cn = ex.title_cn;
+            let sum_en = ex.summary_en;
+            let sum_cn = ex.summary_cn;
+            let demo_name = ex.demo_name;
+            let mut row = view().flex_col().gap_1().px_4().py_3().w(pct_full).child(
+                view()
+                    .flex_row()
+                    .flex_wrap()
+                    .items_center()
+                    .justify_between()
+                    .gap_2()
+                    .child(
+                        text(move || tr(title_en, title_cn))
+                            .text_size(px(13.5))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(move || active_theme().foreground),
+                    )
+                    .child(inline_code(demo_name)),
+            );
+            if !sum_en.is_empty() || !sum_cn.is_empty() {
+                row = row.child(
+                    text(move || tr(sum_en, sum_cn))
+                        .text_size(px(12.5))
+                        .line_height(px(19.0))
+                        .text_color(move || docs_tokens().fg_muted),
+                );
+            }
+            if !is_last {
+                row = row
+                    .border_b(px(1.0))
+                    .border_color(move || docs_tokens().divider);
+            }
+            ex_list = ex_list.child(row);
+        }
+
+        root = root.child(
+            view()
+                .element_ref(&ex_ref)
+                .flex_col()
+                .gap_3()
+                .w(pct_full)
+                .child(
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            text(move || tr("Official Examples", "官方示例清单"))
+                                .text_size(px(20.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(move || active_theme().foreground),
+                        )
+                        .child(
+                            text(format!("({})", doc.examples.len()))
+                                .text_size(px(14.0))
+                                .text_color(move || docs_tokens().fg_subtle),
+                        ),
+                )
+                .child(ex_list),
+        );
+    }
+
+    // 2. Official API Reference & Styling Reference tables
+    if !doc.tables.is_empty() {
+        let api_ref = element_ref();
+        register_section_ref("API Reference", api_ref);
+        let mut api_col = view()
+            .element_ref(&api_ref)
+            .flex_col()
+            .gap_6()
+            .w(pct_full)
+            .child(
+                text(move || tr("API & Styling Reference", "API 与样式参考"))
+                    .text_size(px(20.0))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(move || active_theme().foreground),
+            );
+
+        for tbl in doc.tables {
+            let t_en = tbl.title_en;
+            let t_cn = tbl.title_cn;
+            let tbl_view = dynamic(move || {
+                let is_zh = crate::i18n::active_locale() == crate::i18n::Locale::ZhCn;
+                let headers = if is_zh {
+                    tbl.headers_cn
+                } else {
+                    tbl.headers_en
+                };
+                let rows = if is_zh { tbl.rows_cn } else { tbl.rows_en };
+                let col_count = headers.len().max(1);
+                let min_table_w = (col_count as f32) * 165.0;
+
+                let mut grid = view()
+                    .flex_col()
+                    .min_w(px(min_table_w))
+                    .w(pct_full)
+                    .rounded(px(14.0))
+                    .border(px(1.0))
+                    .border_color(move || docs_tokens().divider)
+                    .overflow_hidden();
+
+                let mut hrow = view()
+                    .flex_row()
+                    .w(pct_full)
+                    .bg(move || docs_tokens().card)
+                    .border_b(px(1.0))
+                    .border_color(move || docs_tokens().divider);
+                for (ci, h) in headers.iter().enumerate() {
+                    let flex_w = if ci + 1 == col_count { 2.0 } else { 1.0 };
+                    hrow = hrow.child(
+                        view().flex_grow(flex_w).basis(px(0.0)).px_3().py_2().child(
+                            text(*h)
+                                .text_size(px(12.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(move || docs_tokens().fg_subtle),
+                        ),
+                    );
+                }
+                grid = grid.child(hrow);
+
+                for (ri, r) in rows.iter().enumerate() {
+                    let is_last = ri + 1 == rows.len();
+                    let mut brow = view().flex_row().w(pct_full);
+                    if !is_last {
+                        brow = brow
+                            .border_b(px(1.0))
+                            .border_color(move || docs_tokens().divider);
+                    }
+                    for (ci, cell) in r.iter().enumerate() {
+                        let flex_w = if ci + 1 == col_count { 2.0 } else { 1.0 };
+                        let cell_el = if ci == 0 || (ci == 1 && col_count >= 3) {
+                            text(*cell)
+                                .font_family(crate::highlight::MONO_FONT)
+                                .text_size(px(12.0))
+                                .line_height(px(18.0))
+                                .text_color(move || {
+                                    if ci == 0 {
+                                        active_theme().foreground
+                                    } else {
+                                        active_theme().accent_soft_foreground
+                                    }
+                                })
+                                .into_element()
+                        } else {
+                            text(*cell)
+                                .text_size(px(12.5))
+                                .line_height(px(19.0))
+                                .text_color(move || docs_tokens().fg_muted)
+                                .into_element()
+                        };
+                        brow = brow.child(
+                            view()
+                                .flex_grow(flex_w)
+                                .basis(px(0.0))
+                                .px_3()
+                                .py(px(9.0))
+                                .child(cell_el),
+                        );
+                    }
+                    grid = grid.child(brow);
+                }
+
+                grid.into_element()
+            });
+
+            api_col = api_col.child(
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .w(pct_full)
+                    .child(
+                        text(move || tr(t_en, t_cn))
+                            .text_size(px(14.5))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(move || active_theme().foreground),
+                    )
+                    .child(scroll().horizontal().w(pct_full).child(tbl_view)),
+            );
+        }
+
+        root = root.child(api_col);
+    }
+
+    root.into_element()
+}

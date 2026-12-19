@@ -72,6 +72,8 @@ pub fn heading_label(en: &'static str) -> &'static str {
         "Overview" => "概览",
         "Default Theme" => "默认主题",
         "Component Index" => "组件索引",
+        "Official Examples" => "官方示例清单",
+        "API Reference" => "API 与样式参考",
         "Appearance Mode" => "外观模式",
         "Accent Swatches" => "强调色预设",
         "Semantic Tokens" => "语义令牌",

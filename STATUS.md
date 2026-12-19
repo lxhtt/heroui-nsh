@@ -1,96 +1,99 @@
 # HeroUI v3.2.9 → NSH 1:1 Port Status
 
-- Official demo groups in `.ref/heroui/apps/docs/src/demos/en`: **73**
-- Implemented (dual Rust + TSX + interactive Gallery page): **73 / 73** (plus `header` from `packages/styles/components/header.css` and `EmptyState`)
+- Official demo groups in `.ref/heroui/apps/docs/src/demos/en`: **73** (**709** `.tsx` demo files)
+- Implemented component groups in `heroui-nsh` + `gallery/`: **73 / 73** (plus `header` & `EmptyState`)
 - Registered TSX components in `#[native_module("heroui-nsh")]`: **92** (+ `HeroUI` theme module)
+- Gallery interactive sections (`preview_section`): **168** across **76** pages (**94/94** unique section titles localized in EN/ZH-CN; **100%** component TOC-to-section match)
+- Runtime dependencies of `heroui-nsh`: **`nsh-core = "0.10.1"` only** (zero bloat)
 
-## NSH 0.10.1 Native Upgrades & Notes
+## Native Upgrades & Honest NSH 0.10.1 Notes
 
-- **`Slider`, `ColorSlider`, `ColorArea`**: Upgraded to native continuous pointer/touch dragging using `nsh-core`'s responder APIs (`claim_touches`, `keep_touches`, `on_responder_grant`/`move`/`release`/`terminate`, `on_layout`) with smooth linear-gradient rainbow/SB surfaces (zero extra dependencies; keeps `heroui-nsh` on `nsh-core` only).
-- **`Modal`, `AlertDialog`, `Drawer`, `Sheet`, `Toaster`**: Rendered via native `overlay()` portals with `.inset_0()`, `backdrop_blur`, and `shadow_xl`.
-- **`Spinner` / `Skeleton` / `ScrollShadow`**: Upgraded to native `.animate_spin()`, `.animate_pulse()`, and `.mask_linear(...)` gradient masks.
+- **Continuous Pointer/Touch Dragging**: `Slider`, `ColorSlider`, and `ColorArea` use `nsh-core` responder APIs (`claim_touches`, `keep_touches`, `on_responder_grant/move/release/terminate`, `on_layout`) with smooth linear-gradient rainbow and saturation/brightness surfaces.
+- **Native Portals & Hover**: `Modal`, `AlertDialog`, `Drawer`, `Sheet`, `Toaster`, `Popover`, `Dropdown`, `Select`, `ComboBox`, `Autocomplete`, `DatePicker`, `DateRangePicker`, `ColorPicker`, and `Tooltip` (real `on_mouse_enter`/`on_mouse_leave` hover with `Top`/`Bottom`/`Left`/`Right` placements) use native `overlay()` portals with Escape and outside-click dismissal.
+- **Typography & Code Highlighting**: Zero-dependency Rust/TSX syntax highlighter (`gallery/src/highlight.rs`) matching HeroUI v3 `docsLightTheme`/`docsDarkTheme` colors and `--font-mono`; `Kbd` uses monospace font.
+- **Remaining Honest Differences vs React/DOM**:
+  - `Slider` covers single-value, stepped, marked, formatted, controlled, and disabled states (dual-thumb range and vertical orientation are not yet added).
+  - `Toaster` supports manual dismissal (`×` and `Dismiss Latest`) without auto-dismiss timers.
+  - `highlight.rs` is a single-line lexical tokenizer (multi-line block comments/raw strings are not tracked across lines).
+  - `DemoControlsPanel` prop playground drawer from `apps/docs` is represented as separate interactive `preview_section` presets.
+  - Some demo internal labels/buttons are still English while navigation, descriptions, TOC, and section headings are fully bilingual EN/ZH-CN.
 
-## Component Parity Matrix
+## Official Demo Group Coverage Matrix
 
-| Status | Component Group | Rust/TSX Module | Gallery Page | Official CSS |
-| :--- | :--- | :--- | :--- | :--- |
-| `[x]` | `accordion` | `src/ui/collections.rs` | `gallery/src/pages/navigation.rs` | `packages/styles/components/accordion.css` |
-| `[x]` | `alert` | `src/ui/display.rs` | `gallery/src/pages/feedback.rs` | `packages/styles/components/alert.css` |
-| `[x]` | `alert-dialog` | `src/ui/overlays.rs` | `gallery/src/pages/overlays.rs` | `packages/styles/components/alert-dialog.css` |
-| `[x]` | `autocomplete` | `src/ui/overlays.rs` | `gallery/src/pages/collections.rs` | `packages/styles/components/autocomplete.css` |
-| `[x]` | `avatar` | `src/ui/display.rs` | `gallery/src/pages/media_type.rs` | `packages/styles/components/avatar.css` |
-| `[x]` | `avatar-group` | `src/ui/display.rs` | `gallery/src/pages/media_type.rs` | `packages/styles/components/avatar-group.css` |
-| `[x]` | `badge` | `src/ui/display.rs` | `gallery/src/pages/media_type.rs` | `packages/styles/components/badge.css` |
-| `[x]` | `breadcrumbs` | `src/ui/collections.rs` | `gallery/src/pages/navigation.rs` | `packages/styles/components/breadcrumbs.css` |
-| `[x]` | `button` | `src/ui/button.rs` | `gallery/src/pages/buttons.rs` | `packages/styles/components/button.css` |
-| `[x]` | `button-group` | `src/ui/collections.rs` | `gallery/src/pages/buttons.rs` | `packages/styles/components/button-group.css` |
-| `[x]` | `calendar` | `src/ui/datetime_color.rs` | `gallery/src/pages/datetime.rs` | `packages/styles/components/calendar.css` |
-| `[x]` | `card` | `src/ui/card.rs` | `gallery/src/pages/layout.rs` | `packages/styles/components/card.css` |
-| `[x]` | `checkbox` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/checkbox.css` |
-| `[x]` | `checkbox-group` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/checkbox-group.css` |
-| `[x]` | `chip` | `src/ui/chip.rs` | `gallery/src/pages/media_type.rs` | `packages/styles/components/chip.css` |
-| `[x]` | `close-button` | `src/ui/display.rs` | `gallery/src/pages/buttons.rs` | `packages/styles/components/close-button.css` |
-| `[x]` | `color-area` | `src/ui/datetime_color.rs` | `gallery/src/pages/colors.rs` | `packages/styles/components/color-area.css` |
-| `[x]` | `color-field` | `src/ui/datetime_color.rs` | `gallery/src/pages/colors.rs` | `packages/styles/components/color-field.css` |
-| `[x]` | `color-picker` | `src/ui/datetime_color.rs` | `gallery/src/pages/colors.rs` | `packages/styles/components/color-picker.css` |
-| `[x]` | `color-slider` | `src/ui/datetime_color.rs` | `gallery/src/pages/colors.rs` | `packages/styles/components/color-slider.css` |
-| `[x]` | `color-swatch` | `src/ui/datetime_color.rs` | `gallery/src/pages/colors.rs` | `packages/styles/components/color-swatch.css` |
-| `[x]` | `color-swatch-picker` | `src/ui/datetime_color.rs` | `gallery/src/pages/colors.rs` | `packages/styles/components/color-swatch-picker.css` |
-| `[x]` | `combo-box` | `src/ui/overlays.rs` | `gallery/src/pages/collections.rs` | `packages/styles/components/combo-box.css` |
-| `[x]` | `date-field` | `src/ui/datetime_color.rs` | `gallery/src/pages/datetime.rs` | `packages/styles/components/date-field.css` |
-| `[x]` | `date-picker` | `src/ui/datetime_color.rs` | `gallery/src/pages/datetime.rs` | `packages/styles/components/date-picker.css` |
-| `[x]` | `date-range-picker` | `src/ui/datetime_color.rs` | `gallery/src/pages/datetime.rs` | `packages/styles/components/date-range-picker.css` |
-| `[x]` | `description` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/description.css` |
-| `[x]` | `disclosure` | `src/ui/collections.rs` | `gallery/src/pages/navigation.rs` | `packages/styles/components/disclosure.css` |
-| `[x]` | `disclosure-group` | `src/ui/collections.rs` | `gallery/src/pages/navigation.rs` | `packages/styles/components/disclosure-group.css` |
-| `[x]` | `drawer` | `src/ui/overlays.rs` | `gallery/src/pages/overlays.rs` | `packages/styles/components/drawer.css` |
-| `[x]` | `dropdown` | `src/ui/overlays.rs` | `gallery/src/pages/collections.rs` | `packages/styles/components/dropdown.css` |
-| `[x]` | `error-message` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/error-message.css` |
-| `[x]` | `field-error` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/field-error.css` |
-| `[x]` | `fieldset` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/fieldset.css` |
-| `[x]` | `form` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/form.css` |
-| `[x]` | `input` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/input.css` |
-| `[x]` | `input-group` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/input-group.css` |
-| `[x]` | `input-otp` | `src/ui/overlays.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/input-otp.css` |
-| `[x]` | `kbd` | `src/ui/display.rs` | `gallery/src/pages/media_type.rs` | `packages/styles/components/kbd.css` |
-| `[x]` | `label` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/label.css` |
-| `[x]` | `link` | `src/ui/display.rs` | `gallery/src/pages/navigation.rs` | `packages/styles/components/link.css` |
-| `[x]` | `list-box` | `src/ui/collections.rs` | `gallery/src/pages/collections.rs` | `packages/styles/components/list-box.css` |
-| `[x]` | `meter` | `src/ui/display.rs` | `gallery/src/pages/feedback.rs` | `packages/styles/components/meter.css` |
-| `[x]` | `modal` | `src/ui/overlays.rs` | `gallery/src/pages/overlays.rs` | `packages/styles/components/modal.css` |
-| `[x]` | `number-field` | `src/ui/overlays.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/number-field.css` |
-| `[x]` | `pagination` | `src/ui/collections.rs` | `gallery/src/pages/navigation.rs` | `packages/styles/components/pagination.css` |
-| `[x]` | `popover` | `src/ui/overlays.rs` | `gallery/src/pages/overlays.rs` | `packages/styles/components/popover.css` |
-| `[x]` | `progress-bar` | `src/ui/display.rs` | `gallery/src/pages/feedback.rs` | `packages/styles/components/progress-bar.css` |
-| `[x]` | `progress-circle` | `src/ui/display.rs` | `gallery/src/pages/feedback.rs` | `packages/styles/components/progress-circle.css` |
-| `[x]` | `radio-group` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/radio-group.css` |
-| `[x]` | `range-calendar` | `src/ui/datetime_color.rs` | `gallery/src/pages/datetime.rs` | `packages/styles/components/range-calendar.css` |
-| `[x]` | `scroll-shadow` | `src/ui/collections.rs` | `gallery/src/pages/layout.rs` | `packages/styles/components/scroll-shadow.css` |
-| `[x]` | `search-field` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/search-field.css` |
-| `[x]` | `select` | `src/ui/overlays.rs` | `gallery/src/pages/collections.rs` | `packages/styles/components/select.css` |
-| `[x]` | `separator` | `src/ui/surface.rs` | `gallery/src/pages/layout.rs` | `packages/styles/components/separator.css` |
-| `[x]` | `sheet` | `src/ui/overlays.rs` | `gallery/src/pages/overlays.rs` | `packages/styles/components/sheet.css` |
-| `[x]` | `skeleton` | `src/ui/display.rs` | `gallery/src/pages/feedback.rs` | `packages/styles/components/skeleton.css` |
-| `[x]` | `slider` | `src/ui/overlays.rs` | `gallery/src/pages/feedback.rs` | `packages/styles/components/slider.css` |
-| `[x]` | `spinner` | `src/ui/display.rs` | `gallery/src/pages/feedback.rs` | `packages/styles/components/spinner.css` |
-| `[x]` | `surface` | `src/ui/surface.rs` | `gallery/src/pages/layout.rs` | `packages/styles/components/surface.css` |
-| `[x]` | `switch` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/switch.css` |
-| `[x]` | `table` | `src/ui/collections.rs` | `gallery/src/pages/collections.rs` | `packages/styles/components/table.css` |
-| `[x]` | `tabs` | `src/ui/collections.rs` | `gallery/src/pages/navigation.rs` | `packages/styles/components/tabs.css` |
-| `[x]` | `tag-group` | `src/ui/collections.rs` | `gallery/src/pages/collections.rs` | `packages/styles/components/tag-group.css` |
-| `[x]` | `textarea` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/textarea.css` |
-| `[x]` | `textfield` | `src/ui/forms.rs` | `gallery/src/pages/forms.rs` | `packages/styles/components/textfield.css` |
-| `[x]` | `time-field` | `src/ui/datetime_color.rs` | `gallery/src/pages/datetime.rs` | `packages/styles/components/time-field.css` |
-| `[x]` | `toast` | `src/ui/overlays.rs` | `gallery/src/pages/overlays.rs` | `packages/styles/components/toast.css` |
-| `[x]` | `toggle-button` | `src/ui/collections.rs` | `gallery/src/pages/buttons.rs` | `packages/styles/components/toggle-button.css` |
-| `[x]` | `toggle-button-group` | `src/ui/collections.rs` | `gallery/src/pages/buttons.rs` | `packages/styles/components/toggle-button-group.css` |
-| `[x]` | `toolbar` | `src/ui/collections.rs` | `gallery/src/pages/layout.rs` | `packages/styles/components/toolbar.css` |
-| `[x]` | `tooltip` | `src/ui/overlays.rs` | `gallery/src/pages/overlays.rs` | `packages/styles/components/tooltip.css` |
-| `[x]` | `typography` | `src/ui/display.rs` | `gallery/src/pages/media_type.rs` | `packages/styles/components/typography.css` |
+> Note: `Gallery Sections` counts interactive `preview_section` blocks currently implemented in `gallery/`; `Official .tsx Files` counts every raw file in `.ref/heroui/apps/docs/src/demos/en/<group>/` (including `custom-styles`, `render-function`, release notes, and duplicate variants).
 
-## Additional `@heroui/styles` Extras
-
-| Status | Component | Rust/TSX Module | Gallery Page | Official CSS |
-| :--- | :--- | :--- | :--- | :--- |
-| `[x]` | `header` | `src/ui/display.rs` | `gallery/src/pages/layout.rs` | `packages/styles/components/header.css` |
-| `[x]` | `empty-state` | `src/ui/display.rs` | — (exported in `lib.rs` & `#[native_module]`) | — |
+| Status | Component Group | Gallery Sections | Official .tsx Files |
+| :--- | :--- | :---: | :---: |
+| `[x]` | `accordion` | 2 | 10 |
+| `[x]` | `alert` | 1 | 2 |
+| `[x]` | `alert-dialog` | 2 | 14 |
+| `[x]` | `autocomplete` | 1 | 24 |
+| `[x]` | `avatar` | 2 | 7 |
+| `[x]` | `avatar-group` | 1 | 7 |
+| `[x]` | `badge` | 2 | 8 |
+| `[x]` | `breadcrumbs` | 2 | 7 |
+| `[x]` | `button` | 8 | 15 |
+| `[x]` | `button-group` | 6 | 9 |
+| `[x]` | `calendar` | 2 | 19 |
+| `[x]` | `card` | 3 | 7 |
+| `[x]` | `checkbox` | 5 | 15 |
+| `[x]` | `checkbox-group` | 3 | 10 |
+| `[x]` | `chip` | 3 | 6 |
+| `[x]` | `close-button` | 3 | 4 |
+| `[x]` | `color-area` | 2 | 7 |
+| `[x]` | `color-field` | 2 | 13 |
+| `[x]` | `color-picker` | 2 | 6 |
+| `[x]` | `color-slider` | 2 | 9 |
+| `[x]` | `color-swatch` | 2 | 7 |
+| `[x]` | `color-swatch-picker` | 2 | 10 |
+| `[x]` | `combo-box` | 1 | 24 |
+| `[x]` | `date-field` | 2 | 17 |
+| `[x]` | `date-picker` | 2 | 11 |
+| `[x]` | `date-range-picker` | 1 | 12 |
+| `[x]` | `description` | 2 | 2 |
+| `[x]` | `disclosure` | 2 | 3 |
+| `[x]` | `disclosure-group` | 1 | 3 |
+| `[x]` | `drawer` | 2 | 9 |
+| `[x]` | `dropdown` | 2 | 17 |
+| `[x]` | `error-message` | 2 | 2 |
+| `[x]` | `field-error` | 2 | 2 |
+| `[x]` | `fieldset` | 2 | 3 |
+| `[x]` | `form` | 1 | 3 |
+| `[x]` | `input` | 3 | 7 |
+| `[x]` | `input-group` | 2 | 21 |
+| `[x]` | `input-otp` | 2 | 11 |
+| `[x]` | `kbd` | 2 | 7 |
+| `[x]` | `label` | 2 | 2 |
+| `[x]` | `link` | 2 | 6 |
+| `[x]` | `list-box` | 2 | 10 |
+| `[x]` | `meter` | 2 | 6 |
+| `[x]` | `modal` | 3 | 14 |
+| `[x]` | `number-field` | 2 | 17 |
+| `[x]` | `pagination` | 2 | 9 |
+| `[x]` | `popover` | 3 | 6 |
+| `[x]` | `progress-bar` | 2 | 7 |
+| `[x]` | `progress-circle` | 1 | 7 |
+| `[x]` | `radio-group` | 2 | 12 |
+| `[x]` | `range-calendar` | 2 | 20 |
+| `[x]` | `scroll-shadow` | 1 | 7 |
+| `[x]` | `search-field` | 2 | 15 |
+| `[x]` | `select` | 2 | 19 |
+| `[x]` | `separator` | 2 | 7 |
+| `[x]` | `sheet` | 2 | 14 |
+| `[x]` | `skeleton` | 1 | 8 |
+| `[x]` | `slider` | 6 | 14 |
+| `[x]` | `spinner` | 1 | 5 |
+| `[x]` | `surface` | 1 | 4 |
+| `[x]` | `switch` | 5 | 15 |
+| `[x]` | `table` | 2 | 13 |
+| `[x]` | `tabs` | 2 | 10 |
+| `[x]` | `tag-group` | 2 | 12 |
+| `[x]` | `textarea` | 2 | 7 |
+| `[x]` | `textfield` | 2 | 13 |
+| `[x]` | `time-field` | 2 | 15 |
+| `[x]` | `toast` | 2 | 11 |
+| `[x]` | `toggle-button` | 5 | 7 |
+| `[x]` | `toggle-button-group` | 5 | 10 |
+| `[x]` | `toolbar` | 1 | 5 |
+| `[x]` | `tooltip` | 3 | 6 |
+| `[x]` | `typography` | 1 | 6 |

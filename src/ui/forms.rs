@@ -359,6 +359,8 @@ pub fn TextField(props: TextFieldProps, cx: Scope<InputEvent>) -> impl IntoEleme
     let disabled = props.disabled;
     let masked = props.masked;
 
+    let has_children = !props.children.get_untracked().is_empty();
+
     view()
         .flex_col()
         .gap(px(6.0))
@@ -377,39 +379,41 @@ pub fn TextField(props: TextFieldProps, cx: Scope<InputEvent>) -> impl IntoEleme
                 )
             }
         }))
-        .child(
-            nsh_core::element::input()
-                .h(px(40.0))
-                .px_3()
-                .w(pct(1.0))
-                .rounded(move || px(active_theme().field_radius))
-                .bg(move || active_theme().field_background)
-                .border(px(1.0))
-                .border_color(move || {
-                    let t = active_theme();
-                    if err.get().is_empty() {
-                        t.border
-                    } else {
-                        t.danger
-                    }
-                })
-                .value(move || value.get().to_string())
-                .placeholder(move || placeholder.get().to_string())
-                .masked(move || masked.get())
-                .readonly(move || disabled.get())
-                .text_size(px(14.0))
-                .text_color(move || active_theme().field_foreground)
-                .on_change(move |v: &str| {
-                    cx.emit(InputEvent::Change {
-                        value: v.to_owned(),
+        .when(!has_children, |v| {
+            v.child(
+                nsh_core::element::input()
+                    .h(px(40.0))
+                    .px_3()
+                    .w(pct(1.0))
+                    .rounded(move || px(active_theme().field_radius))
+                    .bg(move || active_theme().field_background)
+                    .border(px(1.0))
+                    .border_color(move || {
+                        let t = active_theme();
+                        if err.get().is_empty() {
+                            t.border
+                        } else {
+                            t.danger
+                        }
                     })
-                })
-                .on_submit(move |v: &str| {
-                    cx.emit(InputEvent::Submit {
-                        value: v.to_owned(),
+                    .value(move || value.get().to_string())
+                    .placeholder(move || placeholder.get().to_string())
+                    .masked(move || masked.get())
+                    .readonly(move || disabled.get())
+                    .text_size(px(14.0))
+                    .text_color(move || active_theme().field_foreground)
+                    .on_change(move |v: &str| {
+                        cx.emit(InputEvent::Change {
+                            value: v.to_owned(),
+                        })
                     })
-                }),
-        )
+                    .on_submit(move |v: &str| {
+                        cx.emit(InputEvent::Submit {
+                            value: v.to_owned(),
+                        })
+                    }),
+            )
+        })
         .child(props.children)
         .child(dynamic(move || {
             let e = err.get();

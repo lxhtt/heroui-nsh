@@ -6,7 +6,7 @@ Dual **Rust + TSX** 1:1 port of **HeroUI v3** (`@heroui/styles` 3.2.9) for **Nat
 - **Single implementation, two APIs**: every component is written once in pure Rust and exported to both **Rust** (`use heroui_nsh as hero;`) and **TSX** (`#[native_module("heroui-nsh")]`).
 - **Official design tokens & states**: mapped directly from `@heroui/styles` 3.2.9 (`variables.css` and `components/*.css`), including light/dark themes, live accent overrides, press/hover/focus-visible states, native `overlay()` portals, `backdrop_blur`, `shadow_*`, `animate_spin` / `animate_pulse`, and `mask_linear`.
 - **Native continuous dragging**: `Slider`, `ColorSlider`, and `ColorArea` use `nsh-core`'s responder protocol (`claim_touches`, `keep_touches`, `on_responder_grant`/`move`/`release`/`terminate`, `on_layout`) with smooth linear-gradient rainbow and saturation/brightness surfaces.
-- **73 / 73 component groups** (plus `header` and `EmptyState`), **92** TSX component registrations (see [`STATUS.md`](./STATUS.md)).
+- **73 / 73 component groups** (plus `header` and `EmptyState`), **92** TSX component registrations, and **168** interactive gallery sections with **100%** TOC-to-section parity and **94/94** localized EN/ZH-CN section headings (see [`STATUS.md`](./STATUS.md)).
 - **Interactive Documentation Gallery (`gallery/`)**: mirrors HeroUI v3 `apps/docs` notebook 3-column layout with:
   - Collapsible EN / ZH-CN sidebar, `VersionSelector`, `Rust | TSX` switcher, and bilingual fuzzy search modal (`⌘K`)
   - `AppearancePill` (light/dark toggle + live accent swatches) & language switcher (`EN` / `简体中文`)

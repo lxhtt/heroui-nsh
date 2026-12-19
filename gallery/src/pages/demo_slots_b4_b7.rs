@@ -127,13 +127,15 @@ fn dropdown_slot(demo: &str) -> Option<AnyElement> {
                         .child(hero::list_box_item(move || tr("— Duplicate", "— 复制")).on_press(move || { last.set("Duplicate".to_string()); open.set(false); }))
                         .child(hero::list_box_item(move || tr("— Archive", "— 归档")).on_press(move || { last.set("Archive".to_string()); open.set(false); }));
                 } else {
-                    let e_lbl = if with_kbd { "Edit   ⌘E" } else if with_desc { "Edit — Modify file" } else { "Edit" };
-                    let d_lbl = if with_kbd { "Duplicate   ⌘D" } else if with_desc { "Duplicate — Copy item" } else { "Duplicate" };
-                    let del_lbl = if with_kbd { "Delete   ⌫" } else if with_desc { "Delete — Remove forever" } else { "Delete" };
+                    let e_lbl = if with_kbd { "New file   ⌘N" } else if with_desc { "New file — Create a new file" } else { "New file" };
+                    let c_lbl = if with_kbd { "Copy link   ⌘L" } else if with_desc { "Copy link — Copy share URL" } else { "Copy link" };
+                    let d_lbl = if with_kbd { "Edit file   ⌘E" } else if with_desc { "Edit file — Modify file" } else { "Edit file" };
+                    let del_lbl = if with_kbd { "Delete file   ⌫" } else if with_desc { "Delete file — Remove permanently" } else { "Delete file" };
                     dd = dd
-                        .child(hero::list_box_item(e_lbl).on_press(move || { last.set("Edit".to_string()); open.set(false); }))
-                        .child(hero::list_box_item(d_lbl).on_press(move || { last.set("Duplicate".to_string()); open.set(false); }))
-                        .child(hero::list_box_item(del_lbl).disabled(has_dis).on_press(move || { last.set("Delete".to_string()); open.set(false); }));
+                        .child(hero::list_box_item(e_lbl).on_press(move || { last.set("New file".to_string()); open.set(false); }))
+                        .child(hero::list_box_item(c_lbl).on_press(move || { last.set("Copy link".to_string()); open.set(false); }))
+                        .child(hero::list_box_item(d_lbl).on_press(move || { last.set("Edit file".to_string()); open.set(false); }))
+                        .child(hero::list_box_item(del_lbl).disabled(has_dis).on_press(move || { last.set("Delete file".to_string()); open.set(false); }));
                 }
                 view()
                     .flex_col()
@@ -354,22 +356,24 @@ fn select_slot(demo: &str) -> Option<AnyElement> {
     if !demo.starts_with("select-") {
         return None;
     }
-    let val = signal("HeroUI v3".to_string());
+    let val = signal("Florida".to_string());
     let open = signal(false);
     let is_dis = demo == "select-disabled";
     let is_surf = demo == "select-on-surface";
     Some(
         preview_section(
             "",
-            r#"hero::select().label("Framework").options("HeroUI v3,Native Shell,Tailwind")"#,
-            r#"<Select><Label>Framework</Label><Select.Trigger /></Select>"#,
+            r#"hero::select()
+    .label("State")
+    .options("Florida,Delaware,California,Texas,New York,Washington")"#,
+            r#"<Select className="w-[256px]" placeholder="Select one">...</Select>"#,
             move || {
-                let inner = view().w(px(280.0)).child(
+                let inner = view().w(px(256.0)).child(
                     hero::select()
-                        .label(move || tr("Framework", "框架"))
+                        .label(move || tr("State", "州 / 地区"))
                         .value(move || val.get())
                         .open(move || open.get())
-                        .options("HeroUI v3,Native Shell,Tailwind CSS,React 19")
+                        .options("Florida,Delaware,California,Texas,New York,Washington")
                         .on_toggle(move || {
                             if !is_dis {
                                 open.update(|o| *o = !*o);
@@ -428,34 +432,48 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
                                 .text_color(move || active_theme().muted),
                         )
                 } else {
-                    view().w(px(460.0)).child(
-                        hero::table()
-                            .child(
-                                hero::table_row()
-                                    .header(true)
-                                    .child(hero::table_cell(move || tr("Component", "组件")))
-                                    .child(hero::table_cell(move || tr("Category", "分类")))
-                                    .child(hero::table_cell(move || tr("Status", "状态"))),
-                            )
-                            .child(
-                                hero::table_row()
-                                    .child(hero::table_cell("Button"))
-                                    .child(hero::table_cell("Buttons"))
-                                    .child(hero::table_cell("Stable")),
-                            )
-                            .child(
-                                hero::table_row()
-                                    .child(hero::table_cell("Skeleton"))
-                                    .child(hero::table_cell("Feedback"))
-                                    .child(hero::table_cell("Shimmer")),
-                            )
-                            .child(
-                                hero::table_row()
-                                    .child(hero::table_cell("Toast"))
-                                    .child(hero::table_cell("Overlays"))
-                                    .child(hero::table_cell("Sonner")),
-                            ),
-                    )
+                    view()
+                        .w(px(540.0))
+                        .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                        .child(
+                            hero::table()
+                                .child(
+                                    hero::table_row()
+                                        .header(true)
+                                        .child(hero::table_cell(move || tr("Name", "姓名")))
+                                        .child(hero::table_cell(move || tr("Role", "角色")))
+                                        .child(hero::table_cell(move || tr("Status", "状态")))
+                                        .child(hero::table_cell(move || tr("Email", "邮箱"))),
+                                )
+                                .child(
+                                    hero::table_row()
+                                        .child(hero::table_cell("Kate Moore"))
+                                        .child(hero::table_cell("CEO"))
+                                        .child(hero::table_cell(move || tr("Active", "在职")))
+                                        .child(hero::table_cell("kate@acme.com")),
+                                )
+                                .child(
+                                    hero::table_row()
+                                        .child(hero::table_cell("John Smith"))
+                                        .child(hero::table_cell("CTO"))
+                                        .child(hero::table_cell(move || tr("Active", "在职")))
+                                        .child(hero::table_cell("john@acme.com")),
+                                )
+                                .child(
+                                    hero::table_row()
+                                        .child(hero::table_cell("Sara Johnson"))
+                                        .child(hero::table_cell("CMO"))
+                                        .child(hero::table_cell(move || tr("On Leave", "休假")))
+                                        .child(hero::table_cell("sara@acme.com")),
+                                )
+                                .child(
+                                    hero::table_row()
+                                        .child(hero::table_cell("Michael Brown"))
+                                        .child(hero::table_cell("CFO"))
+                                        .child(hero::table_cell(move || tr("Active", "在职")))
+                                        .child(hero::table_cell("michael@acme.com")),
+                                ),
+                        )
                 }
             },
         )

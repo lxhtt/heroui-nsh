@@ -4,6 +4,7 @@ pub mod buttons;
 pub mod collections;
 pub mod colors;
 pub mod datetime;
+pub mod demo_slots_b1;
 pub mod feedback;
 pub mod forms;
 pub mod layout;
@@ -20,10 +21,10 @@ use crate::catalog::CompId;
 /// `<ComponentPreview name="..." />` slot so demos render inline in exact official order
 /// with zero duplicate headings.
 pub fn demo_slot(slug: &str, demo: &str) -> Option<AnyElement> {
-    match slug {
-        "button" => buttons::button_demo_slot(demo),
-        _ => None,
+    if slug == "button" {
+        return buttons::button_demo_slot(demo);
     }
+    demo_slots_b1::demo_slot_b1(slug, demo)
 }
 
 pub fn render_page(id: CompId, active_page: Signal<CompId>) -> AnyElement {

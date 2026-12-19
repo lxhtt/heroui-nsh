@@ -392,16 +392,18 @@ impl HeroTheme {
 }
 
 thread_local! {
-    static THEME_SIGNAL: RefCell<Option<Signal<HeroTheme>>> = const { RefCell::new(None) };
+    static THEME_SIGNAL: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<HeroTheme>)>> = const { RefCell::new(None) };
 }
 
 fn ensure_theme_signal() -> Signal<HeroTheme> {
     THEME_SIGNAL.with(|cell| {
-        if let Some(sig) = *cell.borrow() {
+        if let Some((owner, sig)) = *cell.borrow()
+            && owner.is_live()
+        {
             return sig;
         }
-        let sig = signal(HeroTheme::light());
-        *cell.borrow_mut() = Some(sig);
+        let (owner, sig) = nsh_core::element::reactive::create_root(|| signal(HeroTheme::light()));
+        *cell.borrow_mut() = Some((owner, sig));
         sig
     })
 }

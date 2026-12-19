@@ -11,16 +11,18 @@ pub enum Locale {
 }
 
 thread_local! {
-    static LOCALE: RefCell<Option<Signal<Locale>>> = const { RefCell::new(None) };
+    static LOCALE: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<Locale>)>> = const { RefCell::new(None) };
 }
 
 pub fn locale_signal() -> Signal<Locale> {
     LOCALE.with(|cell| {
-        if let Some(s) = *cell.borrow() {
+        if let Some((owner, s)) = *cell.borrow()
+            && owner.is_live()
+        {
             return s;
         }
-        let s = signal(Locale::En);
-        *cell.borrow_mut() = Some(s);
+        let (owner, s) = nsh_core::element::reactive::create_root(|| signal(Locale::En));
+        *cell.borrow_mut() = Some((owner, s));
         s
     })
 }

@@ -65,16 +65,18 @@ pub enum CodeLang {
 }
 
 thread_local! {
-    static GLOBAL_LANG: std::cell::RefCell<Option<Signal<CodeLang>>> = const { std::cell::RefCell::new(None) };
+    static GLOBAL_LANG: std::cell::RefCell<Option<(nsh_core::element::reactive::Owner, Signal<CodeLang>)>> = const { std::cell::RefCell::new(None) };
 }
 
 pub fn global_lang_signal() -> Signal<CodeLang> {
     GLOBAL_LANG.with(|cell| {
-        if let Some(s) = *cell.borrow() {
+        if let Some((owner, s)) = *cell.borrow()
+            && owner.is_live()
+        {
             return s;
         }
-        let s = signal(CodeLang::Rust);
-        *cell.borrow_mut() = Some(s);
+        let (owner, s) = nsh_core::element::reactive::create_root(|| signal(CodeLang::Rust));
+        *cell.borrow_mut() = Some((owner, s));
         s
     })
 }

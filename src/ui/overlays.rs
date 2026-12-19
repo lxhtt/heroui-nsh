@@ -1355,17 +1355,19 @@ pub struct ToastItem {
 }
 
 thread_local! {
-    static TOAST_SIGNAL: RefCell<Option<Signal<Vec<ToastItem>>>> = const { RefCell::new(None) };
+    static TOAST_SIGNAL: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<Vec<ToastItem>>)>> = const { RefCell::new(None) };
     static NEXT_TOAST_ID: Cell<u64> = const { Cell::new(1) };
 }
 
 fn ensure_toast_signal() -> Signal<Vec<ToastItem>> {
     TOAST_SIGNAL.with(|cell| {
-        if let Some(sig) = *cell.borrow() {
+        if let Some((owner, sig)) = *cell.borrow()
+            && owner.is_live()
+        {
             return sig;
         }
-        let sig = signal(Vec::new());
-        *cell.borrow_mut() = Some(sig);
+        let (owner, sig) = nsh_core::element::reactive::create_root(|| signal(Vec::new()));
+        *cell.borrow_mut() = Some((owner, sig));
         sig
     })
 }

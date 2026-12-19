@@ -1,0 +1,8 @@
+heroui-nsh
+Copyright 2026 MCSLTeam contributors
+
+This library is a pure-Rust 1:1 port of HeroUI v3 (https://github.com/heroui-inc/heroui,
+@heroui/styles 3.2.9) for Native Shell (NSH, https://github.com/longbridge/nsh).
+
+HeroUI is licensed under the Apache License, Version 2.0, Copyright NextUI Inc.
+Native Shell (NSH) is licensed under the Apache License, Version 2.0, Copyright Longbridge.

@@ -1,0 +1,14 @@
+[package]
+name = "heroui-nsh"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "1:1 pure-Rust HeroUI v3 component library for Native Shell (NSH)"
+repository = "https://github.com/MCSLTeam/heroui-nsh"
+
+[dependencies]
+nsh-core = "0.10.1"
+nsh-base = "0.10.1"
+
+[dev-dependencies]
+nsh-core = "0.10.1"

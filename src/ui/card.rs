@@ -98,5 +98,9 @@ pub fn CardContent(props: CardSlotProps) -> impl IntoElement {
 
 #[component]
 pub fn CardFooter(props: CardSlotProps) -> impl IntoElement {
-    view().flex_row().items_center().gap_2().child(props.children)
+    view()
+        .flex_row()
+        .items_center()
+        .gap_2()
+        .child(props.children)
 }

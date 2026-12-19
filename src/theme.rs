@@ -154,12 +154,20 @@ pub struct HeroTheme {
 impl HeroTheme {
     /// Exact official HeroUI v3.2.9 light theme.
     pub fn light() -> Self {
-        Self::build(HeroThemeMode::Light, HERO_DEFAULT_ACCENT, HERO_DEFAULT_ACCENT_FG)
+        Self::build(
+            HeroThemeMode::Light,
+            HERO_DEFAULT_ACCENT,
+            HERO_DEFAULT_ACCENT_FG,
+        )
     }
 
     /// Exact official HeroUI v3.2.9 dark theme.
     pub fn dark() -> Self {
-        Self::build(HeroThemeMode::Dark, HERO_DEFAULT_ACCENT, HERO_DEFAULT_ACCENT_FG)
+        Self::build(
+            HeroThemeMode::Dark,
+            HERO_DEFAULT_ACCENT,
+            HERO_DEFAULT_ACCENT_FG,
+        )
     }
 
     /// Build a theme variant with a custom accent hue.
@@ -217,7 +225,12 @@ impl HeroTheme {
                 white,
                 hex_rgba(0xdedee0ff),
                 hex_rgba(0xe4e4e7ff),
-                Rgba { r: 0.0, g: 0.0, b: 0.0, a: 0.5 },
+                Rgba {
+                    r: 0.0,
+                    g: 0.0,
+                    b: 0.0,
+                    a: 0.5,
+                },
                 0.045,
                 0.07,
                 0.15,
@@ -243,7 +256,12 @@ impl HeroTheme {
                 hex_rgba(0x46464cff),
                 hex_rgba(0x28282cff),
                 hex_rgba(0x212124ff),
-                Rgba { r: 0.0, g: 0.0, b: 0.0, a: 0.6 },
+                Rgba {
+                    r: 0.0,
+                    g: 0.0,
+                    b: 0.0,
+                    a: 0.6,
+                },
                 0.09,
                 0.12,
                 0.12,
@@ -259,7 +277,12 @@ impl HeroTheme {
         let warning_foreground = eclipse;
         let field_foreground = foreground;
         let field_placeholder = muted;
-        let field_border = Rgba { r: 0.0, g: 0.0, b: 0.0, a: 0.0 };
+        let field_border = Rgba {
+            r: 0.0,
+            g: 0.0,
+            b: 0.0,
+            a: 0.0,
+        };
 
         Self {
             mode,

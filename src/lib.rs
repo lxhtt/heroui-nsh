@@ -20,6 +20,15 @@ pub use ui::card::{
     CardVariant,
 };
 pub use ui::chip::{Chip, ChipColor, ChipElement, ChipSize, ChipVariant};
+pub use ui::display::{
+    Alert, AlertElement, AlertStatus, Avatar, AvatarElement, AvatarGroup, AvatarGroupElement,
+    AvatarVariant, Badge, BadgeAnchor, BadgeAnchorElement, BadgeElement, BadgePlacement,
+    BadgeVariant, CloseButton, CloseButtonElement, CloseButtonEvent, EmptyState, EmptyStateElement,
+    Header, HeaderElement, Kbd, KbdElement, Link, LinkElement, LinkEvent, LinkUnderline, Meter,
+    MeterElement, ProgressBar, ProgressBarElement, ProgressCircle, ProgressCircleElement, Skeleton,
+    SkeletonElement, Spinner, SpinnerElement, TextVariant, Typography, TypographyElement,
+};
+pub use ui::helpers::{HeroColor, HeroSize};
 pub use ui::surface::{
     Separator, SeparatorElement, SeparatorOrientation, SeparatorVariant, Surface, SurfaceElement,
     SurfaceVariant,
@@ -63,6 +72,56 @@ pub fn surface() -> SurfaceElement {
 
 pub fn separator() -> SeparatorElement {
     ui::surface::separator()
+}
+
+// Batch 2 constructors
+pub fn badge<M>(label: impl IntoProp<SharedString, M>) -> BadgeElement {
+    ui::display::badge().label(label)
+}
+pub fn badge_anchor() -> BadgeAnchorElement {
+    ui::display::badge_anchor()
+}
+pub fn avatar<M>(name: impl IntoProp<SharedString, M>) -> AvatarElement {
+    ui::display::avatar().name(name)
+}
+pub fn avatar_group() -> AvatarGroupElement {
+    ui::display::avatar_group()
+}
+pub fn alert<M>(title: impl IntoProp<SharedString, M>) -> AlertElement {
+    ui::display::alert().title(title)
+}
+pub fn close_button() -> CloseButtonElement {
+    ui::display::close_button()
+}
+pub fn link<M>(label: impl IntoProp<SharedString, M>) -> LinkElement {
+    ui::display::link().label(label)
+}
+pub fn kbd<M>(keys: impl IntoProp<SharedString, M>) -> KbdElement {
+    ui::display::kbd().keys(keys)
+}
+pub fn skeleton() -> SkeletonElement {
+    ui::display::skeleton()
+}
+pub fn spinner() -> SpinnerElement {
+    ui::display::spinner()
+}
+pub fn empty_state<M>(title: impl IntoProp<SharedString, M>) -> EmptyStateElement {
+    ui::display::empty_state().title(title)
+}
+pub fn typography<M>(content: impl IntoProp<SharedString, M>) -> TypographyElement {
+    ui::display::typography().content(content)
+}
+pub fn header<M>(title: impl IntoProp<SharedString, M>) -> HeaderElement {
+    ui::display::header().title(title)
+}
+pub fn progress_bar() -> ProgressBarElement {
+    ui::display::progress_bar()
+}
+pub fn progress_circle() -> ProgressCircleElement {
+    ui::display::progress_circle()
+}
+pub fn meter() -> MeterElement {
+    ui::display::meter()
 }
 
 pub mod prelude {

@@ -1,0 +1,1004 @@
+//! Batch 2: 1:1 ports of display, feedback, and basic action components from `@heroui/styles` 3.2.9:
+//! `badge`, `avatar`, `avatar-group`, `alert`, `close-button`, `link`, `kbd`, `skeleton`,
+//! `spinner`, `empty-state`, `typography`, `header`, `progress-bar`, `progress-circle`, `meter`.
+
+use nsh_core::prelude::*;
+
+use crate::theme::{active_theme, with_alpha};
+use crate::ui::helpers::{
+    HeroColor, HeroSize, clear, icon_x, inline_svg, pct, rgba_hex, ring_svg, soft_colors, soft_fg,
+    solid_colors,
+};
+
+// ---------------------------------------------------------------------------
+// Badge (badge.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum BadgeVariant {
+    Primary,
+    #[default]
+    Secondary,
+    Soft,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum BadgePlacement {
+    #[default]
+    #[prop(rename = "top-right")]
+    TopRight,
+    #[prop(rename = "top-left")]
+    TopLeft,
+    #[prop(rename = "bottom-right")]
+    BottomRight,
+    #[prop(rename = "bottom-left")]
+    BottomLeft,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct BadgeProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub color: Prop<HeroColor>,
+    #[prop(default)]
+    pub variant: Prop<BadgeVariant>,
+    #[prop(default)]
+    pub size: Prop<HeroSize>,
+    #[prop(default)]
+    pub placement: Prop<BadgePlacement>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn Badge(props: BadgeProps) -> impl IntoElement {
+    let label = props.label;
+    let color = props.color;
+    let variant = props.variant;
+    let size = props.size;
+
+    let colors = move || {
+        let t = active_theme();
+        match variant.get() {
+            BadgeVariant::Primary => solid_colors(t, color.get()),
+            BadgeVariant::Soft => soft_colors(t, color.get()),
+            BadgeVariant::Secondary => (t.default, soft_fg(t, color.get())),
+        }
+    };
+
+    view()
+        .flex_row()
+        .items_center()
+        .justify_center()
+        .px(move || match size.get() {
+            HeroSize::Sm => px(5.0),
+            HeroSize::Md => px(7.0),
+            HeroSize::Lg => px(9.0),
+        })
+        .h(move || match size.get() {
+            HeroSize::Sm => px(16.0),
+            HeroSize::Md => px(28.0),
+            HeroSize::Lg => px(32.0),
+        })
+        .rounded(move || {
+            let t = active_theme();
+            match size.get() {
+                HeroSize::Sm => px(t.radius_xl()),
+                HeroSize::Md => px(t.radius_3xl()),
+                HeroSize::Lg => px(t.radius_2xl()),
+            }
+        })
+        .bg(move || colors().0)
+        .border(px(1.0))
+        .border_color(move || active_theme().background)
+        .child(
+            text(move || label.get())
+                .text_size(move || match size.get() {
+                    HeroSize::Sm => px(10.0),
+                    HeroSize::Md => px(12.0),
+                    HeroSize::Lg => px(14.0),
+                })
+                .text_color(move || colors().1),
+        )
+        .child(props.children)
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct BadgeAnchorProps {
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn BadgeAnchor(props: BadgeAnchorProps) -> impl IntoElement {
+    view().relative().flex_row().child(props.children)
+}
+
+// ---------------------------------------------------------------------------
+// Avatar & AvatarGroup (avatar.css, avatar-group.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum AvatarVariant {
+    #[default]
+    Default,
+    Soft,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AvatarProps {
+    #[prop(default)]
+    pub name: Prop<SharedString>,
+    #[prop(default)]
+    pub src: Prop<SharedString>,
+    #[prop(default)]
+    pub color: Prop<HeroColor>,
+    #[prop(default)]
+    pub variant: Prop<AvatarVariant>,
+    #[prop(default)]
+    pub size: Prop<HeroSize>,
+    pub children: Prop<Children>,
+}
+
+fn avatar_initials(name: &str) -> String {
+    let parts: Vec<&str> = name.split_whitespace().collect();
+    if parts.is_empty() {
+        return "?".into();
+    }
+    if parts.len() == 1 {
+        return parts[0].chars().take(2).collect::<String>().to_uppercase();
+    }
+    format!(
+        "{}{}",
+        parts[0].chars().next().unwrap_or('?'),
+        parts[parts.len() - 1].chars().next().unwrap_or(' ')
+    )
+    .trim()
+    .to_uppercase()
+}
+
+#[component]
+pub fn Avatar(props: AvatarProps) -> impl IntoElement {
+    let name = props.name;
+    let src = props.src;
+    let color = props.color;
+    let variant = props.variant;
+    let size = props.size;
+
+    let dim = move || match size.get() {
+        HeroSize::Sm => 32.0,
+        HeroSize::Md => 40.0,
+        HeroSize::Lg => 48.0,
+    };
+
+    let colors = move || {
+        let t = active_theme();
+        match variant.get() {
+            AvatarVariant::Soft => soft_colors(t, color.get()),
+            AvatarVariant::Default => (t.default, soft_fg(t, color.get())),
+        }
+    };
+
+    view()
+        .relative()
+        .overflow_hidden()
+        .items_center()
+        .justify_center()
+        .w(move || px(dim()))
+        .h(move || px(dim()))
+        .rounded(move || {
+            let t = active_theme();
+            match size.get() {
+                HeroSize::Sm => px(t.radius_2xl()),
+                HeroSize::Md | HeroSize::Lg => px(t.radius_3xl()),
+            }
+        })
+        .bg(move || colors().0)
+        .child(dynamic(move || {
+            let url = src.get();
+            if !url.is_empty() {
+                Some(
+                    image(url.to_string())
+                        .w(pct(1.0))
+                        .h(pct(1.0))
+                        .into_element(),
+                )
+            } else {
+                Some(
+                    text(avatar_initials(&name.get()))
+                        .text_size(move || match size.get() {
+                            HeroSize::Sm => px(12.0),
+                            HeroSize::Md => px(14.0),
+                            HeroSize::Lg => px(16.0),
+                        })
+                        .text_color(move || colors().1)
+                        .into_element(),
+                )
+            }
+        }))
+        .child(props.children)
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AvatarGroupProps {
+    #[prop(default)]
+    pub grid: Prop<bool>,
+    #[prop(default)]
+    pub max_count: Prop<u32>,
+    #[prop(default)]
+    pub total: Prop<u32>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn AvatarGroup(props: AvatarGroupProps) -> impl IntoElement {
+    let grid = props.grid;
+    let total = props.total;
+    let max_count = props.max_count;
+    view()
+        .flex_row()
+        .items_center()
+        .gap(move || if grid.get() { px(12.0) } else { px(4.0) })
+        .child(props.children)
+        .child(dynamic(move || {
+            let max = max_count.get();
+            let tot = total.get();
+            if max > 0 && tot > max {
+                let extra = tot - max;
+                Some(
+                    view()
+                        .w(px(36.0))
+                        .h(px(36.0))
+                        .items_center()
+                        .justify_center()
+                        .rounded(move || px(active_theme().radius_3xl()))
+                        .bg(move || active_theme().default)
+                        .border(px(2.0))
+                        .border_color(move || active_theme().background)
+                        .child(
+                            text(format!("+{extra}"))
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().foreground),
+                        )
+                        .into_element(),
+                )
+            } else {
+                None
+            }
+        }))
+}
+
+// ---------------------------------------------------------------------------
+// Alert (alert.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum AlertStatus {
+    #[default]
+    Default,
+    Accent,
+    Success,
+    Warning,
+    Danger,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct AlertProps {
+    #[prop(default)]
+    pub status: Prop<AlertStatus>,
+    #[prop(default)]
+    pub title: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+fn alert_accent(status: AlertStatus) -> Rgba {
+    let t = active_theme();
+    match status {
+        AlertStatus::Default => t.muted,
+        AlertStatus::Accent => t.accent,
+        AlertStatus::Success => t.success,
+        AlertStatus::Warning => t.warning,
+        AlertStatus::Danger => t.danger,
+    }
+}
+
+fn alert_bg(status: AlertStatus) -> Rgba {
+    let t = active_theme();
+    match status {
+        AlertStatus::Default => t.surface,
+        AlertStatus::Accent => t.accent_soft,
+        AlertStatus::Success => t.success_soft,
+        AlertStatus::Warning => t.warning_soft,
+        AlertStatus::Danger => t.danger_soft,
+    }
+}
+
+#[component]
+pub fn Alert(props: AlertProps) -> impl IntoElement {
+    let status = props.status;
+    let title = props.title;
+    let desc = props.description;
+
+    view()
+        .flex_row()
+        .items_start()
+        .gap_3()
+        .px_4()
+        .py_3()
+        .rounded(move || px(active_theme().radius_3xl()))
+        .bg(move || alert_bg(status.get()))
+        .border(px(1.0))
+        .border_color(move || with_alpha(alert_accent(status.get()), 0.25))
+        .child(dynamic(move || {
+            let color = rgba_hex(alert_accent(status.get()));
+            let markup = format!(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>"#
+            );
+            Some(inline_svg(markup, 18.0).into_element())
+        }))
+        .child(
+            view()
+                .flex_1()
+                .flex_col()
+                .gap(px(2.0))
+                .child(dynamic(move || {
+                    let s = title.get();
+                    if s.is_empty() {
+                        None
+                    } else {
+                        Some(
+                            text(s)
+                                .text_size(px(14.0))
+                                .text_color(move || active_theme().foreground)
+                                .into_element(),
+                        )
+                    }
+                }))
+                .child(dynamic(move || {
+                    let s = desc.get();
+                    if s.is_empty() {
+                        None
+                    } else {
+                        Some(
+                            text(s)
+                                .text_size(px(13.0))
+                                .text_color(move || active_theme().muted)
+                                .into_element(),
+                        )
+                    }
+                }))
+                .child(props.children),
+        )
+}
+
+// ---------------------------------------------------------------------------
+// CloseButton (close-button.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct CloseButtonProps {
+    #[prop(default = SharedString::from("Close"))]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum CloseButtonEvent {
+    Press,
+}
+
+#[component]
+pub fn CloseButton(props: CloseButtonProps, cx: Scope<CloseButtonEvent>) -> impl IntoElement {
+    let disabled = props.disabled;
+    let label = props.label;
+    view()
+        .role(AccessibilityRole::Button)
+        .label(move || label.get())
+        .disabled(move || disabled.get())
+        .w(px(28.0))
+        .h(px(28.0))
+        .items_center()
+        .justify_center()
+        .rounded(px(999.0))
+        .bg(move || active_theme().default_soft)
+        .hover(|s| s.bg(move || active_theme().default))
+        .active(|s| s.scale(0.95))
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
+        .on_press(move || cx.emit(CloseButtonEvent::Press))
+        .child(dynamic(move || {
+            Some(icon_x(active_theme().muted, 14.0).into_element())
+        }))
+}
+
+// ---------------------------------------------------------------------------
+// Link (link.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum LinkUnderline {
+    #[default]
+    Hover,
+    Always,
+    None,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct LinkProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub href: Prop<SharedString>,
+    #[prop(default)]
+    pub underline: Prop<LinkUnderline>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    pub children: Prop<Children>,
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum LinkEvent {
+    Press,
+}
+
+#[component]
+pub fn Link(props: LinkProps, cx: Scope<LinkEvent>) -> impl IntoElement {
+    let label = props.label;
+    let href = props.href;
+    let disabled = props.disabled;
+    let underline = props.underline;
+
+    view()
+        .role(AccessibilityRole::Link)
+        .disabled(move || disabled.get())
+        .flex_row()
+        .items_center()
+        .gap_1()
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
+        .hover(|s| s.opacity(0.8))
+        .on_press(move || {
+            let url = href.get();
+            if !url.is_empty() {
+                let target = url.to_string();
+                spawn(async move {
+                    let _ = open_url(target).await;
+                });
+            }
+            cx.emit(LinkEvent::Press);
+        })
+        .child(
+            text(move || label.get())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().accent_soft_foreground),
+        )
+        .child(dynamic(move || {
+            if underline.get() == LinkUnderline::Always {
+                Some(
+                    view()
+                        .w(px(4.0))
+                        .h(px(4.0))
+                        .rounded(px(2.0))
+                        .bg(move || active_theme().accent_soft_foreground)
+                        .into_element(),
+                )
+            } else {
+                None
+            }
+        }))
+        .child(props.children)
+}
+
+// ---------------------------------------------------------------------------
+// Kbd (kbd.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct KbdProps {
+    #[prop(default)]
+    pub keys: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn Kbd(props: KbdProps) -> impl IntoElement {
+    let keys = props.keys;
+    view()
+        .flex_row()
+        .items_center()
+        .gap(px(2.0))
+        .px(px(6.0))
+        .h(px(20.0))
+        .rounded(move || px(active_theme().radius_sm()))
+        .bg(move || active_theme().default)
+        .border(px(1.0))
+        .border_color(move || active_theme().border)
+        .child(
+            text(move || keys.get())
+                .text_size(px(11.0))
+                .text_color(move || active_theme().default_foreground),
+        )
+        .child(props.children)
+}
+
+// ---------------------------------------------------------------------------
+// Skeleton (skeleton.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SkeletonProps {
+    #[prop(default = 16.0)]
+    pub height: Prop<f32>,
+    #[prop(default = 0.0)]
+    pub width: Prop<f32>,
+    #[prop(default = true)]
+    pub loaded: Prop<bool>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn Skeleton(props: SkeletonProps) -> impl IntoElement {
+    let height = props.height;
+    let width = props.width;
+    let loaded = props.loaded;
+
+    view()
+        .overflow_hidden()
+        .rounded(move || px(active_theme().radius_lg()))
+        .h(move || {
+            if loaded.get() {
+                auto()
+            } else {
+                Length::from(px(height.get()))
+            }
+        })
+        .w(move || {
+            let w = width.get();
+            if w > 0.0 {
+                Length::from(px(w))
+            } else {
+                pct(1.0)
+            }
+        })
+        .bg(move || {
+            if loaded.get() {
+                clear()
+            } else {
+                active_theme().surface_tertiary
+            }
+        })
+        .child(dynamic(move || {
+            if loaded.get() {
+                None
+            } else {
+                Some(
+                    view()
+                        .h(pct(1.0))
+                        .w(pct(1.0))
+                        .bg(move || with_alpha(active_theme().default, 0.45))
+                        .into_element(),
+                )
+            }
+        }))
+        .child(props.children)
+}
+
+// ---------------------------------------------------------------------------
+// Spinner (spinner.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SpinnerProps {
+    #[prop(default)]
+    pub size: Prop<HeroSize>,
+    #[prop(default = HeroColor::Accent)]
+    pub color: Prop<HeroColor>,
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+}
+
+#[component]
+pub fn Spinner(props: SpinnerProps) -> impl IntoElement {
+    let size = props.size;
+    let color = props.color;
+    let label = props.label;
+
+    let dim = move || match size.get() {
+        HeroSize::Sm => 16.0,
+        HeroSize::Md => 24.0,
+        HeroSize::Lg => 32.0,
+    };
+
+    view()
+        .flex_col()
+        .items_center()
+        .gap_2()
+        .child(dynamic(move || {
+            let t = active_theme();
+            let fg = solid_colors(t, color.get()).0;
+            let track = with_alpha(fg, 0.2);
+            let s: f32 = dim();
+            let stroke = (s / 8.0).max(2.0);
+            Some(inline_svg(ring_svg(s, stroke, track, fg, 0.28), s).into_element())
+        }))
+        .child(dynamic(move || {
+            let l = label.get();
+            if l.is_empty() {
+                None
+            } else {
+                Some(
+                    text(l)
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element(),
+                )
+            }
+        }))
+}
+
+// ---------------------------------------------------------------------------
+// EmptyState (empty-state.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct EmptyStateProps {
+    #[prop(default)]
+    pub title: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn EmptyState(props: EmptyStateProps) -> impl IntoElement {
+    let title = props.title;
+    let desc = props.description;
+
+    view()
+        .flex_col()
+        .items_center()
+        .justify_center()
+        .gap_2()
+        .p_6()
+        .rounded(move || px(active_theme().radius_2xl()))
+        .bg(move || active_theme().surface_secondary)
+        .child(dynamic(move || {
+            let s = title.get();
+            if s.is_empty() {
+                None
+            } else {
+                Some(
+                    text(s)
+                        .text_size(px(15.0))
+                        .text_color(move || active_theme().foreground)
+                        .into_element(),
+                )
+            }
+        }))
+        .child(dynamic(move || {
+            let s = desc.get();
+            if s.is_empty() {
+                None
+            } else {
+                Some(
+                    text(s)
+                        .text_size(px(13.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element(),
+                )
+            }
+        }))
+        .child(props.children)
+}
+
+// ---------------------------------------------------------------------------
+// Typography & Header (typography.css, header.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum TextVariant {
+    Display,
+    Title,
+    Subtitle,
+    #[default]
+    Body,
+    Caption,
+    Muted,
+    Code,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TypographyProps {
+    #[prop(default)]
+    pub content: Prop<SharedString>,
+    #[prop(default)]
+    pub variant: Prop<TextVariant>,
+}
+
+#[component]
+pub fn Typography(props: TypographyProps) -> impl IntoElement {
+    let content = props.content;
+    let variant = props.variant;
+
+    text(move || content.get())
+        .text_size(move || match variant.get() {
+            TextVariant::Display => px(32.0),
+            TextVariant::Title => px(22.0),
+            TextVariant::Subtitle => px(16.0),
+            TextVariant::Body => px(14.0),
+            TextVariant::Caption | TextVariant::Muted => px(12.0),
+            TextVariant::Code => px(13.0),
+        })
+        .text_color(move || {
+            let t = active_theme();
+            match variant.get() {
+                TextVariant::Muted | TextVariant::Caption => t.muted,
+                _ => t.foreground,
+            }
+        })
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct HeaderProps {
+    #[prop(default)]
+    pub title: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn Header(props: HeaderProps) -> impl IntoElement {
+    let title = props.title;
+    view()
+        .flex_row()
+        .items_center()
+        .justify_between()
+        .px_2()
+        .py_1()
+        .child(
+            text(move || title.get())
+                .text_size(px(12.0))
+                .text_color(move || active_theme().muted),
+        )
+        .child(props.children)
+}
+
+// ---------------------------------------------------------------------------
+// ProgressBar, ProgressCircle, Meter (progress-bar.css, progress-circle.css, meter.css)
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct ProgressBarProps {
+    #[prop(default = 0.0)]
+    pub value: Prop<f32>,
+    #[prop(default = 100.0)]
+    pub max: Prop<f32>,
+    #[prop(default = HeroColor::Accent)]
+    pub color: Prop<HeroColor>,
+    #[prop(default)]
+    pub size: Prop<HeroSize>,
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub show_value: Prop<bool>,
+}
+
+#[component]
+pub fn ProgressBar(props: ProgressBarProps) -> impl IntoElement {
+    let value = props.value;
+    let max = props.max;
+    let color = props.color;
+    let size = props.size;
+    let label = props.label;
+    let show_value = props.show_value;
+
+    let ratio = move || {
+        let m = max.get().max(0.001);
+        (value.get() / m).clamp(0.0, 1.0)
+    };
+    let bar_h = move || match size.get() {
+        HeroSize::Sm => 4.0,
+        HeroSize::Md => 8.0,
+        HeroSize::Lg => 12.0,
+    };
+
+    view()
+        .flex_col()
+        .gap(px(6.0))
+        .w(pct(1.0))
+        .child(dynamic(move || {
+            let l = label.get();
+            if l.is_empty() && !show_value.get() {
+                None
+            } else {
+                Some(
+                    view()
+                        .flex_row()
+                        .justify_between()
+                        .items_center()
+                        .child(
+                            text(l)
+                                .text_size(px(13.0))
+                                .text_color(move || active_theme().foreground),
+                        )
+                        .child(dynamic(move || {
+                            if show_value.get() {
+                                Some(
+                                    text(format!("{}%", (ratio() * 100.0).round() as u32))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted)
+                                        .into_element(),
+                                )
+                            } else {
+                                None
+                            }
+                        }))
+                        .into_element(),
+                )
+            }
+        }))
+        .child(
+            view()
+                .w(pct(1.0))
+                .h(move || px(bar_h()))
+                .overflow_hidden()
+                .rounded(px(999.0))
+                .bg(move || active_theme().default)
+                .child(
+                    view()
+                        .h(pct(1.0))
+                        .w(move || pct(ratio()))
+                        .rounded(px(999.0))
+                        .bg(move || solid_colors(active_theme(), color.get()).0),
+                ),
+        )
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct ProgressCircleProps {
+    #[prop(default = 0.0)]
+    pub value: Prop<f32>,
+    #[prop(default = 100.0)]
+    pub max: Prop<f32>,
+    #[prop(default = HeroColor::Accent)]
+    pub color: Prop<HeroColor>,
+    #[prop(default)]
+    pub size: Prop<HeroSize>,
+    #[prop(default)]
+    pub show_value: Prop<bool>,
+}
+
+#[component]
+pub fn ProgressCircle(props: ProgressCircleProps) -> impl IntoElement {
+    let value = props.value;
+    let max = props.max;
+    let color = props.color;
+    let size = props.size;
+    let show_value = props.show_value;
+
+    let ratio = move || (value.get() / max.get().max(0.001)).clamp(0.0, 1.0);
+    let dim = move || match size.get() {
+        HeroSize::Sm => 32.0,
+        HeroSize::Md => 48.0,
+        HeroSize::Lg => 64.0,
+    };
+
+    view()
+        .relative()
+        .items_center()
+        .justify_center()
+        .w(move || px(dim()))
+        .h(move || px(dim()))
+        .child(dynamic(move || {
+            let t = active_theme();
+            let fg = solid_colors(t, color.get()).0;
+            let s = dim();
+            let stroke = match size.get() {
+                HeroSize::Sm => 3.0,
+                HeroSize::Md => 4.0,
+                HeroSize::Lg => 5.0,
+            };
+            Some(inline_svg(ring_svg(s, stroke, t.default, fg, ratio()), s).into_element())
+        }))
+        .child(dynamic(move || {
+            if show_value.get() {
+                Some(
+                    view()
+                        .absolute()
+                        .items_center()
+                        .justify_center()
+                        .child(
+                            text(format!("{}%", (ratio() * 100.0).round() as u32))
+                                .text_size(move || match size.get() {
+                                    HeroSize::Sm => px(9.0),
+                                    HeroSize::Md => px(11.0),
+                                    HeroSize::Lg => px(13.0),
+                                })
+                                .text_color(move || active_theme().foreground),
+                        )
+                        .into_element(),
+                )
+            } else {
+                None
+            }
+        }))
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct MeterProps {
+    #[prop(default = 0.0)]
+    pub value: Prop<f32>,
+    #[prop(default = 100.0)]
+    pub max: Prop<f32>,
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub value_label: Prop<SharedString>,
+    #[prop(default = HeroColor::Success)]
+    pub color: Prop<HeroColor>,
+}
+
+#[component]
+pub fn Meter(props: MeterProps) -> impl IntoElement {
+    let value = props.value;
+    let max = props.max;
+    let label = props.label;
+    let value_label = props.value_label;
+    let color = props.color;
+
+    let ratio = move || (value.get() / max.get().max(0.001)).clamp(0.0, 1.0);
+
+    view()
+        .flex_col()
+        .gap(px(6.0))
+        .w(pct(1.0))
+        .child(
+            view()
+                .flex_row()
+                .justify_between()
+                .items_center()
+                .child(
+                    text(move || label.get())
+                        .text_size(px(13.0))
+                        .text_color(move || active_theme().foreground),
+                )
+                .child(
+                    text(move || {
+                        let vl = value_label.get();
+                        if vl.is_empty() {
+                            SharedString::from(format!("{}%", (ratio() * 100.0).round() as u32))
+                        } else {
+                            vl
+                        }
+                    })
+                    .text_size(px(12.0))
+                    .text_color(move || active_theme().muted),
+                ),
+        )
+        .child(
+            view()
+                .w(pct(1.0))
+                .h(px(8.0))
+                .overflow_hidden()
+                .rounded(px(999.0))
+                .bg(move || active_theme().default)
+                .child(
+                    view()
+                        .h(pct(1.0))
+                        .w(move || pct(ratio()))
+                        .rounded(px(999.0))
+                        .bg(move || solid_colors(active_theme(), color.get()).0),
+                ),
+        )
+}

@@ -28,8 +28,10 @@ impl HeroUI {
 
     /// Set a custom accent hex color (e.g. `"#0485F7"` with foreground `"#FCFCFC"`).
     pub fn set_accent(accent_hex: String, foreground_hex: String) -> bool {
-        if let (Some(a), Some(fg)) = (parse_hex_color(&accent_hex), parse_hex_color(&foreground_hex))
-        {
+        if let (Some(a), Some(fg)) = (
+            parse_hex_color(&accent_hex),
+            parse_hex_color(&foreground_hex),
+        ) {
             set_accent(a, fg);
             true
         } else {

@@ -612,7 +612,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "AlertDialog",
         category: "Overlays",
         description: "Interrupts the user with a critical confirmation prompt.",
-        toc: &["Confirmation"],
+        toc: &["Confirmation", "Statuses"],
         css_only: false,
     },
     CatalogEntry {
@@ -630,7 +630,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Modal",
         category: "Overlays",
         description: "Centered overlay dialog with backdrop, header, body, and footer.",
-        toc: &["Dialog", "With Form"],
+        toc: &["Dialog", "Sizes", "With Form"],
         css_only: false,
     },
     CatalogEntry {
@@ -639,7 +639,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Popover",
         category: "Overlays",
         description: "Contextual floating card anchored below its trigger.",
-        toc: &["Floating Content", "Interactive"],
+        toc: &["Floating Content", "Placements", "Interactive"],
         css_only: false,
     },
     CatalogEntry {
@@ -648,7 +648,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Sheet",
         category: "Overlays",
         description: "Bottom sheet overlay with drag-style handle and rounded top surface.",
-        toc: &["Bottom Sheet"],
+        toc: &["Bottom Sheet", "Interactive"],
         css_only: false,
     },
     CatalogEntry {
@@ -657,7 +657,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Toast",
         category: "Overlays",
         description: "Transient status notifications managed via push_toast / Toaster.",
-        toc: &["Trigger Toasts"],
+        toc: &["Trigger Toasts", "Statuses"],
         css_only: false,
     },
     CatalogEntry {
@@ -666,7 +666,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Tooltip",
         category: "Overlays",
         description: "Compact descriptive hint attached to an element.",
-        toc: &["Hint", "Placements"],
+        toc: &["Hint", "Placements", "Controlled"],
         css_only: false,
     },
     // Collections
@@ -903,7 +903,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Badge",
         category: "Data Display",
         description: "Small count or status indicator anchored to another element.",
-        toc: &["Variants & Placements"],
+        toc: &["Placements", "Sizes"],
         css_only: false,
     },
     CatalogEntry {

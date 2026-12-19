@@ -104,9 +104,9 @@ Measured on `gallery/` (all 73/73 component groups + full docs shell + syntax hi
 | Default `nsh dev` (unstripped) | 270 MB | — | — | Includes debug/name sections |
 | `nsh dev` + `strip` | 23.4 MB | 5.50 MB | — | Fast incremental dev builds |
 | Bare `[profile.web]` | 14.19 MB | 4.84 MB | 3.30 MB | Manual cargo web profile |
-| **`nsh package --target web`** | **5.61 MB** (`5,879,304 B`) | **1.70 MB** (`1,784,766 B`) | **1.39 MB** (`1,460,329 B`) | `linkable` + `rust-app-parts` + lazy sidecars |
+| **`nsh package --target web`** | **6.93 MiB** (`7,269,260 B`) | **1.87 MiB** (`1,959,140 B`) | **1.48 MiB** (`1,550,196 B`) | `linkable` + `rust-app-parts` + lazy sidecars |
 
-Initial page transfer with `nsh package --target web` is **~1.48 MB brotli / ~1.79 MB gzip** (`nsh.wasm` + `nsh.js` + `index.html` + `css` + startup script). Heavy assets (`nsh-woff.wasm`, `nsh-syntaxes.bin`, `nsh-emoji.bin`) are split out and loaded on demand.
+Initial page transfer with `nsh package --target web` is **1.56 MiB brotli (`1,635,910 B`) / 1.96 MiB gzip (`2,052,383 B`)** (`nsh.2b4744e07a.wasm` + `nsh.9092e24391.js` + `index.html` + `nsh-page.13ca3bf84b.css` + `nsh-start.c2514b10c2.js`). Heavy assets (`nsh-woff.e0d9108b7a.wasm`: 104 KB br, `nsh-syntaxes.ea0da56d04.bin`: 813 KB br, `nsh-emoji.7cbf0b728f.bin`: 33 KB br) are split out and loaded on demand.
 
 ## Verification
 

@@ -63,7 +63,8 @@ pub use ui::overlays::{
     DropdownEvent, FilterPickerEvent, InputOtp, InputOtpElement, Modal, ModalElement, NumberField,
     NumberFieldElement, OpenChangeEvent, PickerEvent, Popover, PopoverElement, Select,
     SelectElement, Sheet, SheetElement, Slider, SliderElement, ToastItem, Toaster, ToasterElement,
-    Tooltip, TooltipElement, ValueNumberEvent, ValueStringEvent, dismiss_toast, push_toast,
+    Tooltip, TooltipElement, TooltipPlacement, ValueNumberEvent, ValueStringEvent, dismiss_toast,
+    push_toast,
 };
 pub use ui::surface::{
     Separator, SeparatorElement, SeparatorOrientation, SeparatorVariant, Surface, SurfaceElement,

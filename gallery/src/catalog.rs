@@ -268,7 +268,14 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Button",
         category: "Buttons",
         description: "Triggers an action or event, such as submitting a form or opening a dialog.",
-        toc: &["Variants", "Sizes & States", "Full Width"],
+        toc: &[
+            "Variants",
+            "Sizes",
+            "Loading State",
+            "With Icons",
+            "Icon Only",
+            "Full Width",
+        ],
         css_only: false,
     },
     CatalogEntry {
@@ -596,7 +603,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Modal",
         category: "Overlays",
         description: "Centered overlay dialog with backdrop, header, body, and footer.",
-        toc: &["Dialog"],
+        toc: &["Dialog", "With Form"],
         css_only: false,
     },
     CatalogEntry {
@@ -605,7 +612,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Popover",
         category: "Overlays",
         description: "Contextual floating card anchored below its trigger.",
-        toc: &["Floating Content"],
+        toc: &["Floating Content", "Interactive"],
         css_only: false,
     },
     CatalogEntry {
@@ -632,7 +639,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Tooltip",
         category: "Overlays",
         description: "Compact descriptive hint attached to an element.",
-        toc: &["Hint"],
+        toc: &["Hint", "Placements"],
         css_only: false,
     },
     // Collections
@@ -670,7 +677,7 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         title: "Slider",
         category: "Controls",
         description: "Selects a numeric value by clicking or dragging along a track.",
-        toc: &["Value Slider"],
+        toc: &["Value Slider", "With Steps", "Controlled Presets"],
         css_only: false,
     },
     CatalogEntry {

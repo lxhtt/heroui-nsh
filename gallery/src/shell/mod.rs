@@ -14,8 +14,9 @@ use nsh_core::prelude::*;
 
 use crate::catalog::{ALL_ENTRIES, CompId, GROUPS, entry};
 use crate::components::{
-    CodeLang, doc_header, docs_tokens, global_lang_signal, heroui_logo, icon_chevron_down,
-    icon_chevron_right, icon_github, icon_moon, icon_search, icon_sun,
+    CodeLang, clear_section_refs, doc_header, docs_tokens, get_section_ref, global_lang_signal,
+    heroui_logo, icon_chevron_down, icon_chevron_right, icon_github, icon_moon, icon_search,
+    icon_sun,
 };
 use crate::i18n::{
     Locale, active_locale, category_label, category_label_zh, comp_desc_for, comp_title,
@@ -48,10 +49,12 @@ pub fn docs_shell() -> impl IntoElement {
     let lang_ref = element_ref();
     let theme_ref = element_ref();
     let main_scroll_ref = element_ref();
+    let scroll_y = signal(0.0_f32);
 
     // Always scroll the main column back to the top when switching pages.
     effect(move || {
         let _ = active_page.get();
+        scroll_y.set(0.0);
         main_scroll_ref.scroll_to_offset(px(0.0), false);
     });
 
@@ -635,31 +638,167 @@ pub fn docs_shell() -> impl IntoElement {
                         .flex_row()
                         .w(pct_full)
                         .child(
-                            scroll().element_ref(&main_scroll_ref).flex_1().child(
-                                view()
-                                    .flex_col()
-                                    .items_center()
-                                    .px_8()
-                                    .pt_2()
-                                    .pb_16()
-                                    .child(dynamic(move || {
-                                        let id = active_page.get();
-                                        let meta = entry(id);
-                                        view()
-                                            .flex_col()
-                                            .gap_8()
-                                            .max_w(px(892.0))
-                                            .w(pct_full)
-                                            .child(doc_header(
-                                                meta.slug,
-                                                meta.title,
-                                                meta.description,
-                                                meta.css_only,
-                                            ))
-                                            .child(render_page(id, active_page))
-                                            .into_element()
-                                    })),
-                            ),
+                            scroll()
+                                .element_ref(&main_scroll_ref)
+                                .flex_1()
+                                .scrollbar(nsh_core::ScrollbarSetting::Hidden)
+                                .on_scroll(move |ev: &ScrollEvent| {
+                                    scroll_y.set(ev.offset.y.0);
+                                })
+                                .child(
+                                    view()
+                                        .flex_col()
+                                        .items_center()
+                                        .px_8()
+                                        .pt_2()
+                                        .pb_16()
+                                        .child(dynamic(move || {
+                                            clear_section_refs();
+                                            let id = active_page.get();
+                                            let meta = entry(id);
+                                            let cur_idx =
+                                                ALL_ENTRIES.iter().position(|e| e.id == id);
+                                            let prev_entry = cur_idx
+                                                .and_then(|i| i.checked_sub(1))
+                                                .map(|i| &ALL_ENTRIES[i]);
+                                            let next_entry =
+                                                cur_idx.and_then(|i| ALL_ENTRIES.get(i + 1));
+                                            view()
+                                                .flex_col()
+                                                .gap_8()
+                                                .max_w(px(892.0))
+                                                .w(pct_full)
+                                                .child(doc_header(
+                                                    meta.slug,
+                                                    meta.title,
+                                                    meta.description,
+                                                    meta.css_only,
+                                                ))
+                                                .child(render_page(id, active_page))
+                                                .child(
+                                                    view()
+                                                        .flex_row()
+                                                        .justify_between()
+                                                        .gap_4()
+                                                        .pt_8()
+                                                        .border_t(px(1.0))
+                                                        .border_color(move || docs_tokens().divider)
+                                                        .child(match prev_entry {
+                                                            Some(prev) => {
+                                                                let pid = prev.id;
+                                                                let pslug = prev.slug;
+                                                                let ptitle = prev.title;
+                                                                view()
+                                                                    .role(AccessibilityRole::Button)
+                                                                    .flex_1()
+                                                                    .flex_col()
+                                                                    .gap_1()
+                                                                    .p_4()
+                                                                    .rounded(px(16.0))
+                                                                    .bg(move || docs_tokens().card)
+                                                                    .hover(|s| {
+                                                                        s.bg(move || {
+                                                                            docs_tokens()
+                                                                                .item_active
+                                                                        })
+                                                                    })
+                                                                    .transition_colors()
+                                                                    .duration(150.0)
+                                                                    .cursor_pointer()
+                                                                    .on_press(move || {
+                                                                        active_page.set(pid);
+                                                                        active_toc.set(0);
+                                                                    })
+                                                                    .child(
+                                                                        text(move || {
+                                                                            tr(
+                                                                                "← Previous",
+                                                                                "← 上一页",
+                                                                            )
+                                                                        })
+                                                                        .text_size(px(12.0))
+                                                                        .text_color(move || {
+                                                                            docs_tokens().fg_subtle
+                                                                        }),
+                                                                    )
+                                                                    .child(
+                                                                        text(move || {
+                                                                            comp_title(
+                                                                                pslug, ptitle,
+                                                                            )
+                                                                        })
+                                                                        .text_size(px(14.0))
+                                                                        .font_weight(
+                                                                            FontWeight::SEMIBOLD,
+                                                                        )
+                                                                        .text_color(move || {
+                                                                            active_theme()
+                                                                                .foreground
+                                                                        }),
+                                                                    )
+                                                                    .into_element()
+                                                            }
+                                                            None => view().flex_1().into_element(),
+                                                        })
+                                                        .child(match next_entry {
+                                                            Some(next) => {
+                                                                let nid = next.id;
+                                                                let nslug = next.slug;
+                                                                let ntitle = next.title;
+                                                                view()
+                                                                    .role(AccessibilityRole::Button)
+                                                                    .flex_1()
+                                                                    .flex_col()
+                                                                    .items_end()
+                                                                    .gap_1()
+                                                                    .p_4()
+                                                                    .rounded(px(16.0))
+                                                                    .bg(move || docs_tokens().card)
+                                                                    .hover(|s| {
+                                                                        s.bg(move || {
+                                                                            docs_tokens()
+                                                                                .item_active
+                                                                        })
+                                                                    })
+                                                                    .transition_colors()
+                                                                    .duration(150.0)
+                                                                    .cursor_pointer()
+                                                                    .on_press(move || {
+                                                                        active_page.set(nid);
+                                                                        active_toc.set(0);
+                                                                    })
+                                                                    .child(
+                                                                        text(move || {
+                                                                            tr("Next →", "下一页 →")
+                                                                        })
+                                                                        .text_size(px(12.0))
+                                                                        .text_color(move || {
+                                                                            docs_tokens().fg_subtle
+                                                                        }),
+                                                                    )
+                                                                    .child(
+                                                                        text(move || {
+                                                                            comp_title(
+                                                                                nslug, ntitle,
+                                                                            )
+                                                                        })
+                                                                        .text_size(px(14.0))
+                                                                        .font_weight(
+                                                                            FontWeight::SEMIBOLD,
+                                                                        )
+                                                                        .text_color(move || {
+                                                                            active_theme()
+                                                                                .foreground
+                                                                        }),
+                                                                    )
+                                                                    .into_element()
+                                                            }
+                                                            None => view().flex_1().into_element(),
+                                                        }),
+                                                )
+                                                .into_element()
+                                        })),
+                                ),
                         )
                         // Right "On this page" TOC (`228px`)
                         .child(
@@ -701,7 +840,26 @@ pub fn docs_shell() -> impl IntoElement {
                                                 .transition_colors()
                                                 .duration(120.0)
                                                 .cursor_pointer()
-                                                .on_press(move || active_toc.set(idx))
+                                                .on_press(move || {
+                                                    active_toc.set(idx);
+                                                    let key = *heading;
+                                                    spawn(async move {
+                                                        if let (Some(sec_ref), Some(sb)) = (
+                                                            get_section_ref(key),
+                                                            main_scroll_ref.measure().await,
+                                                        ) && let Some(sec) =
+                                                            sec_ref.measure().await
+                                                        {
+                                                            let cur = scroll_y.get_untracked();
+                                                            let target =
+                                                                (sec.page.y.0 - sb.page.y.0 + cur
+                                                                    - 16.0)
+                                                                    .max(0.0);
+                                                            main_scroll_ref
+                                                                .scroll_to_offset(px(target), true);
+                                                        }
+                                                    });
+                                                })
                                                 .child(
                                                     text(move || heading_label(heading))
                                                         .text_size(px(13.0))

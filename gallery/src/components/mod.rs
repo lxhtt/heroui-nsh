@@ -64,6 +64,21 @@ pub enum CodeLang {
 
 thread_local! {
     static GLOBAL_LANG: std::cell::RefCell<Option<(nsh_core::element::reactive::Owner, Signal<CodeLang>)>> = const { std::cell::RefCell::new(None) };
+    static SECTION_REFS: std::cell::RefCell<std::collections::HashMap<String, ElementRef>> = std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+pub fn clear_section_refs() {
+    SECTION_REFS.with(|map| map.borrow_mut().clear());
+}
+
+pub fn register_section_ref(title: &str, r: ElementRef) {
+    SECTION_REFS.with(|map| {
+        map.borrow_mut().insert(title.to_owned(), r);
+    });
+}
+
+pub fn get_section_ref(title: &str) -> Option<ElementRef> {
+    SECTION_REFS.with(|map| map.borrow().get(title).copied())
 }
 
 pub fn global_lang_signal() -> Signal<CodeLang> {
@@ -235,9 +250,12 @@ where
     let tab = signal(ContainerTab::Preview);
     let copied = signal(false);
     let global_lang = global_lang_signal();
+    let section_ref = element_ref();
+    register_section_ref(title, section_ref);
     let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
 
     view()
+        .element_ref(&section_ref)
         .flex_col()
         .gap_3()
         .w(pct_full)

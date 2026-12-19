@@ -178,30 +178,104 @@ hero::spinner().size(HeroSize::Lg).color(HeroColor::Success)"#,
 }
 
 pub fn slider() -> impl IntoElement {
-    let val = signal(60.0_f32);
-    preview_section(
-        "Value Slider",
-        r#"hero::slider()
+    let vol = signal(60.0_f32);
+    let stepped = signal(40.0_f32);
+    let controlled = signal(25.0_f32);
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Value Slider",
+            r#"hero::slider()
     .label("Volume")
-    .value(move || val.get())
+    .value(move || vol.get())
     .min(0.0).max(100.0).step(1.0)
     .on_change(...)"#,
-        r#"<Slider label="Volume" value={val()} min={0} max={100} step={1} />"#,
-        move || {
-            view().w(px(360.0)).child(
-                hero::slider()
-                    .label("Volume")
-                    .value(move || val.get())
-                    .min(0.0)
-                    .max(100.0)
-                    .step(1.0)
-                    .on_change(move |ev: &ValueNumberEvent| {
-                        let ValueNumberEvent::Change { value } = ev;
-                        val.set(*value);
-                    }),
-            )
-        },
-    )
+            r#"<Slider label="Volume" value={vol()} min={0} max={100} step={1} />"#,
+            move || {
+                view().w(px(360.0)).child(
+                    hero::slider()
+                        .label("Volume")
+                        .value(move || vol.get())
+                        .min(0.0)
+                        .max(100.0)
+                        .step(1.0)
+                        .on_change(move |ev: &ValueNumberEvent| {
+                            let ValueNumberEvent::Change { value } = ev;
+                            vol.set(*value);
+                        }),
+                )
+            },
+        ))
+        .child(preview_section(
+            "With Steps",
+            r#"hero::slider()
+    .label("Quality")
+    .value(move || stepped.get())
+    .min(0.0).max(100.0).step(20.0)
+    .on_change(...)"#,
+            r#"<Slider label="Quality" value={stepped()} min={0} max={100} step={20} />"#,
+            move || {
+                view().w(px(360.0)).child(
+                    hero::slider()
+                        .label("Quality")
+                        .value(move || stepped.get())
+                        .min(0.0)
+                        .max(100.0)
+                        .step(20.0)
+                        .on_change(move |ev: &ValueNumberEvent| {
+                            let ValueNumberEvent::Change { value } = ev;
+                            stepped.set(*value);
+                        }),
+                )
+            },
+        ))
+        .child(preview_section(
+            "Controlled Presets",
+            r#"hero::slider().label("Brightness").value(move || controlled.get())"#,
+            r#"<Slider label="Brightness" value={controlled()} onChange={setControlled} />"#,
+            move || {
+                view()
+                    .flex_col()
+                    .gap_3()
+                    .w(px(360.0))
+                    .child(
+                        hero::slider()
+                            .label("Brightness")
+                            .value(move || controlled.get())
+                            .min(0.0)
+                            .max(100.0)
+                            .step(1.0)
+                            .on_change(move |ev: &ValueNumberEvent| {
+                                let ValueNumberEvent::Change { value } = ev;
+                                controlled.set(*value);
+                            }),
+                    )
+                    .child(
+                        view()
+                            .flex_row()
+                            .gap_2()
+                            .child(
+                                hero::button("0%")
+                                    .variant(hero::ButtonVariant::Secondary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || controlled.set(0.0)),
+                            )
+                            .child(
+                                hero::button("50%")
+                                    .variant(hero::ButtonVariant::Secondary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || controlled.set(50.0)),
+                            )
+                            .child(
+                                hero::button("100%")
+                                    .variant(hero::ButtonVariant::Secondary)
+                                    .size(hero::ButtonSize::Sm)
+                                    .on_press(move || controlled.set(100.0)),
+                            ),
+                    )
+            },
+        ))
 }
 
 pub fn switch() -> impl IntoElement {

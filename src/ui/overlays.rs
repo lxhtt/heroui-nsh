@@ -504,33 +504,87 @@ pub fn Popover(props: PopoverProps) -> impl IntoElement {
     })
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
+pub enum TooltipPlacement {
+    #[default]
+    Top,
+    Bottom,
+    Left,
+    Right,
+}
+
+impl TooltipPlacement {
+    fn to_nsh(self) -> Placement {
+        match self {
+            Self::Top => Placement::Top,
+            Self::Bottom => Placement::Bottom,
+            Self::Left => Placement::Left,
+            Self::Right => Placement::Right,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct TooltipProps {
     #[prop(default)]
     pub content: Prop<SharedString>,
     #[prop(default)]
     pub open: Prop<bool>,
+    #[prop(default)]
+    pub placement: Prop<TooltipPlacement>,
+    pub children: Prop<Children>,
 }
 
+/// HeroUI v3 `Tooltip`: wraps any trigger child with real hover (`on_mouse_enter`/`on_mouse_leave`)
+/// and an anchored native `overlay()` portal; falls back to controlled `open` when used without children.
 #[component]
 pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
     let content = props.content;
     let open = props.open;
-    dynamic(move || {
-        open.get().then(|| {
-            view()
-                .px_3()
-                .py(px(6.0))
-                .rounded(move || px(active_theme().radius_lg()))
-                .bg(move || active_theme().background_inverse)
-                .child(
-                    text(move || content.get())
-                        .text_size(px(12.0))
-                        .text_color(move || active_theme().background),
-                )
-                .into_element()
-        })
-    })
+    let placement = props.placement;
+    let hovered = signal(false);
+    let trigger_ref = element_ref();
+
+    let has_trigger = !props.children.get_untracked().is_empty();
+    let bubble = move || {
+        view()
+            .px_3()
+            .py(px(6.0))
+            .rounded(move || px(active_theme().radius_lg()))
+            .bg(move || active_theme().background_inverse)
+            .shadow_md()
+            .child(
+                text(move || content.get())
+                    .text_size(px(12.0))
+                    .text_color(move || active_theme().background),
+            )
+    };
+
+    if has_trigger {
+        view()
+            .child(
+                view()
+                    .element_ref(&trigger_ref)
+                    .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
+                    .on_mouse_leave(move |_: &MouseEvent| hovered.set(false))
+                    .child(props.children),
+            )
+            .child(dynamic(move || {
+                (hovered.get() || open.get()).then(|| {
+                    overlay()
+                        .anchor(&trigger_ref)
+                        .placement(placement.get().to_nsh())
+                        .align(Align::Center)
+                        .offset(px(8.0))
+                        .pointer_events(PointerEvents::None)
+                        .child(bubble())
+                        .into_element()
+                })
+            }))
+            .into_element()
+    } else {
+        dynamic(move || open.get().then(|| bubble().into_element())).into_element()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]

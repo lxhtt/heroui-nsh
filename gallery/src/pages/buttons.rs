@@ -8,6 +8,8 @@ use crate::components::preview_section;
 
 pub fn button() -> impl IntoElement {
     let clicks = signal(0_u32);
+    let loading = signal(false);
+    let icon_liked = signal(false);
     view()
         .flex_col()
         .gap_6()
@@ -56,28 +58,119 @@ hero::button("Danger Soft").variant(ButtonVariant::DangerSoft)"#,
             },
         ))
         .child(preview_section(
-            "Sizes & States",
+            "Sizes",
             r#"hero::button("Small").size(ButtonSize::Sm)
 hero::button("Medium").size(ButtonSize::Md)
-hero::button("Large").size(ButtonSize::Lg)
-hero::button("Disabled").disabled(true)
-hero::button("Pending").pending(true)"#,
+hero::button("Large").size(ButtonSize::Lg)"#,
             r#"<Button label="Small" size="sm" />
 <Button label="Medium" size="md" />
-<Button label="Large" size="lg" />
-<Button label="Disabled" disabled />
-<Button label="Pending" pending />"#,
+<Button label="Large" size="lg" />"#,
             || {
                 view()
                     .flex_row()
                     .flex_wrap()
                     .items_center()
-                    .gap_2()
+                    .gap_3()
                     .child(hero::button("Small").size(ButtonSize::Sm))
                     .child(hero::button("Medium").size(ButtonSize::Md))
                     .child(hero::button("Large").size(ButtonSize::Lg))
+            },
+        ))
+        .child(preview_section(
+            "Loading State",
+            r#"let loading = signal(false);
+hero::button(move || if loading.get() { "Uploading..." } else { "Upload File" })
+    .pending(move || loading.get())
+    .on_press(move || loading.update(|v| *v = !*v))"#,
+            r#"<Button isPending={isLoading} onPress={handlePress}>
+  {isLoading ? "Uploading..." : "Upload File"}
+</Button>"#,
+            move || {
+                view()
+                    .flex_row()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        hero::button(move || {
+                            if loading.get() {
+                                "Uploading..."
+                            } else {
+                                "Upload File"
+                            }
+                        })
+                        .variant(ButtonVariant::Primary)
+                        .pending(move || loading.get())
+                        .on_press(move || loading.set(true)),
+                    )
+                    .child(
+                        hero::button(move || {
+                            if loading.get() {
+                                "Reset"
+                            } else {
+                                "Toggle Loading"
+                            }
+                        })
+                        .variant(ButtonVariant::Secondary)
+                        .on_press(move || loading.update(|v| *v = !*v)),
+                    )
                     .child(hero::button("Disabled").disabled(true))
-                    .child(hero::button("Pending").pending(true))
+            },
+        ))
+        .child(preview_section(
+            "With Icons",
+            r#"hero::button("+ Add Member").variant(ButtonVariant::Secondary)
+hero::button("× Delete").variant(ButtonVariant::Danger)
+hero::button("↗ Open Docs").variant(ButtonVariant::Tertiary)"#,
+            r#"<Button variant="secondary"><Plus /> Add Member</Button>
+<Button variant="danger"><TrashBin /> Delete</Button>
+<Button variant="tertiary"><Globe /> Open Docs</Button>"#,
+            || {
+                view()
+                    .flex_row()
+                    .flex_wrap()
+                    .gap_3()
+                    .child(hero::button("⌕ Search").variant(ButtonVariant::Primary))
+                    .child(hero::button("+ Add Member").variant(ButtonVariant::Secondary))
+                    .child(hero::button("↗ Open Docs").variant(ButtonVariant::Tertiary))
+                    .child(hero::button("× Delete").variant(ButtonVariant::Danger))
+            },
+        ))
+        .child(preview_section(
+            "Icon Only",
+            r#"hero::button(move || if liked.get() { "♥" } else { "♡" })
+    .icon_only(true)
+    .variant(ButtonVariant::Secondary)
+    .on_press(move || liked.update(|v| *v = !*v))"#,
+            r#"<Button isIconOnly variant="secondary" aria-label="Like">
+  <Heart />
+</Button>"#,
+            move || {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        hero::button("+")
+                            .icon_only(true)
+                            .variant(ButtonVariant::Primary),
+                    )
+                    .child(
+                        hero::button(move || if icon_liked.get() { "♥" } else { "♡" })
+                            .icon_only(true)
+                            .variant(ButtonVariant::Secondary)
+                            .on_press(move || icon_liked.update(|v| *v = !*v)),
+                    )
+                    .child(
+                        hero::button("✎")
+                            .icon_only(true)
+                            .variant(ButtonVariant::Tertiary),
+                    )
+                    .child(
+                        hero::button("×")
+                            .icon_only(true)
+                            .variant(ButtonVariant::DangerSoft),
+                    )
             },
         ))
         .child(preview_section(

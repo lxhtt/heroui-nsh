@@ -1,7 +1,8 @@
 //! Overlays category demos (7 groups).
 
 use hero::{
-    ButtonSize, ButtonVariant, DrawerPlacement, HeroColor, active_theme, dismiss_toast, push_toast,
+    ButtonSize, ButtonVariant, DrawerPlacement, HeroColor, TooltipPlacement, active_theme,
+    dismiss_toast, push_toast,
 };
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
@@ -124,64 +125,239 @@ pub fn drawer() -> impl IntoElement {
 
 pub fn modal() -> impl IntoElement {
     let open = signal(false);
-    preview_section(
-        "Dialog",
-        r#"hero::modal()
+    let form_open = signal(false);
+    let name = signal(String::new());
+    let saved = signal("None".to_string());
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Dialog",
+            r#"hero::modal()
     .open(move || open.get())
     .title("Welcome to HeroUI v3")
     .description("Native modal rendered with semantic overlay tokens.")"#,
-        r#"<Modal open={open()} title="Welcome to HeroUI v3">...</Modal>"#,
-        move || {
-            view()
-                .child(
-                    hero::button("Open Modal")
-                        .variant(ButtonVariant::Primary)
-                        .on_press(move || open.set(true)),
-                )
-                .child(
-                    hero::modal()
-                        .open(move || open.get())
-                        .title("Welcome to HeroUI v3")
-                        .description("Built once in Rust for both Rust and TSX apps.")
-                        .on_close(move || open.set(false))
-                        .child(
-                            hero::button("Close")
-                                .variant(ButtonVariant::Secondary)
-                                .size(ButtonSize::Sm)
-                                .on_press(move || open.set(false)),
-                        ),
-                )
-        },
-    )
+            r#"<Modal open={open()} title="Welcome to HeroUI v3">...</Modal>"#,
+            move || {
+                view()
+                    .child(
+                        hero::button("Open Modal")
+                            .variant(ButtonVariant::Primary)
+                            .on_press(move || open.set(true)),
+                    )
+                    .child(
+                        hero::modal()
+                            .open(move || open.get())
+                            .title("Welcome to HeroUI v3")
+                            .description("Built once in Rust for both Rust and TSX apps.")
+                            .on_close(move || open.set(false))
+                            .child(
+                                hero::button("Close")
+                                    .variant(ButtonVariant::Secondary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || open.set(false)),
+                            ),
+                    )
+            },
+        ))
+        .child(preview_section(
+            "With Form",
+            r#"hero::modal()
+    .open(move || form_open.get())
+    .title("Create Workspace")
+    .description("Name your workspace to get started.")
+    .child(hero::input().placeholder("Acme Corp"))"#,
+            r#"<Modal open={open()} title="Create Workspace">
+  <Input placeholder="Acme Corp" />
+  <Button onPress={onSave}>Create</Button>
+</Modal>"#,
+            move || {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        hero::button("Open Form Modal")
+                            .variant(ButtonVariant::Secondary)
+                            .on_press(move || form_open.set(true)),
+                    )
+                    .child(
+                        text(move || format!("Saved: {}", saved.get()))
+                            .text_size(px(12.5))
+                            .text_color(move || active_theme().muted),
+                    )
+                    .child(
+                        hero::modal()
+                            .open(move || form_open.get())
+                            .title("Create Workspace")
+                            .description("Enter a workspace name and press Create.")
+                            .on_close(move || form_open.set(false))
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_3()
+                                    .child(
+                                        hero::input_field()
+                                            .placeholder("Acme Corp")
+                                            .value(move || name.get())
+                                            .on_change(move |ev: &hero::InputEvent| {
+                                                if let hero::InputEvent::Change { value } = ev {
+                                                    name.set(value.to_string());
+                                                }
+                                            }),
+                                    )
+                                    .child(
+                                        view()
+                                            .flex_row()
+                                            .justify_end()
+                                            .gap_2()
+                                            .child(
+                                                hero::button("Cancel")
+                                                    .variant(ButtonVariant::Ghost)
+                                                    .size(ButtonSize::Sm)
+                                                    .on_press(move || form_open.set(false)),
+                                            )
+                                            .child(
+                                                hero::button("Create")
+                                                    .variant(ButtonVariant::Primary)
+                                                    .size(ButtonSize::Sm)
+                                                    .on_press(move || {
+                                                        let n = name.get();
+                                                        saved.set(if n.is_empty() {
+                                                            "Untitled".to_string()
+                                                        } else {
+                                                            n
+                                                        });
+                                                        form_open.set(false);
+                                                    }),
+                                            ),
+                                    ),
+                            ),
+                    )
+            },
+        ))
 }
 
 pub fn popover() -> impl IntoElement {
     let open = signal(false);
-    preview_section(
-        "Floating Content",
-        r#"hero::popover().open(move || open.get()).title("Details")"#,
-        r#"<Popover open={open()} title="Details">...</Popover>"#,
-        move || {
-            view()
-                .flex_col()
-                .items_start()
-                .gap_2()
-                .child(
-                    hero::button("Toggle Popover")
-                        .variant(ButtonVariant::Secondary)
-                        .on_press(move || open.update(|o| *o = !*o)),
-                )
-                .child(
-                    hero::popover()
-                        .open(move || open.get())
-                        .title("Details")
-                        .child(
-                            text("Contextual information anchored beside the trigger.")
-                                .text_size(px(13.0)),
+    let interactive_open = signal(false);
+    let note = signal("HeroUI v3 Popover".to_string());
+    let trigger_ref = element_ref();
+    let inter_ref = element_ref();
+
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Floating Content",
+            r#"overlay()
+    .anchor(&trigger_ref)
+    .placement(Placement::Bottom)
+    .offset(px(8.0))
+    .on_press_outside(move |_| open.set(false))
+    .child(hero::popover().open(true).title("Details"))"#,
+            r#"<Popover>
+  <Button>Open Popover</Button>
+  <Popover.Content>Contextual floating card.</Popover.Content>
+</Popover>"#,
+            move || {
+                view()
+                    .child(
+                        view().element_ref(&trigger_ref).child(
+                            hero::button("Open Popover")
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || open.update(|o| *o = !*o)),
                         ),
-                )
-        },
-    )
+                    )
+                    .child(dynamic(move || {
+                        open.get().then(|| {
+                            overlay()
+                                .anchor(&trigger_ref)
+                                .placement(Placement::Bottom)
+                                .align(Align::Center)
+                                .offset(px(8.0))
+                                .on_press_outside(move |_: &Point<Points>| open.set(false))
+                                .on_cancel(move || open.set(false))
+                                .child(
+                                    view().w(px(240.0)).shadow_xl().rounded(px(18.0)).child(
+                                        hero::popover()
+                                            .open(true)
+                                            .title("Details")
+                                            .child(
+                                                text("Anchored portal with outside click & Escape dismissal.")
+                                                    .text_size(px(12.5))
+                                                    .text_color(move || active_theme().muted),
+                                            ),
+                                    ),
+                                )
+                                .into_element()
+                        })
+                    }))
+            },
+        ))
+        .child(preview_section(
+            "Interactive",
+            r#"overlay()
+    .anchor(&inter_ref)
+    .placement(Placement::Top)
+    .child(hero::popover().open(true).title("Edit Label").child(hero::input()))"#,
+            r#"<Popover>
+  <Button>Edit Label</Button>
+  <Popover.Content>
+    <Input value={note} onChange={setNote} />
+  </Popover.Content>
+</Popover>"#,
+            move || {
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        view().element_ref(&inter_ref).child(
+                            hero::button("Edit Label")
+                                .variant(ButtonVariant::Primary)
+                                .on_press(move || interactive_open.update(|o| *o = !*o)),
+                        ),
+                    )
+                    .child(
+                        text(move || note.get())
+                            .text_size(px(13.0))
+                            .text_color(move || active_theme().muted),
+                    )
+                    .child(dynamic(move || {
+                        interactive_open.get().then(|| {
+                            overlay()
+                                .anchor(&inter_ref)
+                                .placement(Placement::Top)
+                                .align(Align::Start)
+                                .offset(px(8.0))
+                                .on_press_outside(move |_: &Point<Points>| {
+                                    interactive_open.set(false)
+                                })
+                                .on_cancel(move || interactive_open.set(false))
+                                .child(
+                                    view().w(px(260.0)).shadow_xl().rounded(px(18.0)).child(
+                                        hero::popover()
+                                            .open(true)
+                                            .title("Edit Label")
+                                            .child(
+                                                hero::input_field()
+                                                    .value(move || note.get())
+                                                    .on_change(move |ev: &hero::InputEvent| {
+                                                        if let hero::InputEvent::Change { value } =
+                                                            ev
+                                                        {
+                                                            note.set(value.to_string());
+                                                        }
+                                                    }),
+                                            ),
+                                    ),
+                                )
+                                .into_element()
+                        })
+                    }))
+            },
+        ))
 }
 
 pub fn sheet() -> impl IntoElement {
@@ -260,22 +436,69 @@ pub fn toast() -> impl IntoElement {
 }
 
 pub fn tooltip() -> impl IntoElement {
-    let open = signal(true);
-    preview_section(
-        "Hint",
-        r#"hero::tooltip("Copy to clipboard").open(move || open.get())"#,
-        r#"<Tooltip content="Copy to clipboard" open={open()} />"#,
-        move || {
-            view()
-                .flex_col()
-                .items_start()
-                .gap_2()
-                .child(
-                    hero::button("Toggle Tooltip")
-                        .variant(ButtonVariant::Secondary)
-                        .on_press(move || open.update(|o| *o = !*o)),
-                )
-                .child(hero::tooltip("Copy to clipboard").open(move || open.get()))
-        },
-    )
+    view()
+        .flex_col()
+        .gap_6()
+        .child(preview_section(
+            "Hint",
+            r#"hero::tooltip("Copy to clipboard")
+    .placement(TooltipPlacement::Top)
+    .child(hero::button("Hover me").variant(ButtonVariant::Secondary))"#,
+            r#"<Tooltip content="Copy to clipboard" placement="top">
+  <Button variant="secondary">Hover me</Button>
+</Tooltip>"#,
+            || {
+                hero::tooltip("Copy to clipboard")
+                    .placement(TooltipPlacement::Top)
+                    .child(hero::button("Hover me").variant(ButtonVariant::Secondary))
+            },
+        ))
+        .child(preview_section(
+            "Placements",
+            r#"hero::tooltip("Top placement").placement(TooltipPlacement::Top).child(...)
+hero::tooltip("Left placement").placement(TooltipPlacement::Left).child(...)
+hero::tooltip("Right placement").placement(TooltipPlacement::Right).child(...)
+hero::tooltip("Bottom placement").placement(TooltipPlacement::Bottom).child(...)"#,
+            r#"<Tooltip content="Top placement" placement="top"><Button>Top</Button></Tooltip>
+<Tooltip content="Left placement" placement="left"><Button>Left</Button></Tooltip>
+<Tooltip content="Right placement" placement="right"><Button>Right</Button></Tooltip>
+<Tooltip content="Bottom placement" placement="bottom"><Button>Bottom</Button></Tooltip>"#,
+            || {
+                view()
+                    .flex_col()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        hero::tooltip("Top placement")
+                            .placement(TooltipPlacement::Top)
+                            .child(hero::button("Top").variant(ButtonVariant::Tertiary)),
+                    )
+                    .child(
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_6()
+                            .child(
+                                hero::tooltip("Left placement")
+                                    .placement(TooltipPlacement::Left)
+                                    .child(hero::button("Left").variant(ButtonVariant::Tertiary)),
+                            )
+                            .child(
+                                text("Hover buttons")
+                                    .text_size(px(12.5))
+                                    .text_color(move || active_theme().muted),
+                            )
+                            .child(
+                                hero::tooltip("Right placement")
+                                    .placement(TooltipPlacement::Right)
+                                    .child(hero::button("Right").variant(ButtonVariant::Tertiary)),
+                            ),
+                    )
+                    .child(
+                        hero::tooltip("Bottom placement")
+                            .placement(TooltipPlacement::Bottom)
+                            .child(hero::button("Bottom").variant(ButtonVariant::Tertiary)),
+                    )
+            },
+        ))
 }

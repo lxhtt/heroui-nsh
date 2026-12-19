@@ -17,7 +17,10 @@ use crate::components::{
     CodeLang, doc_header, docs_tokens, global_lang_signal, heroui_logo, icon_chevron_down,
     icon_chevron_right, icon_github, icon_moon, icon_search, icon_sun,
 };
-use crate::i18n::{Locale, active_locale, category_label, comp_desc, comp_title, set_locale, tr};
+use crate::i18n::{
+    Locale, active_locale, category_label, category_label_zh, comp_desc_for, comp_title,
+    comp_title_zh, set_locale, tr,
+};
 use crate::pages::render_page;
 
 const QUICK_ACCENTS: &[(&str, &str)] = &[
@@ -276,12 +279,14 @@ pub fn docs_shell() -> impl IntoElement {
                                             }
                                             let meta = entry(id);
                                             meta.title.to_lowercase().contains(&q)
-                                                || comp_title(meta.slug, meta.title)
+                                                || comp_title_zh(meta.slug, meta.title)
                                                     .to_lowercase()
                                                     .contains(&q)
                                                 || meta.slug.contains(&q)
                                                 || gname.to_lowercase().contains(&q)
-                                                || gtitle.to_lowercase().contains(&q)
+                                                || category_label_zh(gname)
+                                                    .to_lowercase()
+                                                    .contains(&q)
                                         })
                                         .collect();
                                     if matching.is_empty() {
@@ -751,15 +756,21 @@ pub fn docs_shell() -> impl IntoElement {
                             let mut count = 0usize;
                             for item in ALL_ENTRIES {
                                 let title_loc = comp_title(item.slug, item.title);
-                                let desc_loc = comp_desc(item.slug, item.description);
+                                let title_zh = comp_title_zh(item.slug, item.title);
+                                let desc_en =
+                                    comp_desc_for(Locale::En, item.slug, item.description);
+                                let desc_zh =
+                                    comp_desc_for(Locale::ZhCn, item.slug, item.description);
                                 let cat_loc = category_label(item.category);
+                                let cat_zh = category_label_zh(item.category);
                                 if !q.is_empty()
                                     && !item.title.to_lowercase().contains(&q)
-                                    && !title_loc.to_lowercase().contains(&q)
-                                    && !desc_loc.to_lowercase().contains(&q)
+                                    && !title_zh.to_lowercase().contains(&q)
+                                    && !desc_en.to_lowercase().contains(&q)
+                                    && !desc_zh.to_lowercase().contains(&q)
                                     && !item.slug.contains(&q)
                                     && !item.category.to_lowercase().contains(&q)
-                                    && !cat_loc.to_lowercase().contains(&q)
+                                    && !cat_zh.to_lowercase().contains(&q)
                                 {
                                     continue;
                                 }

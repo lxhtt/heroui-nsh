@@ -46,6 +46,10 @@ pub fn category_label(en: &'static str) -> &'static str {
     if active_locale() == Locale::En {
         return en;
     }
+    category_label_zh(en)
+}
+
+pub fn category_label_zh(en: &'static str) -> &'static str {
     match en {
         "Getting Started" => "快速开始",
         "Buttons" => "按钮",
@@ -71,6 +75,10 @@ pub fn comp_title(slug: &str, fallback: &'static str) -> &'static str {
     if active_locale() == Locale::En {
         return fallback;
     }
+    comp_title_zh(slug, fallback)
+}
+
+pub fn comp_title_zh(slug: &str, fallback: &'static str) -> &'static str {
     match slug {
         "accordion" => "Accordion 手风琴",
         "alert" => "Alert 警告",
@@ -153,7 +161,11 @@ pub fn comp_title(slug: &str, fallback: &'static str) -> &'static str {
 }
 
 pub fn comp_desc(slug: &str, fallback: &'static str) -> &'static str {
-    match active_locale() {
+    comp_desc_for(active_locale(), slug, fallback)
+}
+
+pub fn comp_desc_for(locale: Locale, slug: &str, fallback: &'static str) -> &'static str {
+    match locale {
         Locale::En => match slug {
             "accordion" => {
                 "A collapsible content panel for organizing information in a compact space"

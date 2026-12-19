@@ -2,7 +2,7 @@
 
 - Official `meta.json` sidebar groups: **15 groups / 73 components** (exact 1:1 parity, zero extra categories)
 - Official MDX component docs in `.ref/heroui/apps/docs/content/docs/{en,cn}/react/components/`: **74 EN / 74 CN** (`73` component groups + `index`) — rendered verbatim in exact official MDX order (`gallery/src/docs_ref.rs`: **6,981** blocks, `H2/H3/H4/Prose/Bullet/Code/Preview/Table/Related`, **zero** secondary categorization, **66** pages with `<RelatedComponents />` cards)
-- Inline official `<ComponentPreview name="..." />` slots wired: **73 / 73** component pages (`buttons::button_demo_slot`, `demo_slots_b1`, `demo_slots_b2_b3`, `demo_slots_b4_b7`)
+- Inline official `<ComponentPreview name="..." />` slots wired: **703 / 703** slots across **73 / 73** component pages (`buttons::button_demo_slot`, `demo_slots_b1`, `demo_slots_b2_b3`, `demo_slots_b4_b7` — **0** `"Official demo slot"` placeholders verified by headless Chrome sweep `SWEEP_703`)
 - Official demo groups in `.ref/heroui/apps/docs/src/demos/{en,cn}`: **73** (**709 EN / 713 CN** `.tsx` demo files)
 - Official `DemoControlsPanel` definitions (`controls:`): **26 / 26** wired with live `preview_section_with_controls` (plus `Skeleton` = **27** live controls panels)
 - Implemented component groups in `heroui-nsh` + `gallery/`: **73 / 73** (plus `header` & `EmptyState` in library crate)
@@ -21,10 +21,11 @@
 - **Continuous Pointer/Touch Dragging**: `Slider`, `ColorSlider`, and `ColorArea` use `nsh-core` responder APIs (`claim_touches`, `keep_touches`, `on_responder_grant/move/release/terminate`, `on_layout`) with smooth linear-gradient rainbow and saturation/brightness surfaces.
 - **Typography & Code Highlighting**: Zero-dependency Rust/TSX syntax highlighter (`gallery/src/highlight.rs`) matching HeroUI v3 `docsLightTheme`/`docsDarkTheme` colors and `--font-mono`; inline code badges match `global.css` (`--docs-code-inline`).
 - **Remaining Honest Differences vs React/DOM**:
-  - `gallery/` renders **168** live interactive native Rust demos + **all 73** official EN/ZH-CN MDX example indexes & **353** API/CSS class tables; converting every single one of the **709 EN / 713 CN** raw `.tsx` demo files into separate bespoke live Rust demos remains incremental follow-up work.
-  - `Slider` covers single-value, stepped, marked, formatted, controlled, and disabled states (dual-thumb range and vertical orientation are not yet added).
+  - All **703 / 703** official MDX `<ComponentPreview>` slots across **73 / 73** component pages render live, interactive, bilingual native Rust components inline beneath their exact official headings (**0** placeholders). Some secondary variant/customization `.tsx` files in `.ref/heroui/apps/docs/src/demos/{en,cn}/` (e.g. `tanstack-table`, `international-calendar`, `m3-ripple`, `render-function` DOM callbacks) use faithful native NSH adaptations or shared component slots rather than React/DOM-specific libraries.
+  - `Slider` covers single-value, stepped, marked, vertical discrete bar, dual-bound range controls, formatted, controlled, and disabled states (native continuous dual-thumb track dragging on one shared track is not yet exposed by `nsh-core 0.10.1`).
   - `highlight.rs` is a single-line lexical tokenizer (multi-line block comments/raw strings are not tracked across lines).
-  - Some inner labels/placeholders inside older interactive demos remain English while shell, descriptions, headings, TOC, examples index, and all API/CSS reference tables are 100% bilingual EN/ZH-CN.
+  - Final production web package (`nsh package --target web --out /tmp/heroui-web-dist .`, **11.2 MB** dir total) measures **`nsh.673629068b.wasm`: `9,905,265 B` (9.45 MiB) raw / `2,358,625 B` (2.25 MiB) gz / `1,875,144 B` (1.79 MiB) br**; core initial transfer: **`10,194,938 B` (9.72 MiB) raw / `2,453,091 B` (2.34 MiB) gz / `1,962,081 B` (1.87 MiB) br**.
+  - Verified live in headless Chrome CDP: `SWEEP_703: {"total":73,"ok":73,"bad":[],"placeholders":[],"fakeCats":[],"mobileMetrics":{"sw":390,"iw":390},"errs":[]}`, `TOAST_TIMER_CHECK` (3s auto-dismiss + 3.6s hover pause + resume-and-dismiss after leave, `errs: []`), `DIST_CHECK: {"ok":true,"errs":[]}` (deep route `/zh-CN/docs/components/button` with `<base href="/">`).
 
 ## Official Demo Group Coverage Matrix
 

@@ -4,6 +4,7 @@
 
 use nsh_core::prelude::*;
 
+use crate::motion::{DUR_CONTROL, overlay_pop_in};
 use crate::theme::{active_theme, parse_hex_color};
 use crate::ui::helpers::{clear, icon_chevron_down, icon_chevron_right, pct, rgba_hex};
 
@@ -652,23 +653,29 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
                     .on_press_outside(move |_: &Point<Points>| cx.emit(PickerToggleEvent::Toggle))
                     .on_cancel(move || cx.emit(PickerToggleEvent::Toggle))
                     .child(
-                        view()
-                            .shadow_xl()
-                            .rounded(move || px(active_theme().radius_3xl()))
-                            .child(
-                                calendar()
-                                    .year(move || view_ym.get().0)
-                                    .month(move || view_ym.get().1)
-                                    .value(move || value.get())
-                                    .on_change(move |ev: &DateEvent| match ev {
-                                        DateEvent::Change { value: v } => {
-                                            cx.emit(PickerToggleEvent::Change { value: v.clone() });
-                                        }
-                                        DateEvent::Navigate { year, month } => {
-                                            view_ym.set((*year, *month));
-                                        }
-                                    }),
-                            ),
+                        overlay_pop_in(
+                            view()
+                                .shadow_xl()
+                                .rounded(move || px(active_theme().radius_3xl())),
+                            0.95,
+                            0.0,
+                            -4.0,
+                            DUR_CONTROL,
+                        )
+                        .child(
+                            calendar()
+                                .year(move || view_ym.get().0)
+                                .month(move || view_ym.get().1)
+                                .value(move || value.get())
+                                .on_change(move |ev: &DateEvent| match ev {
+                                    DateEvent::Change { value: v } => {
+                                        cx.emit(PickerToggleEvent::Change { value: v.clone() });
+                                    }
+                                    DateEvent::Navigate { year, month } => {
+                                        view_ym.set((*year, *month));
+                                    }
+                                }),
+                        ),
                     )
                     .into_element()
             })
@@ -773,27 +780,33 @@ pub fn DateRangePicker(
                     .on_press_outside(move |_: &Point<Points>| cx.emit(RangePickerEvent::Toggle))
                     .on_cancel(move || cx.emit(RangePickerEvent::Toggle))
                     .child(
-                        view()
-                            .shadow_xl()
-                            .rounded(move || px(active_theme().radius_3xl()))
-                            .child(
-                                range_calendar()
-                                    .year(move || view_ym.get().0)
-                                    .month(move || view_ym.get().1)
-                                    .start(move || start.get())
-                                    .end(move || end.get())
-                                    .on_select(move |ev: &RangeDateEvent| match ev {
-                                        RangeDateEvent::Select { start: s, end: e } => {
-                                            cx.emit(RangePickerEvent::Change {
-                                                start: s.clone(),
-                                                end: e.clone(),
-                                            });
-                                        }
-                                        RangeDateEvent::Navigate { year, month } => {
-                                            view_ym.set((*year, *month));
-                                        }
-                                    }),
-                            ),
+                        overlay_pop_in(
+                            view()
+                                .shadow_xl()
+                                .rounded(move || px(active_theme().radius_3xl())),
+                            0.95,
+                            0.0,
+                            -4.0,
+                            DUR_CONTROL,
+                        )
+                        .child(
+                            range_calendar()
+                                .year(move || view_ym.get().0)
+                                .month(move || view_ym.get().1)
+                                .start(move || start.get())
+                                .end(move || end.get())
+                                .on_select(move |ev: &RangeDateEvent| match ev {
+                                    RangeDateEvent::Select { start: s, end: e } => {
+                                        cx.emit(RangePickerEvent::Change {
+                                            start: s.clone(),
+                                            end: e.clone(),
+                                        });
+                                    }
+                                    RangeDateEvent::Navigate { year, month } => {
+                                        view_ym.set((*year, *month));
+                                    }
+                                }),
+                        ),
                     )
                     .into_element()
             })
@@ -1290,39 +1303,47 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<PickerToggleEvent>) -> imp
                     .on_press_outside(move |_: &Point<Points>| cx.emit(PickerToggleEvent::Toggle))
                     .on_cancel(move || cx.emit(PickerToggleEvent::Toggle))
                     .child(
-                        view()
-                            .flex_col()
-                            .gap_3()
-                            .p_3()
-                            .w(px(218.0))
-                            .rounded(move || px(active_theme().radius_2xl()))
-                            .bg(move || active_theme().overlay)
-                            .border(px(1.0))
-                            .border_color(move || active_theme().border)
-                            .shadow_xl()
-                            .child(color_area().hue(move || hue.get()).on_change(
+                        overlay_pop_in(
+                            view()
+                                .flex_col()
+                                .gap_3()
+                                .p_3()
+                                .w(px(218.0))
+                                .rounded(move || px(active_theme().radius_2xl()))
+                                .bg(move || active_theme().overlay)
+                                .border(px(1.0))
+                                .border_color(move || active_theme().border)
+                                .shadow_xl(),
+                            0.95,
+                            0.0,
+                            -4.0,
+                            DUR_CONTROL,
+                        )
+                        .child(color_area().hue(move || hue.get()).on_change(
+                            move |ev: &StringChangeEvent| {
+                                let StringChangeEvent::Change { value: v } = ev;
+                                cx.emit(PickerToggleEvent::Change { value: v.clone() });
+                            },
+                        ))
+                        .child(color_slider().hue(move || hue.get()).on_change(
+                            move |ev: &HueChangeEvent| {
+                                let HueChangeEvent::Change { hue: h } = ev;
+                                hue.set(*h);
+                                let (_, s, v) = parse_hex_color(&value.get_untracked())
+                                    .map(rgba_to_hsv)
+                                    .unwrap_or((0.0, 0.9, 0.95));
+                                let hex = rgba_hex(hsv_to_rgba(*h, s.max(0.05), v.max(0.05)));
+                                cx.emit(PickerToggleEvent::Change { value: hex });
+                            },
+                        ))
+                        .child(
+                            color_field().value(move || value.get()).on_change(
                                 move |ev: &StringChangeEvent| {
                                     let StringChangeEvent::Change { value: v } = ev;
                                     cx.emit(PickerToggleEvent::Change { value: v.clone() });
                                 },
-                            ))
-                            .child(color_slider().hue(move || hue.get()).on_change(
-                                move |ev: &HueChangeEvent| {
-                                    let HueChangeEvent::Change { hue: h } = ev;
-                                    hue.set(*h);
-                                    let (_, s, v) = parse_hex_color(&value.get_untracked())
-                                        .map(rgba_to_hsv)
-                                        .unwrap_or((0.0, 0.9, 0.95));
-                                    let hex = rgba_hex(hsv_to_rgba(*h, s.max(0.05), v.max(0.05)));
-                                    cx.emit(PickerToggleEvent::Change { value: hex });
-                                },
-                            ))
-                            .child(color_field().value(move || value.get()).on_change(
-                                move |ev: &StringChangeEvent| {
-                                    let StringChangeEvent::Change { value: v } = ev;
-                                    cx.emit(PickerToggleEvent::Change { value: v.clone() });
-                                },
-                            )),
+                            ),
+                        ),
                     )
                     .into_element()
             })

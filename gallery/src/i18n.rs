@@ -14,6 +14,26 @@ thread_local! {
     static LOCALE: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<Locale>)>> = const { RefCell::new(None) };
 }
 
+/// Detect the user's preferred locale from the OS/browser (`zh*` -> `ZhCn`, otherwise `En`).
+pub fn system_locale() -> Locale {
+    let settings = nsh_core::element::locale_settings();
+    for lang in settings.languages.iter() {
+        let code = lang.language().to_ascii_lowercase();
+        if code == "zh" {
+            return Locale::ZhCn;
+        }
+        if code == "en" {
+            return Locale::En;
+        }
+    }
+    let fallback = nsh_core::element::locale().language().to_ascii_lowercase();
+    if fallback == "zh" {
+        Locale::ZhCn
+    } else {
+        Locale::En
+    }
+}
+
 pub fn locale_signal() -> Signal<Locale> {
     LOCALE.with(|cell| {
         if let Some((owner, s)) = *cell.borrow()
@@ -21,7 +41,8 @@ pub fn locale_signal() -> Signal<Locale> {
         {
             return s;
         }
-        let (owner, s) = nsh_core::element::reactive::create_root(|| signal(Locale::En));
+        let initial = system_locale();
+        let (owner, s) = nsh_core::element::reactive::create_root(|| signal(initial));
         *cell.borrow_mut() = Some((owner, s));
         s
     })

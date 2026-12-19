@@ -5,6 +5,7 @@ mod components;
 mod highlight;
 mod i18n;
 mod pages;
+mod router;
 mod shell;
 
 use nsh_core::element::desktop::window as app_window;

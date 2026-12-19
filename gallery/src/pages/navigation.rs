@@ -277,27 +277,27 @@ pub fn link() -> impl IntoElement {
         .gap_6()
         .child(preview_section(
             "Underline Modes",
-            r#"hero::link("Default link").href("https://heroui.com")
+            r#"hero::link("Default link").href("https://github.com/lxhtt/heroui-nsh")
 hero::link("Always underlined").underline(LinkUnderline::Always)
 hero::link("No underline").underline(LinkUnderline::None)"#,
-            r#"<Link href="https://heroui.com">HeroUI Docs</Link>
-<Link underline="always" href="https://heroui.com">Always underlined</Link>
-<Link underline="none" href="https://heroui.com">No underline</Link>"#,
+            r#"<Link href="https://github.com/lxhtt/heroui-nsh">heroui-nsh</Link>
+<Link underline="always" href="https://github.com/lxhtt/heroui-nsh">Always underlined</Link>
+<Link underline="none" href="https://github.com/lxhtt/heroui-nsh">No underline</Link>"#,
             || {
                 view()
                     .flex_row()
                     .flex_wrap()
                     .gap_4()
-                    .child(hero::link("HeroUI Docs").href("https://heroui.com"))
+                    .child(hero::link("heroui-nsh").href("https://github.com/lxhtt/heroui-nsh"))
                     .child(
                         hero::link("Always underlined")
                             .underline(LinkUnderline::Always)
-                            .href("https://heroui.com"),
+                            .href("https://github.com/lxhtt/heroui-nsh"),
                     )
                     .child(
                         hero::link("No underline")
                             .underline(LinkUnderline::None)
-                            .href("https://heroui.com"),
+                            .href("https://github.com/lxhtt/heroui-nsh"),
                     )
             },
         ))

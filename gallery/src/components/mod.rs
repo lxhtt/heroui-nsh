@@ -5,7 +5,7 @@ use hero::{HeroThemeMode, active_theme, mix_rgba, with_alpha};
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
-use crate::highlight::code_block;
+use crate::highlight::code_block_dynamic;
 use crate::i18n::{comp_desc, comp_title, heading_label, tr};
 
 /// Exact `--docs-*` derived tokens matching `.ref/heroui/apps/docs/src/app/global.css`.
@@ -14,13 +14,18 @@ pub struct DocsTokens {
     pub fg: Rgba,
     pub fg_muted: Rgba,
     pub fg_subtle: Rgba,
+    #[allow(dead_code)]
+    pub fg_faint: Rgba,
     pub item_hover: Rgba,
     pub item_active: Rgba,
     pub card: Rgba,
     pub control: Rgba,
     pub control_hover: Rgba,
+    #[allow(dead_code)]
+    pub control_open: Rgba,
     pub divider: Rgba,
     pub demo: Rgba,
+    pub popover: Rgba,
 }
 
 pub fn docs_tokens() -> DocsTokens {
@@ -31,26 +36,33 @@ pub fn docs_tokens() -> DocsTokens {
             fg: mix_rgba(t.foreground, t.background, 0.90),
             fg_muted: t.muted,
             fg_subtle: mix_rgba(t.muted, t.background, 0.82),
+            fg_faint: mix_rgba(t.muted, t.background, 0.62),
             item_hover: mix_rgba(t.foreground, t.background, 0.06),
             item_active: mix_rgba(t.foreground, t.background, 0.11),
             card: mix_rgba(t.foreground, t.background, 0.065),
             control: t.default,
             control_hover: t.default_hover,
+            control_open: mix_rgba(t.default, t.foreground, 0.80),
             divider: with_alpha(t.foreground, 0.12),
-            demo: mix_rgba(t.foreground, t.background, 0.085),
+            // Matches global.css line 130: `--docs-demo: color-mix(in oklab, var(--foreground) 10%, var(--background))`
+            demo: mix_rgba(t.foreground, t.background, 0.10),
+            popover: mix_rgba(t.foreground, t.background, 0.08),
         }
     } else {
         DocsTokens {
             fg: mix_rgba(t.foreground, t.background, 0.90),
             fg_muted: t.muted,
             fg_subtle: mix_rgba(t.muted, t.background, 0.82),
+            fg_faint: mix_rgba(t.muted, t.background, 0.62),
             item_hover: mix_rgba(t.foreground, t.background, 0.03),
             item_active: mix_rgba(t.foreground, t.background, 0.05),
             card: mix_rgba(t.foreground, t.background, 0.03),
             control: t.default,
             control_hover: t.default_hover,
+            control_open: mix_rgba(t.default, t.foreground, 0.80),
             divider: with_alpha(t.foreground, 0.12),
             demo: mix_rgba(t.foreground, t.background, 0.03),
+            popover: t.overlay,
         }
     }
 }
@@ -180,6 +192,66 @@ pub fn icon_github(color: Rgba, size: f32) -> Svg {
         .h(px(size))
 }
 
+pub fn icon_chevron_up(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
+pub fn icon_display(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
+pub fn icon_menu(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
+pub fn icon_sliders(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
+pub fn icon_rotate_ccw(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
+pub fn icon_check(color: Rgba, size: f32) -> Svg {
+    let hex = rgba_hex(color);
+    let markup = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>"#
+    );
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(size))
+        .h(px(size))
+}
+
 pub fn icon_copy(color: Rgba, size: f32) -> Svg {
     let hex = rgba_hex(color);
     let markup = format!(
@@ -209,6 +281,7 @@ pub fn doc_header(
                 .child(
                     text(move || comp_title(slug, title))
                         .text_size(px(32.0))
+                        .line_height(px(38.0))
                         .font_weight(FontWeight::BOLD)
                         .text_color(move || active_theme().foreground),
                 )
@@ -225,18 +298,14 @@ pub fn doc_header(
         .child(
             text(move || comp_desc(slug, description))
                 .text_size(px(15.0))
+                .line_height(px(24.0))
                 .text_color(move || docs_tokens().fg_muted),
         )
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ContainerTab {
-    Preview,
-    Code,
-}
-
-/// Mirrors `.ref/heroui/apps/docs/src/components/component-preview-container.tsx`:
-/// `--docs-demo` rounded-[20px] outer frame + `bg-background` rounded-[14px] stage + soft code panel + Copy button.
+/// Mirrors `.ref/heroui/apps/docs/src/components/component-preview-container.tsx` & `codeblock-client.tsx`:
+/// `--docs-demo` rounded-[20px] outer frame + `bg-background` rounded-[14px] stage + always-visible
+/// syntax-highlighted code panel below (line numbers, collapsible 5-line peek, Rust/TSX switch, Copy button).
 pub fn preview_section<F, E>(
     title: &'static str,
     rust_code: &'static str,
@@ -247,7 +316,6 @@ where
     F: Fn() -> E + 'static,
     E: IntoElement + 'static,
 {
-    let tab = signal(ContainerTab::Preview);
     let copied = signal(false);
     let global_lang = global_lang_signal();
     let section_ref = element_ref();
@@ -262,6 +330,7 @@ where
         .child(
             text(move || heading_label(title))
                 .text_size(px(19.0))
+                .line_height(px(26.0))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(move || active_theme().foreground),
         )
@@ -269,127 +338,466 @@ where
         .child(
             view()
                 .flex_col()
-                .gap_2()
                 .p_2()
                 .rounded(px(20.0))
                 .bg(move || docs_tokens().demo)
-                // Inner stage (`rounded-[14px] bg-background min-h-[220px]`) — no `.relative()` clipping!
+                // Inner stage (`rounded-[14px] bg-background min-h-[220px]`) — no clipping of popovers!
                 .child(
                     view()
                         .flex_col()
                         .items_center()
                         .justify_center()
                         .min_h(px(220.0))
-                        .p_8()
+                        .p(move || {
+                            if nsh_core::element::window().width.0 < 640.0 {
+                                px(16.0)
+                            } else {
+                                px(32.0)
+                            }
+                        })
                         .gap_3()
                         .rounded(px(14.0))
                         .bg(move || active_theme().background)
                         .child(render_demo()),
                 )
-                // Frame footer bar: Preview/Code toggle | Rust/TSX switch | Copy button
+                // Code section directly below the stage (`codeblock-client.tsx` style)
                 .child(
                     view()
-                        .flex_row()
-                        .items_center()
-                        .justify_between()
-                        .px_2()
-                        .py_1()
+                        .relative()
+                        .flex_col()
+                        .w(pct_full)
                         .child(
                             view()
                                 .flex_row()
                                 .items_center()
-                                .gap_1()
-                                .p(px(2.0))
-                                .rounded(px(999.0))
-                                .bg(move || docs_tokens().control)
-                                .child(segmented_pill(
-                                    move || tr("Preview", "预览"),
-                                    move || tab.get() == ContainerTab::Preview,
-                                    move || tab.set(ContainerTab::Preview),
-                                ))
-                                .child(segmented_pill(
-                                    move || tr("Code", "代码"),
-                                    move || tab.get() == ContainerTab::Code,
-                                    move || tab.set(ContainerTab::Code),
-                                )),
-                        )
-                        .child(
-                            view()
-                                .flex_row()
-                                .items_center()
+                                .justify_end()
                                 .gap_2()
-                                .child(
+                                .px_3()
+                                .pt_2()
+                                .child(code_lang_switch(global_lang, copied))
+                                .child(copy_pill(copied, move || match global_lang.get() {
+                                    CodeLang::Rust => rust_code.to_owned(),
+                                    CodeLang::Tsx => tsx_code.to_owned(),
+                                })),
+                        )
+                        .child(code_block_dynamic(
+                            move || match global_lang.get() {
+                                CodeLang::Rust => rust_code.to_owned(),
+                                CodeLang::Tsx => tsx_code.to_owned(),
+                            },
+                            global_lang,
+                            true,
+                            true,
+                        )),
+                ),
+        )
+}
+
+/// HeroUI v3 `ComponentPreviewContainer` with an interactive `DemoControlsPanel`
+/// (top-right `Sliders` toggle button + responsive 240px right panel + live-updated code).
+#[allow(dead_code)]
+pub fn preview_section_with_controls<D, DE, P, PE, RC, TC, R>(
+    title: &'static str,
+    rust_code_fn: RC,
+    tsx_code_fn: TC,
+    is_dirty: impl Fn() -> bool + 'static,
+    on_reset: R,
+    render_demo: D,
+    render_controls: P,
+) -> impl IntoElement
+where
+    D: Fn() -> DE + 'static,
+    DE: IntoElement + 'static,
+    P: Fn() -> PE + 'static,
+    PE: IntoElement + 'static,
+    RC: Fn() -> String + 'static,
+    TC: Fn() -> String + 'static,
+    R: Fn() + 'static,
+{
+    let controls_open = signal(false);
+    let copied = signal(false);
+    let global_lang = global_lang_signal();
+    let section_ref = element_ref();
+    register_section_ref(title, section_ref);
+    let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
+
+    let rust_rc = std::rc::Rc::new(rust_code_fn);
+    let tsx_rc = std::rc::Rc::new(tsx_code_fn);
+    let rust_for_code = rust_rc.clone();
+    let tsx_for_code = tsx_rc.clone();
+    let rust_for_copy = rust_rc;
+    let tsx_for_copy = tsx_rc;
+    let is_dirty = std::rc::Rc::new(is_dirty);
+    let on_reset = std::rc::Rc::new(on_reset);
+    let render_controls = std::rc::Rc::new(render_controls);
+
+    view()
+        .element_ref(&section_ref)
+        .flex_col()
+        .gap_3()
+        .w(pct_full)
+        .child(
+            text(move || heading_label(title))
+                .text_size(px(19.0))
+                .line_height(px(26.0))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(move || active_theme().foreground),
+        )
+        .child(
+            view()
+                .flex_col()
+                .p_2()
+                .rounded(px(20.0))
+                .bg(move || docs_tokens().demo)
+                // Inner stage with optional side/stacked DemoControlsPanel
+                .child(
+                    view()
+                        .relative()
+                        .w(pct_full)
+                        .min_h(px(260.0))
+                        .rounded(px(14.0))
+                        .bg(move || active_theme().background)
+                        .flex_col()
+                        .child(dynamic({
+                            let is_dirty = is_dirty.clone();
+                            let on_reset = on_reset.clone();
+                            let render_controls = render_controls.clone();
+                            let render_demo = std::rc::Rc::new(render_demo);
+                            move || {
+                                let is_mobile = nsh_core::element::window().width.0 < 768.0;
+                                let stage_row = if is_mobile {
+                                    view().flex_col()
+                                } else {
+                                    view().flex_row()
+                                };
+                                let stage_row = stage_row.w(pct_full).min_h(px(260.0)).child(
                                     view()
-                                        .flex_row()
+                                        .flex_1()
+                                        .min_h(px(240.0))
                                         .items_center()
-                                        .gap_1()
-                                        .p(px(2.0))
-                                        .rounded(px(999.0))
-                                        .bg(move || docs_tokens().control)
-                                        .child(segmented_pill(
-                                            || "Rust",
-                                            move || global_lang.get() == CodeLang::Rust,
-                                            move || {
-                                                copied.set(false);
-                                                global_lang.set(CodeLang::Rust);
-                                            },
-                                        ))
-                                        .child(segmented_pill(
-                                            || "TSX",
-                                            move || global_lang.get() == CodeLang::Tsx,
-                                            move || {
-                                                copied.set(false);
-                                                global_lang.set(CodeLang::Tsx);
-                                            },
-                                        )),
-                                )
-                                .child(
-                                    view()
-                                        .role(AccessibilityRole::Button)
-                                        .h(px(28.0))
-                                        .px_3()
-                                        .flex_row()
-                                        .items_center()
-                                        .gap_1()
-                                        .rounded(px(999.0))
-                                        .bg(move || docs_tokens().control)
-                                        .hover(|s| s.bg(move || docs_tokens().control_hover))
-                                        .transition_colors()
-                                        .duration(150.0)
-                                        .cursor_pointer()
-                                        .on_press(move || {
-                                            let snippet = match global_lang.get() {
-                                                CodeLang::Rust => rust_code,
-                                                CodeLang::Tsx => tsx_code,
-                                            };
-                                            spawn(async move {
-                                                let _ = set_clipboard_text(snippet).await;
-                                            });
-                                            copied.set(true);
+                                        .justify_center()
+                                        .p(move || {
+                                            if nsh_core::element::window().width.0 < 640.0 {
+                                                px(16.0)
+                                            } else {
+                                                px(32.0)
+                                            }
                                         })
-                                        .child(dynamic(move || {
-                                            icon_copy(docs_tokens().fg_muted, 12.0).into_element()
-                                        }))
+                                        .child(render_demo()),
+                                );
+                                let stage_row = if controls_open.get() {
+                                    let dirty = is_dirty();
+                                    let on_reset_btn = on_reset.clone();
+                                    let panel = view()
+                                        .flex_col()
+                                        .gap_4()
+                                        .px_4()
+                                        .pt_3()
+                                        .pb_5()
+                                        .border_color(move || docs_tokens().divider)
                                         .child(
-                                            text(move || {
-                                                if copied.get() {
-                                                    tr("Copied", "已复制")
-                                                } else {
-                                                    tr("Copy", "复制")
-                                                }
-                                            })
-                                            .text_size(px(12.0))
-                                            .font_weight(FontWeight::MEDIUM)
-                                            .text_color(move || docs_tokens().fg),
-                                        ),
-                                ),
+                                            view()
+                                                .flex_row()
+                                                .h(px(32.0))
+                                                .pr_10()
+                                                .items_center()
+                                                .child(
+                                                    view()
+                                                        .role(AccessibilityRole::Button)
+                                                        .disabled(!dirty)
+                                                        .h(px(28.0))
+                                                        .px(px(10.0))
+                                                        .flex_row()
+                                                        .items_center()
+                                                        .gap(px(6.0))
+                                                        .rounded(px(999.0))
+                                                        .opacity(if dirty { 1.0 } else { 0.4 })
+                                                        .hover(|s| {
+                                                            s.bg(move || docs_tokens().item_hover)
+                                                        })
+                                                        .cursor_pointer()
+                                                        .on_press(move || {
+                                                            if dirty {
+                                                                on_reset_btn();
+                                                            }
+                                                        })
+                                                        .child(dynamic(move || {
+                                                            icon_rotate_ccw(
+                                                                docs_tokens().fg_muted,
+                                                                13.0,
+                                                            )
+                                                            .into_element()
+                                                        }))
+                                                        .child(
+                                                            text(move || tr("Reset", "重置"))
+                                                                .text_size(px(12.0))
+                                                                .font_weight(FontWeight::MEDIUM)
+                                                                .text_color(move || {
+                                                                    docs_tokens().fg_muted
+                                                                }),
+                                                        ),
+                                                ),
+                                        )
+                                        .child(render_controls());
+                                    let panel = if is_mobile {
+                                        panel.w(pct_full).border_t(px(1.0))
+                                    } else {
+                                        panel.w(px(240.0)).border_l(px(1.0))
+                                    };
+                                    stage_row.child(hero::motion::overlay_pop_in(
+                                        panel,
+                                        0.98,
+                                        if is_mobile { 0.0 } else { 8.0 },
+                                        if is_mobile { -4.0 } else { 0.0 },
+                                        hero::motion::DUR_PANEL,
+                                    ))
+                                } else {
+                                    stage_row
+                                };
+                                stage_row.into_element()
+                            }
+                        }))
+                        // Top-right `Sliders` toggle button matching `DemoControlsToggle`
+                        .child(
+                            view()
+                                .role(AccessibilityRole::Button)
+                                .label(move || {
+                                    if controls_open.get() {
+                                        tr("Hide controls", "隐藏选项")
+                                    } else {
+                                        tr("Show controls", "调整选项")
+                                    }
+                                })
+                                .absolute()
+                                .top(px(12.0))
+                                .right(px(12.0))
+                                .w(px(32.0))
+                                .h(px(32.0))
+                                .items_center()
+                                .justify_center()
+                                .rounded(px(999.0))
+                                .bg(move || {
+                                    if controls_open.get() {
+                                        docs_tokens().control
+                                    } else {
+                                        Rgba {
+                                            r: 0.0,
+                                            g: 0.0,
+                                            b: 0.0,
+                                            a: 0.0,
+                                        }
+                                    }
+                                })
+                                .hover(|s| s.bg(move || docs_tokens().control))
+                                .transition_colors()
+                                .duration(150.0)
+                                .cursor_pointer()
+                                .on_press(move || controls_open.update(|o| *o = !*o))
+                                .child(dynamic(move || {
+                                    let c = if controls_open.get() {
+                                        docs_tokens().fg
+                                    } else {
+                                        docs_tokens().fg_subtle
+                                    };
+                                    icon_sliders(c, 15.0).into_element()
+                                })),
                         ),
                 )
-                // Expandable code panel (monospace + HeroUI docs syntax highlighting)
-                .child(dynamic(move || {
-                    (tab.get() == ContainerTab::Code)
-                        .then(|| code_block(rust_code, tsx_code, global_lang).into_element())
-                })),
+                // Code section directly below stage (live-regenerates when controls change!)
+                .child(
+                    view()
+                        .relative()
+                        .flex_col()
+                        .w(pct_full)
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .justify_end()
+                                .gap_2()
+                                .px_3()
+                                .pt_2()
+                                .child(code_lang_switch(global_lang, copied))
+                                .child(copy_pill(copied, move || match global_lang.get() {
+                                    CodeLang::Rust => rust_for_copy(),
+                                    CodeLang::Tsx => tsx_for_copy(),
+                                })),
+                        )
+                        .child(code_block_dynamic(
+                            move || match global_lang.get() {
+                                CodeLang::Rust => rust_for_code(),
+                                CodeLang::Tsx => tsx_for_code(),
+                            },
+                            global_lang,
+                            true,
+                            true,
+                        )),
+                ),
+        )
+}
+
+/// Helper: compact labeled switch row for `DemoControlsPanel`.
+#[allow(dead_code)]
+pub fn control_switch(prop_name: &'static str, checked: Signal<bool>) -> impl IntoElement {
+    let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
+    view()
+        .flex_row()
+        .items_center()
+        .justify_between()
+        .w(pct_full)
+        .h(px(26.0))
+        .child(
+            text(prop_name)
+                .font_family(crate::highlight::MONO_FONT)
+                .text_size(px(12.0))
+                .text_color(move || docs_tokens().fg_muted),
+        )
+        .child(
+            hero::switch("")
+                .size(hero::HeroSize::Sm)
+                .checked(move || checked.get())
+                .on_change(move |ev: &hero::ToggleChangeEvent| {
+                    let hero::ToggleChangeEvent::Change { checked: c } = ev;
+                    checked.set(*c);
+                }),
+        )
+}
+
+/// Helper: compact labeled segmented enum control for `DemoControlsPanel`.
+#[allow(dead_code)]
+pub fn control_segmented<T: Copy + PartialEq + 'static>(
+    prop_name: &'static str,
+    sig: Signal<T>,
+    options: &'static [(&'static str, T)],
+) -> impl IntoElement {
+    let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
+    let mut track = view()
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap(px(2.0))
+        .p(px(2.0))
+        .rounded(px(14.0))
+        .bg(move || docs_tokens().control);
+    for &(label, val) in options {
+        track = track.child(
+            view()
+                .role(AccessibilityRole::Button)
+                .h(px(26.0))
+                .px_2()
+                .items_center()
+                .justify_center()
+                .rounded(px(12.0))
+                .bg(move || {
+                    if sig.get() == val {
+                        if active_theme().mode == HeroThemeMode::Dark {
+                            mix_rgba(active_theme().default, active_theme().foreground, 0.88)
+                        } else {
+                            active_theme().surface
+                        }
+                    } else {
+                        Rgba {
+                            r: 0.0,
+                            g: 0.0,
+                            b: 0.0,
+                            a: 0.0,
+                        }
+                    }
+                })
+                .cursor_pointer()
+                .on_press(move || sig.set(val))
+                .child(
+                    text(label)
+                        .text_size(px(11.5))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(move || {
+                            if sig.get() == val {
+                                active_theme().foreground
+                            } else {
+                                docs_tokens().fg_muted
+                            }
+                        }),
+                ),
+        );
+    }
+    view()
+        .flex_col()
+        .gap(px(6.0))
+        .w(pct_full)
+        .child(
+            text(prop_name)
+                .font_family(crate::highlight::MONO_FONT)
+                .text_size(px(12.0))
+                .text_color(move || docs_tokens().fg_muted),
+        )
+        .child(track)
+}
+
+fn code_lang_switch(global_lang: Signal<CodeLang>, copied: Signal<bool>) -> impl IntoElement {
+    view()
+        .flex_row()
+        .items_center()
+        .gap(px(2.0))
+        .p(px(2.0))
+        .rounded(px(999.0))
+        .bg(move || docs_tokens().control)
+        .child(segmented_pill(
+            || "Rust",
+            move || global_lang.get() == CodeLang::Rust,
+            move || {
+                copied.set(false);
+                global_lang.set(CodeLang::Rust);
+            },
+        ))
+        .child(segmented_pill(
+            || "TSX",
+            move || global_lang.get() == CodeLang::Tsx,
+            move || {
+                copied.set(false);
+                global_lang.set(CodeLang::Tsx);
+            },
+        ))
+}
+
+fn copy_pill(copied: Signal<bool>, text_fn: impl Fn() -> String + 'static) -> impl IntoElement {
+    view()
+        .role(AccessibilityRole::Button)
+        .h(px(26.0))
+        .px(px(10.0))
+        .flex_row()
+        .items_center()
+        .gap_1()
+        .rounded(px(999.0))
+        .bg(move || docs_tokens().control)
+        .hover(|s| s.bg(move || docs_tokens().control_hover))
+        .transition_colors()
+        .duration(150.0)
+        .cursor_pointer()
+        .on_press(move || {
+            let snippet = text_fn();
+            spawn(async move {
+                let _ = set_clipboard_text(&snippet).await;
+            });
+            copied.set(true);
+        })
+        .child(dynamic(move || {
+            if copied.get() {
+                icon_check(active_theme().success, 12.0).into_element()
+            } else {
+                icon_copy(docs_tokens().fg_muted, 12.0).into_element()
+            }
+        }))
+        .child(
+            text(move || {
+                if copied.get() {
+                    tr("Copied", "已复制")
+                } else {
+                    tr("Copy", "复制")
+                }
+            })
+            .text_size(px(11.5))
+            .font_weight(FontWeight::MEDIUM)
+            .text_color(move || docs_tokens().fg),
         )
 }
 

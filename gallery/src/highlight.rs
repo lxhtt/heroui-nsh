@@ -29,7 +29,6 @@ struct Palette {
     string: Rgba,
     fn_name: Rgba,
     tag: Rgba,
-    bg: Rgba,
 }
 
 fn hex(s: &str) -> Rgba {
@@ -45,7 +44,6 @@ fn palette(mode: HeroThemeMode) -> Palette {
     match mode {
         HeroThemeMode::Dark => Palette {
             base: hex("#A1A1AA"),
-            bg: hex("#0E0E10"),
             comment: hex("#5C5C66"),
             fn_name: hex("#C4B5FD"),
             keyword: hex("#F38BA8"),
@@ -54,7 +52,6 @@ fn palette(mode: HeroThemeMode) -> Palette {
         },
         HeroThemeMode::Light => Palette {
             base: hex("#52525B"),
-            bg: hex("#FBFBFB"),
             comment: hex("#A1A1AA"),
             fn_name: hex("#7C3AED"),
             keyword: hex("#D6336C"),
@@ -351,56 +348,195 @@ fn tokenize_line(line: &str, lang: CodeLang) -> Vec<(TokKind, &str)> {
         .collect()
 }
 
-/// Renders syntax-highlighted code using HeroUI v3's exact monospace stack and palette.
-pub fn code_block(
-    rust_code: &'static str,
-    tsx_code: &'static str,
+/// Renders syntax-highlighted code using HeroUI v3's exact monospace stack, palette,
+/// line numbers (`--docs-line-number`), and collapsible 5-line peek matching `codeblock-client.tsx`.
+pub fn code_block_dynamic(
+    source_fn: impl Fn() -> String + 'static,
     lang: Signal<CodeLang>,
+    show_line_numbers: bool,
+    collapsible: bool,
 ) -> impl IntoElement {
+    let collapsed = signal(true);
+    let source_fn = std::rc::Rc::new(source_fn);
+    let source_count = source_fn.clone();
     let pct_full = Length::Definite(DefiniteLength::Fraction(Percentage(1.0)));
 
-    view()
-        .w(pct_full)
-        .rounded(px(14.0))
-        .bg(move || palette(active_theme().mode).bg)
-        .border(px(1.0))
-        .border_color(move || hero::with_alpha(active_theme().foreground, 0.06))
-        .overflow_hidden()
-        .child(scroll().horizontal().w(pct_full).child(dynamic(move || {
-            let cur_lang = lang.get();
-            let p = palette(active_theme().mode);
-            let source = match cur_lang {
-                CodeLang::Rust => rust_code,
-                CodeLang::Tsx => tsx_code,
-            };
-            let mut lines = view().flex_col().px_4().py_3();
-            for line in source.lines() {
-                if line.is_empty() {
-                    lines = lines.child(
-                        text(" ")
-                            .font_family(MONO_FONT)
-                            .text_size(px(12.5))
-                            .line_height(px(21.0)),
-                    );
-                    continue;
-                }
+    let body = move || {
+        let cur_lang = lang.get();
+        let p = palette(active_theme().mode);
+        let src = source_fn();
+        let is_dark = active_theme().mode == HeroThemeMode::Dark;
+        let line_num_color =
+            hero::with_alpha(active_theme().foreground, if is_dark { 0.22 } else { 0.24 });
+        let all_lines: Vec<&str> = src.lines().collect();
+        let total = all_lines.len();
+        let is_col = collapsible && total > 5 && collapsed.get();
+        let num_width = if total >= 100 {
+            26.0
+        } else if total >= 10 {
+            20.0
+        } else {
+            14.0
+        };
+
+        let mut lines = view().flex_col().px_4().py_3();
+        for (idx, line) in all_lines.iter().enumerate() {
+            if is_col && idx >= 5 {
+                break;
+            }
+            let num = format!("{}", idx + 1);
+            let mut row = view().flex_row().items_start();
+            if show_line_numbers {
+                row = row.child(
+                    view()
+                        .w(px(num_width))
+                        .mr(px(16.0))
+                        .flex_shrink_0()
+                        .items_end()
+                        .child(
+                            text(num)
+                                .font_family(MONO_FONT)
+                                .text_size(px(12.5))
+                                .line_height(px(22.0))
+                                .text_color(line_num_color),
+                        ),
+                );
+            }
+            if line.is_empty() {
+                row = row.child(
+                    text(" ")
+                        .font_family(MONO_FONT)
+                        .text_size(px(13.0))
+                        .line_height(px(22.0)),
+                );
+            } else {
                 let mut line_text = text("")
                     .font_family(MONO_FONT)
-                    .text_size(px(12.5))
-                    .line_height(px(21.0))
+                    .text_size(px(13.0))
+                    .line_height(px(22.0))
                     .whitespace_nowrap()
                     .text_color(p.base);
                 for (kind, slice) in tokenize_line(line, cur_lang) {
                     line_text = line_text.child(
                         text(slice.to_owned())
                             .font_family(MONO_FONT)
-                            .text_size(px(12.5))
-                            .line_height(px(21.0))
+                            .text_size(px(13.0))
+                            .line_height(px(22.0))
                             .text_color(tok_color(p, kind)),
                     );
                 }
-                lines = lines.child(line_text);
+                row = row.child(line_text);
             }
-            lines.into_element()
-        })))
+            lines = lines.child(row);
+        }
+        lines.into_element()
+    };
+
+    view()
+        .relative()
+        .w(pct_full)
+        .overflow_hidden()
+        .child(scroll().horizontal().w(pct_full).child(dynamic(body)))
+        .child(dynamic(move || {
+            let total = source_count().lines().count();
+            if !collapsible || total <= 5 {
+                return None;
+            }
+            let is_col = collapsed.get();
+            let t = active_theme();
+            let is_dark = t.mode == HeroThemeMode::Dark;
+            let demo_bg = hero::mix_rgba(
+                t.foreground,
+                t.background,
+                if is_dark { 0.10 } else { 0.03 },
+            );
+            let pill_bg = if is_dark { t.default } else { t.surface };
+            let pill_hover = if is_dark {
+                t.default_hover
+            } else {
+                hero::mix_rgba(t.surface, t.surface_foreground, 0.94)
+            };
+            let btn = view()
+                .role(AccessibilityRole::Button)
+                .h(px(28.0))
+                .px_3()
+                .flex_row()
+                .items_center()
+                .gap_1()
+                .rounded(px(999.0))
+                .bg(pill_bg)
+                .hover(move |s| s.bg(pill_hover))
+                .transition_colors()
+                .duration(150.0)
+                .cursor_pointer()
+                .on_press(move || collapsed.update(|c| *c = !*c))
+                .child(
+                    text(move || {
+                        if collapsed.get() {
+                            crate::i18n::tr("View code", "查看代码")
+                        } else {
+                            crate::i18n::tr("Hide code", "收起代码")
+                        }
+                    })
+                    .text_size(px(12.0))
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(move || active_theme().muted),
+                )
+                .child(dynamic(move || {
+                    let color = active_theme().muted;
+                    if collapsed.get() {
+                        crate::components::icon_chevron_down(color, 11.0).into_element()
+                    } else {
+                        crate::components::icon_chevron_up(color, 11.0).into_element()
+                    }
+                }));
+
+            if is_col {
+                Some(
+                    view()
+                        .absolute()
+                        .bottom(px(0.0))
+                        .left(px(0.0))
+                        .right(px(0.0))
+                        .h(px(80.0))
+                        .items_center()
+                        .justify_end()
+                        .pb_3()
+                        .bg_linear_to_b()
+                        .gradient_from(AdaptiveColor::from(hero::with_alpha(demo_bg, 0.0)))
+                        .gradient_to(AdaptiveColor::from(demo_bg))
+                        .child(btn)
+                        .into_element(),
+                )
+            } else {
+                Some(
+                    view()
+                        .w(pct_full)
+                        .items_center()
+                        .justify_center()
+                        .pt_1()
+                        .pb_3()
+                        .child(btn)
+                        .into_element(),
+                )
+            }
+        }))
+}
+
+/// Convenience wrapper for static Rust/TSX snippets (used in standalone code blocks).
+#[allow(dead_code)]
+pub fn code_block(
+    rust_code: &'static str,
+    tsx_code: &'static str,
+    lang: Signal<CodeLang>,
+) -> impl IntoElement {
+    code_block_dynamic(
+        move || match lang.get() {
+            CodeLang::Rust => rust_code.to_owned(),
+            CodeLang::Tsx => tsx_code.to_owned(),
+        },
+        lang,
+        true,
+        true,
+    )
 }

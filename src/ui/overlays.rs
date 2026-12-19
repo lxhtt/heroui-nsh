@@ -6,6 +6,9 @@ use std::cell::{Cell, RefCell};
 
 use nsh_core::prelude::*;
 
+use crate::motion::{
+    DUR_CONTROL, DUR_PANEL, drawer_slide_in, overlay_fade_in, overlay_pop_in, toast_enter,
+};
 use crate::theme::{active_theme, with_alpha};
 use crate::ui::helpers::{HeroColor, clear, icon_chevron_down, icon_x, pct, solid_colors};
 
@@ -67,19 +70,23 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                 .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
-                    view()
-                        .absolute()
-                        .top(px(0.0))
-                        .left(px(0.0))
-                        .right(px(0.0))
-                        .bottom(px(0.0))
-                        .items_center()
-                        .justify_center()
-                        .p_4()
-                        .bg(move || active_theme().backdrop)
-                        .backdrop_blur(px(8.0))
-                        .on_press(move || cx.emit(OpenChangeEvent::Close))
-                        .child(
+                    overlay_fade_in(
+                        view()
+                            .absolute()
+                            .top(px(0.0))
+                            .left(px(0.0))
+                            .right(px(0.0))
+                            .bottom(px(0.0))
+                            .items_center()
+                            .justify_center()
+                            .p_4()
+                            .bg(move || active_theme().backdrop)
+                            .backdrop_blur(px(8.0))
+                            .on_press(move || cx.emit(OpenChangeEvent::Close)),
+                        DUR_CONTROL,
+                    )
+                    .child(
+                        overlay_pop_in(
                             view()
                                 .w(move || px(max_w.get()))
                                 .flex_col()
@@ -90,49 +97,50 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                                 .border(px(1.0))
                                 .border_color(move || active_theme().border)
                                 .shadow_xl()
-                                .on_press(|| {})
+                                .on_press(|| {}),
+                            1.05,
+                            0.0,
+                            4.0,
+                            DUR_PANEL,
+                        )
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
+                                .gap_3()
+                                .child(
+                                    text(move || title.get())
+                                        .text_size(px(17.0))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(move || active_theme().overlay_foreground),
+                                )
                                 .child(
                                     view()
-                                        .flex_row()
+                                        .role(AccessibilityRole::Button)
+                                        .w(px(28.0))
+                                        .h(px(28.0))
                                         .items_center()
-                                        .justify_between()
-                                        .gap_3()
-                                        .child(
-                                            text(move || title.get())
-                                                .text_size(px(17.0))
-                                                .font_weight(FontWeight::SEMIBOLD)
-                                                .text_color(move || {
-                                                    active_theme().overlay_foreground
-                                                }),
-                                        )
-                                        .child(
-                                            view()
-                                                .role(AccessibilityRole::Button)
-                                                .w(px(28.0))
-                                                .h(px(28.0))
-                                                .items_center()
-                                                .justify_center()
-                                                .rounded(px(999.0))
-                                                .bg(move || active_theme().default_soft)
-                                                .hover(|s| {
-                                                    s.bg(move || active_theme().default_hover)
-                                                })
-                                                .cursor_pointer()
-                                                .on_press(move || cx.emit(OpenChangeEvent::Close))
-                                                .child(icon_x(active_theme().muted, 14.0)),
-                                        ),
-                                )
-                                .child(dynamic(move || {
-                                    let d = desc.get();
-                                    (!d.is_empty()).then(|| {
-                                        text(d)
-                                            .text_size(px(13.0))
-                                            .text_color(move || active_theme().muted)
-                                            .into_element()
-                                    })
-                                }))
-                                .child(view().flex_col().gap_3().child(props.children)),
-                        ),
+                                        .justify_center()
+                                        .rounded(px(999.0))
+                                        .bg(move || active_theme().default_soft)
+                                        .hover(|s| s.bg(move || active_theme().default_hover))
+                                        .cursor_pointer()
+                                        .on_press(move || cx.emit(OpenChangeEvent::Close))
+                                        .child(icon_x(active_theme().muted, 14.0)),
+                                ),
+                        )
+                        .child(dynamic(move || {
+                            let d = desc.get();
+                            (!d.is_empty()).then(|| {
+                                text(d)
+                                    .text_size(px(13.0))
+                                    .text_color(move || active_theme().muted)
+                                    .into_element()
+                            })
+                        }))
+                        .child(view().flex_col().gap_3().child(props.children)),
+                    ),
                 )
                 .into_element(),
         )
@@ -173,19 +181,23 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                 .inset_0()
                 .on_cancel(move || cx.emit(AlertDialogEvent::Cancel))
                 .child(
-                    view()
-                        .absolute()
-                        .top(px(0.0))
-                        .left(px(0.0))
-                        .right(px(0.0))
-                        .bottom(px(0.0))
-                        .items_center()
-                        .justify_center()
-                        .p_4()
-                        .bg(move || active_theme().backdrop)
-                        .backdrop_blur(px(8.0))
-                        .on_press(move || cx.emit(AlertDialogEvent::Cancel))
-                        .child(
+                    overlay_fade_in(
+                        view()
+                            .absolute()
+                            .top(px(0.0))
+                            .left(px(0.0))
+                            .right(px(0.0))
+                            .bottom(px(0.0))
+                            .items_center()
+                            .justify_center()
+                            .p_4()
+                            .bg(move || active_theme().backdrop)
+                            .backdrop_blur(px(8.0))
+                            .on_press(move || cx.emit(AlertDialogEvent::Cancel)),
+                        DUR_CONTROL,
+                    )
+                    .child(
+                        overlay_pop_in(
                             view()
                                 .w(px(400.0))
                                 .flex_col()
@@ -196,83 +208,76 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                                 .shadow_xl()
                                 .border(px(1.0))
                                 .border_color(move || active_theme().border)
-                                .on_press(|| {})
+                                .on_press(|| {}),
+                            1.05,
+                            0.0,
+                            0.0,
+                            DUR_PANEL,
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1()
+                                .child(
+                                    text(move || title.get())
+                                        .text_size(px(17.0))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(move || active_theme().overlay_foreground),
+                                )
+                                .child(
+                                    text(move || desc.get())
+                                        .text_size(px(13.0))
+                                        .text_color(move || active_theme().muted),
+                                ),
+                        )
+                        .child(
+                            view()
+                                .flex_row()
+                                .justify_end()
+                                .gap_2()
                                 .child(
                                     view()
-                                        .flex_col()
-                                        .gap_1()
+                                        .role(AccessibilityRole::Button)
+                                        .h(px(36.0))
+                                        .px_4()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(move || px(active_theme().radius_3xl()))
+                                        .bg(move || active_theme().default)
+                                        .hover(|s| s.bg(move || active_theme().default_hover))
+                                        .cursor_pointer()
+                                        .on_press(move || cx.emit(AlertDialogEvent::Cancel))
                                         .child(
-                                            text(move || title.get())
-                                                .text_size(px(17.0))
-                                                .font_weight(FontWeight::SEMIBOLD)
+                                            text(move || cancel.get())
+                                                .text_size(px(14.0))
+                                                .font_weight(FontWeight::MEDIUM)
                                                 .text_color(move || {
-                                                    active_theme().overlay_foreground
+                                                    active_theme().default_foreground
                                                 }),
-                                        )
-                                        .child(
-                                            text(move || desc.get())
-                                                .text_size(px(13.0))
-                                                .text_color(move || active_theme().muted),
                                         ),
                                 )
                                 .child(
                                     view()
-                                        .flex_row()
-                                        .justify_end()
-                                        .gap_2()
+                                        .role(AccessibilityRole::Button)
+                                        .h(px(36.0))
+                                        .px_4()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(move || px(active_theme().radius_3xl()))
+                                        .bg(move || solid_colors(active_theme(), status.get()).0)
+                                        .cursor_pointer()
+                                        .on_press(move || cx.emit(AlertDialogEvent::Confirm))
                                         .child(
-                                            view()
-                                                .role(AccessibilityRole::Button)
-                                                .h(px(36.0))
-                                                .px_4()
-                                                .items_center()
-                                                .justify_center()
-                                                .rounded(move || px(active_theme().radius_3xl()))
-                                                .bg(move || active_theme().default)
-                                                .hover(|s| {
-                                                    s.bg(move || active_theme().default_hover)
-                                                })
-                                                .cursor_pointer()
-                                                .on_press(move || cx.emit(AlertDialogEvent::Cancel))
-                                                .child(
-                                                    text(move || cancel.get())
-                                                        .text_size(px(14.0))
-                                                        .font_weight(FontWeight::MEDIUM)
-                                                        .text_color(move || {
-                                                            active_theme().default_foreground
-                                                        }),
-                                                ),
-                                        )
-                                        .child(
-                                            view()
-                                                .role(AccessibilityRole::Button)
-                                                .h(px(36.0))
-                                                .px_4()
-                                                .items_center()
-                                                .justify_center()
-                                                .rounded(move || px(active_theme().radius_3xl()))
-                                                .bg(move || {
-                                                    solid_colors(active_theme(), status.get()).0
-                                                })
-                                                .cursor_pointer()
-                                                .on_press(move || {
-                                                    cx.emit(AlertDialogEvent::Confirm)
-                                                })
-                                                .child(
-                                                    text(move || confirm.get())
-                                                        .text_size(px(14.0))
-                                                        .font_weight(FontWeight::MEDIUM)
-                                                        .text_color(move || {
-                                                            solid_colors(
-                                                                active_theme(),
-                                                                status.get(),
-                                                            )
-                                                            .1
-                                                        }),
-                                                ),
+                                            text(move || confirm.get())
+                                                .text_size(px(14.0))
+                                                .font_weight(FontWeight::MEDIUM)
+                                                .text_color(move || {
+                                                    solid_colors(active_theme(), status.get()).1
+                                                }),
                                         ),
                                 ),
                         ),
+                    ),
                 )
                 .into_element(),
         )
@@ -369,6 +374,15 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
             DrawerPlacement::Bottom => backdrop.flex_col().justify_end(),
         };
 
+        let (dx, dy) = match p {
+            DrawerPlacement::Right => (32.0, 0.0),
+            DrawerPlacement::Left => (-32.0, 0.0),
+            DrawerPlacement::Top => (0.0, -32.0),
+            DrawerPlacement::Bottom => (0.0, 32.0),
+        };
+        let panel = drawer_slide_in(panel, dx, dy);
+        let backdrop = overlay_fade_in(backdrop, DUR_CONTROL);
+
         Some(
             overlay()
                 .inset_0()
@@ -401,18 +415,22 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                 .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
-                    view()
-                        .absolute()
-                        .top(px(0.0))
-                        .left(px(0.0))
-                        .right(px(0.0))
-                        .bottom(px(0.0))
-                        .flex_col()
-                        .justify_end()
-                        .bg(move || active_theme().backdrop)
-                        .backdrop_blur(px(6.0))
-                        .on_press(move || cx.emit(OpenChangeEvent::Close))
-                        .child(
+                    overlay_fade_in(
+                        view()
+                            .absolute()
+                            .top(px(0.0))
+                            .left(px(0.0))
+                            .right(px(0.0))
+                            .bottom(px(0.0))
+                            .flex_col()
+                            .justify_end()
+                            .bg(move || active_theme().backdrop)
+                            .backdrop_blur(px(6.0))
+                            .on_press(move || cx.emit(OpenChangeEvent::Close)),
+                        DUR_CONTROL,
+                    )
+                    .child(
+                        drawer_slide_in(
                             view()
                                 .w(pct(1.0))
                                 .flex_col()
@@ -423,39 +441,40 @@ pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                                 .shadow_xl()
                                 .border(px(1.0))
                                 .border_color(move || active_theme().border)
-                                .on_press(|| {})
+                                .on_press(|| {}),
+                            0.0,
+                            40.0,
+                        )
+                        .child(
+                            view().items_center().child(
+                                view()
+                                    .w(px(36.0))
+                                    .h(px(4.0))
+                                    .rounded(px(999.0))
+                                    .bg(move || active_theme().border_secondary),
+                            ),
+                        )
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
                                 .child(
-                                    view().items_center().child(
-                                        view()
-                                            .w(px(36.0))
-                                            .h(px(4.0))
-                                            .rounded(px(999.0))
-                                            .bg(move || active_theme().border_secondary),
-                                    ),
+                                    text(move || title.get())
+                                        .text_size(px(16.0))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(move || active_theme().overlay_foreground),
                                 )
                                 .child(
                                     view()
-                                        .flex_row()
-                                        .items_center()
-                                        .justify_between()
-                                        .child(
-                                            text(move || title.get())
-                                                .text_size(px(16.0))
-                                                .font_weight(FontWeight::SEMIBOLD)
-                                                .text_color(move || {
-                                                    active_theme().overlay_foreground
-                                                }),
-                                        )
-                                        .child(
-                                            view()
-                                                .role(AccessibilityRole::Button)
-                                                .cursor_pointer()
-                                                .on_press(move || cx.emit(OpenChangeEvent::Close))
-                                                .child(icon_x(active_theme().muted, 16.0)),
-                                        ),
-                                )
-                                .child(props.children),
-                        ),
+                                        .role(AccessibilityRole::Button)
+                                        .cursor_pointer()
+                                        .on_press(move || cx.emit(OpenChangeEvent::Close))
+                                        .child(icon_x(active_theme().muted, 16.0)),
+                                ),
+                        )
+                        .child(props.children),
+                    ),
                 )
                 .into_element(),
         )
@@ -547,17 +566,29 @@ pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
 
     let has_trigger = !props.children.get_untracked().is_empty();
     let bubble = move || {
-        view()
-            .px_3()
-            .py(px(6.0))
-            .rounded(move || px(active_theme().radius_lg()))
-            .bg(move || active_theme().background_inverse)
-            .shadow_md()
-            .child(
-                text(move || content.get())
-                    .text_size(px(12.0))
-                    .text_color(move || active_theme().background),
-            )
+        let (dx, dy) = match placement.get() {
+            TooltipPlacement::Top => (0.0, 4.0),
+            TooltipPlacement::Bottom => (0.0, -4.0),
+            TooltipPlacement::Left => (4.0, 0.0),
+            TooltipPlacement::Right => (-4.0, 0.0),
+        };
+        overlay_pop_in(
+            view()
+                .px_3()
+                .py(px(6.0))
+                .rounded(move || px(active_theme().radius_lg()))
+                .bg(move || active_theme().background_inverse)
+                .shadow_md()
+                .child(
+                    text(move || content.get())
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().background),
+                ),
+            0.95,
+            dx,
+            dy,
+            DUR_CONTROL,
+        )
     };
 
     if has_trigger {
@@ -645,7 +676,7 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
                     .offset(px(6.0))
                     .on_press_outside(move |_: &Point<Points>| cx.emit(DropdownEvent::Toggle))
                     .on_cancel(move || cx.emit(DropdownEvent::Toggle))
-                    .child(
+                    .child(overlay_pop_in(
                         view()
                             .flex_col()
                             .min_w(px(168.0))
@@ -657,7 +688,11 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
                             .border(px(1.0))
                             .border_color(move || active_theme().border)
                             .child(props.children),
-                    )
+                        0.95,
+                        0.0,
+                        -4.0,
+                        DUR_CONTROL,
+                    ))
                     .into_element()
             })
         }))
@@ -821,7 +856,7 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                     .offset(px(6.0))
                     .on_press_outside(move |_: &Point<Points>| cx.emit(PickerEvent::Toggle))
                     .on_cancel(move || cx.emit(PickerEvent::Toggle))
-                    .child(list)
+                    .child(overlay_pop_in(list, 0.95, 0.0, -4.0, DUR_CONTROL))
                     .into_element(),
             )
         }))
@@ -958,7 +993,7 @@ pub fn ComboBox(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> impl 
                     .offset(px(6.0))
                     .on_press_outside(move |_: &Point<Points>| open.set(false))
                     .on_cancel(move || open.set(false))
-                    .child(box_view)
+                    .child(overlay_pop_in(box_view, 0.95, 0.0, -4.0, DUR_CONTROL))
                     .into_element(),
             )
         }))
@@ -1068,7 +1103,7 @@ pub fn Autocomplete(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> i
                     .offset(px(6.0))
                     .on_press_outside(move |_: &Point<Points>| open.set(false))
                     .on_cancel(move || open.set(false))
-                    .child(box_view)
+                    .child(overlay_pop_in(box_view, 0.95, 0.0, -4.0, DUR_CONTROL))
                     .into_element(),
             )
         }))
@@ -1497,41 +1532,43 @@ pub fn Toaster(_props: ToasterProps) -> impl IntoElement {
             let id = item.id;
             let accent = solid_colors(active_theme(), item.color).0;
             stack = stack.child(
-                view()
-                    .flex_row()
-                    .items_start()
-                    .justify_between()
-                    .gap_3()
-                    .p_3()
-                    .rounded(move || px(active_theme().radius_2xl()))
-                    .bg(move || active_theme().overlay)
-                    .border(px(1.0))
-                    .border_color(with_alpha(accent, 0.35))
-                    .child(
-                        view()
-                            .flex_1()
-                            .flex_col()
-                            .gap(px(2.0))
-                            .child(
-                                text(item.title)
-                                    .text_size(px(13.0))
-                                    .text_color(move || active_theme().overlay_foreground),
-                            )
-                            .child(dynamic(move || {
-                                (!item.description.is_empty()).then(|| {
-                                    text(item.description.clone())
-                                        .text_size(px(12.0))
-                                        .text_color(move || active_theme().muted)
-                                        .into_element()
-                                })
-                            })),
-                    )
-                    .child(
-                        view()
-                            .role(AccessibilityRole::Button)
-                            .on_press(move || dismiss_toast(id))
-                            .child(icon_x(active_theme().muted, 13.0)),
-                    ),
+                toast_enter(
+                    view()
+                        .flex_row()
+                        .items_start()
+                        .justify_between()
+                        .gap_3()
+                        .p_3()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .bg(move || active_theme().overlay)
+                        .border(px(1.0))
+                        .border_color(with_alpha(accent, 0.35)),
+                )
+                .child(
+                    view()
+                        .flex_1()
+                        .flex_col()
+                        .gap(px(2.0))
+                        .child(
+                            text(item.title)
+                                .text_size(px(13.0))
+                                .text_color(move || active_theme().overlay_foreground),
+                        )
+                        .child(dynamic(move || {
+                            (!item.description.is_empty()).then(|| {
+                                text(item.description.clone())
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted)
+                                    .into_element()
+                            })
+                        })),
+                )
+                .child(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .on_press(move || dismiss_toast(id))
+                        .child(icon_x(active_theme().muted, 13.0)),
+                ),
             );
         }
         Some(

@@ -4,46 +4,111 @@ use hero::{ButtonSize, ButtonVariant, HeroSize, ToggleButtonEvent, active_theme}
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
-use crate::components::preview_section;
+use crate::components::{
+    control_segmented, control_switch, preview_section, preview_section_with_controls,
+};
 
 pub fn button() -> impl IntoElement {
     let clicks = signal(0_u32);
     let loading = signal(false);
     let icon_liked = signal(false);
     let social_clicks = signal("None".to_string());
+    // Interactive DemoControls state for the hero Button playground
+    let demo_variant = signal(ButtonVariant::Primary);
+    let demo_size = signal(ButtonSize::Md);
+    let demo_disabled = signal(false);
+    let demo_pending = signal(false);
+    let demo_full = signal(false);
+    let variant_name = |v: ButtonVariant| match v {
+        ButtonVariant::Primary => ("ButtonVariant::Primary", "primary"),
+        ButtonVariant::Secondary => ("ButtonVariant::Secondary", "secondary"),
+        ButtonVariant::Tertiary => ("ButtonVariant::Tertiary", "tertiary"),
+        ButtonVariant::Outline => ("ButtonVariant::Outline", "outline"),
+        ButtonVariant::Ghost => ("ButtonVariant::Ghost", "ghost"),
+        ButtonVariant::Danger => ("ButtonVariant::Danger", "danger"),
+        ButtonVariant::DangerSoft => ("ButtonVariant::DangerSoft", "danger-soft"),
+    };
+    let size_name = |s: ButtonSize| match s {
+        ButtonSize::Sm => ("ButtonSize::Sm", "sm"),
+        ButtonSize::Md => ("ButtonSize::Md", "md"),
+        ButtonSize::Lg => ("ButtonSize::Lg", "lg"),
+    };
     view()
         .flex_col()
         .gap_6()
-        .child(preview_section(
+        .child(preview_section_with_controls(
             "Variants",
-            r#"hero::button("Primary").variant(ButtonVariant::Primary)
-hero::button("Secondary").variant(ButtonVariant::Secondary)
-hero::button("Tertiary").variant(ButtonVariant::Tertiary)
-hero::button("Outline").variant(ButtonVariant::Outline)
-hero::button("Ghost").variant(ButtonVariant::Ghost)
-hero::button("Danger").variant(ButtonVariant::Danger)
-hero::button("Danger Soft").variant(ButtonVariant::DangerSoft)"#,
-            r#"<Button label="Primary" variant="primary" />
-<Button label="Secondary" variant="secondary" />
-<Button label="Tertiary" variant="tertiary" />
-<Button label="Outline" variant="outline" />
-<Button label="Ghost" variant="ghost" />
-<Button label="Danger" variant="danger" />
-<Button label="Danger Soft" variant="danger-soft" />"#,
+            move || {
+                let (rv, _) = variant_name(demo_variant.get());
+                let (rs, _) = size_name(demo_size.get());
+                let mut code = format!(
+                    "hero::button(\"Button\")\n    .variant({rv})\n    .size({rs})"
+                );
+                if demo_full.get() {
+                    code.push_str("\n    .full_width(true)");
+                }
+                if demo_disabled.get() {
+                    code.push_str("\n    .disabled(true)");
+                }
+                if demo_pending.get() {
+                    code.push_str("\n    .pending(true)");
+                }
+                code.push_str("\n\n// All 7 official variants:\nhero::button(\"Primary\").variant(ButtonVariant::Primary)\nhero::button(\"Secondary\").variant(ButtonVariant::Secondary)\nhero::button(\"Tertiary\").variant(ButtonVariant::Tertiary)\nhero::button(\"Outline\").variant(ButtonVariant::Outline)\nhero::button(\"Ghost\").variant(ButtonVariant::Ghost)\nhero::button(\"Danger\").variant(ButtonVariant::Danger)\nhero::button(\"Danger Soft\").variant(ButtonVariant::DangerSoft)");
+                code
+            },
+            move || {
+                let (_, tv) = variant_name(demo_variant.get());
+                let (_, ts) = size_name(demo_size.get());
+                let mut attrs = format!("variant=\"{tv}\" size=\"{ts}\"");
+                if demo_full.get() {
+                    attrs.push_str(" fullWidth");
+                }
+                if demo_disabled.get() {
+                    attrs.push_str(" isDisabled");
+                }
+                if demo_pending.get() {
+                    attrs.push_str(" isPending");
+                }
+                format!(
+                    "<Button {attrs}>\n  Button\n</Button>\n\n<Button variant=\"secondary\">Secondary</Button>\n<Button variant=\"tertiary\">Tertiary</Button>\n<Button variant=\"outline\">Outline</Button>\n<Button variant=\"ghost\">Ghost</Button>\n<Button variant=\"danger\">Danger</Button>\n<Button variant=\"danger-soft\">Danger Soft</Button>"
+                )
+            },
+            move || {
+                demo_variant.get() != ButtonVariant::Primary
+                    || demo_size.get() != ButtonSize::Md
+                    || demo_disabled.get()
+                    || demo_pending.get()
+                    || demo_full.get()
+            },
+            move || {
+                demo_variant.set(ButtonVariant::Primary);
+                demo_size.set(ButtonSize::Md);
+                demo_disabled.set(false);
+                demo_pending.set(false);
+                demo_full.set(false);
+            },
             move || {
                 view()
                     .flex_col()
-                    .gap_3()
+                    .items_center()
+                    .gap_4()
+                    .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                    .child(
+                        hero::button("Button")
+                            .variant(move || demo_variant.get())
+                            .size(move || demo_size.get())
+                            .full_width(move || demo_full.get())
+                            .disabled(move || demo_disabled.get())
+                            .pending(move || demo_pending.get())
+                            .on_press(move || clicks.update(|c| *c += 1)),
+                    )
                     .child(
                         view()
                             .flex_row()
                             .flex_wrap()
+                            .justify_center()
                             .gap_2()
-                            .child(
-                                hero::button("Primary")
-                                    .variant(ButtonVariant::Primary)
-                                    .on_press(move || clicks.update(|c| *c += 1)),
-                            )
+                            .child(hero::button("Primary").variant(ButtonVariant::Primary).on_press(move || clicks.update(|c| *c += 1)))
                             .child(hero::button("Secondary").variant(ButtonVariant::Secondary))
                             .child(hero::button("Tertiary").variant(ButtonVariant::Tertiary))
                             .child(hero::button("Outline").variant(ButtonVariant::Outline))
@@ -56,6 +121,36 @@ hero::button("Danger Soft").variant(ButtonVariant::DangerSoft)"#,
                             .text_size(px(12.0))
                             .text_color(move || active_theme().muted),
                     )
+            },
+            move || {
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .child(control_segmented(
+                        "variant",
+                        demo_variant,
+                        &[
+                            ("primary", ButtonVariant::Primary),
+                            ("secondary", ButtonVariant::Secondary),
+                            ("tertiary", ButtonVariant::Tertiary),
+                            ("outline", ButtonVariant::Outline),
+                            ("ghost", ButtonVariant::Ghost),
+                            ("danger", ButtonVariant::Danger),
+                            ("soft", ButtonVariant::DangerSoft),
+                        ],
+                    ))
+                    .child(control_segmented(
+                        "size",
+                        demo_size,
+                        &[
+                            ("sm", ButtonSize::Sm),
+                            ("md", ButtonSize::Md),
+                            ("lg", ButtonSize::Lg),
+                        ],
+                    ))
+                    .child(control_switch("fullWidth", demo_full))
+                    .child(control_switch("isDisabled", demo_disabled))
+                    .child(control_switch("isPending", demo_pending))
             },
         ))
         .child(preview_section(

@@ -35,10 +35,19 @@ pub const fn hex_rgba(v: u32) -> Rgba {
     }
 }
 
-/// Active color scheme for [`HeroTheme`].
+/// Active resolved color scheme for [`HeroTheme`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
 pub enum HeroThemeMode {
     #[default]
+    Light,
+    Dark,
+}
+
+/// User-selected appearance preference (`System` follows the OS/browser scheme).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum HeroThemePreference {
+    #[default]
+    System,
     Light,
     Dark,
 }
@@ -393,6 +402,29 @@ impl HeroTheme {
 
 thread_local! {
     static THEME_SIGNAL: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<HeroTheme>)>> = const { RefCell::new(None) };
+    static PREF_SIGNAL: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<HeroThemePreference>)>> = const { RefCell::new(None) };
+}
+
+fn ensure_pref_signal() -> Signal<HeroThemePreference> {
+    PREF_SIGNAL.with(|cell| {
+        if let Some((owner, sig)) = *cell.borrow()
+            && owner.is_live()
+        {
+            return sig;
+        }
+        let (owner, sig) =
+            nsh_core::element::reactive::create_root(|| signal(HeroThemePreference::System));
+        *cell.borrow_mut() = Some((owner, sig));
+        sig
+    })
+}
+
+fn system_mode() -> HeroThemeMode {
+    if nsh_core::element::dark() {
+        HeroThemeMode::Dark
+    } else {
+        HeroThemeMode::Light
+    }
 }
 
 fn ensure_theme_signal() -> Signal<HeroTheme> {
@@ -408,16 +440,66 @@ fn ensure_theme_signal() -> Signal<HeroTheme> {
     })
 }
 
-/// Read the active reactive [`HeroTheme`] (tracks changes automatically inside NSH closures).
+/// Read the active user appearance preference (`System`, `Light`, or `Dark`).
+pub fn theme_preference() -> HeroThemePreference {
+    ensure_pref_signal().get()
+}
+
+/// Read the active reactive [`HeroTheme`].
+/// Automatically tracks both the selected preference and OS/browser dark mode when set to `System`.
 pub fn active_theme() -> HeroTheme {
-    ensure_theme_signal().get()
+    let base = ensure_theme_signal().get();
+    let mode = match ensure_pref_signal().get() {
+        HeroThemePreference::System => system_mode(),
+        HeroThemePreference::Light => HeroThemeMode::Light,
+        HeroThemePreference::Dark => HeroThemeMode::Dark,
+    };
+    if base.mode == mode {
+        base
+    } else {
+        HeroTheme::build(mode, base.accent, base.accent_foreground)
+    }
+}
+
+/// Set the appearance preference (`System`, `Light`, or `Dark`) and sync NSH's surface appearance.
+pub fn set_theme_preference(pref: HeroThemePreference) {
+    ensure_pref_signal().set(pref);
+    let mode = match pref {
+        HeroThemePreference::System => {
+            nsh_core::element::set_color_scheme(Appearance::System);
+            system_mode()
+        }
+        HeroThemePreference::Light => {
+            nsh_core::element::set_color_scheme(Appearance::Light);
+            HeroThemeMode::Light
+        }
+        HeroThemePreference::Dark => {
+            nsh_core::element::set_color_scheme(Appearance::Dark);
+            HeroThemeMode::Dark
+        }
+    };
+    let sig = ensure_theme_signal();
+    let cur = sig.get_untracked();
+    sig.set(HeroTheme::build(mode, cur.accent, cur.accent_foreground));
+}
+
+/// Cycle appearance preference matching HeroUI v3 docs: `Dark -> Light -> System`.
+pub fn cycle_theme_preference() {
+    let next = match ensure_pref_signal().get_untracked() {
+        HeroThemePreference::Dark => HeroThemePreference::Light,
+        HeroThemePreference::Light => HeroThemePreference::System,
+        HeroThemePreference::System => HeroThemePreference::Dark,
+    };
+    set_theme_preference(next);
 }
 
 /// Switch between [`HeroThemeMode::Light`] and [`HeroThemeMode::Dark`], preserving custom accent.
 pub fn set_theme_mode(mode: HeroThemeMode) {
-    let sig = ensure_theme_signal();
-    let cur = sig.get_untracked();
-    sig.set(HeroTheme::build(mode, cur.accent, cur.accent_foreground));
+    let pref = match mode {
+        HeroThemeMode::Light => HeroThemePreference::Light,
+        HeroThemeMode::Dark => HeroThemePreference::Dark,
+    };
+    set_theme_preference(pref);
 }
 
 /// Toggle between light and dark themes.
@@ -432,8 +514,12 @@ pub fn toggle_theme_mode() {
 /// Update the active brand accent color across every HeroUI component.
 pub fn set_accent(accent: Rgba, accent_foreground: Rgba) {
     let sig = ensure_theme_signal();
-    let cur = sig.get_untracked();
-    sig.set(HeroTheme::build(cur.mode, accent, accent_foreground));
+    let mode = match ensure_pref_signal().get_untracked() {
+        HeroThemePreference::System => system_mode(),
+        HeroThemePreference::Light => HeroThemeMode::Light,
+        HeroThemePreference::Dark => HeroThemeMode::Dark,
+    };
+    sig.set(HeroTheme::build(mode, accent, accent_foreground));
 }
 
 /// Parse `#RRGGBB` or `#RRGGBBAA` into [`Rgba`].

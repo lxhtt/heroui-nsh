@@ -2,6 +2,7 @@
 
 use nsh_core::prelude::*;
 
+use crate::motion::{DUR_PRESS, style_smooth};
 use crate::theme::{HeroTheme, active_theme, with_alpha};
 
 /// Visual variants matching official HeroUI v3 `Button`.
@@ -147,89 +148,90 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let is_off = move || disabled.get() || pending.get();
     let colors = move || button_colors(active_theme(), variant.get());
 
-    view()
-        .role(AccessibilityRole::Button)
-        .disabled(is_off)
-        .h(move || match size.get() {
-            ButtonSize::Sm => px(32.0),
-            ButtonSize::Md => px(36.0),
-            ButtonSize::Lg => px(40.0),
-        })
-        .w(move || {
-            if full_width.get() {
-                Length::Definite(DefiniteLength::Fraction(Percentage(1.0)))
-            } else if icon_only.get() {
-                Length::from(match size.get() {
-                    ButtonSize::Sm => px(32.0),
-                    ButtonSize::Md => px(36.0),
-                    ButtonSize::Lg => px(40.0),
-                })
-            } else {
-                auto()
-            }
-        })
-        .px(move || {
-            if icon_only.get() {
-                px(0.0)
-            } else {
-                match size.get() {
-                    ButtonSize::Sm => px(12.0),
-                    ButtonSize::Md | ButtonSize::Lg => px(16.0),
+    style_smooth(
+        view()
+            .role(AccessibilityRole::Button)
+            .disabled(is_off)
+            .h(move || match size.get() {
+                ButtonSize::Sm => px(32.0),
+                ButtonSize::Md => px(36.0),
+                ButtonSize::Lg => px(40.0),
+            })
+            .w(move || {
+                if full_width.get() {
+                    Length::Definite(DefiniteLength::Fraction(Percentage(1.0)))
+                } else if icon_only.get() {
+                    Length::from(match size.get() {
+                        ButtonSize::Sm => px(32.0),
+                        ButtonSize::Md => px(36.0),
+                        ButtonSize::Lg => px(40.0),
+                    })
+                } else {
+                    auto()
                 }
-            }
-        })
-        .flex_row()
-        .items_center()
-        .justify_center()
-        .gap_2()
-        .rounded(move || px(active_theme().radius_3xl()))
-        .bg(move || colors().bg)
-        .border(move || px(if colors().has_border { 1.0 } else { 0.0 }))
-        .border_color(move || colors().border)
-        .opacity(move || {
-            if is_off() {
-                active_theme().disabled_opacity
-            } else {
-                1.0
-            }
-        })
-        .transition_all()
-        .duration(150.0)
-        .ease_bezier(0.23, 1.0, 0.32, 1.0)
-        .hover(move |s| s.bg(move || colors().bg_hover))
-        .active(move |s| {
-            let scale = match size.get() {
-                ButtonSize::Sm => 0.98,
-                ButtonSize::Md => 0.97,
-                ButtonSize::Lg => 0.96,
-            };
-            s.bg(move || colors().bg_pressed).scale(scale)
-        })
-        .focus_visible(|s| {
-            s.outline(px(2.0))
-                .outline_offset(px(2.0))
-                .outline_color(move || active_theme().focus)
-        })
-        .cursor_pointer()
-        .label(move || label.get())
-        .on_press(move || cx.emit(ButtonEvent::Press))
-        .child(dynamic(move || {
-            let txt = label.get();
-            if txt.is_empty() {
-                None
-            } else {
-                let text_size = match size.get() {
-                    ButtonSize::Lg => 16.0,
-                    ButtonSize::Sm | ButtonSize::Md => 14.0,
+            })
+            .px(move || {
+                if icon_only.get() {
+                    px(0.0)
+                } else {
+                    match size.get() {
+                        ButtonSize::Sm => px(12.0),
+                        ButtonSize::Md | ButtonSize::Lg => px(16.0),
+                    }
+                }
+            })
+            .flex_row()
+            .items_center()
+            .justify_center()
+            .gap_2()
+            .rounded(move || px(active_theme().radius_3xl()))
+            .bg(move || colors().bg)
+            .border(move || px(if colors().has_border { 1.0 } else { 0.0 }))
+            .border_color(move || colors().border)
+            .opacity(move || {
+                if is_off() {
+                    active_theme().disabled_opacity
+                } else {
+                    1.0
+                }
+            })
+            .transition_all()
+            .hover(move |s| s.bg(move || colors().bg_hover))
+            .active(move |s| {
+                let scale = match size.get() {
+                    ButtonSize::Sm => 0.98,
+                    ButtonSize::Md => 0.97,
+                    ButtonSize::Lg => 0.96,
                 };
-                Some(
-                    text(txt)
-                        .text_size(px(text_size))
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_color(move || colors().fg)
-                        .into_element(),
-                )
-            }
-        }))
-        .child(props.children)
+                s.bg(move || colors().bg_pressed).scale(scale)
+            })
+            .focus_visible(|s| {
+                s.outline(px(2.0))
+                    .outline_offset(px(2.0))
+                    .outline_color(move || active_theme().focus)
+            })
+            .cursor_pointer()
+            .label(move || label.get())
+            .on_press(move || cx.emit(ButtonEvent::Press))
+            .child(dynamic(move || {
+                let txt = label.get();
+                if txt.is_empty() {
+                    None
+                } else {
+                    let text_size = match size.get() {
+                        ButtonSize::Lg => 16.0,
+                        ButtonSize::Sm | ButtonSize::Md => 14.0,
+                    };
+                    Some(
+                        text(txt)
+                            .text_size(px(text_size))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(move || colors().fg)
+                            .into_element(),
+                    )
+                }
+            }))
+            .child(props.children),
+        DUR_PRESS,
+    )
 }

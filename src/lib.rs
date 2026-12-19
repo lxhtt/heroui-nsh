@@ -3,6 +3,7 @@
 //! - **From Rust**: `use heroui_nsh as hero;` and call `hero::button("Save")`, `hero::card()`, etc.
 //! - **From TSX**: `nsh add` this crate and `import { Button, Card, Chip, Surface, Separator, HeroUI } from "heroui-nsh";`
 
+pub mod motion;
 pub mod theme;
 mod ui;
 
@@ -10,8 +11,9 @@ use nsh_core::element::IntoProp;
 use nsh_core::prelude::*;
 
 pub use theme::{
-    HERO_DEFAULT_ACCENT, HERO_DEFAULT_ACCENT_FG, HeroTheme, HeroThemeMode, active_theme, hex_rgba,
-    mix_rgba, parse_hex_color, set_accent, set_theme_mode, toggle_theme_mode, with_alpha,
+    HERO_DEFAULT_ACCENT, HERO_DEFAULT_ACCENT_FG, HeroTheme, HeroThemeMode, HeroThemePreference,
+    active_theme, cycle_theme_preference, hex_rgba, mix_rgba, parse_hex_color, set_accent,
+    set_theme_mode, set_theme_preference, theme_preference, toggle_theme_mode, with_alpha,
 };
 pub use ui::button::{Button, ButtonElement, ButtonEvent, ButtonSize, ButtonVariant};
 pub use ui::card::{

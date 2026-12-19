@@ -30,7 +30,13 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
             let meta = entry(id);
             cards = cards.child(
                 view()
-                    .w(px(268.0))
+                    .w(move || {
+                        if nsh_core::element::window().width.0 < 640.0 {
+                            pct_full
+                        } else {
+                            Length::from(px(268.0))
+                        }
+                    })
                     .p_4()
                     .gap_2()
                     .rounded(px(20.0))
@@ -103,7 +109,15 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
             view()
                 .flex_col()
                 .gap_4()
-                .p_6()
+                .w(pct_full)
+                .min_w(px(0.0))
+                .p(move || {
+                    if nsh_core::element::window().width.0 < 640.0 {
+                        px(16.0)
+                    } else {
+                        px(24.0)
+                    }
+                })
                 .rounded(px(24.0))
                 .bg(move || docs_tokens().demo)
                 .child(
@@ -117,6 +131,8 @@ pub fn render_overview(on_select: Signal<CompId>) -> impl IntoElement {
                             view()
                                 .flex_col()
                                 .gap_2()
+                                .w(pct_full)
+                                .min_w(px(0.0))
                                 .child(
                                     hero::chip("@heroui/styles 3.2.9 · 73/73 + header")
                                         .color(ChipColor::Accent)

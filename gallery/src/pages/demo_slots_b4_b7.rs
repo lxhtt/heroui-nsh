@@ -261,7 +261,33 @@ fn tag_group_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn autocomplete_slot(demo: &str) -> Option<AnyElement> {
-    let valid = demo.starts_with("autocomplete-");
+    let valid = matches!(
+        demo,
+        "autocomplete-default"
+            | "autocomplete-variants"
+            | "autocomplete-full-width"
+            | "autocomplete-with-description"
+            | "autocomplete-required"
+            | "autocomplete-disabled"
+            | "autocomplete-with-disabled-options"
+            | "autocomplete-allows-empty-collection"
+            | "autocomplete-with-sections"
+            | "autocomplete-multiple-select"
+            | "autocomplete-controlled"
+            | "autocomplete-controlled-multiple"
+            | "autocomplete-controlled-open-state"
+            | "autocomplete-asynchronous-filtering"
+            | "autocomplete-custom-indicator"
+            | "autocomplete-custom-value"
+            | "autocomplete-on-surface"
+            | "autocomplete-virtualization"
+            | "autocomplete-user-selection"
+            | "autocomplete-user-selection-multiple"
+            | "autocomplete-location-search"
+            | "autocomplete-tag-group-selection"
+            | "autocomplete-email-recipients"
+            | "autocomplete-custom-styles"
+    );
     if !valid {
         return None;
     }
@@ -311,7 +337,33 @@ fn autocomplete_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn combo_box_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("combo-box-") {
+    if !matches!(
+        demo,
+        "combo-box-default"
+            | "combo-box-full-width"
+            | "combo-box-with-description"
+            | "combo-box-required"
+            | "combo-box-disabled"
+            | "combo-box-with-disabled-options"
+            | "combo-box-with-sections"
+            | "combo-box-controlled"
+            | "combo-box-controlled-input-value"
+            | "combo-box-asynchronous-loading"
+            | "combo-box-default-selected-key"
+            | "combo-box-allows-custom-value"
+            | "combo-box-custom-indicator"
+            | "combo-box-custom-value"
+            | "combo-box-custom-filtering"
+            | "combo-box-render-function"
+            | "combo-box-menu-trigger"
+            | "combo-box-form-value"
+            | "combo-box-validation-behavior"
+            | "combo-box-custom-validation"
+            | "combo-box-read-only"
+            | "combo-box-multiple-selection"
+            | "combo-box-on-surface"
+            | "combo-box-custom-styles"
+    ) {
         return None;
     }
     let q = signal(String::new());
@@ -353,7 +405,28 @@ fn combo_box_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn select_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("select-") {
+    if !matches!(
+        demo,
+        "select-default"
+            | "select-variants"
+            | "select-full-width"
+            | "select-with-description"
+            | "select-required"
+            | "select-disabled"
+            | "select-with-disabled-options"
+            | "select-multiple-select"
+            | "select-with-sections"
+            | "select-controlled"
+            | "select-controlled-multiple"
+            | "select-controlled-open-state"
+            | "select-asynchronous-loading"
+            | "select-custom-indicator"
+            | "select-with-clear-button"
+            | "select-custom-value"
+            | "select-render-function"
+            | "select-on-surface"
+            | "select-custom-styles"
+    ) {
         return None;
     }
     let val = signal("Florida".to_string());
@@ -407,7 +480,22 @@ fn select_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn table_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("table-") {
+    if !matches!(
+        demo,
+        "table-basic"
+            | "table-secondary-variant"
+            | "table-async-loading"
+            | "table-sorting"
+            | "table-selection"
+            | "table-expandable-rows"
+            | "table-pagination"
+            | "table-column-resizing"
+            | "table-empty-state"
+            | "table-virtualization"
+            | "table-tanstack-table"
+            | "table-custom-cells"
+            | "table-custom-styles"
+    ) {
         return None;
     }
     let is_empty = demo == "table-empty-state";
@@ -482,7 +570,28 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn calendar_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("calendar-") {
+    if !matches!(
+        demo,
+        "calendar-basic"
+            | "calendar-disabled"
+            | "calendar-read-only"
+            | "calendar-default-value"
+            | "calendar-year-picker"
+            | "calendar-controlled"
+            | "calendar-min-max-dates"
+            | "calendar-unavailable-dates"
+            | "calendar-weeks-in-month"
+            | "calendar-week-view"
+            | "calendar-day-view"
+            | "calendar-multiple-selection"
+            | "calendar-focused-value"
+            | "calendar-with-indicators"
+            | "calendar-custom-icons"
+            | "calendar-multiple-months"
+            | "calendar-booking-calendar"
+            | "calendar-international-calendar"
+            | "calendar-custom-styles"
+    ) {
         return None;
     }
     let selected = signal("2026-04-15".to_string());
@@ -527,7 +636,29 @@ fn calendar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn range_calendar_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("range-calendar-") {
+    if !matches!(
+        demo,
+        "range-calendar-basic"
+            | "range-calendar-disabled"
+            | "range-calendar-year-picker"
+            | "range-calendar-default-value"
+            | "range-calendar-controlled"
+            | "range-calendar-min-max-dates"
+            | "range-calendar-unavailable-dates"
+            | "range-calendar-anchor-unavailable-dates"
+            | "range-calendar-weeks-in-month"
+            | "range-calendar-week-view"
+            | "range-calendar-day-view"
+            | "range-calendar-allows-non-contiguous-ranges"
+            | "range-calendar-read-only"
+            | "range-calendar-invalid"
+            | "range-calendar-focused-value"
+            | "range-calendar-with-indicators"
+            | "range-calendar-booking-calendar"
+            | "range-calendar-multiple-months"
+            | "range-calendar-international-calendar"
+            | "range-calendar-custom-styles"
+    ) {
         return None;
     }
     let s = signal("2026-04-10".to_string());
@@ -556,7 +687,26 @@ fn range_calendar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn date_field_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("date-field-") {
+    if !matches!(
+        demo,
+        "date-field-basic"
+            | "date-field-with-prefix-icon"
+            | "date-field-with-suffix-icon"
+            | "date-field-with-prefix-and-suffix"
+            | "date-field-variants"
+            | "date-field-on-surface"
+            | "date-field-with-description"
+            | "date-field-required"
+            | "date-field-disabled"
+            | "date-field-full-width"
+            | "date-field-invalid"
+            | "date-field-granularity"
+            | "date-field-controlled"
+            | "date-field-form-example"
+            | "date-field-with-validation"
+            | "date-field-render-function"
+            | "date-field-custom-styles"
+    ) {
         return None;
     }
     let v = signal("2026-04-15".to_string());
@@ -582,7 +732,19 @@ fn date_field_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn date_picker_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("date-picker-") {
+    if !matches!(
+        demo,
+        "date-picker-basic"
+            | "date-picker-disabled"
+            | "date-picker-controlled"
+            | "date-picker-with-validation"
+            | "date-picker-format-options"
+            | "date-picker-form-example"
+            | "date-picker-with-custom-indicator"
+            | "date-picker-render-function"
+            | "date-picker-international-calendar"
+            | "date-picker-custom-styles"
+    ) {
         return None;
     }
     let open = signal(false);
@@ -611,7 +773,19 @@ fn date_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn date_range_picker_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("date-range-picker-") {
+    if !matches!(
+        demo,
+        "date-range-picker-basic"
+            | "date-range-picker-disabled"
+            | "date-range-picker-controlled"
+            | "date-range-picker-with-validation"
+            | "date-range-picker-format-options"
+            | "date-range-picker-form-example"
+            | "date-range-picker-with-custom-indicator"
+            | "date-range-picker-render-function"
+            | "date-range-picker-international-calendar"
+            | "date-range-picker-custom-styles"
+    ) {
         return None;
     }
     let open = signal(false);
@@ -642,7 +816,24 @@ fn date_range_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn time_field_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("time-field-") {
+    if !matches!(
+        demo,
+        "time-field-basic"
+            | "time-field-with-prefix-icon"
+            | "time-field-with-suffix-icon"
+            | "time-field-with-prefix-and-suffix"
+            | "time-field-on-surface"
+            | "time-field-with-description"
+            | "time-field-required"
+            | "time-field-disabled"
+            | "time-field-full-width"
+            | "time-field-invalid"
+            | "time-field-controlled"
+            | "time-field-form-example"
+            | "time-field-with-validation"
+            | "time-field-render-function"
+            | "time-field-custom-styles"
+    ) {
         return None;
     }
     let v = signal("09:30".to_string());
@@ -668,7 +859,16 @@ fn time_field_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_area_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("color-area-") {
+    if !matches!(
+        demo,
+        "color-area-basic"
+            | "color-area-with-dots"
+            | "color-area-space-and-channels"
+            | "color-area-disabled"
+            | "color-area-controlled"
+            | "color-area-render-function"
+            | "color-area-custom-styles"
+    ) {
         return None;
     }
     let hue = signal(208.0_f32);
@@ -705,7 +905,22 @@ fn color_area_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_field_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("color-field-") {
+    if !matches!(
+        demo,
+        "color-field-basic"
+            | "color-field-variants"
+            | "color-field-on-surface"
+            | "color-field-with-description"
+            | "color-field-required"
+            | "color-field-disabled"
+            | "color-field-full-width"
+            | "color-field-invalid"
+            | "color-field-channel-editing"
+            | "color-field-controlled"
+            | "color-field-form-example"
+            | "color-field-render-function"
+            | "color-field-custom-styles"
+    ) {
         return None;
     }
     let hex = signal("#0485f7".to_string());
@@ -731,7 +946,15 @@ fn color_field_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_picker_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("color-picker-") {
+    if !matches!(
+        demo,
+        "color-picker-basic"
+            | "color-picker-controlled"
+            | "color-picker-with-swatches"
+            | "color-picker-with-fields"
+            | "color-picker-with-sliders"
+            | "color-picker-custom-styles"
+    ) {
         return None;
     }
     let open = signal(false);
@@ -758,7 +981,18 @@ fn color_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_slider_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("color-slider-") {
+    if !matches!(
+        demo,
+        "color-slider-basic"
+            | "color-slider-disabled"
+            | "color-slider-vertical"
+            | "color-slider-controlled"
+            | "color-slider-channels"
+            | "color-slider-alpha-channel"
+            | "color-slider-rgb-channels"
+            | "color-slider-render-function"
+            | "color-slider-custom-styles"
+    ) {
         return None;
     }
     let hue = signal(208.0_f32);
@@ -784,7 +1018,16 @@ fn color_slider_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_swatch_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("color-swatch-") {
+    if !matches!(
+        demo,
+        "color-swatch-basic"
+            | "color-swatch-sizes"
+            | "color-swatch-shapes"
+            | "color-swatch-transparency"
+            | "color-swatch-render-function"
+            | "color-swatch-accessibility"
+            | "color-swatch-custom-styles"
+    ) {
         return None;
     }
     let sz = signal(36.0_f32);
@@ -821,7 +1064,19 @@ fn color_swatch_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn color_swatch_picker_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("color-swatch-picker-") {
+    if !matches!(
+        demo,
+        "color-swatch-picker-basic"
+            | "color-swatch-picker-variants"
+            | "color-swatch-picker-sizes"
+            | "color-swatch-picker-disabled"
+            | "color-swatch-picker-stack-layout"
+            | "color-swatch-picker-default-value"
+            | "color-swatch-picker-controlled"
+            | "color-swatch-picker-custom-indicator"
+            | "color-swatch-picker-render-function"
+            | "color-swatch-picker-custom-styles"
+    ) {
         return None;
     }
     let v = signal("#0485f7".to_string());
@@ -845,7 +1100,7 @@ fn color_swatch_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn alert_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("alert-") {
+    if !matches!(demo, "alert-basic" | "alert-custom-styles") {
         return None;
     }
     Some(
@@ -869,7 +1124,15 @@ fn alert_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn meter_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("meter-") {
+    if !matches!(
+        demo,
+        "meter-basic"
+            | "meter-sizes"
+            | "meter-colors"
+            | "meter-without-label"
+            | "meter-custom-value"
+            | "meter-custom-styles"
+    ) {
         return None;
     }
     let v = signal(64.0_f32);
@@ -979,7 +1242,16 @@ hero::meter().label("Wide").value(78.0)"#,
 }
 
 fn progress_bar_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("progress-bar-") {
+    if !matches!(
+        demo,
+        "progress-bar-basic"
+            | "progress-bar-sizes"
+            | "progress-bar-colors"
+            | "progress-bar-without-label"
+            | "progress-bar-indeterminate"
+            | "progress-bar-custom-value"
+            | "progress-bar-custom-styles"
+    ) {
         return None;
     }
     if demo == "progress-bar-colors" {
@@ -1060,7 +1332,16 @@ fn progress_bar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn progress_circle_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("progress-circle-") {
+    if !matches!(
+        demo,
+        "progress-circle-basic"
+            | "progress-circle-sizes"
+            | "progress-circle-colors"
+            | "progress-circle-indeterminate"
+            | "progress-circle-with-label"
+            | "progress-circle-custom-svg"
+            | "progress-circle-custom-styles"
+    ) {
         return None;
     }
     if demo == "progress-circle-colors" {
@@ -1141,7 +1422,14 @@ fn progress_circle_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn spinner_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("spinner-") {
+    if !matches!(
+        demo,
+        "spinner-basic"
+            | "spinner-colors"
+            | "spinner-sizes"
+            | "spinner-speed"
+            | "spinner-custom-styles"
+    ) {
         return None;
     }
     if demo == "spinner-colors" {
@@ -1209,7 +1497,16 @@ fn spinner_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn card_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("card-") {
+    if !matches!(
+        demo,
+        "card-default"
+            | "card-variants"
+            | "card-horizontal"
+            | "card-with-avatar"
+            | "card-with-images"
+            | "card-with-form"
+            | "card-custom-styles"
+    ) {
         return None;
     }
     if demo == "card-variants" {
@@ -1321,7 +1618,16 @@ fn card_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn separator_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("separator-") {
+    if !matches!(
+        demo,
+        "separator-basic"
+            | "separator-variants"
+            | "separator-with-surface"
+            | "separator-vertical"
+            | "separator-with-content"
+            | "separator-render-function"
+            | "separator-custom-styles"
+    ) {
         return None;
     }
     if demo == "separator-vertical" {
@@ -1385,7 +1691,13 @@ fn separator_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn surface_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("surface-") {
+    if !matches!(
+        demo,
+        "surface-basic"
+            | "surface-variants"
+            | "surface-with-form-components"
+            | "surface-custom-styles"
+    ) {
         return None;
     }
     Some(
@@ -1420,7 +1732,14 @@ fn surface_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn toolbar_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("toolbar-") {
+    if !matches!(
+        demo,
+        "toolbar-basic"
+            | "toolbar-vertical"
+            | "toolbar-attached"
+            | "toolbar-with-button-group"
+            | "toolbar-custom-styles"
+    ) {
         return None;
     }
     Some(
@@ -1453,7 +1772,16 @@ fn toolbar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn scroll_shadow_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("scroll-shadow-") {
+    if !matches!(
+        demo,
+        "scroll-shadow-default"
+            | "scroll-shadow-orientation"
+            | "scroll-shadow-size"
+            | "scroll-shadow-with-card"
+            | "scroll-shadow-hide-scroll-bar"
+            | "scroll-shadow-visibility-change"
+            | "scroll-shadow-custom-styles"
+    ) {
         return None;
     }
     Some(
@@ -1476,7 +1804,16 @@ fn scroll_shadow_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn avatar_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("avatar-") {
+    if !matches!(
+        demo,
+        "avatar-basic"
+            | "avatar-sizes"
+            | "avatar-colors"
+            | "avatar-variants"
+            | "avatar-fallback"
+            | "avatar-custom-image-component"
+            | "avatar-custom-styles"
+    ) {
         return None;
     }
     Some(
@@ -1503,7 +1840,16 @@ fn avatar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn avatar_group_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("avatar-group-") {
+    if !matches!(
+        demo,
+        "avatar-group-basic"
+            | "avatar-group-max"
+            | "avatar-group-count"
+            | "avatar-group-sizes"
+            | "avatar-group-grid"
+            | "avatar-group-overlap"
+            | "avatar-group-custom-styles"
+    ) {
         return None;
     }
     Some(
@@ -1525,7 +1871,17 @@ fn avatar_group_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn badge_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("badge-") {
+    if !matches!(
+        demo,
+        "badge-basic"
+            | "badge-variants"
+            | "badge-sizes"
+            | "badge-colors"
+            | "badge-placements"
+            | "badge-dot"
+            | "badge-with-content"
+            | "badge-custom-styles"
+    ) {
         return None;
     }
     let is_dot = demo == "badge-dot";
@@ -1567,7 +1923,10 @@ fn badge_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn chip_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("chip-") {
+    if !matches!(
+        demo,
+        "chip-basic" | "chip-variants" | "chip-statuses" | "chip-with-icon" | "chip-custom-styles"
+    ) {
         return None;
     }
     let var = if demo == "chip-variants" {
@@ -1597,7 +1956,16 @@ fn chip_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn kbd_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("kbd-") {
+    if !matches!(
+        demo,
+        "kbd-basic"
+            | "kbd-variants"
+            | "kbd-navigation-keys"
+            | "kbd-inline-usage"
+            | "kbd-instructional-text"
+            | "kbd-special-keys"
+            | "kbd-custom-styles"
+    ) {
         return None;
     }
     Some(
@@ -1614,7 +1982,15 @@ fn kbd_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn typography_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("typography-") {
+    if !matches!(
+        demo,
+        "typography-default"
+            | "typography-typography-scale"
+            | "typography-primitives"
+            | "typography-prose"
+            | "typography-render-props"
+            | "typography-custom-styles"
+    ) {
         return None;
     }
     Some(
@@ -1637,7 +2013,19 @@ fn typography_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn accordion_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("accordion-") {
+    if !matches!(
+        demo,
+        "accordion-basic"
+            | "accordion-surface"
+            | "accordion-without-separator"
+            | "accordion-multiple"
+            | "accordion-disabled"
+            | "accordion-controlled"
+            | "accordion-custom-indicator"
+            | "accordion-render-function"
+            | "accordion-faq"
+            | "accordion-custom-styles"
+    ) {
         return None;
     }
     let e0 = signal(true);
@@ -1747,7 +2135,16 @@ fn accordion_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn breadcrumbs_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("breadcrumbs-") {
+    if !matches!(
+        demo,
+        "breadcrumbs-basic"
+            | "breadcrumbs-level-2"
+            | "breadcrumbs-level-3"
+            | "breadcrumbs-disabled"
+            | "breadcrumbs-custom-separator"
+            | "breadcrumbs-render-function"
+            | "breadcrumbs-custom-styles"
+    ) {
         return None;
     }
     let is_l2 = demo == "breadcrumbs-level-2";
@@ -1795,7 +2192,10 @@ fn breadcrumbs_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn disclosure_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("disclosure-") {
+    if !matches!(
+        demo,
+        "disclosure-basic" | "disclosure-render-function" | "disclosure-custom-styles"
+    ) {
         return None;
     }
     let open = signal(true);
@@ -1829,7 +2229,10 @@ fn disclosure_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn disclosure_group_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("disclosure-group-") {
+    if !matches!(
+        demo,
+        "disclosure-group-basic" | "disclosure-group-controlled" | "disclosure-group-custom-styles"
+    ) {
         return None;
     }
     let a = signal(true);
@@ -1874,7 +2277,15 @@ fn disclosure_group_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn link_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("link-") {
+    if !matches!(
+        demo,
+        "link-basic"
+            | "link-icon-placement"
+            | "link-underline-and-offset"
+            | "link-custom-icon"
+            | "link-render-function"
+            | "link-custom-styles"
+    ) {
         return None;
     }
     Some(
@@ -1899,7 +2310,18 @@ fn link_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn pagination_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("pagination-") {
+    if !matches!(
+        demo,
+        "pagination-basic"
+            | "pagination-sizes"
+            | "pagination-disabled"
+            | "pagination-simple-prev-next"
+            | "pagination-controlled"
+            | "pagination-with-ellipsis"
+            | "pagination-with-summary"
+            | "pagination-custom-icons"
+            | "pagination-custom-styles"
+    ) {
         return None;
     }
     let page = signal(2_u32);
@@ -1940,7 +2362,19 @@ fn pagination_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn tabs_slot(demo: &str) -> Option<AnyElement> {
-    if !demo.starts_with("tabs-") {
+    if !matches!(
+        demo,
+        "tabs-basic"
+            | "tabs-vertical"
+            | "tabs-overflow"
+            | "tabs-disabled"
+            | "tabs-with-separator"
+            | "tabs-secondary"
+            | "tabs-secondary-vertical"
+            | "tabs-vertical-alignment"
+            | "tabs-render-function"
+            | "tabs-custom-styles"
+    ) {
         return None;
     }
     let active = signal("overview".to_string());

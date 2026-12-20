@@ -1304,7 +1304,10 @@ fn card_slot(demo: &str) -> Option<AnyElement> {
                             hero::card_header()
                                 .child(hero::card_title(move || tr("Default Card", "默认卡片")))
                                 .child(hero::card_description(move || {
-                                    tr("Semantic surface with border.", "带边框的语义表面容器。")
+                                    tr(
+                                        "Use Card to group related information and actions.",
+                                        "使用 Card 组织相关信息与操作。",
+                                    )
                                 })),
                         )
                         .child(hero::card_footer().child(
@@ -1952,7 +1955,7 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
     .child(hero::tab("Reports")...)"#,
             r#"<Tabs className="w-full max-w-md">...</Tabs>"#,
             move || {
-                let mut t = hero::tabs().child(
+                let mut list = hero::tab_list().child(
                     hero::tab(move || tr("Overview", "概览"))
                         .selected(move || active.get() == "overview")
                         .on_press(move || {
@@ -1962,9 +1965,10 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
                         }),
                 );
                 if with_sep {
-                    t = t.child(hero::separator().orientation(SeparatorOrientation::Vertical));
+                    list =
+                        list.child(hero::separator().orientation(SeparatorOrientation::Vertical));
                 }
-                t = t
+                list = list
                     .child(
                         hero::tab(move || tr("Analytics", "分析"))
                             .selected(move || active.get() == "analytics")
@@ -1983,6 +1987,7 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
                                 }
                             }),
                     );
+                let t = hero::tabs().child(list);
                 view()
                     .flex_col()
                     .items_start()

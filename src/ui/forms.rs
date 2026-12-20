@@ -638,56 +638,63 @@ pub fn SearchField(props: SearchFieldProps, cx: Scope<SearchFieldEvent>) -> impl
     let placeholder = props.placeholder;
     let disabled = props.disabled;
 
-    view()
-        .h(px(36.0))
-        .px_3()
-        .flex_row()
-        .items_center()
-        .gap_2()
-        .w(pct(1.0))
-        .rounded(move || px(active_theme().radius_3xl()))
-        .bg(move || active_theme().field_background)
-        .border(px(1.0))
-        .border_color(move || active_theme().border)
-        .child(dynamic(move || {
-            Some(icon_search(active_theme().muted, 15.0).into_element())
-        }))
-        .child(
-            nsh_core::element::input()
-                .flex_1()
-                .h(pct(1.0))
-                .value(move || value.get().to_string())
-                .placeholder(move || placeholder.get().to_string())
-                .readonly(move || disabled.get())
-                .text_size(px(14.0))
-                .text_color(move || active_theme().field_foreground)
-                .on_change(move |v: &str| {
-                    cx.emit(SearchFieldEvent::Change {
-                        value: v.to_owned(),
-                    })
+    crate::styles::apply_shadow(
+        view()
+            .h(px(36.0))
+            .px_3()
+            .flex_row()
+            .items_center()
+            .gap_2()
+            .w(pct(1.0))
+            .rounded(move || px(active_theme().field_radius))
+            .bg(move || active_theme().field_background)
+            .hover(|s| s.bg(move || active_theme().field_hover))
+            .transition_colors()
+            .duration(150.0)
+            .border(move || px(active_theme().field_border_width))
+            .border_color(move || active_theme().field_border),
+        crate::styles::ShadowTier::Field,
+        active_theme().mode,
+    )
+    .child(dynamic(move || {
+        Some(icon_search(active_theme().muted, 15.0).into_element())
+    }))
+    .child(
+        nsh_core::element::input()
+            .flex_1()
+            .h(pct(1.0))
+            .value(move || value.get().to_string())
+            .placeholder(move || placeholder.get().to_string())
+            .readonly(move || disabled.get())
+            .text_size(px(14.0))
+            .text_color(move || active_theme().field_foreground)
+            .on_change(move |v: &str| {
+                cx.emit(SearchFieldEvent::Change {
+                    value: v.to_owned(),
                 })
-                .on_submit(move |v: &str| {
-                    cx.emit(SearchFieldEvent::Submit {
-                        value: v.to_owned(),
-                    })
-                }),
-        )
-        .child(dynamic(move || {
-            if value.get().is_empty() {
-                None
-            } else {
-                Some(
-                    view()
-                        .role(AccessibilityRole::Button)
-                        .p(px(2.0))
-                        .rounded(px(999.0))
-                        .hover(|s| s.bg(move || active_theme().default))
-                        .on_press(move || cx.emit(SearchFieldEvent::Clear))
-                        .child(icon_x(active_theme().muted, 13.0))
-                        .into_element(),
-                )
-            }
-        }))
+            })
+            .on_submit(move |v: &str| {
+                cx.emit(SearchFieldEvent::Submit {
+                    value: v.to_owned(),
+                })
+            }),
+    )
+    .child(dynamic(move || {
+        if value.get().is_empty() {
+            None
+        } else {
+            Some(
+                view()
+                    .role(AccessibilityRole::Button)
+                    .p(px(2.0))
+                    .rounded(px(999.0))
+                    .hover(|s| s.bg(move || active_theme().default))
+                    .on_press(move || cx.emit(SearchFieldEvent::Clear))
+                    .child(icon_x(active_theme().muted, 13.0))
+                    .into_element(),
+            )
+        }
+    }))
 }
 
 // ---------------------------------------------------------------------------
@@ -970,7 +977,7 @@ pub fn Radio(props: RadioProps, cx: Scope<SelectEvent>) -> impl IntoElement {
                 .flex_row()
                 .items_center()
                 .gap(px(10.0))
-                .child(
+                .child(crate::styles::apply_shadow(
                     view()
                         .w(px(16.0))
                         .h(px(16.0))
@@ -982,16 +989,24 @@ pub fn Radio(props: RadioProps, cx: Scope<SelectEvent>) -> impl IntoElement {
                         .ease_out()
                         .bg(move || active_theme().field_background)
                         .hover(|s| s.bg(move || active_theme().field_hover))
-                        .border(move || px(if selected.get() { 5.0 } else { 1.0 }))
+                        .border(move || {
+                            if selected.get() {
+                                px(5.0)
+                            } else {
+                                px(active_theme().field_border_width)
+                            }
+                        })
                         .border_color(move || {
                             let t = active_theme();
                             if selected.get() {
                                 t.accent
                             } else {
-                                t.border_secondary
+                                t.field_border
                             }
                         }),
-                )
+                    crate::styles::ShadowTier::Field,
+                    active_theme().mode,
+                ))
                 .child(
                     text(move || label.get())
                         .text_size(px(14.0))

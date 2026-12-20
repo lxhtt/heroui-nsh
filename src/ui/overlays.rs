@@ -128,17 +128,18 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                     )
                     .child(
                         overlay_pop_reactive(
-                            view()
-                                .w(move || px(max_w.get()))
-                                .flex_col()
-                                .gap_4()
-                                .p_6()
-                                .rounded(move || px(active_theme().radius_3xl()))
-                                .bg(move || active_theme().overlay)
-                                .border(px(1.0))
-                                .border_color(move || active_theme().border)
-                                .shadow_xl()
-                                .on_press(|| {}),
+                            crate::styles::apply_shadow(
+                                view()
+                                    .w(move || px(max_w.get()))
+                                    .flex_col()
+                                    .gap_4()
+                                    .p_6()
+                                    .rounded(move || px(active_theme().radius_3xl().min(32.0)))
+                                    .bg(move || active_theme().overlay)
+                                    .on_press(|| {}),
+                                crate::styles::ShadowTier::Overlay,
+                                active_theme().mode,
+                            ),
                             exiting,
                             1.05,
                             0.0,
@@ -170,7 +171,7 @@ pub fn Modal(props: ModalProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement 
                                         .hover(|s| s.bg(move || active_theme().default_hover))
                                         .cursor_pointer()
                                         .on_press(move || cx.emit(OpenChangeEvent::Close))
-                                        .child(icon_x(active_theme().muted, 14.0)),
+                                        .child(dynamic(move || icon_x(active_theme().muted, 14.0))),
                                 ),
                         )
                         .child(dynamic(move || {
@@ -251,17 +252,18 @@ pub fn AlertDialog(props: AlertDialogProps, cx: Scope<AlertDialogEvent>) -> impl
                     )
                     .child(
                         overlay_pop_reactive(
-                            view()
-                                .w(px(400.0))
-                                .flex_col()
-                                .gap_4()
-                                .p_6()
-                                .rounded(move || px(active_theme().radius_3xl()))
-                                .bg(move || active_theme().overlay)
-                                .shadow_xl()
-                                .border(px(1.0))
-                                .border_color(move || active_theme().border)
-                                .on_press(|| {}),
+                            crate::styles::apply_shadow(
+                                view()
+                                    .w(px(400.0))
+                                    .flex_col()
+                                    .gap_4()
+                                    .p_6()
+                                    .rounded(move || px(active_theme().radius_3xl().min(32.0)))
+                                    .bg(move || active_theme().overlay)
+                                    .on_press(|| {}),
+                                crate::styles::ShadowTier::Overlay,
+                                active_theme().mode,
+                            ),
                             exiting,
                             1.05,
                             0.0,
@@ -417,7 +419,7 @@ pub fn Drawer(props: DrawerProps, cx: Scope<OpenChangeEvent>) -> impl IntoElemen
                             view()
                                 .role(AccessibilityRole::Button)
                                 .on_press(move || cx.emit(OpenChangeEvent::Close))
-                                .child(icon_x(active_theme().muted, 16.0)),
+                                .child(dynamic(move || icon_x(active_theme().muted, 16.0))),
                         ),
                 )
                 .child(props.children);
@@ -660,27 +662,29 @@ pub fn Popover(props: PopoverProps) -> impl IntoElement {
     dynamic(move || {
         mounted.get().then(|| {
             overlay_pop(
-                view()
-                    .flex_col()
-                    .gap_2()
-                    .p_3()
-                    .rounded(move || px(active_theme().radius_2xl()))
-                    .bg(move || active_theme().overlay)
-                    .border(px(1.0))
-                    .border_color(move || active_theme().border)
-                    .shadow_xl()
-                    .child(dynamic(move || {
-                        let s = title.get();
-                        (!s.is_empty()).then(|| {
-                            text(s)
-                                .text_size(px(13.0))
-                                .text_color(move || active_theme().overlay_foreground)
-                                .into_element()
-                        })
-                    }))
-                    .child(props.children),
+                crate::styles::apply_shadow(
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .p_4()
+                        .rounded(move || px(active_theme().radius_3xl().min(32.0)))
+                        .bg(move || active_theme().overlay),
+                    crate::styles::ShadowTier::Overlay,
+                    active_theme().mode,
+                )
+                .child(dynamic(move || {
+                    let s = title.get();
+                    (!s.is_empty()).then(|| {
+                        text(s)
+                            .text_size(px(13.0))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(move || active_theme().overlay_foreground)
+                            .into_element()
+                    })
+                }))
+                .child(props.children),
                 exiting.get(),
-                0.95,
+                0.90,
                 0.0,
                 -4.0,
                 DUR_CONTROL,
@@ -1487,63 +1491,75 @@ pub fn NumberField(props: NumberFieldProps, cx: Scope<ValueNumberEvent>) -> impl
             })
         }))
         .child(
-            view()
-                .flex_row()
-                .items_center()
-                .h(px(40.0))
-                .rounded(move || px(active_theme().field_radius))
-                .bg(move || active_theme().field_background)
-                .border(px(1.0))
-                .border_color(move || active_theme().border)
-                .overflow_hidden()
-                .child(
-                    view()
-                        .role(AccessibilityRole::Button)
-                        .w(px(38.0))
-                        .h(pct(1.0))
-                        .items_center()
-                        .justify_center()
-                        .bg(move || active_theme().default_soft)
-                        .on_press(move || {
-                            let next = (value.get() - step.get()).max(min.get());
-                            cx.emit(ValueNumberEvent::Change { value: next });
-                        })
-                        .child(
-                            text("−")
-                                .text_size(px(16.0))
-                                .text_color(move || active_theme().foreground),
-                        ),
-                )
-                .child(
-                    view()
-                        .flex_1()
-                        .items_center()
-                        .justify_center()
-                        .px_3()
-                        .child(
-                            text(move || format!("{:.0}", value.get()))
-                                .text_size(px(14.0))
-                                .text_color(move || active_theme().field_foreground),
-                        ),
-                )
-                .child(
-                    view()
-                        .role(AccessibilityRole::Button)
-                        .w(px(38.0))
-                        .h(pct(1.0))
-                        .items_center()
-                        .justify_center()
-                        .bg(move || active_theme().default_soft)
-                        .on_press(move || {
-                            let next = (value.get() + step.get()).min(max.get());
-                            cx.emit(ValueNumberEvent::Change { value: next });
-                        })
-                        .child(
-                            text("+")
-                                .text_size(px(16.0))
-                                .text_color(move || active_theme().foreground),
-                        ),
-                ),
+            crate::styles::apply_shadow(
+                view()
+                    .flex_row()
+                    .items_center()
+                    .h(px(36.0))
+                    .rounded(move || px(active_theme().field_radius))
+                    .bg(move || active_theme().field_background)
+                    .border(move || px(active_theme().field_border_width))
+                    .border_color(move || active_theme().field_border)
+                    .overflow_hidden(),
+                crate::styles::ShadowTier::Field,
+                active_theme().mode,
+            )
+            .child(
+                view()
+                    .role(AccessibilityRole::Button)
+                    .w(px(40.0))
+                    .h(pct(1.0))
+                    .items_center()
+                    .justify_center()
+                    .bg(move || active_theme().default_soft)
+                    .hover(|s| s.bg(move || active_theme().default_hover))
+                    .transition_colors()
+                    .duration(150.0)
+                    .cursor_pointer()
+                    .on_press(move || {
+                        let next = (value.get() - step.get()).max(min.get());
+                        cx.emit(ValueNumberEvent::Change { value: next });
+                    })
+                    .child(
+                        text("−")
+                            .text_size(px(16.0))
+                            .text_color(move || active_theme().foreground),
+                    ),
+            )
+            .child(
+                view()
+                    .flex_1()
+                    .items_center()
+                    .justify_center()
+                    .px_3()
+                    .child(
+                        text(move || format!("{:.0}", value.get()))
+                            .text_size(px(14.0))
+                            .text_color(move || active_theme().field_foreground),
+                    ),
+            )
+            .child(
+                view()
+                    .role(AccessibilityRole::Button)
+                    .w(px(40.0))
+                    .h(pct(1.0))
+                    .items_center()
+                    .justify_center()
+                    .bg(move || active_theme().default_soft)
+                    .hover(|s| s.bg(move || active_theme().default_hover))
+                    .transition_colors()
+                    .duration(150.0)
+                    .cursor_pointer()
+                    .on_press(move || {
+                        let next = (value.get() + step.get()).min(max.get());
+                        cx.emit(ValueNumberEvent::Change { value: next });
+                    })
+                    .child(
+                        text("+")
+                            .text_size(px(16.0))
+                            .text_color(move || active_theme().foreground),
+                    ),
+            ),
         )
 }
 
@@ -1571,39 +1587,49 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<ValueStringEvent>) -> impl IntoE
                 let ch = chars.get(i).copied();
                 let is_active = i == chars.len().min(n.saturating_sub(1));
                 row = row.child(
-                    view()
-                        .w(px(42.0))
-                        .h(px(48.0))
-                        .items_center()
-                        .justify_center()
-                        .rounded(move || px(active_theme().field_radius))
-                        .bg(move || active_theme().field_background)
-                        .border(px(if is_active { 2.0 } else { 1.0 }))
-                        .border_color(move || {
-                            let t = active_theme();
-                            if is_active { t.accent } else { t.border }
-                        })
-                        .shadow_xs()
-                        .transition_colors()
-                        .duration(120.0)
-                        .child(match ch {
-                            Some(c) => slot_pop_in(
-                                text(c.to_string())
-                                    .text_size(px(18.0))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .text_color(move || active_theme().foreground),
-                            )
-                            .into_element(),
-                            None if is_active => caret_blink(
-                                view()
-                                    .w(px(2.0))
-                                    .h(px(20.0))
-                                    .rounded(px(999.0))
-                                    .bg(move || active_theme().accent),
-                            )
-                            .into_element(),
-                            None => view().into_element(),
-                        }),
+                    crate::styles::apply_shadow(
+                        view()
+                            .w(px(38.0))
+                            .h(px(40.0))
+                            .items_center()
+                            .justify_center()
+                            .rounded(move || px(active_theme().field_radius))
+                            .bg(move || active_theme().field_background)
+                            .hover(|s| s.bg(move || active_theme().field_hover))
+                            .border(move || {
+                                if is_active {
+                                    px(2.0)
+                                } else {
+                                    px(active_theme().field_border_width)
+                                }
+                            })
+                            .border_color(move || {
+                                let t = active_theme();
+                                if is_active { t.accent } else { t.field_border }
+                            })
+                            .transition_colors()
+                            .duration(150.0),
+                        crate::styles::ShadowTier::Field,
+                        active_theme().mode,
+                    )
+                    .child(match ch {
+                        Some(c) => slot_pop_in(
+                            text(c.to_string())
+                                .text_size(px(14.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(move || active_theme().field_foreground),
+                        )
+                        .into_element(),
+                        None if is_active => caret_blink(
+                            view()
+                                .w(px(2.0))
+                                .h(px(18.0))
+                                .rounded(px(999.0))
+                                .bg(move || active_theme().accent),
+                        )
+                        .into_element(),
+                        None => view().into_element(),
+                    }),
                 );
             }
             Some(row.into_element())

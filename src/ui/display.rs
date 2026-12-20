@@ -101,6 +101,7 @@ pub fn Badge(props: BadgeProps) -> impl IntoElement {
                     HeroSize::Md => px(12.0),
                     HeroSize::Lg => px(14.0),
                 })
+                .font_weight(FontWeight::MEDIUM)
                 .text_color(move || colors().1),
         )
         .child(props.children)
@@ -534,17 +535,15 @@ pub fn Kbd(props: KbdProps) -> impl IntoElement {
         .flex_row()
         .items_center()
         .gap(px(2.0))
-        .px(px(6.0))
-        .h(px(20.0))
-        .rounded(move || px(active_theme().radius_sm()))
+        .px_2()
+        .h(px(24.0))
+        .rounded(move || px(active_theme().radius_lg()))
         .bg(move || active_theme().default)
-        .border(px(1.0))
-        .border_color(move || active_theme().border)
         .child(
             text(move || keys.get())
-                .font_family("ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace")
-                .text_size(px(11.0))
-                .text_color(move || active_theme().default_foreground),
+                .text_size(px(13.0))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(move || active_theme().muted),
         )
         .child(props.children)
 }
@@ -952,15 +951,17 @@ pub fn ProgressBar(props: ProgressBarProps) -> impl IntoElement {
                         .items_center()
                         .child(
                             text(l)
-                                .text_size(px(13.0))
+                                .text_size(px(14.0))
+                                .font_weight(FontWeight::MEDIUM)
                                 .text_color(move || active_theme().foreground),
                         )
                         .child(dynamic(move || {
                             if show_value.get() {
                                 Some(
                                     text(format!("{}%", (ratio() * 100.0).round() as u32))
-                                        .text_size(px(12.0))
-                                        .text_color(move || active_theme().muted)
+                                        .text_size(px(14.0))
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_color(move || active_theme().foreground)
                                         .into_element(),
                                 )
                             } else {
@@ -977,7 +978,7 @@ pub fn ProgressBar(props: ProgressBarProps) -> impl IntoElement {
                 .w(pct(1.0))
                 .h(move || px(bar_h()))
                 .overflow_hidden()
-                .rounded(px(999.0))
+                .rounded(move || px(active_theme().radius_sm()))
                 .bg(move || active_theme().default)
                 .on_layout(move |frame: &Bounds<Points>| {
                     let w = frame.size.width.0;
@@ -997,7 +998,7 @@ pub fn ProgressBar(props: ProgressBarProps) -> impl IntoElement {
                                     .bottom(px(0.0))
                                     .left(px(0.0))
                                     .w(px(seg_w))
-                                    .rounded(px(999.0))
+                                    .rounded(move || px(active_theme().radius_sm()))
                                     .bg(move || solid_colors(active_theme(), color.get()).0),
                                 w,
                             )
@@ -1136,7 +1137,8 @@ pub fn Meter(props: MeterProps) -> impl IntoElement {
                 .items_center()
                 .child(
                     text(move || label.get())
-                        .text_size(px(13.0))
+                        .text_size(px(14.0))
+                        .font_weight(FontWeight::MEDIUM)
                         .text_color(move || active_theme().foreground),
                 )
                 .child(
@@ -1148,8 +1150,9 @@ pub fn Meter(props: MeterProps) -> impl IntoElement {
                             vl
                         }
                     })
-                    .text_size(px(12.0))
-                    .text_color(move || active_theme().muted),
+                    .text_size(px(14.0))
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(move || active_theme().foreground),
                 ),
         )
         .child(
@@ -1157,13 +1160,13 @@ pub fn Meter(props: MeterProps) -> impl IntoElement {
                 .w(pct(1.0))
                 .h(px(8.0))
                 .overflow_hidden()
-                .rounded(px(999.0))
+                .rounded(move || px(active_theme().radius_sm()))
                 .bg(move || active_theme().default)
                 .child(
                     view()
                         .h(pct(1.0))
                         .w(move || pct(ratio()))
-                        .rounded(px(999.0))
+                        .rounded(move || px(active_theme().radius_sm()))
                         .bg(move || solid_colors(active_theme(), color.get()).0)
                         .transition_all()
                         .duration(250.0)

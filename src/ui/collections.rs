@@ -326,7 +326,8 @@ pub fn BreadcrumbItem(props: BreadcrumbItemProps, cx: Scope<PressEvent>) -> impl
                 })
                 .child(
                     text(move || label.get())
-                        .text_size(px(13.0))
+                        .text_size(px(14.0))
+                        .font_weight(FontWeight::MEDIUM)
                         .text_color(move || {
                             let t = active_theme();
                             if current.get() { t.foreground } else { t.muted }
@@ -656,34 +657,39 @@ pub fn Tag(props: TagProps, cx: Scope<TagEvent>) -> impl IntoElement {
             .flex_row()
             .items_center()
             .gap_1()
-            .h(px(26.0))
-            .px(px(10.0))
-            .rounded(px(999.0))
+            .px_2()
+            .py_1()
+            .rounded(move || px(active_theme().radius_xl()))
             .bg(move || {
                 let t = active_theme();
-                if selected.get() { t.accent } else { t.default }
+                if selected.get() {
+                    t.accent_soft
+                } else {
+                    t.default
+                }
             })
             .hover(|s| {
                 s.bg(move || {
                     let t = active_theme();
                     if selected.get() {
-                        t.accent_hover
+                        t.accent_soft_hover
                     } else {
                         t.default_hover
                     }
                 })
             })
             .transition_colors()
-            .duration(150.0)
+            .duration(100.0)
             .cursor_pointer()
             .on_press(move || cx.emit(TagEvent::Press))
             .child(
                 text(move || label.get())
                     .text_size(px(12.0))
+                    .font_weight(FontWeight::MEDIUM)
                     .text_color(move || {
                         let t = active_theme();
                         if selected.get() {
-                            t.accent_foreground
+                            t.accent_soft_foreground
                         } else {
                             t.default_foreground
                         }
@@ -892,11 +898,19 @@ pub fn Table(props: ContainerProps) -> impl IntoElement {
         .flex_col()
         .w(pct(1.0))
         .overflow_hidden()
-        .rounded(move || px(active_theme().radius_2xl()))
-        .bg(move || active_theme().surface)
-        .border(px(1.0))
-        .border_color(move || active_theme().border)
-        .child(props.children)
+        .px_1()
+        .pb_1()
+        .rounded(move || px((active_theme().radius * 2.5).min(32.0)))
+        .bg(move || active_theme().surface_secondary)
+        .child(
+            view()
+                .flex_col()
+                .w(pct(1.0))
+                .overflow_hidden()
+                .rounded(move || px(active_theme().radius_2xl().min(28.0)))
+                .bg(move || active_theme().surface)
+                .child(props.children),
+        )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -929,7 +943,7 @@ pub fn TableRow(props: TableRowProps) -> impl IntoElement {
                 if is_header.get() {
                     t.surface_secondary
                 } else {
-                    t.surface_hover
+                    crate::theme::with_alpha(t.default, 0.50)
                 }
             })
         })

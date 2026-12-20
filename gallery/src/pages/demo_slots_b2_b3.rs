@@ -11,7 +11,8 @@ use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
 use crate::components::{
-    control_segmented, control_switch, preview_section, preview_section_with_controls,
+    control_segmented, control_switch, icon_check, icon_copy, icon_magnifier, preview_section,
+    preview_section_with_controls,
 };
 use crate::i18n::tr;
 
@@ -381,7 +382,12 @@ fn checkbox_group_slot(demo: &str) -> Option<AnyElement> {
                             .child(hero::checkbox(move || tr("SMS alerts", "短信提醒")).checked(move || b.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; b.set(*checked); }))
                             .child(hero::checkbox(move || tr("Push alerts", "推送提醒")).checked(move || c.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; c.set(*checked); }));
                         let mut box_v = if is_surface {
-                            view().p_4().rounded(px(14.0)).bg(move || active_theme().surface).border(px(1.0)).border_color(move || active_theme().border).flex_col().gap_2().child(grp)
+                            view().flex_col().gap_2().child(
+                                hero::surface()
+                                    .p_4()
+                                    .rounded(move || px(active_theme().radius_3xl()))
+                                    .child(grp),
+                            )
                         } else {
                             view().flex_col().gap_2().child(grp)
                         };
@@ -923,7 +929,150 @@ fn input_group_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
-        "input-group-variants" | "input-group-on-surface" | "input-group-with-loading-suffix" | "input-group-required" | "input-group-disabled" | "input-group-full-width" | "input-group-with-text-prefix" | "input-group-with-text-suffix" | "input-group-with-icon-prefix-and-text-suffix" | "input-group-with-copy-suffix" | "input-group-with-icon-prefix-and-copy-suffix" | "input-group-password-with-toggle" | "input-group-with-keyboard-shortcut" | "input-group-with-badge-suffix" | "input-group-invalid" | "input-group-with-prefix-icon" | "input-group-with-suffix-icon" | "input-group-with-prefix-and-suffix" | "input-group-with-textarea" | "input-group-custom-styles" => {
+        "input-group-with-copy-suffix" | "input-group-with-icon-prefix-and-copy-suffix" => {
+            let copied = signal(false);
+            let with_icon = demo == "input-group-with-icon-prefix-and-copy-suffix";
+            let url = "https://github.com/lxhtt/heroui-nsh";
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::input_group().placeholder("https://github.com/lxhtt/heroui-nsh")"#,
+                    r#"<InputGroup><InputGroup.Input /><InputGroup.Suffix><CopyButton /></InputGroup.Suffix></InputGroup>"#,
+                    move || {
+                        view()
+                            .w(px(340.0))
+                            .h(px(36.0))
+                            .px_3()
+                            .flex_row()
+                            .items_center()
+                            .gap_2()
+                            .rounded(move || px(active_theme().field_radius))
+                            .bg(move || active_theme().field_background)
+                            .shadow_xs()
+                            .child(dynamic(move || {
+                                with_icon.then(|| {
+                                    icon_magnifier(active_theme().muted, 14.0).into_element()
+                                })
+                            }))
+                            .child(
+                                text(url)
+                                    .flex_1()
+                                    .text_size(px(13.0))
+                                    .text_color(move || active_theme().field_foreground),
+                            )
+                            .child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .w(px(26.0))
+                                    .h(px(26.0))
+                                    .items_center()
+                                    .justify_center()
+                                    .rounded(px(8.0))
+                                    .hover(|s| s.bg(move || active_theme().default))
+                                    .cursor_pointer()
+                                    .on_press(move || {
+                                        spawn(async move {
+                                            let _ = set_clipboard_text(url).await;
+                                        });
+                                        copied.set(true);
+                                    })
+                                    .child(dynamic(move || {
+                                        if copied.get() {
+                                            icon_check(active_theme().success, 14.0).into_element()
+                                        } else {
+                                            icon_copy(active_theme().muted, 14.0).into_element()
+                                        }
+                                    })),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "input-group-with-loading-suffix" => Some(
+            preview_section(
+                "",
+                r#"// InputGroup with live Spinner suffix"#,
+                r#"<InputGroup><InputGroup.Input placeholder="Searching..." /><InputGroup.Suffix><Spinner size="sm" /></InputGroup.Suffix></InputGroup>"#,
+                || {
+                    view()
+                        .w(px(320.0))
+                        .h(px(36.0))
+                        .px_3()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .rounded(move || px(active_theme().field_radius))
+                        .bg(move || active_theme().field_background)
+                        .shadow_xs()
+                        .child(
+                            text(move || tr("Searching...", "正在搜索..."))
+                                .flex_1()
+                                .text_size(px(14.0))
+                                .text_color(move || active_theme().muted),
+                        )
+                        .child(hero::spinner().size(hero::HeroSize::Sm))
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-password-with-toggle" => {
+            let visible = signal(false);
+            let pw = signal("heroui-nsh-3.2.9".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Password InputGroup with Show/Hide toggle"#,
+                    r#"<InputGroup><InputGroup.Input type={isVisible ? "text" : "password"} /><InputGroup.Suffix><Toggle /></InputGroup.Suffix></InputGroup>"#,
+                    move || {
+                        view()
+                            .w(px(320.0))
+                            .h(px(36.0))
+                            .px_3()
+                            .flex_row()
+                            .items_center()
+                            .gap_2()
+                            .rounded(move || px(active_theme().field_radius))
+                            .bg(move || active_theme().field_background)
+                            .shadow_xs()
+                            .child(
+                                nsh_core::element::input()
+                                    .flex_1()
+                                    .h(px(36.0))
+                                    .text_size(px(14.0))
+                                    .text_color(move || active_theme().field_foreground)
+                                    .masked(move || !visible.get())
+                                    .value(move || pw.get())
+                                    .on_change(move |v: &str| pw.set(v.to_string())),
+                            )
+                            .child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .px_2()
+                                    .py_1()
+                                    .rounded(px(8.0))
+                                    .hover(|s| s.bg(move || active_theme().default))
+                                    .cursor_pointer()
+                                    .on_press(move || visible.update(|v| *v = !*v))
+                                    .child(
+                                        text(move || {
+                                            if visible.get() {
+                                                tr("Hide", "隐藏")
+                                            } else {
+                                                tr("Show", "显示")
+                                            }
+                                        })
+                                        .text_size(px(12.0))
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_color(move || active_theme().muted),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "input-group-variants" | "input-group-on-surface" | "input-group-required" | "input-group-disabled" | "input-group-full-width" | "input-group-with-text-prefix" | "input-group-with-text-suffix" | "input-group-with-icon-prefix-and-text-suffix" | "input-group-with-keyboard-shortcut" | "input-group-with-badge-suffix" | "input-group-invalid" | "input-group-with-prefix-icon" | "input-group-with-suffix-icon" | "input-group-with-prefix-and-suffix" | "input-group-with-textarea" | "input-group-custom-styles" => {
             let prefix = match demo {
                 "input-group-with-text-prefix" | "input-group-with-prefix-and-suffix" => "https://",
                 "input-group-with-icon-prefix-and-text-suffix" | "input-group-with-prefix-icon" | "input-group-with-icon-prefix-and-copy-suffix" => "Q",

@@ -1087,6 +1087,63 @@ hero::input_field().value(move || value.get()).on_change(move |ev| { ... })"#,
     }
 }
 
+fn input_group_copy_suffix(with_icon: bool) -> AnyElement {
+    let copied = signal(false);
+    let url = "https://github.com/lxhtt/heroui-nsh";
+    preview_section(
+        "",
+        r#"hero::input_group().placeholder("https://github.com/lxhtt/heroui-nsh")"#,
+        r#"<InputGroup><InputGroup.Input /><InputGroup.Suffix><CopyButton /></InputGroup.Suffix></InputGroup>"#,
+        move || {
+            view()
+                .w(px(340.0))
+                .h(px(36.0))
+                .px_3()
+                .flex_row()
+                .items_center()
+                .gap_2()
+                .rounded(move || px(active_theme().field_radius))
+                .bg(move || active_theme().field_background)
+                .shadow_xs()
+                .child(dynamic(move || {
+                    with_icon
+                        .then(|| icon_magnifier(active_theme().muted, 14.0).into_element())
+                }))
+                .child(
+                    text(url)
+                        .flex_1()
+                        .text_size(px(13.0))
+                        .text_color(move || active_theme().field_foreground),
+                )
+                .child(
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .w(px(26.0))
+                        .h(px(26.0))
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(8.0))
+                        .hover(|s| s.bg(move || active_theme().default))
+                        .cursor_pointer()
+                        .on_press(move || {
+                            spawn(async move {
+                                let _ = set_clipboard_text(url).await;
+                            });
+                            copied.set(true);
+                        })
+                        .child(dynamic(move || {
+                            if copied.get() {
+                                icon_check(active_theme().success, 14.0).into_element()
+                            } else {
+                                icon_copy(active_theme().muted, 14.0).into_element()
+                            }
+                        })),
+                )
+        },
+    )
+    .into_element()
+}
+
 fn input_group_slot(demo: &str) -> Option<AnyElement> {
     match demo {
         "input-group-default" => Some(
@@ -1105,66 +1162,8 @@ fn input_group_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
-        "input-group-with-copy-suffix" | "input-group-with-icon-prefix-and-copy-suffix" => {
-            let copied = signal(false);
-            let with_icon = demo == "input-group-with-icon-prefix-and-copy-suffix";
-            let url = "https://github.com/lxhtt/heroui-nsh";
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::input_group().placeholder("https://github.com/lxhtt/heroui-nsh")"#,
-                    r#"<InputGroup><InputGroup.Input /><InputGroup.Suffix><CopyButton /></InputGroup.Suffix></InputGroup>"#,
-                    move || {
-                        view()
-                            .w(px(340.0))
-                            .h(px(36.0))
-                            .px_3()
-                            .flex_row()
-                            .items_center()
-                            .gap_2()
-                            .rounded(move || px(active_theme().field_radius))
-                            .bg(move || active_theme().field_background)
-                            .shadow_xs()
-                            .child(dynamic(move || {
-                                with_icon.then(|| {
-                                    icon_magnifier(active_theme().muted, 14.0).into_element()
-                                })
-                            }))
-                            .child(
-                                text(url)
-                                    .flex_1()
-                                    .text_size(px(13.0))
-                                    .text_color(move || active_theme().field_foreground),
-                            )
-                            .child(
-                                view()
-                                    .role(AccessibilityRole::Button)
-                                    .w(px(26.0))
-                                    .h(px(26.0))
-                                    .items_center()
-                                    .justify_center()
-                                    .rounded(px(8.0))
-                                    .hover(|s| s.bg(move || active_theme().default))
-                                    .cursor_pointer()
-                                    .on_press(move || {
-                                        spawn(async move {
-                                            let _ = set_clipboard_text(url).await;
-                                        });
-                                        copied.set(true);
-                                    })
-                                    .child(dynamic(move || {
-                                        if copied.get() {
-                                            icon_check(active_theme().success, 14.0).into_element()
-                                        } else {
-                                            icon_copy(active_theme().muted, 14.0).into_element()
-                                        }
-                                    })),
-                            )
-                    },
-                )
-                .into_element(),
-            )
-        }
+        "input-group-with-copy-suffix" => Some(input_group_copy_suffix(false)),
+        "input-group-with-icon-prefix-and-copy-suffix" => Some(input_group_copy_suffix(true)),
         "input-group-with-loading-suffix" => Some(
             preview_section(
                 "",
@@ -1257,7 +1256,7 @@ fn input_group_slot(demo: &str) -> Option<AnyElement> {
             };
             let suffix = match demo {
                 "input-group-with-text-suffix" | "input-group-with-prefix-and-suffix" | "input-group-with-icon-prefix-and-text-suffix" => ".com",
-                "input-group-with-copy-suffix" | "input-group-with-icon-prefix-and-copy-suffix" => "Copy",
+                "input-group-with-copy-suffix" => "Copy",
                 "input-group-with-keyboard-shortcut" => "⌘K",
                 "input-group-with-badge-suffix" => "NEW",
                 "input-group-with-loading-suffix" => "...",

@@ -80,7 +80,7 @@ pub use ui::display::{
     Spinner, SpinnerElement, TextVariant, Typography, TypographyElement,
 };
 pub use ui::forms::{
-    Checkbox, CheckboxElement, CheckboxGroup, CheckboxGroupElement, Description,
+    Checkbox, CheckboxElement, CheckboxGroup, CheckboxGroupElement, CheckboxVariant, Description,
     DescriptionElement, ErrorMessage, ErrorMessageElement, FieldError, FieldErrorElement, Fieldset,
     FieldsetElement, Form, FormElement, FormEvent, Input, InputElement, InputEvent, InputGroup,
     InputGroupElement, InputVariant, Label, LabelElement, Radio, RadioElement, RadioGroup,

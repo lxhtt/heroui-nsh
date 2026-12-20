@@ -49,230 +49,183 @@ pub fn demo_slot_b2_b3(slug: &str, demo: &str) -> Option<AnyElement> {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+fn checkbox_demo_preview(
+    label: &'static str,
+    label_cn: &'static str,
+    initial: bool,
+    description: Option<(&'static str, &'static str)>,
+    indeterminate: bool,
+    invalid: bool,
+    variant: hero::CheckboxVariant,
+    full_rounded: bool,
+    show_status: bool,
+) -> AnyElement {
+    let checked = signal(initial);
+    let mixed = signal(indeterminate);
+    preview_section(
+        "",
+        r#"hero::checkbox("Option")
+    .checked(move || checked.get())
+    .on_change(move |ev| { ... })"#,
+        r#"<Checkbox isSelected={selected} onChange={setSelected}>Option</Checkbox>"#,
+        move || {
+            let checkbox = hero::checkbox(move || tr(label, label_cn))
+                .checked(move || checked.get())
+                .indeterminate(move || mixed.get())
+                .invalid(invalid)
+                .variant(variant)
+                .full_rounded(full_rounded)
+                .on_change(move |ev: &ToggleChangeEvent| {
+                    let ToggleChangeEvent::Change { checked: value } = ev;
+                    checked.set(*value);
+                    mixed.set(false);
+                });
+            let content = if let Some((help, help_cn)) = description {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .child(checkbox)
+                    .child(text(move || tr(help, help_cn)).text_size(px(12.0)).text_color(move || active_theme().muted))
+            } else {
+                view().child(checkbox)
+            };
+            if show_status {
+                content.child(text(move || {
+                    format!("{}: {}", tr("Selected", "选中"), checked.get())
+                }).text_size(px(12.0)).text_color(move || active_theme().muted))
+            } else {
+                content
+            }
+        },
+    )
+    .into_element()
+}
+
 fn checkbox_slot(demo: &str) -> Option<AnyElement> {
     match demo {
-        "checkbox-basic" => {
-            let checked = signal(true);
-            let dis = signal(false);
-            let inv = signal(false);
-            Some(
-                preview_section_with_controls(
-                    "",
-                    move || {
-                        format!(
-                            "hero::checkbox(\"Accept terms\")\n    .checked({})\n    .disabled({})\n    .invalid({})",
-                            checked.get(),
-                            dis.get(),
-                            inv.get()
-                        )
-                    },
-                    move || {
-                        format!(
-                            "<Checkbox isSelected={{{}}} isDisabled={{{}}} isInvalid={{{}}}>Accept terms</Checkbox>",
-                            checked.get(),
-                            dis.get(),
-                            inv.get()
-                        )
-                    },
-                    move || !checked.get() || dis.get() || inv.get(),
-                    move || {
-                        checked.set(true);
-                        dis.set(false);
-                        inv.set(false);
-                    },
-                    move || {
-                        hero::checkbox(move || tr("Accept terms and conditions", "同意服务条款与隐私政策"))
-                            .checked(move || checked.get())
-                            .disabled(move || dis.get())
-                            .invalid(move || inv.get())
-                            .on_change(move |ev: &ToggleChangeEvent| {
-                                let ToggleChangeEvent::Change { checked: c } = ev;
-                                checked.set(*c);
-                            })
-                    },
-                    move || {
-                        view()
-                            .flex_col()
-                            .gap_4()
-                            .child(control_switch("isDisabled", dis))
-                            .child(control_switch("isInvalid", inv))
-                    },
-                )
-                .into_element(),
-            )
-        }
-        "checkbox-disabled" => Some(
-            preview_section(
-                "",
-                r#"hero::checkbox("Unchecked").disabled(true)
+        "checkbox-basic" => Some(checkbox_demo_preview(
+            "Accept terms and conditions", "同意服务条款与隐私政策", false, None, false, false,
+            hero::CheckboxVariant::Primary, false, false,
+        )),
+        "checkbox-disabled" => Some(preview_section(
+            "",
+            r#"hero::checkbox("Unchecked").disabled(true)
 hero::checkbox("Checked").checked(true).disabled(true)"#,
-                r#"<Checkbox isDisabled>Unchecked</Checkbox>
+            r#"<Checkbox isDisabled>Unchecked</Checkbox>
 <Checkbox isSelected isDisabled>Checked</Checkbox>"#,
-                || {
-                    view()
-                        .flex_col()
-                        .gap_3()
-                        .child(hero::checkbox("Unchecked").disabled(true))
-                        .child(hero::checkbox("Checked").checked(true).disabled(true))
-                },
-            )
-            .into_element(),
-        ),
-        "checkbox-with-description" => {
-            let sub = signal(true);
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::checkbox("Marketing emails").description("Receive product news and updates.")"#,
-                    r#"<Checkbox><Label>Marketing emails</Label><Description>Receive updates.</Description></Checkbox>"#,
-                    move || {
-                        hero::checkbox(move || tr("Marketing emails", "产品更新邮件"))
-                            .description(move || tr("Receive product news and updates.", "接收版本发布与功能动态通知。"))
-                            .checked(move || sub.get())
-                            .on_change(move |ev: &ToggleChangeEvent| {
-                                let ToggleChangeEvent::Change { checked: c } = ev;
-                                sub.set(*c);
-                            })
-                    },
-                )
-                .into_element(),
-            )
-        }
-        "checkbox-variants" => {
-            let a = signal(true);
-            let b = signal(true);
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::checkbox("Primary").checked(move || a.get())
-hero::checkbox("Secondary").checked(move || b.get())"#,
-                    r#"<Checkbox variant="primary">Primary</Checkbox>
-<Checkbox variant="secondary">Secondary</Checkbox>"#,
-                    move || {
-                        view()
-                            .flex_col()
-                            .gap_3()
-                            .child(
-                                hero::checkbox(move || tr("Primary", "主样式"))
-                                    .checked(move || a.get())
-                                    .on_change(move |ev: &ToggleChangeEvent| {
-                                        let ToggleChangeEvent::Change { checked } = ev;
-                                        a.set(*checked);
-                                    }),
-                            )
-                            .child(
-                                hero::checkbox(move || tr("Secondary", "次样式"))
-                                    .checked(move || b.get())
-                                    .on_change(move |ev: &ToggleChangeEvent| {
-                                        let ToggleChangeEvent::Change { checked } = ev;
-                                        b.set(*checked);
-                                    }),
-                            )
-                    },
-                )
-                .into_element(),
-            )
-        }
-        "checkbox-full-rounded"
-        | "checkbox-external-label"
-        | "checkbox-default-selected"
-        | "checkbox-controlled"
-        | "checkbox-indeterminate"
-        | "checkbox-form"
-        | "checkbox-render-props"
-        | "checkbox-render-function"
-        | "checkbox-custom-indicator"
-        | "checkbox-custom-styles" => {
-            let checked = signal(matches!(
-                demo,
-                "checkbox-default-selected"
-                    | "checkbox-controlled"
-                    | "checkbox-full-rounded"
-                    | "checkbox-indeterminate"
-            ));
-            let label = match demo {
-                "checkbox-full-rounded" => ("Round option", "圆形选项"),
-                "checkbox-external-label" => ("Agree to privacy policy", "同意隐私政策"),
-                "checkbox-default-selected" => ("Default selected", "默认选中"),
-                "checkbox-controlled" => ("Controlled checkbox", "受控复选框"),
-                "checkbox-indeterminate" => ("Select all (indeterminate)", "全选（半选态）"),
-                "checkbox-form" => ("Subscribe to newsletter", "订阅更新邮件"),
-                "checkbox-custom-indicator" => ("Custom checkmark", "自定义指示器"),
-                "checkbox-custom-styles" => ("Card option", "卡片风格选项"),
-                _ => ("Custom render", "自定义渲染"),
-            };
-            let is_card = demo == "checkbox-custom-styles";
-            let is_indet = demo == "checkbox-indeterminate";
-            Some(
-                preview_section(
-                    "",
-                    r#"let checked = signal(true);
-hero::checkbox("Option").checked(move || checked.get()).on_change(move |ev| { ... })"#,
-                    r#"<Checkbox isSelected={selected} onChange={setSelected}>Option</Checkbox>"#,
-                    move || {
-                        let cb = hero::checkbox(move || tr(label.0, label.1))
-                            .checked(move || checked.get())
-                            .indeterminate(move || is_indet && !checked.get())
-                            .on_change(move |ev: &ToggleChangeEvent| {
-                                let ToggleChangeEvent::Change { checked: c } = ev;
-                                checked.set(*c);
-                            });
-                        let wrap = if is_card {
-                            view()
-                                .p_3()
-                                .rounded(px(12.0))
-                                .border(px(1.0))
-                                .border_color(move || {
-                                    if checked.get() {
-                                        active_theme().accent
-                                    } else {
-                                        active_theme().border
-                                    }
-                                })
-                                .bg(move || active_theme().surface)
-                                .flex_col()
-                                .items_start()
-                                .gap_2()
-                                .child(cb)
-                        } else {
-                            view().flex_col().items_start().gap_2().child(cb)
-                        };
-                        wrap.child(
-                            text(move || {
-                                format!(
-                                    "{}: {}",
-                                    tr("Selected", "选中"),
-                                    if checked.get() { "true" } else { "false" }
-                                )
-                            })
-                            .text_size(px(12.0))
-                            .text_color(move || active_theme().muted),
-                        )
-                    },
-                )
-                .into_element(),
-            )
-        }
-        "checkbox-invalid" => Some(
-            preview_section(
+            || view().flex_col().gap_3()
+                .child(hero::checkbox("Unchecked").disabled(true))
+                .child(hero::checkbox("Checked").checked(true).disabled(true)),
+        ).into_element()),
+        "checkbox-external-label" => Some(preview_section(
+            "",
+            r#"hero::checkbox().label(\"\").aria_label(\"Send me marketing emails\")"#,
+            r#"<Checkbox id=\"label-marketing\" /> <Label htmlFor=\"label-marketing\">Send me marketing emails</Label>"#,
+            || view().flex_row().items_center().gap_3()
+                .child(hero::checkbox(move || tr("", "")).accessibility_label(move || tr("Send me marketing emails", "发送营销邮件")))
+                .child(text(move || tr("Send me marketing emails", "发送营销邮件"))),
+        ).into_element()),
+        "checkbox-with-description" => Some(checkbox_demo_preview(
+            "Marketing emails", "产品更新邮件", true,
+            Some(("Receive product news and updates.", "接收版本发布与功能动态通知。")), false, false,
+            hero::CheckboxVariant::Primary, false, false,
+        )),
+        "checkbox-default-selected" => Some(checkbox_demo_preview(
+            "Enable email notifications", "启用邮件通知", true, None, false, false,
+            hero::CheckboxVariant::Primary, false, false,
+        )),
+        "checkbox-controlled" => Some(checkbox_demo_preview(
+            "Email notifications", "邮件通知", true, None, false, false,
+            hero::CheckboxVariant::Primary, false, true,
+        )),
+        "checkbox-indeterminate" => Some(checkbox_demo_preview(
+            "Select all", "全选", false,
+            Some(("Shows indeterminate state (dash icon)", "显示半选状态（短横线图标）")), true, false,
+            hero::CheckboxVariant::Primary, false, true,
+        )),
+        "checkbox-form" => Some(preview_section(
+            "",
+            r#"<form><Checkbox name=\"newsletter\" defaultSelected>Subscribe to newsletter</Checkbox><Button type=\"submit\">Submit</Button></form>"#,
+            r#"<form>...<Button type=\"submit\">Submit</Button></form>"#,
+            || view().flex_col().gap_3()
+                .child(hero::checkbox(move || tr("Enable notifications", "启用通知")).label(move || tr("Enable notifications", "启用通知")))
+                .child(hero::checkbox(move || tr("Subscribe to newsletter", "订阅更新邮件")).checked(true))
+                .child(hero::button(move || tr("Submit", "提交")).size(ButtonSize::Sm)),
+        ).into_element()),
+        "checkbox-render-props" => Some(checkbox_demo_preview(
+            "Accept terms", "接受条款", false,
+            Some(("Please read and accept the terms", "请阅读并接受条款")), false, false,
+            hero::CheckboxVariant::Primary, false, true,
+        )),
+        "checkbox-render-function" => Some(checkbox_demo_preview(
+            "Accept terms and conditions", "接受服务条款与隐私政策", false, None, false, false,
+            hero::CheckboxVariant::Primary, false, false,
+        )),
+        "checkbox-custom-indicator" => {
+            let checked = signal(true);
+            Some(preview_section(
                 "",
-                r#"hero::checkbox("Accept terms").invalid(true)"#,
-                r#"<Checkbox isInvalid>Accept terms</Checkbox>"#,
-                || {
-                    view()
-                        .flex_col()
-                        .gap_1()
-                        .child(
-                            hero::checkbox(move || tr("Accept terms", "接受服务条款"))
-                                .invalid(true),
-                        )
-                        .child(hero::field_error(move || {
-                            tr("Please accept the terms to continue.", "请先同意服务条款。")
-                        }))
-                },
-            )
-            .into_element(),
-        ),
+                r#"hero::checkbox(\"Heart\").checked(true).child(gravity_icon(GravityIcon::HeartFill, ...))"#,
+                r#"<Checkbox defaultSelected>Heart</Checkbox>"#,
+                move || view().flex_row().gap_4()
+                    .child(hero::checkbox(move || tr("Heart", "爱心"))
+                        .checked(move || checked.get())
+                        .child(hero::gravity_icon(hero::GravityIcon::HeartFill, active_theme().accent_foreground, 11.0)))
+                    .child(hero::checkbox(move || tr("Plus", "加号"))
+                        .checked(move || checked.get())
+                        .child(hero::gravity_icon(hero::GravityIcon::Plus, active_theme().accent_foreground, 11.0)))
+                    .child(hero::checkbox(move || tr("Indeterminate", "半选"))
+                        .indeterminate(true)),
+            ).into_element())
+        }
+        "checkbox-custom-styles" => {
+            let selected = signal(false);
+            Some(preview_section(
+                "",
+                r#"hero::checkbox(\"Custom styled checkbox\").checked(move || selected.get())"#,
+                r#"<Checkbox className=\"bg-success-soft\">Custom styled checkbox</Checkbox>"#,
+                move || view().p_3().rounded(px(12.0)).border(px(1.0))
+                    .border_color(move || if selected.get() { active_theme().accent } else { active_theme().border })
+                    .bg(move || active_theme().surface)
+                    .child(hero::checkbox(move || tr("Custom styled checkbox", "自定义样式复选框"))
+                        .checked(move || selected.get())
+                        .on_change(move |ev: &ToggleChangeEvent| {
+                            let ToggleChangeEvent::Change { checked } = ev;
+                            selected.set(*checked);
+                        })),
+            ).into_element())
+        }
+        "checkbox-full-rounded" => Some(checkbox_demo_preview(
+            "Round option", "圆角选项", false, None, false, false,
+            hero::CheckboxVariant::Primary, true, false,
+        )),
+        "checkbox-variants" => {
+            let primary = signal(false);
+            let secondary = signal(false);
+            Some(preview_section(
+                "",
+                r#"hero::checkbox(\"Primary\").variant(CheckboxVariant::Primary)
+hero::checkbox(\"Secondary\").variant(CheckboxVariant::Secondary)"#,
+                r#"<Checkbox variant=\"primary\">Primary checkbox</Checkbox>
+<Checkbox variant=\"secondary\">Secondary checkbox</Checkbox>"#,
+                move || view().flex_col().gap_3()
+                    .child(hero::checkbox(move || tr("Primary checkbox", "主样式复选框"))
+                        .variant(hero::CheckboxVariant::Primary).checked(move || primary.get())
+                        .on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; primary.set(*checked); }))
+                    .child(hero::checkbox(move || tr("Secondary checkbox", "次样式复选框"))
+                        .variant(hero::CheckboxVariant::Secondary).checked(move || secondary.get())
+                        .on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; secondary.set(*checked); })),
+            ).into_element())
+        }
+        "checkbox-invalid" => Some(preview_section(
+            "",
+            r#"hero::checkbox("Accept terms").invalid(true)"#,
+            r#"<Checkbox isInvalid>Accept terms</Checkbox>"#,
+            || view().flex_col().gap_1()
+                .child(hero::checkbox(move || tr("Accept terms", "接受服务条款")).invalid(true))
+                .child(hero::field_error(move || tr("Please accept the terms to continue.", "请先同意服务条款。"))),
+        ).into_element()),
         _ => None,
     }
 }

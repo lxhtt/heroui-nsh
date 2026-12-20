@@ -702,6 +702,14 @@ pub fn SearchField(props: SearchFieldProps, cx: Scope<SearchFieldEvent>) -> impl
 // Checkbox, CheckboxGroup, Radio, RadioGroup, Switch
 // ---------------------------------------------------------------------------
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+#[prop(rename_all = "kebab-case")]
+pub enum CheckboxVariant {
+    #[default]
+    Primary,
+    Secondary,
+}
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct CheckboxProps {
     #[prop(default)]
@@ -716,6 +724,11 @@ pub struct CheckboxProps {
     pub disabled: Prop<bool>,
     #[prop(default)]
     pub invalid: Prop<bool>,
+    #[prop(default)]
+    pub variant: Prop<CheckboxVariant>,
+    #[prop(default)]
+    pub full_rounded: Prop<bool>,
+    pub children: Prop<Children>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -731,6 +744,9 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
     let indeterminate = props.indeterminate;
     let disabled = props.disabled;
     let invalid = props.invalid;
+    let variant = props.variant;
+    let full_rounded = props.full_rounded;
+    let children = props.children;
 
     let selected = move || checked.get() || indeterminate.get();
 
@@ -780,14 +796,26 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                         .h(px(16.0))
                         .items_center()
                         .justify_center()
-                        .rounded(move || px(active_theme().radius_md()))
+                        .rounded(move || {
+                            if full_rounded.get() {
+                                px(active_theme().radius_2xl())
+                            } else {
+                                px(active_theme().radius_md())
+                            }
+                        })
                         .transition_all()
                         .duration(150.0)
                         .ease_bezier(0.23, 1.0, 0.32, 1.0)
                         .bg(move || {
                             let t = active_theme();
                             if selected() {
-                                if invalid.get() { t.danger } else { t.accent }
+                                if invalid.get() {
+                                    t.danger
+                                } else if variant.get() == CheckboxVariant::Secondary {
+                                    t.default_foreground
+                                } else {
+                                    t.accent
+                                }
                             } else {
                                 t.field_background
                             }
@@ -798,6 +826,8 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                                 if selected() {
                                     if invalid.get() {
                                         t.danger_hover
+                                    } else if variant.get() == CheckboxVariant::Secondary {
+                                        t.default_foreground
                                     } else {
                                         t.accent_hover
                                     }
@@ -838,10 +868,14 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                                         .into_element(),
                                 )
                             } else if checked.get() {
-                                Some(
-                                    icon_check(active_theme().accent_foreground, 11.0)
-                                        .into_element(),
-                                )
+                                if children.get().is_empty() {
+                                    Some(
+                                        icon_check(active_theme().accent_foreground, 11.0)
+                                            .into_element(),
+                                    )
+                                } else {
+                                    Some(children.get().into_element())
+                                }
                             } else {
                                 None
                             }

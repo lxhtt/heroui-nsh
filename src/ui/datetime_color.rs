@@ -625,6 +625,11 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
                 .border_color(move || active_theme().border)
                 .cursor_pointer()
                 .hover(|s| s.bg(move || active_theme().field_hover))
+                .focus_visible(|s| {
+                    s.outline(px(2.0))
+                        .outline_color(move || active_theme().focus)
+                        .outline_offset(px(0.0))
+                })
                 .transition_colors()
                 .duration(150.0)
                 .on_press(move || {
@@ -745,6 +750,11 @@ pub fn DateRangePicker(
                 .border_color(move || active_theme().border)
                 .cursor_pointer()
                 .hover(|s| s.bg(move || active_theme().field_hover))
+                .focus_visible(|s| {
+                    s.outline(px(2.0))
+                        .outline_color(move || active_theme().focus)
+                        .outline_offset(px(0.0))
+                })
                 .transition_colors()
                 .duration(150.0)
                 .on_press(move || {
@@ -1290,6 +1300,11 @@ pub fn ColorPicker(props: ColorPickerProps, cx: Scope<PickerToggleEvent>) -> imp
                 .border_color(move || active_theme().border)
                 .cursor_pointer()
                 .hover(|s| s.bg(move || active_theme().field_hover))
+                .focus_visible(|s| {
+                    s.outline(px(2.0))
+                        .outline_color(move || active_theme().focus)
+                        .outline_offset(px(0.0))
+                })
                 .transition_colors()
                 .duration(150.0)
                 .on_press(move || cx.emit(PickerToggleEvent::Toggle))

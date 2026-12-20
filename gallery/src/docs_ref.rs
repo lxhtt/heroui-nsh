@@ -58,6 +58,9 @@ pub struct ComponentDoc {
 }
 
 pub fn official_doc(slug: &str) -> Option<&'static ComponentDoc> {
+    if slug.starts_with("handbook-") {
+        return crate::handbook_ref::official_handbook_doc(slug);
+    }
     match slug {
         "button-group" => Some(&ComponentDoc {
             toc: &[

@@ -1018,6 +1018,14 @@ where
 
     let mut interactive_opt = Some(interactive_view);
 
+    // Mount live interactive runtime playground above official Handbook MDX prose/tables/code.
+    if slug.starts_with("handbook-")
+        && let Some(iv) = interactive_opt.take()
+    {
+        root = root.child(iv);
+        mounted_interactive = true;
+    }
+
     for block in doc.blocks {
         if !matches!(block, crate::docs_ref::DocBlock::Bullet { .. }) {
             flush_bullets(&mut root, &mut pending_bullets);

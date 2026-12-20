@@ -45,15 +45,10 @@ pub fn Card(props: CardProps) -> impl IntoElement {
                 CardVariant::Tertiary => t.surface_tertiary,
             }
         })
-        .border(move || {
-            px(if variant.get() == CardVariant::Default {
-                1.0
-            } else {
-                0.0
-            })
+        // Official card.css: default uses shadow-surface (no heavy border); secondary/tertiary/transparent are flat shadow-none.
+        .when(variant.get() == CardVariant::Default, |v| {
+            crate::styles::apply_shadow(v, crate::styles::ShadowTier::Surface, active_theme().mode)
         })
-        .border_color(move || active_theme().border)
-        .when(variant.get() == CardVariant::Default, |v| v.shadow_xs())
         .text_color(move || active_theme().surface_foreground)
         .child(props.children)
 }

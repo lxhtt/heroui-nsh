@@ -298,22 +298,11 @@ pub struct AlertProps {
 fn alert_accent(status: AlertStatus) -> Rgba {
     let t = active_theme();
     match status {
-        AlertStatus::Default => t.muted,
-        AlertStatus::Accent => t.accent,
-        AlertStatus::Success => t.success,
-        AlertStatus::Warning => t.warning,
-        AlertStatus::Danger => t.danger,
-    }
-}
-
-fn alert_bg(status: AlertStatus) -> Rgba {
-    let t = active_theme();
-    match status {
-        AlertStatus::Default => t.surface,
-        AlertStatus::Accent => t.accent_soft,
-        AlertStatus::Success => t.success_soft,
-        AlertStatus::Warning => t.warning_soft,
-        AlertStatus::Danger => t.danger_soft,
+        AlertStatus::Default => t.foreground,
+        AlertStatus::Accent => t.accent_soft_foreground,
+        AlertStatus::Success => t.success_soft_foreground,
+        AlertStatus::Warning => t.warning_soft_foreground,
+        AlertStatus::Danger => t.danger_soft_foreground,
     }
 }
 
@@ -323,56 +312,68 @@ pub fn Alert(props: AlertProps) -> impl IntoElement {
     let title = props.title;
     let desc = props.description;
 
-    view()
-        .flex_row()
-        .items_start()
-        .gap_3()
-        .px_4()
-        .py_3()
-        .rounded(move || px(active_theme().radius_3xl()))
-        .bg(move || alert_bg(status.get()))
-        .border(px(1.0))
-        .border_color(move || with_alpha(alert_accent(status.get()), 0.25))
-        .child(dynamic(move || {
-            let color = rgba_hex(alert_accent(status.get()));
-            let markup = format!(
-                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>"#
-            );
-            Some(inline_svg(markup, 18.0).into_element())
-        }))
-        .child(
-            view()
-                .flex_1()
-                .flex_col()
-                .gap(px(2.0))
-                .child(dynamic(move || {
-                    let s = title.get();
-                    if s.is_empty() {
-                        None
-                    } else {
-                        Some(
-                            text(s)
-                                .text_size(px(14.0))
-                                .text_color(move || active_theme().foreground)
-                                .into_element(),
-                        )
-                    }
-                }))
-                .child(dynamic(move || {
-                    let s = desc.get();
-                    if s.is_empty() {
-                        None
-                    } else {
-                        Some(
-                            text(s)
-                                .text_size(px(13.0))
-                                .text_color(move || active_theme().muted)
-                                .into_element(),
-                        )
-                    }
-                }))
-                .child(props.children),
-        )
+    // Official alert.css: bg-surface + shadow-surface, no colored border, gap-4, min(32px, radius-3xl),
+    // indicator & title use `*-soft-foreground` (or `foreground` for default), description uses `muted`.
+    crate::styles::apply_shadow(
+        view()
+            .flex_row()
+            .items_start()
+            .gap_4()
+            .px_4()
+            .py_3()
+            .rounded(move || px(active_theme().radius_3xl().min(32.0)))
+            .bg(move || active_theme().surface),
+        crate::styles::ShadowTier::Surface,
+        active_theme().mode,
+    )
+    .child(
+        view()
+            .p(px(4.0))
+            .items_center()
+            .justify_center()
+            .child(dynamic(move || {
+                let color = rgba_hex(alert_accent(status.get()));
+                let markup = format!(
+                    r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>"#
+                );
+                Some(inline_svg(markup, 16.0).into_element())
+            })),
+    )
+    .child(
+        view()
+            .flex_1()
+            .flex_col()
+            .gap(px(2.0))
+            .child(dynamic(move || {
+                let s = title.get();
+                if s.is_empty() {
+                    None
+                } else {
+                    Some(
+                        text(s)
+                            .text_size(px(14.0))
+                            .line_height(px(22.0))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(move || alert_accent(status.get()))
+                            .into_element(),
+                    )
+                }
+            }))
+            .child(dynamic(move || {
+                let s = desc.get();
+                if s.is_empty() {
+                    None
+                } else {
+                    Some(
+                        text(s)
+                            .text_size(px(14.0))
+                            .text_color(move || active_theme().muted)
+                            .into_element(),
+                    )
+                }
+            }))
+            .child(props.children),
+    )
 }
 
 // ---------------------------------------------------------------------------

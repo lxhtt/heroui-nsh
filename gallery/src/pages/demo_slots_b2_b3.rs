@@ -550,10 +550,10 @@ fn fieldset_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
-        "fieldset-on-surface" | "fieldset-custom-styles" => Some(
+        "fieldset-on-surface" => Some(
             preview_section(
                 "",
-                r#"view().p_4().rounded(px(14.0)).bg(move || active_theme().surface).child(hero::fieldset()...)"#,
+                r#"hero::surface().child(hero::fieldset().legend("Shipping address")...)"#,
                 r#"<Surface><Fieldset>...</Fieldset></Surface>"#,
                 || {
                     view()
@@ -568,6 +568,28 @@ fn fieldset_slot(demo: &str) -> Option<AnyElement> {
                                 .legend(move || tr("Shipping address", "收货地址"))
                                 .child(hero::input_field().placeholder(move || tr("Street", "街道地址")))
                                 .child(hero::input_field().placeholder(move || tr("Postal code", "邮政编码"))),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "fieldset-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::SlotStyle::new().bg(...).border(...).radius(16.0).apply(...)"#,
+                r#"<Fieldset className="rounded-2xl border-accent/40 bg-accent-soft/40 p-4">...</Fieldset>"#,
+                || {
+                    hero::SlotStyle::new()
+                        .bg(hero::with_alpha(active_theme().accent, 0.08))
+                        .border(hero::with_alpha(active_theme().accent, 0.4), 1.0)
+                        .radius(16.0)
+                        .apply(
+                            view().w(px(340.0)).p_4().child(
+                                hero::fieldset()
+                                    .legend(move || tr("Billing details", "账单信息"))
+                                    .child(hero::input_field().placeholder(move || tr("Company", "公司名称")))
+                                    .child(hero::input_field().placeholder(move || tr("Tax ID", "税号"))),
+                            ),
                         )
                 },
             )
@@ -658,22 +680,17 @@ fn form_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "form-render-function" | "form-custom-styles" => {
+        "form-render-function" => {
             let name = signal(String::new());
             let saved = signal(false);
             Some(
                 preview_section(
                     "",
                     r#"hero::form().child(hero::input_field()...).child(hero::button("Save"))"#,
-                    r#"<Form className="rounded-xl bg-surface p-4">...</Form>"#,
+                    r#"<Form>{({ validationErrors }) => ...}</Form>"#,
                     move || {
                         view()
                             .w(px(340.0))
-                            .p_4()
-                            .rounded(px(14.0))
-                            .bg(move || active_theme().surface)
-                            .border(px(1.0))
-                            .border_color(move || active_theme().border)
                             .flex_col()
                             .gap_3()
                             .child(hero::label(move || tr("Display name", "显示名称")))
@@ -704,6 +721,44 @@ fn form_slot(demo: &str) -> Option<AnyElement> {
                                 })
                                 .text_size(px(12.0))
                                 .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "form-custom-styles" => {
+            let email = signal(String::new());
+            let sent = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::SlotStyle::new().bg(...).border(...).radius(16.0).apply(view().child(hero::form()...))"#,
+                    r#"<Form className="rounded-2xl border border-border bg-surface p-4">...</Form>"#,
+                    move || {
+                        hero::SlotStyle::new()
+                            .bg(active_theme().surface)
+                            .border(active_theme().border, 1.0)
+                            .radius(16.0)
+                            .apply(
+                                view().w(px(340.0)).p_4().flex_col().gap_3()
+                                    .child(hero::label(move || tr("Newsletter email", "订阅邮箱")))
+                                    .child(
+                                        hero::input_field()
+                                            .placeholder("hello@example.com")
+                                            .value(move || email.get())
+                                            .on_change(move |ev: &InputEvent| {
+                                                if let InputEvent::Change { value } = ev {
+                                                    email.set(value.to_string());
+                                                    sent.set(false);
+                                                }
+                                            }),
+                                    )
+                                    .child(
+                                        view().flex_row().items_center().gap_3()
+                                            .child(hero::button(move || tr("Subscribe", "订阅")).size(ButtonSize::Sm).on_press(move || sent.set(true)))
+                                            .child(text(move || if sent.get() { tr("Subscribed!", "已订阅！") } else { "" }).text_size(px(12.0)).text_color(move || active_theme().success_soft_foreground)),
+                                    ),
                             )
                     },
                 )
@@ -871,8 +926,8 @@ fn input_group_slot(demo: &str) -> Option<AnyElement> {
         "input-group-variants" | "input-group-on-surface" | "input-group-with-loading-suffix" | "input-group-required" | "input-group-disabled" | "input-group-full-width" | "input-group-with-text-prefix" | "input-group-with-text-suffix" | "input-group-with-icon-prefix-and-text-suffix" | "input-group-with-copy-suffix" | "input-group-with-icon-prefix-and-copy-suffix" | "input-group-password-with-toggle" | "input-group-with-keyboard-shortcut" | "input-group-with-badge-suffix" | "input-group-invalid" | "input-group-with-prefix-icon" | "input-group-with-suffix-icon" | "input-group-with-prefix-and-suffix" | "input-group-with-textarea" | "input-group-custom-styles" => {
             let prefix = match demo {
                 "input-group-with-text-prefix" | "input-group-with-prefix-and-suffix" => "https://",
-                "input-group-with-icon-prefix-and-text-suffix" | "input-group-with-prefix-icon" | "input-group-with-icon-prefix-and-copy-suffix" => "⌕",
-                "input-group-password-with-toggle" => "🔒",
+                "input-group-with-icon-prefix-and-text-suffix" | "input-group-with-prefix-icon" | "input-group-with-icon-prefix-and-copy-suffix" => "Q",
+                "input-group-password-with-toggle" => "Key",
                 _ => "$",
             };
             let suffix = match demo {
@@ -880,8 +935,8 @@ fn input_group_slot(demo: &str) -> Option<AnyElement> {
                 "input-group-with-copy-suffix" | "input-group-with-icon-prefix-and-copy-suffix" => "Copy",
                 "input-group-with-keyboard-shortcut" => "⌘K",
                 "input-group-with-badge-suffix" => "NEW",
-                "input-group-with-loading-suffix" => "⋯",
-                "input-group-with-suffix-icon" => "✓",
+                "input-group-with-loading-suffix" => "...",
+                "input-group-with-suffix-icon" => "OK",
                 _ => "USD",
             };
             let is_dis = demo == "input-group-disabled";

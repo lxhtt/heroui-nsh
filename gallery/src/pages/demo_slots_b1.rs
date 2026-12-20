@@ -1301,13 +1301,13 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
-        "slider-with-marks" | "slider-with-steps-and-marks" => {
+        "slider-with-marks" => {
             let v = signal(50.0);
             Some(
                 preview_section(
                     "",
-                    r#"hero::slider("Volume").min(0.0).max(100.0).step(25.0).value(move || v.get())"#,
-                    r#"<Slider defaultValue={50} step={25} minValue={0} maxValue={100}>...</Slider>"#,
+                    r#"hero::slider().label("Volume").min(0.0).max(100.0).step(25.0).value(move || v.get())"#,
+                    r#"<Slider defaultValue={50} minValue={0} maxValue={100}>...</Slider>"#,
                     move || {
                         view()
                             .flex_col()
@@ -1321,7 +1321,10 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
                                     .max(100.0)
                                     .step(25.0)
                                     .value(move || v.get())
-                                    .on_change(move |e: &ValueNumberEvent| { let ValueNumberEvent::Change { value } = e; v.set(*value); }),
+                                    .on_change(move |e: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = e;
+                                        v.set(*value);
+                                    }),
                             )
                             .child(
                                 view()
@@ -1337,17 +1340,57 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "slider-vertical" | "slider-vertical-with-steps-and-marks" => {
+        "slider-with-steps-and-marks" => {
+            let v = signal(40.0);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::slider().label("Brightness").min(0.0).max(100.0).step(20.0).value(move || v.get())"#,
+                    r#"<Slider defaultValue={40} step={20} minValue={0} maxValue={100}>...</Slider>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(300.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::slider()
+                                    .label(move || tr("Brightness", "亮度"))
+                                    .min(0.0)
+                                    .max(100.0)
+                                    .step(20.0)
+                                    .value(move || v.get())
+                                    .on_change(move |e: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = e;
+                                        v.set(*value);
+                                    }),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .justify_between()
+                                    .child(text("0%").text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text("20%").text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text("40%").text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text("60%").text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text("80%").text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text("100%").text_size(px(11.0)).text_color(move || active_theme().muted)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-vertical" => {
             let v = signal(60.0);
             Some(
                 preview_section(
                     "",
-                    r#"// Vertical volume bar (note: NSH 0.10.1 uses discrete clickable stops)"#,
+                    r#"// Vertical volume bar (NSH 0.10.1 discrete clickable stops)"#,
                     r#"<Slider orientation="vertical" defaultValue={60} />"#,
                     move || {
-                        let steps = [100.0, 80.0, 60.0, 40.0, 20.0, 0.0];
                         let mut col = view().flex_col().items_center().gap_1();
-                        for s in steps {
+                        for s in [100.0, 80.0, 60.0, 40.0, 20.0, 0.0] {
                             col = col.child(
                                 view()
                                     .role(AccessibilityRole::Button)
@@ -1375,7 +1418,51 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "slider-range" | "slider-range-with-steps-and-marks" => {
+        "slider-vertical-with-steps-and-marks" => {
+            let v = signal(50.0);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Vertical stepped bar with tick labels"#,
+                    r#"<Slider orientation="vertical" defaultValue={50} step={25} />"#,
+                    move || {
+                        let mut col = view().flex_col().gap_1();
+                        for s in [100.0, 75.0, 50.0, 25.0, 0.0] {
+                            col = col.child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(
+                                        view()
+                                            .role(AccessibilityRole::Button)
+                                            .w(px(28.0))
+                                            .h(px(18.0))
+                                            .rounded(px(6.0))
+                                            .bg(move || {
+                                                if v.get() >= s {
+                                                    active_theme().accent
+                                                } else {
+                                                    active_theme().default
+                                                }
+                                            })
+                                            .cursor_pointer()
+                                            .on_press(move || v.set(s)),
+                                    )
+                                    .child(
+                                        text(format!("{}%", s as i32))
+                                            .text_size(px(11.0))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            );
+                        }
+                        col
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-range" => {
             let lo = signal(200.0);
             let hi = signal(700.0);
             Some(
@@ -1425,6 +1512,65 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
                                         let ValueNumberEvent::Change { value } = e;
                                         hi.set((*value).max(lo.get() + 100.0_f32));
                                     }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-range-with-steps-and-marks" => {
+            let lo = signal(250.0);
+            let hi = signal(750.0);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Dual-bound stepped range with quartile marks"#,
+                    r#"<Slider defaultValue={[250, 750]} step={250} minValue={0} maxValue={1000} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(300.0))
+                            .max_w(pct_full())
+                            .child(
+                                text(move || format!("{} – {}", lo.get() as i32, hi.get() as i32))
+                                    .text_size(px(13.0))
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .text_color(move || active_theme().foreground),
+                            )
+                            .child(
+                                hero::slider()
+                                    .label(move || tr("From", "起"))
+                                    .min(0.0)
+                                    .max(1000.0)
+                                    .step(250.0)
+                                    .value(move || lo.get())
+                                    .on_change(move |e: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = e;
+                                        lo.set((*value).min(hi.get() - 250.0_f32));
+                                    }),
+                            )
+                            .child(
+                                hero::slider()
+                                    .label(move || tr("To", "止"))
+                                    .min(0.0)
+                                    .max(1000.0)
+                                    .step(250.0)
+                                    .value(move || hi.get())
+                                    .on_change(move |e: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = e;
+                                        hi.set((*value).max(lo.get() + 250.0_f32));
+                                    }),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .justify_between()
+                                    .child(text("$0").text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text("$250").text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text("$500").text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text("$750").text_size(px(11.0)).text_color(move || active_theme().muted))
+                                    .child(text("$1k").text_size(px(11.0)).text_color(move || active_theme().muted)),
                             )
                     },
                 )
@@ -1653,7 +1799,7 @@ hero::switch("Label").checked(move || on.get()).on_change(move |e| on.set(e.chec
                 .into_element(),
             )
         }
-        "switch-with-description" | "switch-custom-styles" => {
+        "switch-with-description" => {
             let on = signal(true);
             Some(
                 preview_section(
@@ -1664,15 +1810,13 @@ hero::switch("Label").checked(move || on.get()).on_change(move |e| on.set(e.chec
                         view()
                             .flex_col()
                             .gap_1()
-                            .p_3()
-                            .rounded(px(12.0))
-                            .border(px(1.0))
-                            .border_color(move || active_theme().border)
-                            .bg(move || active_theme().surface)
                             .child(
                                 hero::switch(move || tr("Auto-save drafts", "自动保存草稿"))
                                     .checked(move || on.get())
-                                    .on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; on.set(*checked); }),
+                                    .on_change(move |e: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = e;
+                                        on.set(*checked);
+                                    }),
                             )
                             .child(hero::description(move || {
                                 tr("Changes are saved as you type.", "输入内容时自动保存更改。")
@@ -1682,46 +1826,142 @@ hero::switch("Label").checked(move || on.get()).on_change(move |e| on.set(e.chec
                 .into_element(),
             )
         }
-        "switch-group" | "switch-group-horizontal" | "switch-form" => {
-            let s1 = signal(true);
-            let s2 = signal(false);
-            let s3 = signal(true);
-            let is_horiz = demo == "switch-group-horizontal";
+        "switch-custom-styles" => {
+            let on = signal(true);
             Some(
                 preview_section(
                     "",
-                    r#"// Switch group with reactive state"#,
-                    r#"<SwitchGroup orientation="vertical|horizontal">...</SwitchGroup>"#,
+                    r#"hero::SlotStyle::new().bg(...).border(...).radius(14.0).apply(...)"#,
+                    r#"<Switch className="rounded-xl border border-border bg-surface p-3">...</Switch>"#,
                     move || {
-                        let row = if is_horiz {
-                            view().flex_row().flex_wrap().gap_4()
-                        } else {
-                            view().flex_col().gap_3()
-                        };
-                        row.child(
-                            hero::switch(move || tr("Email", "邮件"))
-                                .checked(move || s1.get())
-                                .on_change(move |e: &ToggleChangeEvent| {
-                                    let ToggleChangeEvent::Change { checked } = e;
-                                    s1.set(*checked);
-                                }),
-                        )
-                        .child(
-                            hero::switch(move || tr("SMS", "短信"))
-                                .checked(move || s2.get())
-                                .on_change(move |e: &ToggleChangeEvent| {
-                                    let ToggleChangeEvent::Change { checked } = e;
-                                    s2.set(*checked);
-                                }),
-                        )
-                        .child(
-                            hero::switch(move || tr("Push", "推送"))
-                                .checked(move || s3.get())
-                                .on_change(move |e: &ToggleChangeEvent| {
-                                    let ToggleChangeEvent::Change { checked } = e;
-                                    s3.set(*checked);
-                                }),
-                        )
+                        hero::SlotStyle::new()
+                            .bg(hero::with_alpha(active_theme().accent, 0.08))
+                            .border(active_theme().accent, 1.0)
+                            .radius(14.0)
+                            .apply(
+                                view().flex_col().gap_1().p_3().child(
+                                    hero::switch(move || tr("Priority alerts", "高优先级提醒"))
+                                        .checked(move || on.get())
+                                        .on_change(move |e: &ToggleChangeEvent| {
+                                            let ToggleChangeEvent::Change { checked } = e;
+                                            on.set(*checked);
+                                        }),
+                                ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-group" => {
+            let s1 = signal(true);
+            let s2 = signal(false);
+            let s3 = signal(true);
+            Some(
+                preview_section(
+                    "",
+                    r#"view().flex_col().gap_3().child(hero::switch("Email")...)"#,
+                    r#"<SwitchGroup orientation="vertical">...</SwitchGroup>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .child(
+                                hero::switch(move || tr("Email", "邮件"))
+                                    .checked(move || s1.get())
+                                    .on_change(move |e: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = e;
+                                        s1.set(*checked);
+                                    }),
+                            )
+                            .child(
+                                hero::switch(move || tr("SMS", "短信"))
+                                    .checked(move || s2.get())
+                                    .on_change(move |e: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = e;
+                                        s2.set(*checked);
+                                    }),
+                            )
+                            .child(
+                                hero::switch(move || tr("Push", "推送"))
+                                    .checked(move || s3.get())
+                                    .on_change(move |e: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = e;
+                                        s3.set(*checked);
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-group-horizontal" => {
+            let s1 = signal(true);
+            let s2 = signal(false);
+            let s3 = signal(true);
+            Some(
+                preview_section(
+                    "",
+                    r#"view().flex_row().flex_wrap().gap_4().child(hero::switch("Email")...)"#,
+                    r#"<SwitchGroup orientation="horizontal">...</SwitchGroup>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .gap_4()
+                            .child(
+                                hero::switch(move || tr("Email", "邮件"))
+                                    .checked(move || s1.get())
+                                    .on_change(move |e: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = e;
+                                        s1.set(*checked);
+                                    }),
+                            )
+                            .child(
+                                hero::switch(move || tr("SMS", "短信"))
+                                    .checked(move || s2.get())
+                                    .on_change(move |e: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = e;
+                                        s2.set(*checked);
+                                    }),
+                            )
+                            .child(
+                                hero::switch(move || tr("Push", "推送"))
+                                    .checked(move || s3.get())
+                                    .on_change(move |e: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = e;
+                                        s3.set(*checked);
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-form" => {
+            let marketing = signal(false);
+            let security = signal(true);
+            let saved = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::form().child(hero::switch("Security alerts")...).child(hero::button("Save"))"#,
+                    r#"<Form><Switch name="marketing" /><Button type="submit">Save</Button></Form>"#,
+                    move || {
+                        view()
+                            .w(px(300.0))
+                            .flex_col()
+                            .gap_3()
+                            .child(hero::switch(move || tr("Marketing emails", "营销邮件")).checked(move || marketing.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; marketing.set(*checked); saved.set(false); }))
+                            .child(hero::switch(move || tr("Security alerts", "安全警报")).checked(move || security.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; security.set(*checked); saved.set(false); }))
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_3()
+                                    .child(hero::button(move || tr("Save preferences", "保存偏好")).size(ButtonSize::Sm).on_press(move || saved.set(true)))
+                                    .child(text(move || if saved.get() { tr("Saved", "已保存") } else { "" }).text_size(px(12.0)).text_color(move || active_theme().success_soft_foreground)),
+                            )
                     },
                 )
                 .into_element(),
@@ -1733,7 +1973,7 @@ hero::switch("Label").checked(move || on.get()).on_change(move |e| on.set(e.chec
 
 fn skeleton_slot(demo: &str) -> Option<AnyElement> {
     match demo {
-        "skeleton-basic" | "skeleton-single-shimmer" => {
+        "skeleton-basic" => {
             let anim = signal(SkeletonAnimationType::Shimmer);
             let loaded = signal(false);
             Some(
@@ -1763,38 +2003,18 @@ fn skeleton_slot(demo: &str) -> Option<AnyElement> {
                         loaded.set(false);
                     },
                     move || {
-                        view().w(px(300.0)).child(
-                            hero::skeleton()
-                                .animation_type(move || anim.get())
-                                .loaded(move || loaded.get())
-                                .child(
-                                    view()
-                                        .flex_col()
-                                        .gap_3()
-                                        .p_4()
-                                        .rounded(px(16.0))
-                                        .bg(move || active_theme().surface)
-                                        .border(px(1.0))
-                                        .border_color(move || active_theme().border)
-                                        .child(
-                                            view()
-                                                .flex_row()
-                                                .items_center()
-                                                .gap_3()
-                                                .child(hero::skeleton().width(40.0).height(40.0).loaded(move || loaded.get()))
-                                                .child(
-                                                    view()
-                                                        .flex_1()
-                                                        .flex_col()
-                                                        .gap_2()
-                                                        .child(hero::skeleton().width(160.0).height(14.0).loaded(move || loaded.get()))
-                                                        .child(hero::skeleton().width(110.0).height(11.0).loaded(move || loaded.get())),
-                                                ),
-                                        )
-                                        .child(hero::skeleton().width(260.0).height(14.0).loaded(move || loaded.get()))
-                                        .child(hero::skeleton().width(200.0).height(14.0).loaded(move || loaded.get())),
-                                ),
-                        )
+                        view().w(px(300.0)).flex_col().gap_3().p_4().rounded(px(16.0)).bg(move || active_theme().surface).border(px(1.0)).border_color(move || active_theme().border)
+                            .child(
+                                view().flex_row().items_center().gap_3()
+                                    .child(hero::skeleton().width(40.0).height(40.0).animation_type(move || anim.get()).loaded(move || loaded.get()))
+                                    .child(
+                                        view().flex_1().flex_col().gap_2()
+                                            .child(hero::skeleton().width(160.0).height(14.0).animation_type(move || anim.get()).loaded(move || loaded.get()))
+                                            .child(hero::skeleton().width(110.0).height(11.0).animation_type(move || anim.get()).loaded(move || loaded.get())),
+                                    ),
+                            )
+                            .child(hero::skeleton().width(260.0).height(14.0).animation_type(move || anim.get()).loaded(move || loaded.get()))
+                            .child(hero::skeleton().width(200.0).height(14.0).animation_type(move || anim.get()).loaded(move || loaded.get()))
                     },
                     move || {
                         view()
@@ -1815,6 +2035,35 @@ fn skeleton_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "skeleton-single-shimmer" => Some(
+            preview_section(
+                "",
+                r#"// Parent Skeleton drives one synchronized shimmer sweep across all children
+hero::skeleton().animation_type(SkeletonAnimationType::Shimmer).loaded(false).child(...)"#,
+                r#"<Skeleton animationType="shimmer" isLoaded={false}><div className="...">...</div></Skeleton>"#,
+                || {
+                    view().w(px(300.0)).child(
+                        hero::skeleton()
+                            .animation_type(SkeletonAnimationType::Shimmer)
+                            .loaded(false)
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_3()
+                                    .p_4()
+                                    .rounded(px(16.0))
+                                    .bg(move || active_theme().surface)
+                                    .border(px(1.0))
+                                    .border_color(move || active_theme().border)
+                                    .child(hero::skeleton().width(260.0).height(16.0).loaded(false))
+                                    .child(hero::skeleton().width(220.0).height(12.0).loaded(false))
+                                    .child(hero::skeleton().width(160.0).height(12.0).loaded(false)),
+                            ),
+                    )
+                },
+            )
+            .into_element(),
+        ),
         "skeleton-text-content" => Some(
             preview_section(
                 "",

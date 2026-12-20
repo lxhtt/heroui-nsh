@@ -952,6 +952,11 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
                 .rounded(move || px(active_theme().radius_3xl()))
                 .bg(move || active_theme().default)
                 .hover(|s| s.bg(move || active_theme().default_hover))
+                .focus_visible(|s| {
+                    s.outline(px(2.0))
+                        .outline_color(move || active_theme().focus)
+                        .outline_offset(move || px(active_theme().ring_offset_width))
+                })
                 .transition_colors()
                 .duration(150.0)
                 .cursor_pointer()
@@ -1070,6 +1075,11 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                 .border_color(move || active_theme().border)
                 .cursor_pointer()
                 .hover(|s| s.bg(move || active_theme().field_hover))
+                .focus_visible(|s| {
+                    s.outline(px(2.0))
+                        .outline_color(move || active_theme().focus)
+                        .outline_offset(px(0.0))
+                })
                 .transition_colors()
                 .duration(150.0)
                 .on_press(move || cx.emit(PickerEvent::Toggle))

@@ -242,8 +242,8 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
             .bg(move || {
                 let t = active_theme();
                 match variant.get() {
-                    InputVariant::Secondary => t.default,
-                    InputVariant::Primary if on_surf => t.default,
+                    InputVariant::Secondary => t.fill,
+                    InputVariant::Primary if on_surf => t.fill,
                     InputVariant::Primary => t.field_background,
                 }
             })
@@ -251,25 +251,42 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
                 s.bg(move || {
                     let t = active_theme();
                     match variant.get() {
-                        InputVariant::Secondary => t.default_hover,
-                        InputVariant::Primary if on_surf => t.default_hover,
+                        InputVariant::Secondary => t.fill_hover,
+                        InputVariant::Primary if on_surf => t.fill_hover,
                         InputVariant::Primary => t.field_hover,
                     }
                 })
             })
-            .border(px(1.0))
+            // Official input.css: border-width defaults to --field-border-width (0px), edge drawn by --field-shadow.
+            .border(move || {
+                let t = active_theme();
+                let inv = invalid.get() || ctx.is_some_and(|c| c.invalid.get());
+                px(if inv { 1.0 } else { t.field_border_width })
+            })
             .border_color(move || {
                 let t = active_theme();
                 let inv = invalid.get() || ctx.is_some_and(|c| c.invalid.get());
-                if inv {
-                    t.danger
-                } else if t.field_border_width > 0.0 {
-                    t.field_border
-                } else {
-                    t.border
-                }
+                if inv { t.danger } else { t.field_border }
             })
-            .shadow_xs()
+            .when(
+                variant.get_untracked() == InputVariant::Primary && !on_surf,
+                |v| {
+                    crate::styles::apply_shadow(
+                        v,
+                        crate::styles::ShadowTier::Field,
+                        active_theme().mode,
+                    )
+                },
+            )
+            .focus_visible(|s| {
+                s.outline(px(2.0))
+                    .outline_offset(px(0.0))
+                    .outline_color(move || {
+                        let t = active_theme();
+                        let inv = invalid.get() || ctx.is_some_and(|c| c.invalid.get());
+                        if inv { t.danger } else { t.focus }
+                    })
+            })
             .transition_colors(),
         DUR_CONTROL,
     )
@@ -758,7 +775,16 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                                 }
                             })
                         })
-                        .border(px(1.0))
+                        .border(move || {
+                            let t = active_theme();
+                            px(if invalid.get() {
+                                1.0
+                            } else if selected() {
+                                0.0
+                            } else {
+                                t.field_border_width
+                            })
+                        })
                         .border_color(move || {
                             let t = active_theme();
                             if selected() {
@@ -766,9 +792,10 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                             } else if invalid.get() {
                                 t.danger
                             } else {
-                                t.border_secondary
+                                t.field_border
                             }
                         })
+                        .shadow_xs()
                         .child(dynamic(move || {
                             if indeterminate.get() {
                                 Some(
@@ -1068,14 +1095,31 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
                 .p(px(2.0))
                 .flex_row()
                 .items_center()
-                .rounded(px(999.0))
+                .rounded(move || {
+                    let t = active_theme();
+                    px(if size.get() == HeroSize::Sm {
+                        t.radius_lg()
+                    } else {
+                        t.radius_xl()
+                    })
+                })
                 .bg(move || {
                     let t = active_theme();
                     if checked.get() { t.accent } else { t.default }
                 })
+                .hover(|s| {
+                    s.bg(move || {
+                        let t = active_theme();
+                        if checked.get() {
+                            t.accent_hover
+                        } else {
+                            crate::theme::mix_oklab_css(t.default, 0.80, clear(), 0.20)
+                        }
+                    })
+                })
                 .transition_colors()
-                .duration(150.0)
-                .ease_out()
+                .duration(250.0)
+                .ease_bezier(0.25, 0.1, 0.25, 1.0)
                 .child(
                     view()
                         .ml(move || {
@@ -1087,11 +1131,18 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
                         })
                         .w(move || px(metrics().2))
                         .h(move || px(metrics().3))
-                        .rounded(px(999.0))
+                        .rounded(move || {
+                            let t = active_theme();
+                            px(match size.get() {
+                                HeroSize::Sm => t.radius_md(),
+                                HeroSize::Md => t.radius_lg(),
+                                HeroSize::Lg => t.radius_xl(),
+                            })
+                        })
                         .shadow_xs()
                         .transition_all()
-                        .duration(150.0)
-                        .ease_bezier(0.23, 1.0, 0.32, 1.0)
+                        .duration(300.0)
+                        .ease_bezier(0.32, 0.72, 0.0, 1.0)
                         .bg(move || {
                             let t = active_theme();
                             if checked.get() {

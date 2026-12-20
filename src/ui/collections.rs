@@ -6,7 +6,7 @@
 use nsh_core::prelude::*;
 
 use crate::motion::{DUR_PANEL, overlay_pop_in};
-use crate::theme::{active_theme, with_alpha};
+use crate::theme::active_theme;
 use crate::ui::helpers::{HeroSize, clear, icon_chevron_down, icon_chevron_right, icon_x, pct};
 
 // ---------------------------------------------------------------------------
@@ -191,9 +191,8 @@ pub fn TabList(props: ContainerProps) -> impl IntoElement {
     view()
         .flex_row()
         .items_center()
-        .gap(px(4.0))
         .p(px(4.0))
-        .rounded(move || px(active_theme().radius_2xl()))
+        .rounded(move || px(active_theme().radius * 2.5))
         .bg(move || active_theme().fill)
         .child(props.children)
 }
@@ -226,11 +225,11 @@ pub fn Tab(props: TabProps, cx: Scope<PressEvent>) -> impl IntoElement {
                 selected: selected.get(),
                 ..AccessibilityState::default()
             })
-            .h(px(30.0))
-            .px_3()
+            .h(px(32.0))
+            .px_4()
             .items_center()
             .justify_center()
-            .rounded(move || px(active_theme().radius_xl()))
+            .rounded(move || px(active_theme().radius_3xl()))
             .bg(move || {
                 let t = active_theme();
                 if selected.get() { t.segment } else { clear() }
@@ -238,15 +237,12 @@ pub fn Tab(props: TabProps, cx: Scope<PressEvent>) -> impl IntoElement {
             .when(selected.get(), |v| v.shadow_xs())
             .transition_all()
             .duration(150.0)
-            .ease_bezier(0.23, 1.0, 0.32, 1.0)
+            .ease_bezier(0.25, 0.1, 0.25, 1.0)
             .hover(move |s| {
-                s.bg(move || {
-                    let t = active_theme();
-                    if selected.get() {
-                        t.segment
-                    } else {
-                        with_alpha(t.foreground, 0.04)
-                    }
+                s.opacity(if selected.get() || disabled.get() {
+                    1.0
+                } else {
+                    0.7
                 })
             })
             .cursor_pointer()
@@ -264,7 +260,8 @@ pub fn Tab(props: TabProps, cx: Scope<PressEvent>) -> impl IntoElement {
             })
             .child(
                 text(move || label.get())
-                    .text_size(px(13.0))
+                    .text_size(px(14.0))
+                    .font_weight(FontWeight::MEDIUM)
                     .text_color(move || {
                         let t = active_theme();
                         if selected.get() {

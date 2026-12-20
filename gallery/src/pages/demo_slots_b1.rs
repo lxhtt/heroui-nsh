@@ -2307,33 +2307,66 @@ update_toast(id, "Saved cleanly", "All changes synced.", HeroColor::Success, Som
             )
             .into_element(),
         ),
-        "toast-custom-indicator" | "toast-custom-toast" | "toast-custom-styles" => Some(
+        "toast-custom-indicator" => Some(
             preview_section(
                 "",
-                r#"hero::push_toast("Styled notification", "Rendered inside Sonner-style stack.", HeroColor::Accent);"#,
-                r#"toast("Styled notification", { indicator: <Sparkles />, variant: "accent" });"#,
+                r#"hero::push_toast("Starred!", "Added to favorites.", HeroColor::Warning);"#,
+                r#"toast("Starred!", { indicator: <Star /> });"#,
                 || {
-                    view()
-                        .flex_row()
-                        .flex_wrap()
-                        .justify_center()
-                        .gap_2()
-                        .child(
-                            hero::button(move || tr("Accent toast", "强调提示"))
-                                .variant(ButtonVariant::Secondary)
-                                .size(ButtonSize::Sm)
-                                .on_press(|| {
-                                    hero::push_toast("Accent alert", "Custom indicator color applied.", HeroColor::Accent);
-                                }),
-                        )
-                        .child(
-                            hero::button(move || tr("Warning toast", "警告提示"))
-                                .variant(ButtonVariant::Outline)
-                                .size(ButtonSize::Sm)
-                                .on_press(|| {
-                                    hero::push_toast("Low disk space", "Consider cleaning up artifacts.", HeroColor::Warning);
-                                }),
-                        )
+                    hero::button(move || tr("Custom indicator toast", "自定义图标提示"))
+                        .variant(ButtonVariant::Secondary)
+                        .size(ButtonSize::Sm)
+                        .on_press(|| {
+                            hero::push_toast(
+                                tr("Starred!", "已收藏！"),
+                                tr("Added to your favorites.", "已添加到收藏夹。"),
+                                HeroColor::Warning,
+                            );
+                        })
+                },
+            )
+            .into_element(),
+        ),
+        "toast-custom-toast" => Some(
+            preview_section(
+                "",
+                r#"hero::push_toast_with("New update", "Version 3.2.9 is ready.", HeroColor::Accent, ToastOptions { action_label: Some("Update".into()), ..Default::default() });"#,
+                r#"toast("New update", { actionProps: { children: "Update" } });"#,
+                || {
+                    hero::button(move || tr("Custom action toast", "自定义操作提示"))
+                        .variant(ButtonVariant::Secondary)
+                        .size(ButtonSize::Sm)
+                        .on_press(|| {
+                            hero::push_toast_with(
+                                tr("New update available", "有新版本可用"),
+                                tr("HeroUI v3.2.9 is ready to install.", "HeroUI v3.2.9 已准备就绪。"),
+                                HeroColor::Accent,
+                                hero::ToastOptions {
+                                    action_label: Some(tr("Update", "更新").to_string()),
+                                    ..Default::default()
+                                },
+                            );
+                        })
+                },
+            )
+            .into_element(),
+        ),
+        "toast-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::push_toast("Styled notification", "Rendered inside Sonner-style stack.", HeroColor::Success);"#,
+                r#"toast("Styled notification", { className: "...", variant: "success" });"#,
+                || {
+                    hero::button(move || tr("Styled toast", "自定义样式提示"))
+                        .variant(ButtonVariant::Outline)
+                        .size(ButtonSize::Sm)
+                        .on_press(|| {
+                            hero::push_toast(
+                                tr("Deployment complete", "部署完成"),
+                                tr("Production build is now live.", "生产环境构建已上线。"),
+                                HeroColor::Success,
+                            );
+                        })
                 },
             )
             .into_element(),

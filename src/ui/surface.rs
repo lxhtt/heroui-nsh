@@ -23,6 +23,13 @@ pub struct SurfaceProps {
 #[component]
 pub fn Surface(props: SurfaceProps) -> impl IntoElement {
     let variant = props.variant;
+    let tier = match variant.get_untracked() {
+        SurfaceVariant::Transparent => 0,
+        SurfaceVariant::Default => 1,
+        SurfaceVariant::Secondary => 2,
+        SurfaceVariant::Tertiary => 3,
+    };
+    provide_context(crate::ui::composition::SurfaceContext { tier });
     view()
         .p_4()
         .rounded(move || px(active_theme().radius_2xl()))

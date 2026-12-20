@@ -6,8 +6,9 @@
 use nsh_core::Checked;
 use nsh_core::prelude::*;
 
-use crate::motion::{DUR_FIELD_ERROR, overlay_pop_in};
+use crate::motion::{DUR_CONTROL, DUR_FIELD_ERROR, overlay_pop_in, style_smooth};
 use crate::theme::active_theme;
+use crate::ui::composition::{FieldContext, in_surface, use_field_context};
 use crate::ui::helpers::{HeroSize, clear, icon_check, icon_search, icon_x, pct};
 
 // ---------------------------------------------------------------------------
@@ -29,12 +30,14 @@ pub fn Label(props: LabelProps) -> impl IntoElement {
     let label = props.text;
     let required = props.required;
     let disabled = props.disabled;
+    let ctx = use_field_context();
     view()
         .flex_row()
         .items_center()
         .gap(px(2.0))
         .opacity(move || {
-            if disabled.get() {
+            let dis = disabled.get() || ctx.is_some_and(|c| c.disabled.get());
+            if dis {
                 active_theme().disabled_opacity
             } else {
                 1.0
@@ -43,10 +46,12 @@ pub fn Label(props: LabelProps) -> impl IntoElement {
         .child(
             text(move || label.get())
                 .text_size(px(14.0))
+                .font_weight(FontWeight::MEDIUM)
                 .text_color(move || active_theme().foreground),
         )
         .child(dynamic(move || {
-            if required.get() {
+            let req = required.get() || ctx.is_some_and(|c| c.required.get());
+            if req {
                 Some(
                     text("*")
                         .text_size(px(14.0))
@@ -217,60 +222,90 @@ pub fn Input(props: InputProps, cx: Scope<InputEvent>) -> impl IntoElement {
     let readonly = props.readonly;
     let invalid = props.invalid;
     let full_width = props.full_width;
+    let ctx = use_field_context();
+    let on_surf = in_surface();
 
-    view()
-        .h(px(40.0))
-        .px_3()
-        .flex_row()
-        .items_center()
-        .w(move || {
-            if full_width.get() {
-                pct(1.0)
-            } else {
-                Length::from(px(220.0))
-            }
-        })
-        .rounded(move || px(active_theme().field_radius))
-        .bg(move || {
-            let t = active_theme();
-            match variant.get() {
-                InputVariant::Primary => t.field_background,
-                InputVariant::Secondary => t.default,
-            }
-        })
-        .border(px(1.0))
-        .border_color(move || {
-            let t = active_theme();
-            if invalid.get() { t.danger } else { t.border }
-        })
-        .opacity(move || {
-            if disabled.get() {
-                active_theme().disabled_opacity
-            } else {
-                1.0
-            }
-        })
-        .child(
-            nsh_core::element::input()
-                .flex_1()
-                .h(pct(1.0))
-                .value(move || value.get().to_string())
-                .placeholder(move || placeholder.get().to_string())
-                .masked(move || masked.get())
-                .readonly(move || readonly.get() || disabled.get())
-                .text_size(px(14.0))
-                .text_color(move || active_theme().field_foreground)
-                .on_change(move |v: &str| {
-                    cx.emit(InputEvent::Change {
-                        value: v.to_owned(),
-                    })
+    style_smooth(
+        view()
+            .h(px(36.0))
+            .px_3()
+            .flex_row()
+            .items_center()
+            .w(move || {
+                if full_width.get() {
+                    pct(1.0)
+                } else {
+                    Length::from(px(220.0))
+                }
+            })
+            .rounded(move || px(active_theme().field_radius))
+            .bg(move || {
+                let t = active_theme();
+                match variant.get() {
+                    InputVariant::Secondary => t.default,
+                    InputVariant::Primary if on_surf => t.default,
+                    InputVariant::Primary => t.field_background,
+                }
+            })
+            .hover(|s| {
+                s.bg(move || {
+                    let t = active_theme();
+                    match variant.get() {
+                        InputVariant::Secondary => t.default_hover,
+                        InputVariant::Primary if on_surf => t.default_hover,
+                        InputVariant::Primary => t.field_hover,
+                    }
                 })
-                .on_submit(move |v: &str| {
-                    cx.emit(InputEvent::Submit {
-                        value: v.to_owned(),
-                    })
-                }),
-        )
+            })
+            .border(px(1.0))
+            .border_color(move || {
+                let t = active_theme();
+                let inv = invalid.get() || ctx.is_some_and(|c| c.invalid.get());
+                if inv {
+                    t.danger
+                } else if t.field_border_width > 0.0 {
+                    t.field_border
+                } else {
+                    t.border
+                }
+            })
+            .shadow_xs()
+            .transition_colors(),
+        DUR_CONTROL,
+    )
+    .opacity(move || {
+        let dis = disabled.get() || ctx.is_some_and(|c| c.disabled.get());
+        if dis {
+            active_theme().disabled_opacity
+        } else {
+            1.0
+        }
+    })
+    .child(
+        nsh_core::element::input()
+            .flex_1()
+            .h(pct(1.0))
+            .value(move || value.get().to_string())
+            .placeholder(move || placeholder.get().to_string())
+            .masked(move || masked.get())
+            .readonly(move || {
+                readonly.get()
+                    || disabled.get()
+                    || ctx.is_some_and(|c| c.disabled.get() || c.read_only.get())
+            })
+            .text_size(px(14.0))
+            .text_color(move || active_theme().field_foreground)
+            .on_change(move |v: &str| {
+                cx.emit(InputEvent::Change {
+                    value: v.to_owned(),
+                })
+            })
+            .on_submit(move |v: &str| {
+                cx.emit(InputEvent::Submit {
+                    value: v.to_owned(),
+                })
+            }),
+    )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -367,6 +402,23 @@ pub fn TextField(props: TextFieldProps, cx: Scope<InputEvent>) -> impl IntoEleme
     let masked = props.masked;
 
     let has_children = !props.children.get_untracked().is_empty();
+    let ctx_disabled = signal(disabled.get_untracked());
+    let ctx_invalid = signal(!err.get_untracked().is_empty());
+    let ctx_required = signal(required.get_untracked());
+    let ctx_readonly = signal(false);
+    effect(move || {
+        ctx_disabled.set(disabled.get());
+        ctx_invalid.set(!err.get().is_empty());
+        ctx_required.set(required.get());
+    });
+    let on_surf = in_surface();
+    provide_context(FieldContext {
+        disabled: ctx_disabled,
+        invalid: ctx_invalid,
+        required: ctx_required,
+        read_only: ctx_readonly,
+        on_surface: on_surf,
+    });
 
     view()
         .flex_col()

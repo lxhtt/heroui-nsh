@@ -3,8 +3,11 @@
 //! (`theme.css`, `overlay-motion.css`, `drawer.css`, `modal.css`, `sheet.css`,
 //! `toast.css`, `skeleton.css`, `progress-bar.css`, `input-otp.css`).
 //!
-//! All helpers automatically honor `nsh_core::element::reduce_motion()`.
+//! All helpers honor HeroUI's **Animation** preference (`MotionPreference::System` follows
+//! `nsh_core::element::reduce_motion()`, matching `[data-reduce-motion="true"|"false"]` in
+//! `packages/styles/variants/index.css`).
 
+use std::cell::RefCell;
 use std::time::Duration;
 
 use nsh_core::TransformKind;
@@ -52,9 +55,80 @@ pub const DUR_PRESS: f32 = 250.0; // button transform, progress indicator
 pub const DUR_SLIDE: f32 = 300.0; // drawer/sheet/demo-controls slide
 pub const DUR_FIELD_ERROR: f32 = 350.0; // field-error height reveal & toast enter
 
-/// Returns `0.0` when the user has requested reduced motion.
+/// Global or subtree-scoped motion preference (`variants/index.css`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum MotionPreference {
+    #[default]
+    System,
+    Reduced,
+    Full,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct MotionScope(Signal<MotionPreference>);
+
+thread_local! {
+    static MOTION_PREF: RefCell<Option<(nsh_core::element::reactive::Owner, Signal<MotionPreference>)>> = const { RefCell::new(None) };
+}
+
+fn ensure_motion_pref() -> Signal<MotionPreference> {
+    MOTION_PREF.with(|cell| {
+        if let Some((owner, sig)) = *cell.borrow()
+            && owner.is_live()
+        {
+            return sig;
+        }
+        let (owner, sig) =
+            nsh_core::element::reactive::create_root(|| signal(MotionPreference::System));
+        *cell.borrow_mut() = Some((owner, sig));
+        sig
+    })
+}
+
+/// Read the active global motion preference.
+pub fn motion_preference() -> MotionPreference {
+    ensure_motion_pref().get()
+}
+
+/// Override the global motion preference (`System`, `Reduced`, or `Full`).
+pub fn set_motion_preference(pref: MotionPreference) {
+    ensure_motion_pref().set(pref);
+}
+
+/// Resolve whether animations should currently be reduced (nearest [`MotionProvider`] -> global -> OS).
+pub fn effective_reduce_motion() -> bool {
+    let pref = nsh_core::element::reactive::use_context::<MotionScope>()
+        .map(|s| s.0.get())
+        .unwrap_or_else(|| ensure_motion_pref().get());
+    match pref {
+        MotionPreference::System => reduce_motion(),
+        MotionPreference::Reduced => true,
+        MotionPreference::Full => false,
+    }
+}
+
+/// Subtree-scoped motion preference override (mirrors `[data-reduce-motion="true"|"false"]`).
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct MotionProviderProps {
+    #[prop(default)]
+    pub preference: Prop<MotionPreference>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn MotionProvider(props: MotionProviderProps) -> impl IntoElement {
+    let pref = props.preference;
+    let scoped = signal(pref.get_untracked());
+    effect(move || {
+        scoped.set(pref.get());
+    });
+    provide_context(MotionScope(scoped));
+    view().child(props.children)
+}
+
+/// Returns `0.0` when reduced motion is active via system setting or [`MotionProvider`].
 pub fn duration_ms(ms: f32) -> f32 {
-    if reduce_motion() { 0.0 } else { ms }
+    if effective_reduce_motion() { 0.0 } else { ms }
 }
 
 /// Converts a cubic-bezier tuple to an `nsh_core` [`Easing`].
@@ -173,7 +247,7 @@ pub fn use_presence_signal(open: Signal<bool>, exit_ms: f32) -> (Signal<bool>, S
 
 /// `heroui-overlay-fade-in` (`opacity: 0 -> 1`) or `heroui-overlay-fade-out` (`1 -> 0`).
 pub fn overlay_fade<E: Element>(el: E, exiting: bool, enter_ms: f32, exit_ms: f32) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let op = animated_value(if exiting { 1.0 } else { 0.0 });
@@ -200,7 +274,7 @@ pub fn overlay_pop<E: Element>(
     enter_ms: f32,
     exit_ms: f32,
 ) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     if exiting {
@@ -221,7 +295,7 @@ pub fn overlay_pop<E: Element>(
 
 /// `heroui-overlay-enter-95` / `-105` with optional `translate` offset.
 pub fn overlay_pop_in<E: Element>(el: E, initial_scale: f32, dx: f32, dy: f32, ms: f32) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let op = animated_value(0.0);
@@ -257,7 +331,7 @@ pub fn overlay_pop_in<E: Element>(el: E, initial_scale: f32, dx: f32, dy: f32, m
 
 /// `heroui-drawer-enter-{top,bottom,left,right}` (300ms) & exit slide (220ms).
 pub fn drawer_slide<E: Element>(el: E, exiting: bool, dx: f32, dy: f32) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let (from_op, to_op, from_x, to_x, from_y, to_y, dur) = if exiting {
@@ -295,7 +369,7 @@ pub fn overlay_fade_reactive<E: Element>(
     enter_ms: f32,
     exit_ms: f32,
 ) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let op = animated_value(0.0);
@@ -319,7 +393,7 @@ pub fn overlay_pop_reactive<E: Element>(
     enter_ms: f32,
     exit_ms: f32,
 ) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let op = animated_value(0.0);
@@ -366,7 +440,7 @@ pub fn overlay_pop_reactive<E: Element>(
 
 /// Reactive `drawer_slide` that drives enter/exit in-place without remounting children.
 pub fn drawer_slide_reactive<E: Element>(el: E, exiting: Signal<bool>, dx: f32, dy: f32) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let op = animated_value(0.85);
@@ -412,7 +486,7 @@ pub fn drawer_slide_in<E: Element>(el: E, dx: f32, dy: f32) -> E {
 
 /// `slot-value-in` subtle scale/fade for InputOTP slots.
 pub fn slot_pop_in<E: Element>(el: E) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let sc: AnimatedValue = animated_value(0.85);
@@ -429,7 +503,7 @@ pub fn slot_pop_in<E: Element>(el: E) -> E {
 
 /// `toast-indicator-fade` (150ms) + `toast-indicator-scale` (200ms, `0.92 -> 1.0`).
 pub fn indicator_swap_in<E: Element>(el: E) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let op = animated_value(0.0);
@@ -445,7 +519,7 @@ pub fn indicator_swap_in<E: Element>(el: E) -> E {
 
 /// Infinite horizontal shimmer sweep (`@keyframes skeleton`: `-100% -> 200%`, `2s linear infinite`).
 pub fn shimmer_sweep<E: Element>(el: E, width_px: f32, rtl: bool) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let span = width_px.max(120.0);
@@ -467,7 +541,7 @@ pub fn shimmer_sweep<E: Element>(el: E, width_px: f32, rtl: bool) -> E {
 
 /// Infinite blinking caret (`@keyframes caret-blink`, `1.2s ease-out infinite`).
 pub fn caret_blink<E: Element>(el: E) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let op = animated_value(1.0);
@@ -489,7 +563,7 @@ pub fn caret_blink<E: Element>(el: E) -> E {
 
 /// Infinite indeterminate progress bar sweep (`@keyframes progress-bar-indeterminate`).
 pub fn indeterminate_sweep<E: Element>(el: E, track_width_px: f32) -> E {
-    if reduce_motion() {
+    if effective_reduce_motion() {
         return el;
     }
     let w = track_width_px.max(160.0);

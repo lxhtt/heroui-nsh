@@ -2,6 +2,7 @@ pub mod button;
 pub mod card;
 pub mod chip;
 pub mod collections;
+pub mod composition;
 pub mod datetime_color;
 pub mod display;
 pub mod forms;
@@ -14,6 +15,8 @@ use nsh_core::prelude::*;
 
 pub(crate) fn register(registry: &mut Registry) {
     registry.module::<heroui::HeroUI>();
+    registry.register::<crate::theme::ThemeProvider>();
+    registry.register::<crate::motion::MotionProvider>();
     registry.register::<button::Button>();
     registry.register::<card::Card>();
     registry.register::<card::CardHeader>();

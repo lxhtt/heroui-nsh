@@ -33,6 +33,12 @@ pub fn route_path(locale: Locale, page: CompId, anchor: Option<&str>) -> String 
     let base = match page {
         CompId::Overview => format!("/{lang}/docs/components"),
         CompId::Themes => format!("/{lang}/docs/themes"),
+        CompId::HandbookColors => format!("/{lang}/docs/getting-started/colors"),
+        CompId::HandbookTheming => format!("/{lang}/docs/getting-started/theming"),
+        CompId::HandbookDarkMode => format!("/{lang}/docs/getting-started/dark-mode"),
+        CompId::HandbookStyling => format!("/{lang}/docs/getting-started/styling"),
+        CompId::HandbookAnimation => format!("/{lang}/docs/getting-started/animation"),
+        CompId::HandbookComposition => format!("/{lang}/docs/getting-started/composition"),
         id => format!("/{lang}/docs/components/{}", entry(id).slug),
     };
     match anchor {
@@ -81,6 +87,24 @@ pub fn parse_url(raw: &str) -> ParsedRoute {
     let page = match rest {
         [] | ["docs"] | ["docs", "components"] | ["components"] => CompId::Overview,
         ["docs", "themes"] | ["themes"] => CompId::Themes,
+        ["docs", "getting-started", "colors"] | ["getting-started", "colors"] => {
+            CompId::HandbookColors
+        }
+        ["docs", "getting-started", "theming"] | ["getting-started", "theming"] => {
+            CompId::HandbookTheming
+        }
+        ["docs", "getting-started", "dark-mode"] | ["getting-started", "dark-mode"] => {
+            CompId::HandbookDarkMode
+        }
+        ["docs", "getting-started", "styling"] | ["getting-started", "styling"] => {
+            CompId::HandbookStyling
+        }
+        ["docs", "getting-started", "animation"] | ["getting-started", "animation"] => {
+            CompId::HandbookAnimation
+        }
+        ["docs", "getting-started", "composition"] | ["getting-started", "composition"] => {
+            CompId::HandbookComposition
+        }
         ["docs", "components", slug] | ["components", slug] | [slug] => ALL_ENTRIES
             .iter()
             .find(|e| e.slug == *slug)

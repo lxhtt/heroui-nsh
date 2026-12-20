@@ -5,6 +5,13 @@
 pub enum CompId {
     Overview,
     Themes,
+    // Handbook (6)
+    HandbookColors,
+    HandbookTheming,
+    HandbookDarkMode,
+    HandbookStyling,
+    HandbookAnimation,
+    HandbookComposition,
     // Buttons (5)
     Button,
     ButtonGroup,
@@ -114,6 +121,17 @@ pub struct CatalogGroup {
 }
 
 pub const GROUPS: &[CatalogGroup] = &[
+    CatalogGroup {
+        name: "Handbook",
+        items: &[
+            CompId::HandbookColors,
+            CompId::HandbookTheming,
+            CompId::HandbookDarkMode,
+            CompId::HandbookStyling,
+            CompId::HandbookAnimation,
+            CompId::HandbookComposition,
+        ],
+    },
     CatalogGroup {
         name: "Buttons",
         items: &[
@@ -258,6 +276,69 @@ pub const ALL_ENTRIES: &[CatalogEntry] = &[
         category: "Getting Started",
         description: "Official HeroUI v3.2.9 light and dark semantic tokens with live accent overrides.",
         toc: &["Appearance Mode", "Accent Swatches", "Semantic Tokens"],
+        css_only: false,
+    },
+    // Handbook (6)
+    CatalogEntry {
+        id: CompId::HandbookColors,
+        slug: "handbook-colors",
+        title: "Colors",
+        category: "Handbook",
+        description: "Color palette and theming system for HeroUI v3",
+        toc: &[
+            "Accent & Status",
+            "Background & Surface",
+            "Form Field & Separator",
+        ],
+        css_only: false,
+    },
+    CatalogEntry {
+        id: CompId::HandbookTheming,
+        slug: "handbook-theming",
+        title: "Theming",
+        category: "Handbook",
+        description: "Customize HeroUI's design system with tokens and theme overrides",
+        toc: &["Named Themes & Radius Scale"],
+        css_only: false,
+    },
+    CatalogEntry {
+        id: CompId::HandbookDarkMode,
+        slug: "handbook-dark-mode",
+        title: "Dark Mode",
+        category: "Handbook",
+        description: "Add light, dark, and system theme switching to HeroUI v3",
+        toc: &["System / Light / Dark", "Scoped Light & Dark Subtrees"],
+        css_only: false,
+    },
+    CatalogEntry {
+        id: CompId::HandbookStyling,
+        slug: "handbook-styling",
+        title: "Styling",
+        category: "Handbook",
+        description: "Style HeroUI components with utilities, states, and SlotStyle overrides",
+        toc: &[
+            "Surface Hierarchy",
+            "State-Based Styling",
+            "SlotStyle Override",
+        ],
+        css_only: false,
+    },
+    CatalogEntry {
+        id: CompId::HandbookAnimation,
+        slug: "handbook-animation",
+        title: "Animation",
+        category: "Handbook",
+        description: "Add smooth animations and transitions to HeroUI v3 components",
+        toc: &["Motion Preference", "Skeleton & Toast Motion"],
+        css_only: false,
+    },
+    CatalogEntry {
+        id: CompId::HandbookComposition,
+        slug: "handbook-composition",
+        title: "Composition",
+        category: "Handbook",
+        description: "Build flexible UI with component composition patterns",
+        toc: &["Compound Components"],
         css_only: false,
     },
     // Buttons

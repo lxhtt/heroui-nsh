@@ -9,6 +9,7 @@ pub mod demo_slots_b2_b3;
 pub mod demo_slots_b4_b7;
 pub mod feedback;
 pub mod forms;
+pub mod handbook;
 pub mod layout;
 pub mod media_type;
 pub mod navigation;
@@ -35,6 +36,13 @@ pub fn render_page(id: CompId, active_page: Signal<CompId>) -> AnyElement {
     match id {
         CompId::Overview => overview::render_overview(active_page).into_element(),
         CompId::Themes => overview::render_themes().into_element(),
+        // Handbook
+        CompId::HandbookColors => handbook::colors().into_element(),
+        CompId::HandbookTheming => handbook::theming().into_element(),
+        CompId::HandbookDarkMode => handbook::dark_mode().into_element(),
+        CompId::HandbookStyling => handbook::styling().into_element(),
+        CompId::HandbookAnimation => handbook::animation().into_element(),
+        CompId::HandbookComposition => handbook::composition().into_element(),
         // Buttons
         CompId::Button => buttons::button().into_element(),
         CompId::ButtonGroup => buttons::button_group().into_element(),

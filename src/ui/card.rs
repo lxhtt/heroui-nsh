@@ -24,6 +24,13 @@ pub struct CardProps {
 #[component]
 pub fn Card(props: CardProps) -> impl IntoElement {
     let variant = props.variant;
+    let tier = match variant.get_untracked() {
+        CardVariant::Transparent => 0,
+        CardVariant::Default => 1,
+        CardVariant::Secondary => 2,
+        CardVariant::Tertiary => 3,
+    };
+    provide_context(crate::ui::composition::SurfaceContext { tier });
     view()
         .flex_col()
         .gap_3()

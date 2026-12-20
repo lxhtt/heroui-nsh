@@ -195,6 +195,7 @@ pub fn category_label(en: &'static str) -> &'static str {
 pub fn category_label_zh(en: &'static str) -> &'static str {
     match en {
         "Getting Started" => "快速开始",
+        "Handbook" => "手册",
         "Buttons" => "按钮",
         "Forms" => "表单",
         "Date and Time" => "日期与时间",
@@ -258,6 +259,12 @@ pub fn comp_title_zh(slug: &str, fallback: &'static str) -> &'static str {
         "field-error" => "FieldError 字段错误",
         "fieldset" => "Fieldset 字段组",
         "form" => "Form 表单",
+        "handbook-animation" => "动画",
+        "handbook-colors" => "颜色",
+        "handbook-composition" => "组合",
+        "handbook-dark-mode" => "深色模式",
+        "handbook-styling" => "样式",
+        "handbook-theming" => "主题",
         "header" => "Header 标题栏",
         "input" => "Input 输入框",
         "input-group" => "InputGroup 输入框组",
@@ -483,6 +490,12 @@ pub fn comp_desc_for(locale: Locale, slug: &str, fallback: &'static str) -> &'st
             _ => fallback,
         },
         Locale::ZhCn => match slug {
+            "handbook-colors" => "HeroUI v3 的调色板与主题系统",
+            "handbook-theming" => "使用设计令牌和主题覆写自定义 HeroUI 的设计系统",
+            "handbook-dark-mode" => "在 HeroUI v3 中添加浅色、深色以及跟随系统的主题切换",
+            "handbook-styling" => "使用样式工具、交互状态与 SlotStyle 覆写自定义 HeroUI 组件",
+            "handbook-animation" => "为 HeroUI v3 组件添加流畅的动画和过渡",
+            "handbook-composition" => "使用组件组合模式与上下文共享构建灵活的 UI",
             "accordion" => "用于在紧凑空间中组织信息的可折叠内容面板",
             "alert" => "向用户展示重要消息与通知，并提供状态指示",
             "alert-dialog" => "用于关键确认操作的模态对话框，需要用户关注并明确操作",

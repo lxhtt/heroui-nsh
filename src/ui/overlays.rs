@@ -7,13 +7,13 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use nsh_core::TransformKind;
-use nsh_core::element::{Animation, Timing, animated_value, reduce_motion, timer};
+use nsh_core::element::{Animation, Timing, animated_value, timer};
 use nsh_core::prelude::*;
 
 use crate::motion::{
     DUR_CONTROL, DUR_FAST, DUR_PANEL, EASE_OUT_FLUID, bezier, caret_blink, drawer_slide_reactive,
-    indicator_swap_in, overlay_fade_reactive, overlay_pop, overlay_pop_reactive, slot_pop_in,
-    use_presence, use_presence_signal,
+    effective_reduce_motion, indicator_swap_in, overlay_fade_reactive, overlay_pop,
+    overlay_pop_reactive, slot_pop_in, use_presence, use_presence_signal,
 };
 use crate::theme::{active_theme, with_alpha};
 use crate::ui::helpers::{
@@ -487,90 +487,152 @@ pub struct SheetProps {
     pub title: Prop<SharedString>,
     #[prop(default)]
     pub backdrop: Prop<BackdropVariant>,
+    #[prop(default = DrawerPlacement::Bottom)]
+    pub placement: Prop<DrawerPlacement>,
+    #[prop(default)]
+    pub detached: Prop<bool>,
     pub children: Prop<Children>,
 }
 
+/// 1:1 port of `@heroui/styles` `sheet.css` (4 placements, detached mode, edge rounding,
+/// grabber handle, official `bg-background/[0.01] backdrop-blur-sm` blur backdrop).
 #[component]
 pub fn Sheet(props: SheetProps, cx: Scope<OpenChangeEvent>) -> impl IntoElement {
     let open = props.open;
     let title = props.title;
     let backdrop_variant = props.backdrop;
+    let placement = props.placement;
+    let detached = props.detached;
     let (mounted, exiting) = use_presence(open, 220.0);
     dynamic(move || {
         if !mounted.get() {
             return None;
         }
         let bd = backdrop_variant.get_untracked();
+        let pl = placement.get_untracked();
+        let is_detached = detached.get_untracked();
+        let (dx, dy) = match pl {
+            DrawerPlacement::Bottom => (0.0, 44.0),
+            DrawerPlacement::Top => (0.0, -44.0),
+            DrawerPlacement::Left => (-44.0, 0.0),
+            DrawerPlacement::Right => (44.0, 0.0),
+        };
+        let is_vertical = matches!(pl, DrawerPlacement::Bottom | DrawerPlacement::Top);
+        let grabber = view().items_center().justify_center().child(
+            view()
+                .w(px(if is_vertical { 36.0 } else { 4.0 }))
+                .h(px(if is_vertical { 4.0 } else { 36.0 }))
+                .rounded(px(999.0))
+                .bg(move || active_theme().border_secondary),
+        );
+
+        let mut panel = view()
+            .flex_col()
+            .gap_3()
+            .p_5()
+            .bg(move || active_theme().overlay)
+            .shadow_xl()
+            .border(px(1.0))
+            .border_color(move || active_theme().border)
+            .on_press(|| {});
+
+        panel = if is_vertical {
+            let mut p = panel.w(pct(1.0));
+            if is_detached {
+                p = p.rounded(move || px(active_theme().radius_2xl()));
+            } else {
+                p = match pl {
+                    DrawerPlacement::Bottom => p
+                        .rounded_tl(move || px(active_theme().radius_2xl()))
+                        .rounded_tr(move || px(active_theme().radius_2xl())),
+                    DrawerPlacement::Top => p
+                        .rounded_bl(move || px(active_theme().radius_2xl()))
+                        .rounded_br(move || px(active_theme().radius_2xl())),
+                    _ => p,
+                };
+            }
+            p
+        } else {
+            let mut p = panel.h(pct(1.0)).w(px(340.0)).max_w(pct(0.92));
+            if is_detached {
+                p = p.rounded(move || px(active_theme().radius_2xl()));
+            } else {
+                p = match pl {
+                    DrawerPlacement::Left => p
+                        .rounded_tr(move || px(active_theme().radius_2xl()))
+                        .rounded_br(move || px(active_theme().radius_2xl())),
+                    DrawerPlacement::Right => p
+                        .rounded_tl(move || px(active_theme().radius_2xl()))
+                        .rounded_bl(move || px(active_theme().radius_2xl())),
+                    _ => p,
+                };
+            }
+            p
+        };
+
+        let header = view()
+            .flex_row()
+            .items_center()
+            .justify_between()
+            .child(
+                text(move || title.get())
+                    .text_size(px(16.0))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(move || active_theme().overlay_foreground),
+            )
+            .child(
+                view()
+                    .role(AccessibilityRole::Button)
+                    .w(px(28.0))
+                    .h(px(28.0))
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(999.0))
+                    .bg(move || active_theme().default_soft)
+                    .hover(|s| s.bg(move || active_theme().default_hover))
+                    .cursor_pointer()
+                    .on_press(move || cx.emit(OpenChangeEvent::Close))
+                    .child(icon_x(active_theme().muted, 14.0)),
+            );
+
+        panel = if pl == DrawerPlacement::Top {
+            panel.child(header).child(props.children).child(grabber)
+        } else if is_vertical {
+            panel.child(grabber).child(header).child(props.children)
+        } else {
+            panel.child(header).child(props.children)
+        };
+
+        let animated_panel = drawer_slide_reactive(panel, exiting, dx, dy);
+
+        let mut backdrop = apply_backdrop(
+            view()
+                .absolute()
+                .top(px(0.0))
+                .left(px(0.0))
+                .right(px(0.0))
+                .bottom(px(0.0)),
+            bd,
+            true,
+        )
+        .on_press(move || cx.emit(OpenChangeEvent::Close));
+        if is_detached {
+            backdrop = backdrop.p_2();
+        }
+        backdrop = match pl {
+            DrawerPlacement::Bottom => backdrop.flex_col().justify_end(),
+            DrawerPlacement::Top => backdrop.flex_col().justify_start(),
+            DrawerPlacement::Left => backdrop.flex_row().justify_start(),
+            DrawerPlacement::Right => backdrop.flex_row().justify_end(),
+        };
+
         Some(
             overlay()
                 .inset_0()
                 .on_cancel(move || cx.emit(OpenChangeEvent::Close))
                 .child(
-                    overlay_fade_reactive(
-                        apply_backdrop(
-                            view()
-                                .absolute()
-                                .top(px(0.0))
-                                .left(px(0.0))
-                                .right(px(0.0))
-                                .bottom(px(0.0))
-                                .flex_col()
-                                .justify_end(),
-                            bd,
-                            true,
-                        )
-                        .on_press(move || cx.emit(OpenChangeEvent::Close)),
-                        exiting,
-                        DUR_CONTROL,
-                        180.0,
-                    )
-                    .child(
-                        drawer_slide_reactive(
-                            view()
-                                .w(pct(1.0))
-                                .flex_col()
-                                .gap_3()
-                                .p_5()
-                                .rounded(move || px(active_theme().radius_3xl()))
-                                .bg(move || active_theme().overlay)
-                                .shadow_xl()
-                                .border(px(1.0))
-                                .border_color(move || active_theme().border)
-                                .on_press(|| {}),
-                            exiting,
-                            0.0,
-                            40.0,
-                        )
-                        .child(
-                            view().items_center().child(
-                                view()
-                                    .w(px(36.0))
-                                    .h(px(4.0))
-                                    .rounded(px(999.0))
-                                    .bg(move || active_theme().border_secondary),
-                            ),
-                        )
-                        .child(
-                            view()
-                                .flex_row()
-                                .items_center()
-                                .justify_between()
-                                .child(
-                                    text(move || title.get())
-                                        .text_size(px(16.0))
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .text_color(move || active_theme().overlay_foreground),
-                                )
-                                .child(
-                                    view()
-                                        .role(AccessibilityRole::Button)
-                                        .cursor_pointer()
-                                        .on_press(move || cx.emit(OpenChangeEvent::Close))
-                                        .child(icon_x(active_theme().muted, 16.0)),
-                                ),
-                        )
-                        .child(props.children),
-                    ),
+                    overlay_fade_reactive(backdrop, exiting, DUR_CONTROL, 180.0)
+                        .child(animated_panel),
                 )
                 .into_element(),
         )
@@ -649,6 +711,34 @@ impl TooltipPlacement {
     }
 }
 
+fn tooltip_arrow_svg(placement: TooltipPlacement, fill: Rgba, stroke: Rgba) -> Svg {
+    let f = rgba_hex(fill);
+    let s = rgba_hex(stroke);
+    let sa = stroke.a;
+    let markup = match placement {
+        TooltipPlacement::Top => format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="12" height="6" viewBox="0 0 12 6"><path d="M0 0 L6 6 L12 0 Z" fill="{f}"/><path d="M0 0 L6 6 L12 0" fill="none" stroke="{s}" stroke-opacity="{sa:.2}" stroke-width="1"/></svg>"#
+        ),
+        TooltipPlacement::Bottom => format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="12" height="6" viewBox="0 0 12 6"><path d="M0 6 L6 0 L12 6 Z" fill="{f}"/><path d="M0 6 L6 0 L12 6" fill="none" stroke="{s}" stroke-opacity="{sa:.2}" stroke-width="1"/></svg>"#
+        ),
+        TooltipPlacement::Left => format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="6" height="12" viewBox="0 0 6 12"><path d="M0 0 L6 6 L0 12 Z" fill="{f}"/><path d="M0 0 L6 6 L0 12" fill="none" stroke="{s}" stroke-opacity="{sa:.2}" stroke-width="1"/></svg>"#
+        ),
+        TooltipPlacement::Right => format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="6" height="12" viewBox="0 0 6 12"><path d="M6 0 L0 6 L6 12 Z" fill="{f}"/><path d="M6 0 L0 6 L6 12" fill="none" stroke="{s}" stroke-opacity="{sa:.2}" stroke-width="1"/></svg>"#
+        ),
+    };
+    let (w, h) = match placement {
+        TooltipPlacement::Top | TooltipPlacement::Bottom => (12.0, 6.0),
+        TooltipPlacement::Left | TooltipPlacement::Right => (6.0, 12.0),
+    };
+    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
+        .w(px(w))
+        .h(px(h))
+        .flex_shrink_0()
+}
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct TooltipProps {
     #[prop(default)]
@@ -657,55 +747,150 @@ pub struct TooltipProps {
     pub open: Prop<bool>,
     #[prop(default)]
     pub placement: Prop<TooltipPlacement>,
+    #[prop(default)]
+    pub show_arrow: Prop<bool>,
+    /// Hover open delay in ms (`< 0` inherits `--tooltip-delay` from theme, default `0` for immediate preview or explicit ms).
+    #[prop(default = 0.0)]
+    pub delay: Prop<f32>,
+    /// Hover close delay in ms (`< 0` inherits `--tooltip-close-delay` from theme).
+    #[prop(default = 0.0)]
+    pub close_delay: Prop<f32>,
     pub children: Prop<Children>,
 }
 
-/// HeroUI v3 `Tooltip`: wraps any trigger child with real hover (`on_mouse_enter`/`on_mouse_leave`)
-/// and an anchored native `overlay()` portal; falls back to controlled `open` when used without children.
+/// Complete from-scratch 1:1 port of `@heroui/styles` `tooltip.css` (3.2.9).
+/// Zero NSH built-in tooltip/alert: pure anchored `overlay()` portal with `bg-overlay`,
+/// `--overlay-shadow`, `rounded-xl`, `0.90` scale enter / `0.95` exit reactive motion,
+/// optional rotated arrow SVG, and configurable hover open/close delays.
 #[component]
 pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
     let content = props.content;
     let open = props.open;
     let placement = props.placement;
+    let show_arrow = props.show_arrow;
+    let delay = props.delay;
+    let close_delay = props.close_delay;
+
     let hovered = signal(false);
     let shown = signal(open.get_untracked());
+    let hover_gen = stored(0_u64);
+
     effect(move || {
-        shown.set(hovered.get() || open.get());
+        let is_open = open.get();
+        let is_hovered = hovered.get();
+        let cur_gen = hover_gen.get().wrapping_add(1);
+        hover_gen.replace(cur_gen);
+
+        if is_open {
+            shown.set(true);
+            return;
+        }
+        if is_hovered {
+            let ms = delay.get_untracked();
+            let resolved = if ms < 0.0 {
+                active_theme().tooltip_delay_ms
+            } else {
+                ms
+            };
+            if resolved <= 0.0 {
+                shown.set(true);
+            } else {
+                spawn(async move {
+                    timer(Duration::from_millis(resolved.round() as u64)).await;
+                    if hover_gen.get() == cur_gen && hovered.get_untracked() {
+                        shown.set(true);
+                    }
+                });
+            }
+        } else {
+            let ms = close_delay.get_untracked();
+            let resolved = if ms < 0.0 {
+                active_theme().tooltip_close_delay_ms
+            } else {
+                ms
+            };
+            if resolved <= 0.0 {
+                shown.set(false);
+            } else {
+                spawn(async move {
+                    timer(Duration::from_millis(resolved.round() as u64)).await;
+                    if hover_gen.get() == cur_gen
+                        && !hovered.get_untracked()
+                        && !open.get_untracked()
+                    {
+                        shown.set(false);
+                    }
+                });
+            }
+        }
     });
+
     let (mounted, exiting) = use_presence_signal(shown, DUR_FAST);
     let trigger_ref = element_ref();
-
     let has_trigger = !props.children.get_untracked().is_empty();
-    let bubble = move || {
-        let (dx, dy) = match placement.get() {
+
+    let make_bubble = move || {
+        let pl = placement.get_untracked();
+        let with_arrow = show_arrow.get_untracked();
+        let (dx, dy) = match pl {
             TooltipPlacement::Top => (0.0, 4.0),
             TooltipPlacement::Bottom => (0.0, -4.0),
             TooltipPlacement::Left => (4.0, 0.0),
             TooltipPlacement::Right => (-4.0, 0.0),
         };
-        overlay_pop(
-            view()
-                .px_3()
-                .py(px(6.0))
-                .rounded(move || px(active_theme().radius_lg()))
-                .bg(move || active_theme().background_inverse)
-                .shadow_md()
-                .child(
-                    text(move || content.get())
-                        .text_size(px(12.0))
-                        .text_color(move || active_theme().background),
-                ),
-            exiting.get(),
-            0.95,
-            dx,
-            dy,
-            DUR_CONTROL,
-            DUR_FAST,
-        )
+        let card = view()
+            .max_w(px(320.0))
+            .px_2()
+            .py_2()
+            .rounded(move || px(active_theme().radius_xl().min(32.0)))
+            .bg(move || active_theme().overlay)
+            .border(px(1.0))
+            .border_color(move || with_alpha(active_theme().border, 0.5))
+            .shadow_xl()
+            .child(
+                text(move || content.get())
+                    .text_size(px(12.0))
+                    .line_height(px(16.0))
+                    .text_color(move || active_theme().overlay_foreground),
+            );
+
+        let wrapped = if with_arrow {
+            let arrow = move || {
+                let t = active_theme();
+                tooltip_arrow_svg(pl, t.overlay, with_alpha(t.border, 0.45))
+            };
+            match pl {
+                TooltipPlacement::Top => view()
+                    .flex_col()
+                    .items_center()
+                    .child(card)
+                    .child(dynamic(move || Some(arrow().into_element()))),
+                TooltipPlacement::Bottom => view()
+                    .flex_col()
+                    .items_center()
+                    .child(dynamic(move || Some(arrow().into_element())))
+                    .child(card),
+                TooltipPlacement::Left => view()
+                    .flex_row()
+                    .items_center()
+                    .child(card)
+                    .child(dynamic(move || Some(arrow().into_element()))),
+                TooltipPlacement::Right => view()
+                    .flex_row()
+                    .items_center()
+                    .child(dynamic(move || Some(arrow().into_element())))
+                    .child(card),
+            }
+        } else {
+            card
+        };
+
+        overlay_pop_reactive(wrapped, exiting, 0.90, dx, dy, DUR_CONTROL, DUR_FAST)
     };
 
     if has_trigger {
         view()
+            .self_start()
             .child(
                 view()
                     .element_ref(&trigger_ref)
@@ -717,17 +902,17 @@ pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
                 mounted.get().then(|| {
                     overlay()
                         .anchor(&trigger_ref)
-                        .placement(placement.get().to_nsh())
+                        .placement(placement.get_untracked().to_nsh())
                         .align(Align::Center)
                         .offset(px(8.0))
                         .pointer_events(PointerEvents::None)
-                        .child(bubble())
+                        .child(make_bubble())
                         .into_element()
                 })
             }))
             .into_element()
     } else {
-        dynamic(move || mounted.get().then(|| bubble().into_element())).into_element()
+        dynamic(move || mounted.get().then(|| make_bubble().into_element())).into_element()
     }
 }
 
@@ -1852,7 +2037,7 @@ pub fn dismiss_toast(id: u64) {
         return;
     };
     let is_front = pos + 1 == items.len();
-    if reduce_motion() {
+    if effective_reduce_motion() {
         items.remove(pos);
         sig.set(items);
         return;
@@ -2008,7 +2193,7 @@ pub fn Toaster(_props: ToasterProps) -> impl IntoElement {
             } else {
                 0.0
             });
-            if !reduce_motion() && (is_exiting || !already_entered) {
+            if !effective_reduce_motion() && (is_exiting || !already_entered) {
                 let dur_pos = if is_exiting {
                     if is_front { 250.0 } else { 200.0 }
                 } else {

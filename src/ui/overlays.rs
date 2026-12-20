@@ -6,9 +6,9 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use nsh_core::TransformKind;
 use nsh_core::element::{Animation, Timing, animated_value, timer};
 use nsh_core::prelude::*;
+use nsh_core::{AccessibilityValue, KeyCapture, KeyEvent, TransformKind};
 
 use crate::motion::{
     DUR_CONTROL, DUR_FAST, DUR_PANEL, EASE_OUT_FLUID, bezier, caret_blink, drawer_slide_reactive,
@@ -43,6 +43,12 @@ pub enum ValueStringEvent {
 #[derive(Debug, Clone, PartialEq, Event)]
 pub enum ValueNumberEvent {
     Change { value: f32 },
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum SliderEvent {
+    /// Changed slider value. `thumb` is None for a single slider or Some(0 | 1) for a range endpoint.
+    Change { value: f32, thumb: Option<u32> },
 }
 
 // ---------------------------------------------------------------------------
@@ -1660,6 +1666,15 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<ValueStringEvent>) -> impl IntoE
         )
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+#[prop(rename_all = "kebab-case")]
+pub enum SliderFormat {
+    #[default]
+    Number,
+    Currency,
+    Percent,
+}
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct SliderProps {
     #[prop(default = 50.0)]
@@ -1674,29 +1689,145 @@ pub struct SliderProps {
     pub label: Prop<SharedString>,
     #[prop(default)]
     pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub output_format: Prop<SliderFormat>,
+    #[prop(default = "USD".into())]
+    pub currency: Prop<SharedString>,
+    #[prop(default)]
+    pub range_start: Prop<Option<f32>>,
+    #[prop(default)]
+    pub range_end: Prop<Option<f32>>,
+    #[prop(default)]
+    pub show_steps: Prop<bool>,
+    #[prop(default)]
+    pub marks: Prop<Vec<f32>>,
+    #[prop(default)]
+    pub mark_labels: Prop<Vec<SharedString>>,
 }
 
-/// HeroUI v3 `Slider` with native continuous pointer/touch dragging via NSH responder events.
+fn format_slider_value(value: f32, step: f32, format: SliderFormat, currency: &str) -> String {
+    match format {
+        SliderFormat::Currency => {
+            let symbol = match currency {
+                "USD" | "CAD" | "AUD" => "$",
+                "CNY" | "JPY" => "¥",
+                "EUR" => "€",
+                "GBP" => "£",
+                _ => return format!("{currency} {value:.2}"),
+            };
+            format!("{symbol}{value:.2}")
+        }
+        SliderFormat::Percent => format!("{value:.0}%"),
+        SliderFormat::Number => {
+            if step > 0.0 && (step - step.round()).abs() > 1e-4 {
+                format!("{value:.1}")
+            } else {
+                format!("{value:.0}")
+            }
+        }
+    }
+}
+
+fn update_slider_range(start: f32, end: f32, next: f32, thumb: u32) -> (f32, f32) {
+    if thumb == 0 {
+        (next.min(end), end)
+    } else {
+        (start, next.max(start))
+    }
+}
+
+fn quantize_slider_value(raw: f32, min: f32, max: f32, step: f32) -> f32 {
+    let max = max.max(min);
+    if step > 0.0 {
+        (((raw - min) / step).round() * step + min).clamp(min, max)
+    } else {
+        raw.clamp(min, max)
+    }
+}
+
+/// HeroUI v3 slider with controlled single-value or dual-thumb range interaction.
 #[component]
-pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoElement {
+pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
     let value = props.value;
     let min = props.min;
     let max = props.max;
     let step = props.step;
     let label = props.label;
     let disabled = props.disabled;
+    let output_format = props.output_format;
+    let currency = props.currency;
+    let range_start = props.range_start;
+    let range_end = props.range_end;
+    let show_steps = props.show_steps;
+    let marks = props.marks;
+    let mark_labels = props.mark_labels;
 
     let rail_width = stored(0.0_f32);
     let drag_from = stored(None::<f32>);
+    let active_thumb = signal(0_u32);
     let dragging = signal(false);
     let pending = signal(None::<f32>);
+    let pending_range = signal(None::<(f32, f32)>);
 
+    let range_enabled = move || range_start.get().is_some() && range_end.get().is_some();
     let shown = move || pending.get().unwrap_or_else(|| value.get());
-    let ratio = move || {
+    let start_value = move || {
+        pending_range
+            .get()
+            .map(|v| v.0)
+            .or_else(|| range_start.get())
+            .unwrap_or_else(|| value.get())
+    };
+    let end_value = move || {
+        pending_range
+            .get()
+            .map(|v| v.1)
+            .or_else(|| range_end.get())
+            .unwrap_or_else(|| value.get())
+    };
+    let ratio_for = move |v: f32| {
         let lo = min.get();
         let hi = max.get();
-        let span = (hi - lo).max(0.001);
-        ((shown() - lo) / span).clamp(0.0, 1.0)
+        ((v - lo) / (hi - lo).max(0.001)).clamp(0.0, 1.0)
+    };
+    let ratio = move || ratio_for(shown());
+    let start_ratio = move || ratio_for(start_value());
+    let end_ratio = move || ratio_for(end_value());
+    let filled = move |v| {
+        let (lo, hi) = if range_enabled() {
+            (start_value(), end_value())
+        } else {
+            (min.get(), shown())
+        };
+        v >= lo - 1e-5 && v <= hi + 1e-5
+    };
+
+    let apply_value = move |next: f32| {
+        if disabled.get_untracked() {
+            return;
+        }
+        let lo = min.get_untracked();
+        let hi = max.get_untracked().max(lo);
+        let next = next.clamp(lo, hi);
+        if range_enabled() {
+            let old_start = start_value();
+            let old_end = end_value();
+            let thumb = active_thumb.get();
+            let (next_start, next_end) = update_slider_range(old_start, old_end, next, thumb);
+            if (next_start, next_end) != (old_start, old_end) {
+                pending_range.set(Some((next_start, next_end)));
+                cx.emit(SliderEvent::Change {
+                    value: if thumb == 0 { next_start } else { next_end },
+                    thumb: Some(thumb),
+                });
+            }
+        } else if pending.get_untracked() != Some(next) {
+            pending.set(Some(next));
+            cx.emit(SliderEvent::Change {
+                value: next,
+                thumb: None,
+            });
+        }
     };
 
     let apply_at = move |at_px: f32| {
@@ -1707,26 +1838,105 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
         if width <= 0.0 {
             return;
         }
-        let frac = (at_px / width).clamp(0.0, 1.0);
         let lo = min.get_untracked();
         let hi = max.get_untracked().max(lo);
-        let raw = lo + (hi - lo) * frac;
-        let st = step.get_untracked();
-        let next = if st > 0.0 {
-            (((raw - lo) / st).round() * st + lo).clamp(lo, hi)
-        } else {
-            raw.clamp(lo, hi)
-        };
-        if pending.get_untracked() != Some(next) {
-            pending.set(Some(next));
-            cx.emit(ValueNumberEvent::Change { value: next });
-        }
+        let raw = lo + (hi - lo) * (at_px / width).clamp(0.0, 1.0);
+        apply_value(quantize_slider_value(raw, lo, hi, step.get_untracked()));
     };
-
     let end_drag = move || {
         drag_from.replace(None);
         dragging.set(false);
         pending.set(None);
+        pending_range.set(None);
+    };
+
+    let thumb = move |index| {
+        let current_value = move || {
+            if index == 1 {
+                end_value()
+            } else if range_enabled() {
+                start_value()
+            } else {
+                shown()
+            }
+        };
+        view()
+            .absolute()
+            .top(relative(0.5))
+            .w(px(24.0))
+            .h(px(16.0))
+            .rounded(move || px(active_theme().radius_lg()))
+            .bg(move || active_theme().accent_foreground)
+            .shadow_sm()
+            .pointer_events(PointerEvents::None)
+            .translate_x(relative(-0.5))
+            .translate_y(relative(-0.5))
+            .style_with(move |s| {
+                let s = s.left(relative(ratio_for(current_value())));
+                if dragging.get() && active_thumb.get() == index && !effective_reduce_motion() {
+                    s.scale(0.9)
+                } else {
+                    s
+                }
+            })
+            .accessible(true)
+            .role(AccessibilityRole::Adjustable)
+            .focusable(move || !disabled.get())
+            .disabled(move || disabled.get())
+            .label(move || label.get())
+            .accessibility_value(move || {
+                Some(AccessibilityValue {
+                    min: Some(if index == 1 { start_value() } else { min.get() }),
+                    max: Some(if index == 0 && range_enabled() {
+                        end_value()
+                    } else {
+                        max.get()
+                    }),
+                    now: Some(current_value()),
+                    ..AccessibilityValue::default()
+                })
+            })
+            .focus_visible(|s| {
+                s.outline(px(2.0))
+                    .outline_offset(px(2.0))
+                    .outline_color(move || active_theme().focus)
+            })
+            .capture_keys(KeyCapture::keys(
+                [
+                    "left", "right", "up", "down", "pageup", "pagedown", "home", "end",
+                ]
+                .map(|key| {
+                    nsh_core::keymap::Keystroke::parse_with(key, false).expect("valid slider key")
+                }),
+            ))
+            .on_key_down(move |event: &KeyEvent| {
+                if disabled.get_untracked() {
+                    return;
+                }
+                let current = current_value();
+                let lo = min.get_untracked();
+                let hi = max.get_untracked().max(lo);
+                let amount = if step.get_untracked() > 0.0 {
+                    step.get_untracked()
+                } else {
+                    (hi - lo).max(0.01) / 100.0
+                };
+                let next = match event.key.as_str() {
+                    "ArrowRight" | "ArrowUp" => Some(current + amount),
+                    "ArrowLeft" | "ArrowDown" => Some(current - amount),
+                    "PageUp" => Some(current + amount * 10.0),
+                    "PageDown" => Some(current - amount * 10.0),
+                    "Home" => Some(lo),
+                    "End" => Some(hi),
+                    _ => None,
+                };
+                if let Some(next) = next {
+                    active_thumb.set(index);
+                    apply_value(quantize_slider_value(next, lo, hi, step.get_untracked()));
+                    pending.set(None);
+                    pending_range.set(None);
+                }
+            })
     };
 
     view()
@@ -1752,12 +1962,17 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
                 )
                 .child(
                     text(move || {
-                        let v = shown();
-                        let st = step.get();
-                        if st > 0.0 && (st - st.round()).abs() > 1e-4 {
-                            format!("{v:.1}")
+                        let format = output_format.get();
+                        let step = step.get();
+                        let code = currency.get();
+                        if range_enabled() {
+                            format!(
+                                "{} – {}",
+                                format_slider_value(start_value(), step, format, code.as_str()),
+                                format_slider_value(end_value(), step, format, code.as_str())
+                            )
                         } else {
-                            format!("{v:.0}")
+                            format_slider_value(shown(), step, format, code.as_str())
                         }
                     })
                     .text_size(px(12.0))
@@ -1773,8 +1988,6 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
                     .flex_row()
                     .items_center()
                     .cursor_pointer()
-                    .accessible(true)
-                    .role(AccessibilityRole::Adjustable)
                     .on_layout(move |frame: &Bounds<Points>| {
                         rail_width.replace(frame.size.width.0.max(0.0));
                     })
@@ -1787,6 +2000,20 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
                     .on_responder_grant(move |e: &ResponderEvent| {
                         let at = e.location.x.0;
                         drag_from.replace(Some(at));
+                        if range_enabled() {
+                            let point = (at / rail_width.get().max(1.0)).clamp(0.0, 1.0);
+                            active_thumb.set(
+                                if (point - start_ratio()).abs() <= (point - end_ratio()).abs() {
+                                    if start_ratio() == end_ratio() && point > end_ratio() {
+                                        1
+                                    } else {
+                                        0
+                                    }
+                                } else {
+                                    1
+                                },
+                            );
+                        }
                         dragging.set(true);
                         apply_at(at);
                     })
@@ -1801,40 +2028,114 @@ pub fn Slider(props: SliderProps, cx: Scope<ValueNumberEvent>) -> impl IntoEleme
                         view()
                             .relative()
                             .w(pct(1.0))
-                            .h(px(8.0))
-                            .rounded(px(999.0))
+                            .h(px(20.0))
+                            .rounded(move || px(active_theme().radius_xl()))
                             .bg(move || active_theme().default)
                             .overflow_hidden()
                             .pointer_events(PointerEvents::None)
                             .child(
                                 view()
                                     .h(pct(1.0))
-                                    .w(move || pct(ratio()))
+                                    .ml(move || {
+                                        pct(if range_enabled() { start_ratio() } else { 0.0 })
+                                    })
+                                    .w(move || {
+                                        pct(if range_enabled() {
+                                            (end_ratio() - start_ratio()).max(0.0)
+                                        } else {
+                                            ratio()
+                                        })
+                                    })
                                     .rounded(px(999.0))
                                     .bg(move || active_theme().accent),
                             ),
                     )
-                    .child(
-                        view()
+                    .child(dynamic(move || {
+                        let lo = min.get();
+                        let hi = max.get();
+                        let increment = step.get();
+                        let count = ((hi - lo) / increment + 1e-5).floor();
+                        if !show_steps.get() || increment <= 0.0 || !(0.0..1000.0).contains(&count)
+                        {
+                            return None;
+                        }
+                        let mut dots = view()
                             .absolute()
-                            .top(relative(0.5))
-                            .w(px(20.0))
-                            .h(px(20.0))
-                            .rounded(px(999.0))
-                            .bg(move || active_theme().white)
-                            .border(px(2.5))
-                            .border_color(move || active_theme().accent)
-                            .shadow_sm()
-                            .pointer_events(PointerEvents::None)
-                            .translate_x(relative(-0.5))
-                            .translate_y(relative(-0.5))
-                            .style_with(move |s| {
-                                let s = s.left(relative(ratio()));
-                                if dragging.get() { s.scale(1.1) } else { s }
-                            }),
-                    ),
+                            .inset_0()
+                            .pointer_events(PointerEvents::None);
+                        for index in 0..=count as u32 {
+                            let value = lo + increment * index as f32;
+                            dots = dots.child(
+                                view()
+                                    .absolute()
+                                    .top(relative(0.5))
+                                    .left(relative(ratio_for(value)))
+                                    .translate_x(relative(-0.5))
+                                    .translate_y(relative(-0.5))
+                                    .w(px(3.0))
+                                    .h(px(3.0))
+                                    .rounded(px(99.0))
+                                    .bg(move || {
+                                        let theme = active_theme();
+                                        with_alpha(
+                                            if filled(value) {
+                                                theme.accent_foreground
+                                            } else {
+                                                theme.muted
+                                            },
+                                            0.25,
+                                        )
+                                    }),
+                            );
+                        }
+                        Some(dots)
+                    }))
+                    .child(thumb(0))
+                    .child(dynamic(move || range_enabled().then(|| thumb(1)))),
             ),
         )
+        .child(dynamic(move || {
+            let marks = marks.get();
+            let labels = mark_labels.get();
+            let lo = min.get();
+            let hi = max.get();
+            let mut values = marks
+                .into_iter()
+                .enumerate()
+                .filter(|(_, value)| value.is_finite() && *value >= lo && *value <= hi)
+                .peekable();
+            values.peek()?;
+            let mut row = view().relative().h(px(16.0)).mx(px(10.0));
+            for (index, value) in values {
+                let label = labels.get(index).cloned();
+                row = row.child(
+                    text(move || {
+                        label.clone().unwrap_or_else(|| {
+                            format_slider_value(
+                                value,
+                                step.get(),
+                                output_format.get(),
+                                currency.get().as_str(),
+                            )
+                            .into()
+                        })
+                    })
+                    .absolute()
+                    .left(relative(ratio_for(value)))
+                    .translate_x(relative(-0.5))
+                    .text_size(px(12.0))
+                    .whitespace_nowrap()
+                    .text_color(move || {
+                        if filled(value) {
+                            active_theme().foreground
+                        } else {
+                            active_theme().muted
+                        }
+                    }),
+                );
+            }
+            Some(row)
+        }))
 }
 
 // ---------------------------------------------------------------------------
@@ -2437,4 +2738,49 @@ pub fn Toaster(_props: ToasterProps) -> impl IntoElement {
                 .into_element(),
         )
     })
+}
+
+#[cfg(test)]
+mod slider_tests {
+    use super::{SliderFormat, format_slider_value, quantize_slider_value, update_slider_range};
+
+    #[test]
+    fn slider_output_formats_number_currency_and_percent() {
+        assert_eq!(
+            format_slider_value(60.0, 1.0, SliderFormat::Number, "USD"),
+            "60"
+        );
+        assert_eq!(
+            format_slider_value(60.0, 0.1, SliderFormat::Number, "USD"),
+            "60.0"
+        );
+        assert_eq!(
+            format_slider_value(60.0, 1.0, SliderFormat::Currency, "USD"),
+            "$60.00"
+        );
+        assert_eq!(
+            format_slider_value(42.0, 1.0, SliderFormat::Percent, "USD"),
+            "42%"
+        );
+        assert_eq!(
+            format_slider_value(42.0, 1.0, SliderFormat::Currency, "CHF"),
+            "CHF 42.00"
+        );
+    }
+
+    #[test]
+    fn slider_values_snap_to_steps_and_clamp_to_bounds() {
+        assert_eq!(quantize_slider_value(14.0, 0.0, 100.0, 10.0), 10.0);
+        assert_eq!(quantize_slider_value(19.0, 0.0, 95.0, 10.0), 20.0);
+        assert_eq!(quantize_slider_value(111.0, 0.0, 100.0, 10.0), 100.0);
+        assert_eq!(quantize_slider_value(-11.0, -20.0, 20.0, 0.0), -11.0);
+    }
+
+    #[test]
+    fn range_thumb_updates_cannot_cross_the_other_thumb() {
+        assert_eq!(update_slider_range(25.0, 75.0, 80.0, 0), (75.0, 75.0));
+        assert_eq!(update_slider_range(25.0, 75.0, 20.0, 1), (25.0, 25.0));
+        assert_eq!(update_slider_range(25.0, 75.0, 50.0, 0), (50.0, 75.0));
+        assert_eq!(update_slider_range(25.0, 75.0, 50.0, 1), (25.0, 50.0));
+    }
 }

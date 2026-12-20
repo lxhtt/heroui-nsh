@@ -11,8 +11,8 @@ use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
 use crate::components::{
-    control_segmented, control_switch, icon_bell, icon_check, icon_copy, icon_magnifier,
-    icon_xmark, preview_section, preview_section_with_controls,
+    control_segmented, control_switch, icon_check, icon_copy, icon_magnifier, icon_xmark,
+    preview_section, preview_section_with_controls,
 };
 use crate::i18n::tr;
 
@@ -528,7 +528,7 @@ fn checkbox_group_slot(demo: &str) -> Option<AnyElement> {
             let email = signal(false);
             let sms = signal(false);
             let push = signal(false);
-            let card = |icon: fn(Rgba, f32) -> Svg, label: &'static str, cn: &'static str, desc: &'static str, dcn: &'static str, checked: Signal<bool>| {
+            let card = |icon: hero::GravityIcon, label: &'static str, cn: &'static str, desc: &'static str, dcn: &'static str, checked: Signal<bool>| {
                 view()
                     .flex_row()
                     .items_start()
@@ -537,8 +537,8 @@ fn checkbox_group_slot(demo: &str) -> Option<AnyElement> {
                     .p_4()
                     .rounded(px(18.0))
                     .bg(move || active_theme().surface)
-                    .child(dynamic(move || icon(active_theme().accent_soft_foreground, 20.0).into_element()))
-                    .child(hero::checkbox(move || tr(label, cn)).description(move || tr(desc, dcn)).checked(move || checked.get()))
+                    .child(dynamic(move || hero::gravity_icon(icon, active_theme().accent_soft_foreground, 20.0).into_element()))
+                    .child(hero::checkbox(move || tr(label, cn)).description(move || tr(desc, dcn)).checked(move || checked.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked: value } = ev; checked.set(*value); }))
             };
             Some(
                 preview_section(
@@ -552,7 +552,7 @@ fn checkbox_group_slot(demo: &str) -> Option<AnyElement> {
                             .flex_col()
                             .gap_2()
                             .w(pct_full())
-                            .child(hero::checkbox_group().label(move || tr("Notification preferences", "通知偏好")).description(move || tr("Choose how you want to receive updates", "选择接收更新的方式")).child(card(icon_copy, "Email Notifications", "邮件通知", "Receive updates via email", "通过电子邮件接收更新", email)).child(card(icon_magnifier, "SMS Alerts", "短信提醒", "Get instant SMS notifications", "获取即时短信通知", sms)).child(card(icon_bell, "Push Notifications", "推送通知", "Browser and mobile push alerts", "浏览器和移动推送提醒", push)))
+                            .child(hero::checkbox_group().label(move || tr("Notification preferences", "通知偏好")).description(move || tr("Choose how you want to receive updates", "选择接收更新的方式")).child(card(hero::GravityIcon::Envelope, "Email Notifications", "邮件通知", "Receive updates via email", "通过电子邮件接收更新", email)).child(card(hero::GravityIcon::Comment, "SMS Alerts", "短信提醒", "Get instant SMS notifications", "获取即时短信通知", sms)).child(card(hero::GravityIcon::Bell, "Push Notifications", "推送通知", "Browser and mobile push alerts", "浏览器和移动推送提醒", push)))
                     },
                 )
                 .into_element(),

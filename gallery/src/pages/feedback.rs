@@ -1,6 +1,6 @@
 //! Feedback & Controls category demos (8 groups: Alert, Meter, ProgressBar, ProgressCircle, Skeleton, Spinner, Slider, Switch).
 
-use hero::{AlertStatus, HeroColor, HeroSize, ToggleChangeEvent, ValueNumberEvent, active_theme};
+use hero::{AlertStatus, HeroColor, HeroSize, SliderEvent, ToggleChangeEvent, active_theme};
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
@@ -167,8 +167,8 @@ pub fn meter() -> impl IntoElement {
                             .min(0.0)
                             .max(100.0)
                             .step(1.0)
-                            .on_change(move |ev: &ValueNumberEvent| {
-                                let ValueNumberEvent::Change { value } = ev;
+                            .on_change(move |ev: &SliderEvent| {
+                                let SliderEvent::Change { value, .. } = ev;
                                 usage.set(*value);
                             }),
                     )
@@ -837,8 +837,8 @@ pub fn slider() -> impl IntoElement {
                         .min(0.0)
                         .max(100.0)
                         .step(1.0)
-                        .on_change(move |ev: &ValueNumberEvent| {
-                            let ValueNumberEvent::Change { value } = ev;
+                        .on_change(move |ev: &SliderEvent| {
+                            let SliderEvent::Change { value, .. } = ev;
                             vol.set(*value);
                         }),
                 )
@@ -860,8 +860,8 @@ pub fn slider() -> impl IntoElement {
                         .min(0.0)
                         .max(100.0)
                         .step(20.0)
-                        .on_change(move |ev: &ValueNumberEvent| {
-                            let ValueNumberEvent::Change { value } = ev;
+                        .on_change(move |ev: &SliderEvent| {
+                            let SliderEvent::Change { value, .. } = ev;
                             stepped.set(*value);
                         }),
                 )
@@ -884,8 +884,8 @@ hero::slider().label("Speed").value(move || marked.get()).step(25.0)"#,
                             .min(0.0)
                             .max(100.0)
                             .step(25.0)
-                            .on_change(move |ev: &ValueNumberEvent| {
-                                let ValueNumberEvent::Change { value } = ev;
+                            .on_change(move |ev: &SliderEvent| {
+                                let SliderEvent::Change { value, .. } = ev;
                                 marked.set(*value);
                             }),
                     )
@@ -918,8 +918,8 @@ hero::slider().label("Speed").value(move || marked.get()).step(25.0)"#,
                             .min(0.0)
                             .max(100.0)
                             .step(1.0)
-                            .on_change(move |ev: &ValueNumberEvent| {
-                                let ValueNumberEvent::Change { value } = ev;
+                            .on_change(move |ev: &SliderEvent| {
+                                let SliderEvent::Change { value, .. } = ev;
                                 controlled.set(*value);
                             }),
                     )
@@ -964,8 +964,8 @@ hero::slider().label("Speed").value(move || marked.get()).step(25.0)"#,
                             .min(0.0)
                             .max(1000.0)
                             .step(10.0)
-                            .on_change(move |ev: &ValueNumberEvent| {
-                                let ValueNumberEvent::Change { value } = ev;
+                            .on_change(move |ev: &SliderEvent| {
+                                let SliderEvent::Change { value, .. } = ev;
                                 price.set(*value);
                             }),
                     )

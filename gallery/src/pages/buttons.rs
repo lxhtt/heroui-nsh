@@ -248,8 +248,16 @@ export function WithIcons() {
                                         .into_element()
                                 })),
                         )
-                        .child(hero::button(move || tr("+  Add Member", "+  添加成员")).variant(ButtonVariant::Secondary))
-                        .child(hero::button(move || tr("✉  Email", "✉  邮件")).variant(ButtonVariant::Tertiary))
+                        .child(
+                            hero::button(move || tr("Add Member", "添加成员"))
+                                .variant(ButtonVariant::Secondary)
+                                .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::Plus, active_theme().accent_foreground, 15.0).into_element())),
+                        )
+                        .child(
+                            hero::button(move || tr("Email", "邮件"))
+                                .variant(ButtonVariant::Tertiary)
+                                .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::Envelope, active_theme().foreground, 15.0).into_element())),
+                        )
                         .child(
                             hero::button(move || tr("Delete", "删除"))
                                 .variant(ButtonVariant::Danger)
@@ -897,10 +905,10 @@ hero::button("Large").size(ButtonSize::Lg)"#,
         ))
         .child(preview_section(
             "With Icons",
-            r#"hero::button("⌕ Search").variant(ButtonVariant::Primary)
-hero::button("+ Add Member").variant(ButtonVariant::Secondary)
-hero::button("↗ Open Docs").variant(ButtonVariant::Tertiary)
-hero::button("× Delete").variant(ButtonVariant::Danger)"#,
+            r#"hero::button("").variant(ButtonVariant::Primary).child(hero::gravity_icon(HeroIcon::Globe, ...))
+hero::button("").variant(ButtonVariant::Secondary).child(hero::gravity_icon(HeroIcon::Plus, ...))
+hero::button("").variant(ButtonVariant::Tertiary).child(hero::gravity_icon(HeroIcon::Envelope, ...))
+hero::button("").variant(ButtonVariant::Danger).child(hero::gravity_icon(HeroIcon::TrashBin, ...))"#,
             r#"<Button><Globe /> Search</Button>
 <Button variant="secondary"><Plus /> Add Member</Button>
 <Button variant="tertiary"><Envelope /> Open Docs</Button>
@@ -913,50 +921,62 @@ hero::button("× Delete").variant(ButtonVariant::Danger)"#,
                     .child(
                         hero::button(move || tr("Search", "搜索"))
                             .variant(ButtonVariant::Primary)
-                            .child(dynamic(move || {
-                                icon_magnifier(active_theme().accent_foreground, 15.0)
-                                    .into_element()
-                            })),
+                            .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::Globe, active_theme().accent_foreground, 15.0).into_element())),
                     )
-                    .child(hero::button("+ Add Member").variant(ButtonVariant::Secondary))
-                    .child(hero::button("↗ Open Docs").variant(ButtonVariant::Tertiary))
-                    .child(hero::button("× Delete").variant(ButtonVariant::Danger))
+                    .child(
+                        hero::button(move || tr("Add Member", "添加成员"))
+                            .variant(ButtonVariant::Secondary)
+                            .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::Plus, active_theme().accent_foreground, 15.0).into_element())),
+                    )
+                    .child(
+                        hero::button(move || tr("Open Docs", "打开文档"))
+                            .variant(ButtonVariant::Tertiary)
+                            .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::Envelope, active_theme().foreground, 15.0).into_element())),
+                    )
+                    .child(
+                        hero::button(move || tr("Delete", "删除"))
+                            .variant(ButtonVariant::Danger)
+                            .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::TrashBin, active_theme().danger_foreground, 15.0).into_element())),
+                    )
             },
         ))
         .child(preview_section(
             "Icon Only",
-            r#"hero::button(move || if liked.get() { "♥" } else { "♡" })
-    .icon_only(true)
-    .variant(ButtonVariant::Secondary)
-    .on_press(move || liked.update(|v| *v = !*v))"#,
-            r#"<Button isIconOnly variant="secondary" aria-label="Like">
-  <Heart />
-</Button>"#,
+            r#"hero::button("").icon_only(true).child(hero::gravity_icon(HeroIcon::Heart, ...))
+hero::button("").icon_only(true).child(hero::gravity_icon(HeroIcon::Pencil, ...))"#,
+            r#"<Button isIconOnly variant="secondary" aria-label="Like"><Heart /></Button>"#,
             move || {
                 view()
                     .flex_row()
                     .items_center()
                     .gap_3()
                     .child(
-                        hero::button("+")
+                        hero::button("")
                             .icon_only(true)
-                            .variant(ButtonVariant::Primary),
+                            .variant(ButtonVariant::Primary)
+                            .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::Plus, active_theme().accent_foreground, 16.0).into_element())),
                     )
                     .child(
-                        hero::button(move || if icon_liked.get() { "♥" } else { "♡" })
+                        hero::button("")
                             .icon_only(true)
                             .variant(ButtonVariant::Secondary)
-                            .on_press(move || icon_liked.update(|v| *v = !*v)),
+                            .on_press(move || icon_liked.update(|v| *v = !*v))
+                            .child(dynamic(move || {
+                                let icon = if icon_liked.get() { hero::GravityIcon::HeartFill } else { hero::GravityIcon::Heart };
+                                hero::gravity_icon(icon, active_theme().danger_foreground, 16.0).into_element()
+                            })),
                     )
                     .child(
-                        hero::button("✎")
+                        hero::button("")
                             .icon_only(true)
-                            .variant(ButtonVariant::Tertiary),
+                            .variant(ButtonVariant::Tertiary)
+                            .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::Pencil, active_theme().foreground, 16.0).into_element())),
                     )
                     .child(
-                        hero::button("×")
+                        hero::button("")
                             .icon_only(true)
-                            .variant(ButtonVariant::DangerSoft),
+                            .variant(ButtonVariant::DangerSoft)
+                            .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::Xmark, active_theme().danger, 16.0).into_element())),
                     )
             },
         ))

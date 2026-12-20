@@ -1,5 +1,7 @@
 # heroui-nsh
 
+> **Acceptance status:** implementation is in progress; the complete 1:1 port is not yet accepted. Counts and historical measurements below are not proof of independent demo parity. See [`STATUS.md`](./STATUS.md) for verified evidence and known gaps.
+
 Dual **Rust + TSX** 1:1 port of **HeroUI v3** (`@heroui/styles` 3.2.9) for **Native Shell (NSH `0.10.1`)**.
 
 - **6 Core Systems + 6 Bilingual Handbook Pages**: complete OKLCH/OKLab `colors` + WCAG composited contrast (`src/theme.rs`), named `theming` registry & `HeroThemeOverrides`, `dark-mode` (`System`/`Light`/`Dark` + isolated `theme_scope` / `ThemeProvider`), `styling` utilities & `SlotStyle` (`src/styles.rs`), `animation` & `MotionProvider` (`src/motion.rs`), and `composition` contexts (`SurfaceContext`, `FieldContext` in `src/ui/composition.rs`), plus all 6 EN/ZH-CN Handbook pages at `/<en|zh-CN>/docs/getting-started/{colors,theming,dark-mode,styling,animation,composition}`.
@@ -8,7 +10,8 @@ Dual **Rust + TSX** 1:1 port of **HeroUI v3** (`@heroui/styles` 3.2.9) for **Nat
 - **Zero extra runtime dependencies**: default `heroui-nsh` depends only on `nsh-core = "0.10.1"`; the optional `gravity-icons` feature adds only the sibling `gravity-icons-nsh` path crate.
 - **Single implementation, two APIs**: every component is written once in pure Rust and exported to both **Rust** (`use heroui_nsh as hero;`) and **TSX** (`#[native_module("heroui-nsh")]`).
 - **Official design tokens & states**: mapped directly from `@heroui/styles` 3.2.9 (`variables.css` and `components/*.css`), including light/dark themes, live accent overrides, press/hover/focus-visible states, native `overlay()` portals, `backdrop_blur`, `shadow_*`, `animate_spin` / `animate_pulse`, and `mask_linear`.
-- **Native continuous dragging**: `Slider`, `ColorSlider`, and `ColorArea` use `nsh-core`'s responder protocol (`claim_touches`, `keep_touches`, `on_responder_grant`/`move`/`release`/`terminate`, `on_layout`) with smooth linear-gradient rainbow and saturation/brightness surfaces.
+- **Native continuous dragging**: `Slider`, `ColorSlider`, and `ColorArea` use `nsh-core`'s responder protocol (`claim_touches`, `keep_touches`, `on_responder_grant`/`move`/`release`/`terminate`, `on_layout`) with smooth linear-gradient rainbow and saturation/brightness surfaces. The HeroUI `Slider` now also has keyboard-focusable shared-track range thumbs, stepped dots, localized mark labels, and formatted output. Its Rust change event is now `SliderEvent` (instead of `ValueNumberEvent`); vertical orientation and full compound/render overrides remain incomplete.
+- **Independent-demo caveat**: the `703 / 703` slot/source counts below are wiring inventory only; they do not mean every Rust preview is an independent 1:1 behavior match. See `STATUS.md`.
 - **73 / 73 component groups** (plus `header` and `EmptyState`), **92** TSX component registrations, **26 / 26** official `DemoControlsPanel` playgrounds (plus `Skeleton` = **27**), **703 / 703** inline official MDX `<ComponentPreview>` slots (**0** placeholders), **703 / 703** verbatim official EN/ZH-CN `.tsx` demo sources in every `TSX` code tab (`gallery/src/demo_sources.rs`), and auto-generated **EN/ZH-CN MDX reference** (`gallery/src/docs_ref.rs`: **5,216** `DocBlock` entries, **1,700** `TocItem` entries, **353** API/CSS tables in exact official MDX order, zero secondary categorization — see [`STATUS.md`](./STATUS.md)).
 - **1:1 Motion & Feedback (`src/motion.rs`)**: delayed-unmount `use_presence` enter/exit animations across all **13** overlays, true GPU linear-gradient `Skeleton` shimmer sweep (RTL-aware, parent-synchronized), Sonner-style 6-placement `Toast` stack (hover-to-expand, floating `×`, timeout pause, Promise `loading → success/danger` swap), `InputOTP` caret blink + slot pop-in, `ProgressBar`/`ProgressCircle` indeterminate sweeps, and `reduce_motion()` compliance.
 - **Interactive Documentation Gallery (`gallery/`)**: mirrors HeroUI v3 `apps/docs` notebook 3-column layout with:
@@ -103,7 +106,7 @@ cargo run --manifest-path gallery/Cargo.toml --features desktop
 
 ## Web WASM Size Benchmarks
 
-Measured on `gallery/` (all 73/73 component groups + full docs shell + syntax highlighter):
+Historical Web WASM measurements from an earlier worktree (not representative of current changes or final acceptance):
 
 | Build Mode | Main WASM Raw | `gzip` | `brotli` | Notes |
 | :--- | :---: | :---: | :---: | :--- |
@@ -127,7 +130,8 @@ cargo clippy --manifest-path gallery/Cargo.toml --lib -- -D warnings
 
 ## Roadmap
 
-- Complete 1:1 multi-demo parity across all 73 component pages (reference: HeroUI v3 `apps/docs/src/demos/en/` — 709 demo files; `Button`, `Modal`, `Popover`, `Tooltip`, and `Slider` are already expanded).
+- Complete 1:1 multi-demo parity across all 73 component pages (reference: HeroUI v3 `apps/docs/src/demos/en/` — 709 demo files; several flagship groups are expanded, but wiring counts do not prove independent behavioral parity).
+- Complete the Slider and Switch compound-slot/render surfaces and add true vertical Slider interaction.
 - Add interactive `DemoControlsPanel` prop playground inside `preview_section`.
 - Full EN / ZH-CN localization for demo internal labels and component prose/API tables.
 

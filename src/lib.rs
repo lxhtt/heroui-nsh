@@ -93,10 +93,10 @@ pub use ui::overlays::{
     BackdropVariant, ComboBox, ComboBoxElement, Drawer, DrawerElement, DrawerPlacement, Dropdown,
     DropdownElement, DropdownEvent, FilterPickerEvent, InputOtp, InputOtpElement, Modal,
     ModalElement, NumberField, NumberFieldElement, OpenChangeEvent, PickerEvent, Popover,
-    PopoverElement, Select, SelectElement, Sheet, SheetElement, Slider, SliderElement, ToastItem,
-    ToastOptions, ToastPlacement, Toaster, ToasterElement, Tooltip, TooltipElement,
-    TooltipPlacement, ValueNumberEvent, ValueStringEvent, dismiss_toast, push_toast,
-    push_toast_with, set_toast_placement, toast_placement, update_toast,
+    PopoverElement, Select, SelectElement, Sheet, SheetElement, Slider, SliderElement, SliderEvent,
+    SliderFormat, ToastItem, ToastOptions, ToastPlacement, Toaster, ToasterElement, Tooltip,
+    TooltipElement, TooltipPlacement, ValueNumberEvent, ValueStringEvent, dismiss_toast,
+    push_toast, push_toast_with, set_toast_placement, toast_placement, update_toast,
 };
 pub use ui::surface::{
     Separator, SeparatorElement, SeparatorOrientation, SeparatorVariant, Surface, SurfaceElement,

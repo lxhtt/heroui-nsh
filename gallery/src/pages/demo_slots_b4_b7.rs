@@ -8,8 +8,8 @@ use hero::{
     AlertStatus, BadgePlacement, BadgeVariant, ButtonSize, ButtonVariant, CardVariant, ChipColor,
     ChipVariant, DateEvent, ExpandedEvent, FilterPickerEvent, HeroColor, HeroSize, HueChangeEvent,
     LinkUnderline, PageChangeEvent, PickerEvent, PickerToggleEvent, RangeDateEvent,
-    RangePickerEvent, SeparatorOrientation, SeparatorVariant, StringChangeEvent, SurfaceVariant,
-    TextVariant, ValueNumberEvent, active_theme,
+    RangePickerEvent, SeparatorOrientation, SeparatorVariant, SliderEvent, StringChangeEvent,
+    SurfaceVariant, TextVariant, active_theme,
 };
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
@@ -1272,8 +1272,8 @@ hero::meter().label("Wide").value(78.0)"#,
                         .value(move || v.get())
                         .min(0.0)
                         .max(100.0)
-                        .on_change(move |ev: &ValueNumberEvent| {
-                            let ValueNumberEvent::Change { value } = ev;
+                        .on_change(move |ev: &SliderEvent| {
+                            let SliderEvent::Change { value, .. } = ev;
                             v.set(*value);
                         }),
                 )

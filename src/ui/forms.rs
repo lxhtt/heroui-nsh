@@ -3,13 +3,14 @@
 //! `textfield`, `input-group`, `search-field`, `checkbox`, `checkbox-group`, `radio-group` (+ `radio`),
 //! `switch`, `form`.
 
-use nsh_core::Checked;
-use nsh_core::prelude::*;
+use nsh_core::{Checked, prelude::*};
 
 use crate::motion::{DUR_CONTROL, DUR_FIELD_ERROR, overlay_pop_in, style_smooth};
 use crate::theme::active_theme;
 use crate::ui::composition::{FieldContext, in_surface, use_field_context};
-use crate::ui::helpers::{HeroSize, clear, icon_check, icon_search, icon_x, pct};
+use crate::ui::helpers::{
+    HeroColor, HeroSize, clear, icon_check, icon_search, icon_x, pct, solid_colors,
+};
 
 // ---------------------------------------------------------------------------
 // Label, Description, ErrorMessage, FieldError, Fieldset, Form
@@ -1077,6 +1078,17 @@ pub struct SwitchProps {
     pub size: Prop<HeroSize>,
     #[prop(default)]
     pub disabled: Prop<bool>,
+    /// Accessible name when no visible label is rendered.
+    #[prop(default)]
+    pub aria_label: Prop<SharedString>,
+    /// Place the visible label before the track, within the same clickable control.
+    #[prop(default)]
+    pub label_before: Prop<bool>,
+    /// Optional selected track color (the unselected track retains theme defaults).
+    #[prop(default)]
+    pub selected_color: Prop<Option<HeroColor>>,
+    /// Content centered inside the thumb, for example a reactive SVG icon.
+    pub children: Prop<Children>,
 }
 
 #[component]
@@ -1085,6 +1097,19 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
     let checked = props.checked;
     let size = props.size;
     let disabled = props.disabled;
+    let aria_label = props.aria_label;
+    let label_before = props.label_before;
+    let selected_color = props.selected_color;
+    let label_node = move || {
+        let l = label.get();
+        (!l.is_empty()).then(|| {
+            text(l)
+                .text_size(px(14.0))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(move || active_theme().foreground)
+                .into_element()
+        })
+    };
 
     let metrics = move || match size.get() {
         HeroSize::Sm => (32.0, 16.0, 16.5, 12.0),
@@ -1094,6 +1119,10 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
 
     view()
         .role(AccessibilityRole::Switch)
+        .label(move || {
+            let name = aria_label.get();
+            if name.is_empty() { label.get() } else { name }
+        })
         .disabled(move || disabled.get())
         .accessibility_state(move || AccessibilityState {
             checked: Some(if checked.get() {
@@ -1126,7 +1155,10 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
                 .outline_offset(px(2.0))
                 .outline_color(move || active_theme().focus)
         })
-        .child(
+        .child(dynamic(move || {
+            label_before.get().then(label_node).flatten()
+        }))
+        .child(crate::motion::style_smooth(
             view()
                 .w(move || px(metrics().0))
                 .h(move || px(metrics().1))
@@ -1143,22 +1175,30 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
                 })
                 .bg(move || {
                     let t = active_theme();
-                    if checked.get() { t.accent } else { t.default }
+                    if checked.get() {
+                        solid_colors(t, selected_color.get().unwrap_or(HeroColor::Accent)).0
+                    } else {
+                        t.default
+                    }
                 })
                 .hover(|s| {
                     s.bg(move || {
                         let t = active_theme();
                         if checked.get() {
-                            t.accent_hover
+                            match selected_color.get().unwrap_or(HeroColor::Accent) {
+                                HeroColor::Default => t.default_hover,
+                                HeroColor::Accent => t.accent_hover,
+                                HeroColor::Success => t.success_hover,
+                                HeroColor::Warning => t.warning_hover,
+                                HeroColor::Danger => t.danger_hover,
+                            }
                         } else {
                             crate::theme::mix_oklab_css(t.default, 0.80, clear(), 0.20)
                         }
                     })
                 })
                 .transition_colors()
-                .duration(250.0)
-                .ease_bezier(0.25, 0.1, 0.25, 1.0)
-                .child(
+                .child(crate::motion::style_fluid(
                     view()
                         .ml(move || {
                             px(if checked.get() {
@@ -1177,27 +1217,27 @@ pub fn Switch(props: SwitchProps, cx: Scope<ToggleChangeEvent>) -> impl IntoElem
                                 HeroSize::Lg => t.radius_xl(),
                             })
                         })
+                        .flex_row()
+                        .items_center()
+                        .justify_center()
                         .shadow_xs()
                         .transition_all()
-                        .duration(300.0)
-                        .ease_bezier(0.32, 0.72, 0.0, 1.0)
                         .bg(move || {
                             let t = active_theme();
-                            if checked.get() {
+                            if disabled.get() {
+                                crate::theme::with_alpha(t.default_foreground, 0.2)
+                            } else if checked.get() {
                                 t.accent_foreground
                             } else {
                                 t.white
                             }
-                        }),
-                ),
-        )
+                        })
+                        .child(props.children),
+                    300.0,
+                )),
+            250.0,
+        ))
         .child(dynamic(move || {
-            let l = label.get();
-            (!l.is_empty()).then(|| {
-                text(l)
-                    .text_size(px(14.0))
-                    .text_color(move || active_theme().foreground)
-                    .into_element()
-            })
+            (!label_before.get()).then(label_node).flatten()
         }))
 }

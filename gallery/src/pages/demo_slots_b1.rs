@@ -7,8 +7,8 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use hero::{
-    ButtonSize, ButtonVariant, HeroColor, HeroSize, SkeletonAnimationType, ToastOptions,
-    ToastPlacement, ToggleButtonEvent, ToggleChangeEvent, ValueNumberEvent, active_theme,
+    ButtonSize, ButtonVariant, HeroColor, HeroSize, SkeletonAnimationType, SliderEvent,
+    ToastOptions, ToastPlacement, ToggleButtonEvent, ToggleChangeEvent, active_theme,
     dismiss_toast, push_toast_with, set_toast_placement, toast_placement, update_toast,
 };
 use heroui_nsh as hero;
@@ -67,8 +67,9 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
                                 hero::button_group()
                                     .child(hero::button(move || modes[merge_mode.get() % 3]))
                                     .child(
-                                        hero::button("▾")
+                                        hero::button("")
                                             .icon_only(true)
+                                            .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::ChevronDown, active_theme().foreground, 14.0).into_element()))
                                             .on_press(move || merge_open.update(|o| *o = !*o)),
                                     ),
                             )
@@ -111,7 +112,7 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
                                     .child(
                                         hero::button_group()
                                             .child(hero::button("Fork · 24").variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
-                                            .child(hero::button("▾").icon_only(true).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
+                                            .child(hero::button("").icon_only(true).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm).child(dynamic(move || hero::gravity_icon(hero::GravityIcon::ChevronDown, active_theme().foreground, 12.0).into_element()))),
                                     )
                                     .child(
                                         hero::button_group()
@@ -127,7 +128,7 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
                                                         .into_element()
                                                     })),
                                             )
-                                            .child(hero::button("👎").icon_only(true).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
+                                            .child(hero::button("").icon_only(true).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm).child(dynamic(move || hero::gravity_icon(hero::GravityIcon::ThumbsDown, active_theme().foreground, 14.0).into_element()))),
                                     )
                                     .child(
                                         hero::button_group()
@@ -148,8 +149,8 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
                             )
                             .child(
                                 hero::button_group()
-                                    .child(hero::button(move || tr("‹ Previous", "‹ 上一页")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
-                                    .child(hero::button(move || tr("Next ›", "下一页 ›")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
+                                    .child(hero::button(move || tr("Previous", "上一页")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm).child(dynamic(move || hero::gravity_icon(hero::GravityIcon::ChevronLeft, active_theme().foreground, 13.0).into_element())))
+                                    .child(hero::button(move || tr("Next", "下一页")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm).child(dynamic(move || hero::gravity_icon(hero::GravityIcon::ChevronRight, active_theme().foreground, 13.0).into_element()))),
                             )
                             .child(
                                 hero::button_group()
@@ -365,9 +366,9 @@ hero::button_group().vertical(true) // vertical"#,
                             )
                             .child(
                                 hero::button_group()
-                                    .child(hero::button("‹").variant(ButtonVariant::Outline).size(ButtonSize::Sm).on_press(move || active.set("left".to_string())))
-                                    .child(hero::button("•").variant(ButtonVariant::Outline).size(ButtonSize::Sm).on_press(move || active.set("center".to_string())))
-                                    .child(hero::button("›").variant(ButtonVariant::Outline).size(ButtonSize::Sm).on_press(move || active.set("right".to_string()))),
+                                    .child(hero::button("").variant(ButtonVariant::Outline).size(ButtonSize::Sm).child(dynamic(move || hero::gravity_icon(hero::GravityIcon::ChevronLeft, active_theme().foreground, 14.0).into_element())).on_press(move || active.set("left".to_string())))
+                                    .child(hero::button("").variant(ButtonVariant::Outline).size(ButtonSize::Sm).child(dynamic(move || hero::gravity_icon(hero::GravityIcon::CircleFill, active_theme().foreground, 8.0).into_element())).on_press(move || active.set("center".to_string())))
+                                    .child(hero::button("").variant(ButtonVariant::Outline).size(ButtonSize::Sm).child(dynamic(move || hero::gravity_icon(hero::GravityIcon::ChevronRight, active_theme().foreground, 14.0).into_element())).on_press(move || active.set("right".to_string()))),
                             )
                     },
                 )
@@ -455,9 +456,10 @@ hero::button_group().vertical(true) // vertical"#,
                                             .on_press(move || mode.update(|m| *m = (*m + 1) % 3)),
                                     )
                                     .child(
-                                        hero::button("▾")
+                                        hero::button("")
                                             .variant(ButtonVariant::Primary)
                                             .size(ButtonSize::Sm)
+                                            .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::ChevronDown, active_theme().accent_foreground, 12.0).into_element()))
                                             .on_press(move || mode.update(|m| *m = (*m + 1) % 3)),
                                     ),
                             )
@@ -550,11 +552,14 @@ hero::close_button().variant(CloseButtonVariant::Outline)"#,
                                             .justify_center()
                                             .cursor_pointer()
                                             .on_press(move || last.set("Custom Icon".to_string()))
-                                            .child(
-                                                text("⊗")
-                                                    .text_size(px(15.0))
-                                                    .text_color(move || active_theme().foreground),
-                                            ),
+                                            .child(dynamic(move || {
+                                                hero::gravity_icon(
+                                                    hero::GravityIcon::Xmark,
+                                                    active_theme().foreground,
+                                                    15.0,
+                                                )
+                                                .into_element()
+                                            })),
                                     )
                                     .child(
                                         view()
@@ -610,11 +615,14 @@ hero::close_button().variant(CloseButtonVariant::Outline)"#,
                                 .items_center()
                                 .justify_center()
                                 .cursor_pointer()
-                                .child(
-                                    text("×")
-                                        .text_size(px(18.0))
-                                        .text_color(move || active_theme().danger),
-                                ),
+                                .child(dynamic(move || {
+                                    hero::gravity_icon(
+                                        hero::GravityIcon::Xmark,
+                                        active_theme().danger,
+                                        18.0,
+                                    )
+                                    .into_element()
+                                })),
                         )
                         .child(
                             view()
@@ -627,11 +635,14 @@ hero::close_button().variant(CloseButtonVariant::Outline)"#,
                                 .items_center()
                                 .justify_center()
                                 .cursor_pointer()
-                                .child(
-                                    text("×")
-                                        .text_size(px(18.0))
-                                        .text_color(move || active_theme().background),
-                                ),
+                                .child(dynamic(move || {
+                                    hero::gravity_icon(
+                                        hero::GravityIcon::Xmark,
+                                        active_theme().background,
+                                        18.0,
+                                    )
+                                    .into_element()
+                                })),
                         )
                 },
             )
@@ -820,12 +831,20 @@ hero::toggle_button("Ghost").selected(move || b.get())"#,
                             .items_center()
                             .gap_2()
                             .child(
-                                hero::toggle_button("📌")
+                                hero::toggle_button("")
                                     .selected(move || pin.get())
                                     .on_change(move |e: &ToggleButtonEvent| {
                                         let ToggleButtonEvent::Change { selected } = e;
                                         pin.set(*selected);
-                                    }),
+                                    })
+                                    .child(dynamic(move || {
+                                        hero::gravity_icon(
+                                            hero::GravityIcon::Pin,
+                                            active_theme().foreground,
+                                            15.0,
+                                        )
+                                        .into_element()
+                                    })),
                             )
                             .child(
                                 hero::toggle_button("")
@@ -848,12 +867,21 @@ hero::toggle_button("Ghost").selected(move || b.get())"#,
                                     })),
                             )
                             .child(
-                                hero::toggle_button("🔇")
+                                hero::toggle_button("")
                                     .selected(move || mute.get())
                                     .on_change(move |e: &ToggleButtonEvent| {
                                         let ToggleButtonEvent::Change { selected } = e;
                                         mute.set(*selected);
-                                    }),
+                                    })
+                                    .child(dynamic(move || {
+                                        let icon = if mute.get() {
+                                            hero::GravityIcon::VolumeSlashFill
+                                        } else {
+                                            hero::GravityIcon::VolumeFill
+                                        };
+                                        hero::gravity_icon(icon, active_theme().foreground, 15.0)
+                                            .into_element()
+                                    })),
                             )
                     },
                 )
@@ -1278,7 +1306,7 @@ hero::toggle_button_group().detached(true) // detached"#,
 fn slider_slot(demo: &str) -> Option<AnyElement> {
     match demo {
         "slider-default" => {
-            let vol = signal(60.0_f32);
+            let vol = signal(30.0_f32);
             Some(
                 preview_section(
                     "",
@@ -1291,8 +1319,8 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
                                 .value(move || vol.get())
                                 .min(0.0)
                                 .max(100.0)
-                                .on_change(move |ev: &ValueNumberEvent| {
-                                    let ValueNumberEvent::Change { value } = ev;
+                                .on_change(move |ev: &SliderEvent| {
+                                    let SliderEvent::Change { value, .. } = ev;
                                     vol.set(*value);
                                 }),
                         )
@@ -1306,8 +1334,8 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
             Some(
                 preview_section(
                     "",
-                    r#"hero::slider().label("Steps").step(10.0).value(move || val.get())"#,
-                    r#"<Slider label="Steps" step={10} />"#,
+                    r#"hero::slider().label("Volume").step(10.0).show_steps(true).value(move || val.get())"#,
+                    r#"<Slider defaultValue={40} step={10}>...</Slider>"#,
                     move || {
                         view().w(px(320.0)).child(
                             hero::slider()
@@ -1316,8 +1344,9 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
                                 .min(0.0)
                                 .max(100.0)
                                 .step(10.0)
-                                .on_change(move |ev: &ValueNumberEvent| {
-                                    let ValueNumberEvent::Change { value } = ev;
+                                .show_steps(true)
+                                .on_change(move |ev: &SliderEvent| {
+                                    let SliderEvent::Change { value, .. } = ev;
                                     val.set(*value);
                                 }),
                         )
@@ -1343,80 +1372,63 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
             .into_element(),
         ),
         "slider-with-marks" => {
-            let v = signal(50.0);
+            let value = signal(40.0_f32);
             Some(
                 preview_section(
                     "",
-                    r#"hero::slider().label("Volume").min(0.0).max(100.0).step(25.0).value(move || v.get())"#,
-                    r#"<Slider defaultValue={50} minValue={0} maxValue={100}>...</Slider>"#,
+                    r#"hero::slider().label("Volume").value(move || value.get()).min(0.0).max(100.0)
+    .marks(vec![0.0, 20.0, 60.0, 100.0])
+    .mark_labels(vec!["Off".into(), "Quiet".into(), "Loud".into(), "Max".into()])"#,
+                    r#"<Slider defaultValue={40}><Slider.Marks>...</Slider.Marks></Slider>"#,
                     move || {
-                        view()
-                            .flex_col()
-                            .gap_2()
-                            .w(px(300.0))
-                            .max_w(pct_full())
-                            .child(
-                                hero::slider()
-                                    .label(move || tr("Volume", "音量"))
-                                    .min(0.0)
-                                    .max(100.0)
-                                    .step(25.0)
-                                    .value(move || v.get())
-                                    .on_change(move |e: &ValueNumberEvent| {
-                                        let ValueNumberEvent::Change { value } = e;
-                                        v.set(*value);
-                                    }),
-                            )
-                            .child(
-                                view()
-                                    .flex_row()
-                                    .justify_between()
-                                    .child(text(move || tr("Off", "关闭")).text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text(move || tr("Quiet", "轻声")).text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text(move || tr("Loud", "响亮")).text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text(move || tr("Max", "最大")).text_size(px(11.0)).text_color(move || active_theme().muted)),
-                            )
+                        view().w(px(300.0)).max_w(pct_full()).child(
+                            hero::slider()
+                                .label(move || tr("Volume", "音量"))
+                                .min(0.0)
+                                .max(100.0)
+                                .value(move || value.get())
+                                .marks(vec![0.0, 20.0, 60.0, 100.0])
+                                .mark_labels(move || {
+                                    vec![
+                                        tr("Off", "关闭").into(),
+                                        tr("Quiet", "轻声").into(),
+                                        tr("Loud", "响亮").into(),
+                                        tr("Max", "最大").into(),
+                                    ]
+                                })
+                                .on_change(move |event: &SliderEvent| {
+                                    let SliderEvent::Change { value: next, .. } = event;
+                                    value.set(*next);
+                                }),
+                        )
                     },
                 )
                 .into_element(),
             )
         }
         "slider-with-steps-and-marks" => {
-            let v = signal(40.0);
+            let current = signal(0.4_f32);
             Some(
                 preview_section(
                     "",
-                    r#"hero::slider().label("Brightness").min(0.0).max(100.0).step(20.0).value(move || v.get())"#,
-                    r#"<Slider defaultValue={40} step={20} minValue={0} maxValue={100}>...</Slider>"#,
+                    r#"hero::slider().label("Volume").min(0.0).max(1.0).step(0.1)
+    .value(move || current.get()).show_steps(true).marks(vec![0.0, 0.5, 1.0])"#,
+                    r#"<Slider defaultValue={0.4} maxValue={1} step={0.1}>...</Slider>"#,
                     move || {
-                        view()
-                            .flex_col()
-                            .gap_2()
-                            .w(px(300.0))
-                            .max_w(pct_full())
-                            .child(
-                                hero::slider()
-                                    .label(move || tr("Brightness", "亮度"))
-                                    .min(0.0)
-                                    .max(100.0)
-                                    .step(20.0)
-                                    .value(move || v.get())
-                                    .on_change(move |e: &ValueNumberEvent| {
-                                        let ValueNumberEvent::Change { value } = e;
-                                        v.set(*value);
-                                    }),
-                            )
-                            .child(
-                                view()
-                                    .flex_row()
-                                    .justify_between()
-                                    .child(text("0%").text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text("20%").text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text("40%").text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text("60%").text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text("80%").text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text("100%").text_size(px(11.0)).text_color(move || active_theme().muted)),
-                            )
+                        view().w(px(300.0)).max_w(pct_full()).child(
+                            hero::slider()
+                                .label(move || tr("Volume", "音量"))
+                                .min(0.0)
+                                .max(1.0)
+                                .step(0.1)
+                                .show_steps(true)
+                                .value(move || current.get())
+                                .marks(vec![0.0, 0.5, 1.0])
+                                .on_change(move |event: &SliderEvent| {
+                                    let SliderEvent::Change { value, .. } = event;
+                                    current.set(*value);
+                                }),
+                        )
                     },
                 )
                 .into_element(),
@@ -1504,164 +1516,192 @@ fn slider_slot(demo: &str) -> Option<AnyElement> {
             )
         }
         "slider-range" => {
-            let lo = signal(200.0);
-            let hi = signal(700.0);
+            let lo = signal(100.0);
+            let hi = signal(500.0);
             Some(
                 preview_section(
                     "",
-                    r#"// Dual-bound price range selector"#,
-                    r#"<Slider defaultValue={[200, 700]} minValue={0} maxValue={1000} />"#,
+                    r#"hero::slider().label("Price Range").max(1000.0).step(50.0)
+    .range_start(move || Some(lo.get())).range_end(move || Some(hi.get()))
+    .output_format(SliderFormat::Currency)"#,
+                    r#"<Slider defaultValue={[100, 500]} minValue={0} maxValue={1000} step={50}>...</Slider>"#,
                     move || {
-                        view()
-                            .flex_col()
-                            .gap_3()
-                            .w(px(300.0))
-                            .max_w(pct_full())
-                            .child(
-                                text(move || {
-                                    format!(
-                                        "{}: ${} – ${}",
-                                        tr("Price Range", "价格区间"),
-                                        lo.get() as i32,
-                                        hi.get() as i32
-                                    )
-                                })
-                                .text_size(px(13.0))
-                                .font_weight(FontWeight::MEDIUM)
-                                .text_color(move || active_theme().foreground),
-                            )
-                            .child(
-                                hero::slider()
-                                    .label(move || tr("Min", "最低"))
-                                    .min(0.0)
-                                    .max(1000.0)
-                                    .step(100.0)
-                                    .value(move || lo.get())
-                                    .on_change(move |e: &ValueNumberEvent| {
-                                        let ValueNumberEvent::Change { value } = e;
-                                        lo.set((*value).min(hi.get() - 100.0_f32));
-                                    }),
-                            )
-                            .child(
-                                hero::slider()
-                                    .label(move || tr("Max", "最高"))
-                                    .min(0.0)
-                                    .max(1000.0)
-                                    .step(100.0)
-                                    .value(move || hi.get())
-                                    .on_change(move |e: &ValueNumberEvent| {
-                                        let ValueNumberEvent::Change { value } = e;
-                                        hi.set((*value).max(lo.get() + 100.0_f32));
-                                    }),
-                            )
+                        hero::slider()
+                            .label(move || tr("Price Range", "价格区间"))
+                            .min(0.0)
+                            .max(1000.0)
+                            .step(50.0)
+                            .range_start(move || Some(lo.get()))
+                            .range_end(move || Some(hi.get()))
+                            .output_format(hero::SliderFormat::Currency)
+                            .currency("USD")
+                            .on_change(move |ev: &SliderEvent| {
+                                let SliderEvent::Change { value, thumb } = ev;
+                                match thumb {
+                                    Some(0) => lo.set(*value),
+                                    Some(1) => hi.set(*value),
+                                    _ => {}
+                                }
+                            })
                     },
                 )
                 .into_element(),
             )
         }
         "slider-range-with-steps-and-marks" => {
-            let lo = signal(250.0);
-            let hi = signal(750.0);
+            let lo = signal(0.2);
+            let hi = signal(0.8);
             Some(
                 preview_section(
                     "",
-                    r#"// Dual-bound stepped range with quartile marks"#,
-                    r#"<Slider defaultValue={[250, 750]} step={250} minValue={0} maxValue={1000} />"#,
+                    r#"hero::slider().label("Range").max(1.0).step(0.1)
+    .range_start(move || Some(lo.get())).range_end(move || Some(hi.get()))
+    .show_steps(true).marks(vec![0.0, 0.5, 1.0])"#,
+                    r#"<Slider defaultValue={[0.2, 0.8]} maxValue={1} step={0.1}>...</Slider>"#,
                     move || {
-                        view()
-                            .flex_col()
-                            .gap_2()
-                            .w(px(300.0))
-                            .max_w(pct_full())
-                            .child(
-                                text(move || format!("{} – {}", lo.get() as i32, hi.get() as i32))
-                                    .text_size(px(13.0))
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .text_color(move || active_theme().foreground),
-                            )
-                            .child(
-                                hero::slider()
-                                    .label(move || tr("From", "起"))
-                                    .min(0.0)
-                                    .max(1000.0)
-                                    .step(250.0)
-                                    .value(move || lo.get())
-                                    .on_change(move |e: &ValueNumberEvent| {
-                                        let ValueNumberEvent::Change { value } = e;
-                                        lo.set((*value).min(hi.get() - 250.0_f32));
-                                    }),
-                            )
-                            .child(
-                                hero::slider()
-                                    .label(move || tr("To", "止"))
-                                    .min(0.0)
-                                    .max(1000.0)
-                                    .step(250.0)
-                                    .value(move || hi.get())
-                                    .on_change(move |e: &ValueNumberEvent| {
-                                        let ValueNumberEvent::Change { value } = e;
-                                        hi.set((*value).max(lo.get() + 250.0_f32));
-                                    }),
-                            )
-                            .child(
-                                view()
-                                    .flex_row()
-                                    .justify_between()
-                                    .child(text("$0").text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text("$250").text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text("$500").text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text("$750").text_size(px(11.0)).text_color(move || active_theme().muted))
-                                    .child(text("$1k").text_size(px(11.0)).text_color(move || active_theme().muted)),
-                            )
+                        hero::slider()
+                            .label(move || tr("Range", "范围"))
+                            .min(0.0)
+                            .max(1.0)
+                            .step(0.1)
+                            .range_start(move || Some(lo.get()))
+                            .range_end(move || Some(hi.get()))
+                            .show_steps(true)
+                            .marks(vec![0.0, 0.5, 1.0])
+                            .on_change(move |ev: &SliderEvent| {
+                                let SliderEvent::Change { value, thumb } = ev;
+                                match thumb {
+                                    Some(0) => lo.set(*value),
+                                    Some(1) => hi.set(*value),
+                                    _ => {}
+                                }
+                            })
                     },
                 )
                 .into_element(),
             )
         }
-        "slider-controlled"
-        | "slider-custom-value-formatting"
-        | "slider-custom-output"
-        | "slider-render-function"
-        | "slider-custom-styles" => {
-            let v = signal(40.0);
-            let label = match demo {
-                "slider-custom-value-formatting" => ("Price", "价格"),
-                "slider-custom-styles" => ("Brightness", "亮度"),
-                _ => ("Volume", "音量"),
-            };
-            let is_currency = demo == "slider-custom-value-formatting";
+        "slider-controlled" => {
+            let value = signal(25.0_f32);
             Some(
                 preview_section(
                     "",
-                    r#"let v = signal(40.0);
-hero::slider().label("Volume").value(move || v.get()).on_change(move |e| v.set(e.value))"#,
-                    r#"<Slider value={value} onChange={setValue} formatOptions={{ style: "currency", currency: "USD" }} />"#,
+                    r#"let value = signal(25.0);
+hero::slider().label("Volume").value(move || value.get()).on_change(...)"#,
+                    r#"<Slider value={value} onChange={setValue}><Label>Volume</Label><Slider.Output /><Slider.Track>...</Slider.Track></Slider>"#,
                     move || {
                         view()
                             .flex_col()
-                            .gap_2()
-                            .w(px(300.0))
+                            .gap_3()
+                            .w(px(320.0))
                             .max_w(pct_full())
-                            .child(
-                                hero::slider()
-                                    .label(move || tr(label.0, label.1))
-                                    .min(0.0)
-                                    .max(100.0)
-                                    .step(10.0)
-                                    .value(move || v.get())
-                                    .on_change(move |e: &ValueNumberEvent| { let ValueNumberEvent::Change { value } = e; v.set(*value); }),
-                            )
-                            .child(
-                                text(move || {
-                                    if is_currency {
-                                        format!("${:.2}", v.get() * 12.5_f32)
-                                    } else {
-                                        format!("{}%", v.get() as i32)
-                                    }
-                                })
-                                .text_size(px(12.0))
-                                .text_color(move || active_theme().muted),
-                            )
+                            .child(hero::slider().label(move || tr("Volume", "音量")).min(0.0).max(100.0).value(move || value.get()).on_change(move |ev: &SliderEvent| { let SliderEvent::Change { value: next, .. } = ev; value.set(*next); }))
+                            .child(text(move || format!("{}: {}", tr("Current value", "当前值"), value.get() as i32)).text_size(px(12.0)).text_color(move || active_theme().muted))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-custom-value-formatting" => {
+            let value = signal(60.0_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::slider().label("Price").output_format(SliderFormat::Currency).currency("USD")"#,
+                    r#"<Slider defaultValue={60} formatOptions={{currency: "USD", style: "currency"}}><Label>Price</Label><Slider.Output /><Slider.Track>...</Slider.Track></Slider>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(hero::slider().label(move || tr("Price", "价格")).min(0.0).max(100.0).step(10.0).value(move || value.get()).output_format(hero::SliderFormat::Currency).currency("USD").on_change(move |ev: &SliderEvent| { let SliderEvent::Change { value: next, .. } = ev; value.set(*next); }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-custom-output" => {
+            let start = signal(25.0_f32);
+            let end = signal(75.0_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::slider().label("Range").min(0.0).max(100.0).range_start(Some(25.0)).range_end(Some(75.0))"#,
+                    r#"<Slider defaultValue={[25, 75]}><Label>Range</Label><Slider.Output>{({state}) => state.values.map((_, i) => state.getThumbValueLabel(i)).join(" – ")}</Slider.Output><Slider.Track>...</Slider.Track></Slider>"#,
+                    move || {
+                        hero::slider()
+                            .label(move || tr("Range", "范围"))
+                            .min(0.0)
+                            .max(100.0)
+                            .range_start(move || Some(start.get()))
+                            .range_end(move || Some(end.get()))
+                            .on_change(move |ev: &SliderEvent| {
+                                let SliderEvent::Change { value, thumb } = ev;
+                                match thumb {
+                                    Some(0) => start.set(*value),
+                                    Some(1) => end.set(*value),
+                                    _ => {}
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-render-function" => {
+            let value = signal(30.0_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"view().border(...).child(hero::slider().label("Volume").value(move || value.get()))"#,
+                    r#"<Slider defaultValue={30} render={(props) => <div {...props} data-custom="foo" />}>...</Slider>"#,
+                    move || {
+                        view()
+                            .border(px(1.0))
+                            .border_color(move || hero::with_alpha(active_theme().accent, 0.45))
+                            .rounded(px(16.0))
+                            .p_4()
+                            .w(px(340.0))
+                            .max_w(pct_full())
+                            .child(hero::slider().label(move || tr("Volume", "音量")).min(0.0).max(100.0).value(move || value.get()).on_change(move |ev: &SliderEvent| { let SliderEvent::Change { value: next, .. } = ev; value.set(*next); }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "slider-custom-styles" => {
+            let value = signal(40.0_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::SlotStyle::new().radius(16.0).apply(view().bg(...).child(hero::slider().label("Brightness")))"#,
+                    r#"<Slider className="w-full max-w-xs" defaultValue={40}>...</Slider>"#,
+                    move || {
+                        hero::SlotStyle::new().radius(16.0).apply(
+                            view()
+                                .flex_col()
+                                .gap_2()
+                                .p_4()
+                                .bg(move || hero::with_alpha(active_theme().default, 0.35))
+                                .child(
+                                    hero::slider()
+                                        .label(move || tr("Brightness", "亮度"))
+                                        .min(0.0)
+                                        .max(100.0)
+                                        .step(10.0)
+                                        .value(move || value.get())
+                                        .on_change(move |ev: &SliderEvent| {
+                                            let SliderEvent::Change { value: next, .. } = ev;
+                                            value.set(*next);
+                                        }),
+                                )
+                                .child(
+                                    text(move || format!("{}%", value.get() as i32))
+                                        .text_color(move || active_theme().muted)
+                                        .text_size(px(12.0)),
+                                ),
+                        )
                     },
                 )
                 .into_element(),
@@ -1795,46 +1835,152 @@ hero::switch("Disabled on").checked(true).disabled(true)"#,
             )
             .into_element(),
         ),
-        "switch-with-icons"
-        | "switch-without-label"
-        | "switch-default-selected"
-        | "switch-controlled"
-        | "switch-label-position"
-        | "switch-render-props"
-        | "switch-render-function" => {
-            let on = signal(demo == "switch-default-selected" || demo == "switch-controlled");
-            let label = match demo {
-                "switch-without-label" => ("", ""),
-                "switch-with-icons" => ("Dark mode", "深色模式"),
-                "switch-default-selected" => ("Notifications", "通知提醒"),
-                "switch-controlled" => ("Auto sync", "自动同步"),
-                "switch-label-position" => ("Enable feature", "启用功能"),
-                _ => ("Airplane mode", "飞行模式"),
-            };
+        "switch-with-icons" => {
+            let power = signal(true);
+            let dark = signal(true);
+            let microphone = signal(true);
+            let notification = signal(true);
+            let volume = signal(true);
             Some(
                 preview_section(
                     "",
-                    r#"let on = signal(false);
-hero::switch("Label").checked(move || on.get()).on_change(move |e| on.set(e.checked))"#,
-                    r#"<Switch isSelected={on} onChange={setOn}>Label</Switch>"#,
+                    r#"hero::switch("").aria_label("check").size(HeroSize::Lg).selected_color(Some(HeroColor::Success)).checked(move || power.get()).child(...)
+hero::switch("").aria_label("darkMode").size(HeroSize::Lg).checked(move || dark.get()).child(...)
+hero::switch("").aria_label("microphone").size(HeroSize::Lg).selected_color(Some(HeroColor::Danger)).checked(move || microphone.get()).child(...)
+hero::switch("").aria_label("notification").size(HeroSize::Lg).selected_color(Some(HeroColor::Accent)).checked(move || notification.get()).child(...)
+hero::switch("").aria_label("volume").size(HeroSize::Lg).selected_color(Some(HeroColor::Accent)).checked(move || volume.get()).child(...)"#,
+                    r#"<Switch aria-label="check" defaultSelected size="lg">...</Switch>
+<Switch aria-label="darkMode" defaultSelected size="lg">...</Switch>
+<Switch aria-label="microphone" defaultSelected size="lg">...</Switch>
+<Switch aria-label="notification" defaultSelected size="lg">...</Switch>
+<Switch aria-label="volume" defaultSelected size="lg">...</Switch>"#,
                     move || {
-                        let sw = hero::switch(move || tr(label.0, label.1))
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .items_center()
+                            .gap_3()
+                            .child(hero::switch("").aria_label("check").size(HeroSize::Lg).selected_color(Some(HeroColor::Success)).checked(move || power.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; power.set(*checked); }).child(dynamic(move || hero::gravity_icon(if power.get() { hero::GravityIcon::Check } else { hero::GravityIcon::Power }, if power.get() { active_theme().accent } else { active_theme().black }, 12.0).into_element())))
+                            .child(hero::switch("").aria_label("darkMode").size(HeroSize::Lg).checked(move || dark.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; dark.set(*checked); }).child(dynamic(move || hero::gravity_icon(if dark.get() { hero::GravityIcon::Sun } else { hero::GravityIcon::Moon }, if dark.get() { active_theme().accent } else { active_theme().black }, 12.0).into_element())))
+                            .child(hero::switch("").aria_label("microphone").size(HeroSize::Lg).selected_color(Some(HeroColor::Danger)).checked(move || microphone.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; microphone.set(*checked); }).child(dynamic(move || hero::gravity_icon(if microphone.get() { hero::GravityIcon::MicrophoneSlash } else { hero::GravityIcon::Microphone }, if microphone.get() { active_theme().accent } else { active_theme().black }, 12.0).into_element())))
+                            .child(hero::switch("").aria_label("notification").size(HeroSize::Lg).selected_color(Some(HeroColor::Accent)).checked(move || notification.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; notification.set(*checked); }).child(dynamic(move || hero::gravity_icon(if notification.get() { hero::GravityIcon::BellFill } else { hero::GravityIcon::BellSlash }, if notification.get() { active_theme().accent } else { active_theme().black }, 12.0).into_element())))
+                            .child(hero::switch("").aria_label("volume").size(HeroSize::Lg).selected_color(Some(HeroColor::Accent)).checked(move || volume.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; volume.set(*checked); }).child(dynamic(move || hero::gravity_icon(if volume.get() { hero::GravityIcon::VolumeSlashFill } else { hero::GravityIcon::VolumeFill }, if volume.get() { active_theme().accent } else { active_theme().black }, 12.0).into_element())))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-without-label" => {
+            let on = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::switch("").aria_label("Enable notifications").checked(move || on.get()).on_change(...)"#,
+                    r#"<Switch aria-label="Enable notifications"><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch>"#,
+                    move || hero::switch("").aria_label(move || tr("Enable notifications", "启用通知")).checked(move || on.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; on.set(*checked); }),
+                )
+                .into_element(),
+            )
+        }
+        "switch-default-selected" => {
+            let on = signal(true);
+            Some(
+                preview_section(
+                    "",
+                    r#"let isSelected = signal(true);
+hero::switch("Enable notifications").checked(move || isSelected.get()).on_change(...)"#,
+                    r#"<Switch defaultSelected>Enable notifications</Switch>"#,
+                    move || {
+                        hero::switch(move || tr("Enable notifications", "启用通知"))
                             .checked(move || on.get())
                             .on_change(move |e: &ToggleChangeEvent| {
                                 let ToggleChangeEvent::Change { checked } = e;
                                 on.set(*checked);
-                            });
-                        view().flex_col().items_center().gap_2().child(sw).child(
-                            text(move || {
-                                format!(
-                                    "{}: {}",
-                                    tr("State", "状态"),
-                                    if on.get() { "ON" } else { "OFF" }
-                                )
                             })
-                            .text_size(px(12.0))
-                            .text_color(move || active_theme().muted),
-                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-controlled" => {
+            let on = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::switch("Enable notifications").checked(move || on.get()).on_change(...)"#,
+                    r#"<Switch isSelected={isSelected} onChange={setIsSelected}>Enable notifications</Switch>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(hero::switch(move || tr("Enable notifications", "启用通知")).checked(move || on.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; on.set(*checked); }))
+                            .child(text(move || format!("{}: {}", tr("Switch is", "开关状态"), if on.get() { "on" } else { "off" })).text_size(px(12.0)).text_color(move || active_theme().muted))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-label-position" => {
+            let after = signal(false);
+            let before = signal(true);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::switch("Label after").checked(move || after.get())
+hero::switch("Label before").label_before(true).checked(move || before.get())"#,
+                    r#"<Switch><Switch.Content><Switch.Control><Switch.Thumb /></Switch.Control>Label after</Switch>
+<Switch><Switch.Content>Label before<Switch.Control><Switch.Thumb /></Switch.Control></Switch.Content></Switch>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .child(hero::switch(move || tr("Label after", "标签在后")).checked(move || after.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; after.set(*checked); }))
+                            .child(hero::switch(move || tr("Label before", "标签在前")).label_before(true).checked(move || before.get()).on_change(move |e: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = e; before.set(*checked); }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-render-props" => {
+            let on = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::switch(move || if on.get() { "Enabled" } else { "Disabled" })"#,
+                    r#"<Switch>{({isSelected}) => isSelected ? "Enabled" : "Disabled"}</Switch>"#,
+                    move || {
+                        hero::switch(move || {
+                            if on.get() {
+                                tr("Enabled", "已启用")
+                            } else {
+                                tr("Disabled", "已禁用")
+                            }
+                        })
+                        .checked(move || on.get())
+                        .on_change(move |ev: &ToggleChangeEvent| {
+                            let ToggleChangeEvent::Change { checked } = ev;
+                            on.set(*checked);
+                        })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "switch-render-function" => {
+            let on = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"view().border(...).child(hero::switch("Enable notifications"))"#,
+                    r#"<Switch render={(props) => <div {...props} data-custom="foo" />}>...</Switch>"#,
+                    move || {
+                        view()
+                            .border(px(1.0))
+                            .border_color(move || hero::with_alpha(active_theme().accent, 0.45))
+                            .rounded(px(14.0))
+                            .p_3()
+                            .child(hero::switch(move || tr("Enable notifications", "启用通知")).checked(move || on.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; on.set(*checked); }))
                     },
                 )
                 .into_element(),
@@ -1872,8 +2018,8 @@ hero::switch("Label").checked(move || on.get()).on_change(move |e| on.set(e.chec
             Some(
                 preview_section(
                     "",
-                    r#"hero::SlotStyle::new().bg(...).border(...).radius(14.0).apply(...)"#,
-                    r#"<Switch className="rounded-xl border border-border bg-surface p-3">...</Switch>"#,
+                    r#"hero::SlotStyle::new().bg(...).border(...).radius(14.0).apply(view().child(hero::switch("Priority alerts")))"#,
+                    r#"<Switch id="autosave">...</Switch>"#,
                     move || {
                         hero::SlotStyle::new()
                             .bg(hero::with_alpha(active_theme().accent, 0.08))

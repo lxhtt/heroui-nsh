@@ -135,53 +135,23 @@ pub fn heroui_logo(height: f32) -> Svg {
 }
 
 pub fn icon_sun(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::Sun, color, size)
 }
 
 pub fn icon_moon(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::Moon, color, size)
 }
 
 pub fn icon_search(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::Magnifier, color, size)
 }
 
 pub fn icon_chevron_down(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::ChevronDown, color, size)
 }
 
 pub fn icon_chevron_right(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::ChevronRight, color, size)
 }
 
 pub fn icon_github(color: Rgba, size: f32) -> Svg {
@@ -195,175 +165,81 @@ pub fn icon_github(color: Rgba, size: f32) -> Svg {
 }
 
 pub fn icon_chevron_up(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::ChevronUp, color, size)
 }
 
 pub fn icon_display(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::Display, color, size)
 }
 
 pub fn icon_menu(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::Bars, color, size)
 }
 
 pub fn icon_sliders(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::Sliders, color, size)
 }
 
 pub fn icon_rotate_ccw(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::ArrowRotateLeft, color, size)
 }
 
 pub fn icon_check(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
+    hero::gravity_icon(hero::GravityIcon::Check, color, size)
 }
 
 pub fn icon_copy(color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="{hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>"#
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
-}
-
-fn gravity_icon(body: &str, color: Rgba, size: f32) -> Svg {
-    let hex = rgba_hex(color);
-    let markup = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">{}</svg>"#,
-        body.replace("currentColor", &hex)
-    );
-    svg(nsh_core::element::ImageSrc::svg_markup(&markup))
-        .w(px(size))
-        .h(px(size))
-        .flex_shrink_0()
+    hero::gravity_icon(hero::GravityIcon::Copy, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `Bell`.
 pub fn icon_bell(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" fill-rule="evenodd" d="m4.665 7.822.62-3.096a2.77 2.77 0 0 1 5.43 0l.62 3.096a4.8 4.8 0 0 0 1.305 2.44l.194.193a.567.567 0 0 1-.273.953l-.821.19a16.6 16.6 0 0 1-7.48 0l-.82-.19a.567.567 0 0 1-.274-.953l.194-.193a4.77 4.77 0 0 0 1.305-2.44m-1.47-.294.619-3.096a4.27 4.27 0 0 1 8.372 0l.62 3.096c.126.634.438 1.216.895 1.673l.194.194a2.066 2.066 0 0 1-.997 3.475l-.821.19q-1.053.24-2.12.358a2 2 0 0 1-3.913 0 18 18 0 0 1-2.12-.359l-.822-.19a2.067 2.067 0 0 1-.997-3.474L2.3 9.2c.457-.457.769-1.04.895-1.673" clip-rule="evenodd"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::Bell, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `ChevronLeft`.
 pub fn icon_chevron_left(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" fill-rule="evenodd" d="M10.53 2.97a.75.75 0 0 1 0 1.06L6.56 8l3.97 3.97a.75.75 0 1 1-1.06 1.06l-4.5-4.5a.75.75 0 0 1 0-1.06l4.5-4.5a.75.75 0 0 1 1.06 0" clip-rule="evenodd"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::ChevronLeft, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `ChevronRight`.
 pub fn icon_gravity_chevron_right(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" fill-rule="evenodd" d="M5.47 13.03a.75.75 0 0 1 0-1.06L9.44 8 5.47 4.03a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0" clip-rule="evenodd"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::ChevronRight, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `Ellipsis`.
 pub fn icon_ellipsis(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" fill-rule="evenodd" d="M3 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M9.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0" clip-rule="evenodd"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::Ellipsis, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `Gear`.
 pub fn icon_gear(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" fill-rule="evenodd" d="M7.199 2H8.8a.2.2 0 0 1 .2.2c0 1.808 1.958 2.939 3.524 2.034a.2.2 0 0 1 .271.073l.802 1.388a.2.2 0 0 1-.073.272c-1.566.904-1.566 3.164 0 4.069a.2.2 0 0 1 .073.271l-.802 1.388a.2.2 0 0 1-.271.073C10.958 10.863 9 11.993 9 13.8a.2.2 0 0 1-.199.2H7.2a.2.2 0 0 1-.2-.2c0-1.808-1.958-2.938-3.524-2.034a.2.2 0 0 1-.272-.073l-.8-1.388a.2.2 0 0 1 .072-.271c1.566-.905 1.566-3.165 0-4.07a.2.2 0 0 1-.073-.27l.801-1.389a.2.2 0 0 1 .272-.072C5.042 5.138 7 4.007 7 2.199c0-.11.089-.199.199-.199M5.5 2.2c0-.94.76-1.7 1.699-1.7H8.8c.94 0 1.7.76 1.7 1.7a.85.85 0 0 0 1.274.735 1.7 1.7 0 0 1 2.32.622l.802 1.388c.469.813.19 1.851-.622 2.32a.85.85 0 0 0 0 1.472 1.7 1.7 0 0 1 .622 2.32l-.802 1.388a1.7 1.7 0 0 1-2.32.622.85.85 0 0 0-1.274.735c0 .939-.76 1.7-1.699 1.7H7.2a1.7 1.7 0 0 1-1.699-1.7.85.85 0 0 0-1.274-.735 1.7 1.7 0 0 1-2.32-.622l-.802-1.388a1.7 1.7 0 0 1 .622-2.32.85.85 0 0 0 0-1.471 1.7 1.7 0 0 1-.622-2.32l.801-1.389a1.7 1.7 0 0 1 2.32-.622A.85.85 0 0 0 5.5 2.2m4 5.8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0" clip-rule="evenodd"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::Gear, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `Magnifier`.
 pub fn icon_magnifier(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" fill-rule="evenodd" d="M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0m-.82 4.74a6 6 0 1 1 1.06-1.06l2.79 2.79a.75.75 0 1 1-1.06 1.06z" clip-rule="evenodd"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::Magnifier, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `Star`.
 pub fn icon_star(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" fill-rule="evenodd" d="m9.194 5 .351.873.94.064 3.197.217-2.46 2.055-.722.603.23.914.782 3.108-2.714-1.704L8 10.629l-.798.5-2.714 1.705.782-3.108.23-.914-.723-.603-2.46-2.055 3.198-.217.94-.064.35-.874L8 2.025zm-7.723-.292 3.943-.268L6.886.773C7.29-.231 8.71-.231 9.114.773l1.472 3.667 3.943.268c1.08.073 1.518 1.424.688 2.118L12.185 9.36l.964 3.832c.264 1.05-.886 1.884-1.802 1.31L8 12.4l-3.347 2.101c-.916.575-2.066-.26-1.802-1.309l.964-3.832L.783 6.826c-.83-.694-.391-2.045.688-2.118" clip-rule="evenodd"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::Star, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `StarFill`.
 pub fn icon_star_fill(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" d="M6.886.773C7.29-.231 8.71-.231 9.114.773l1.472 3.667 3.943.268c1.08.073 1.518 1.424.688 2.118L12.185 9.36l.964 3.832c.264 1.05-.886 1.884-1.802 1.31L8 12.4l-3.347 2.101c-.916.575-2.066-.26-1.802-1.309l.964-3.832L.783 6.826c-.83-.694-.391-2.045.688-2.118l3.943-.268z"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::StarFill, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `ThumbsUp`.
 pub fn icon_thumbs_up(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" fill-rule="evenodd" d="m4 7 2.94-5.041a1.932 1.932 0 0 1 3.56 1.378L10.25 4.5 9.93 6h2.94a2 2 0 0 1 1.927 2.535l-.879 3.162A4 4 0 0 1 9.596 14.6L4.5 14zm5.771 6.11-3.863-.455-.379-5.3 2.708-4.64a.432.432 0 0 1 .796.308l-.571 2.663L8.073 7.5h4.796a.5.5 0 0 1 .482.634l-.879 3.162a2.5 2.5 0 0 1-2.7 1.814M2.748 7.447a.75.75 0 1 0-1.496.106l.5 7a.75.75 0 0 0 1.496-.106z" clip-rule="evenodd"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::ThumbsUp, color, size)
 }
 
 /// Verbatim `@gravity-ui/icons` v2.24.1 `Xmark`.
 pub fn icon_xmark(color: Rgba, size: f32) -> Svg {
-    gravity_icon(
-        r#"<path fill="currentColor" fill-rule="evenodd" d="M3.47 3.47a.75.75 0 0 1 1.06 0L8 6.94l3.47-3.47a.75.75 0 1 1 1.06 1.06L9.06 8l3.47 3.47a.75.75 0 1 1-1.06 1.06L8 9.06l-3.47 3.47a.75.75 0 0 1-1.06-1.06L6.94 8 3.47 4.53a.75.75 0 0 1 0-1.06" clip-rule="evenodd"/>"#,
-        color,
-        size,
-    )
+    hero::gravity_icon(hero::GravityIcon::Xmark, color, size)
 }
 
 /// Circular reading-progress ring matching official `PageTOCPopoverTrigger`.

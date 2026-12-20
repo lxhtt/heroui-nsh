@@ -6,8 +6,13 @@ license = "Apache-2.0"
 description = "1:1 pure-Rust HeroUI v3 component library for Native Shell (NSH)"
 repository = "https://github.com/lxhtt/heroui-nsh"
 
+[features]
+default = []
+gravity-icons = ["dep:gravity-icons-nsh"]
+
 [dependencies]
 nsh-core = "0.10.1"
+gravity-icons-nsh = { path = "../gravity-icons-nsh", optional = true }
 
 [dev-dependencies]
 nsh-core = "0.10.1"

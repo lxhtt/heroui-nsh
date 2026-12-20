@@ -11,6 +11,15 @@ mod ui;
 use nsh_core::element::IntoProp;
 use nsh_core::prelude::*;
 
+#[cfg(feature = "gravity-icons")]
+pub use gravity_icons_nsh::GravityIcon;
+
+/// Render a bundled Gravity UI SVG when the optional icon feature is enabled.
+#[cfg(feature = "gravity-icons")]
+pub fn gravity_icon(kind: GravityIcon, color: Rgba, size: f32) -> Svg {
+    gravity_icons_nsh::render_icon(kind, size, color)
+}
+
 pub use motion::{
     MotionPreference, MotionProvider, MotionProviderElement, MotionProviderProps,
     effective_reduce_motion, motion_preference, set_motion_preference,

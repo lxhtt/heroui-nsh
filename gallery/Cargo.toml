@@ -16,7 +16,7 @@ path = "src/main.rs"
 required-features = ["desktop"]
 
 [dependencies]
-heroui-nsh = { path = ".." }
+heroui-nsh = { path = "..", features = ["gravity-icons"] }
 nsh-core = "0.10.1"
 nsh-base = { version = "0.10.1", default-features = false }
 env_logger = "0.11"

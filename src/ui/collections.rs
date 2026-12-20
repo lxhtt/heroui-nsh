@@ -406,29 +406,28 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                         .h(px(32.0))
                         .items_center()
                         .justify_center()
-                        .rounded(move || px(active_theme().radius_xl()))
+                        .rounded(move || px(active_theme().radius_3xl()))
                         .bg(move || {
                             let t = active_theme();
-                            if active { t.accent } else { clear() }
+                            if active { t.default } else { clear() }
                         })
-                        .hover(move |s| {
-                            s.bg(move || {
-                                let t = active_theme();
-                                if active { t.accent_hover } else { t.default }
-                            })
+                        .hover(move |s| s.bg(move || active_theme().default_hover))
+                        .active(|s| s.scale(0.97))
+                        .focus_visible(|s| {
+                            s.outline(px(2.0))
+                                .outline_offset(px(2.0))
+                                .outline_color(move || active_theme().focus)
                         })
-                        .transition_colors()
-                        .duration(120.0)
+                        .transition_all()
+                        .duration(100.0)
                         .cursor_pointer()
                         .on_press(move || cx.emit(PageChangeEvent::Change { page: p }))
-                        .child(text(p.to_string()).text_size(px(13.0)).text_color(move || {
-                            let t = active_theme();
-                            if active {
-                                t.accent_foreground
-                            } else {
-                                t.foreground
-                            }
-                        })),
+                        .child(
+                            text(p.to_string())
+                                .text_size(px(14.0))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(move || active_theme().default_foreground),
+                        ),
                 );
             }
             Some(row.into_element())
@@ -554,15 +553,8 @@ pub fn DisclosureGroup(props: ContainerProps) -> impl IntoElement {
 
 #[component]
 pub fn Accordion(props: ContainerProps) -> impl IntoElement {
-    view()
-        .flex_col()
-        .w(pct(1.0))
-        .rounded(move || px(active_theme().radius_2xl()))
-        .bg(move || active_theme().surface)
-        .border(px(1.0))
-        .border_color(move || active_theme().border)
-        .overflow_hidden()
-        .child(props.children)
+    // Official accordion.css: clean frameless list with hairline item separators (no heavy outer box).
+    view().flex_col().w(pct(1.0)).child(props.children)
 }
 
 #[component]
@@ -581,8 +573,17 @@ pub fn AccordionItem(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl I
                 .items_center()
                 .justify_between()
                 .px_4()
-                .py_3()
-                .hover(|s| s.bg(move || active_theme().surface_hover))
+                .py_4()
+                .hover(move |s| {
+                    s.bg(move || {
+                        let t = active_theme();
+                        if expanded.get() {
+                            clear()
+                        } else {
+                            crate::theme::with_alpha(t.foreground, 0.03)
+                        }
+                    })
+                })
                 .transition_colors()
                 .duration(150.0)
                 .cursor_pointer()
@@ -594,6 +595,7 @@ pub fn AccordionItem(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl I
                 .child(
                     text(move || title.get())
                         .text_size(px(14.0))
+                        .font_weight(FontWeight::MEDIUM)
                         .text_color(move || active_theme().foreground),
                 )
                 .child(dynamic(move || {

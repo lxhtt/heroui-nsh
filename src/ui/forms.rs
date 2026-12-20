@@ -356,11 +356,34 @@ pub fn TextArea(props: TextAreaProps, cx: Scope<InputEvent>) -> impl IntoElement
         .p_3()
         .rounded(move || px(active_theme().field_radius))
         .bg(move || active_theme().field_background)
-        .border(px(1.0))
+        .hover(|s| s.bg(move || active_theme().field_hover))
+        .border(move || {
+            let t = active_theme();
+            px(if invalid.get() {
+                1.0
+            } else {
+                t.field_border_width
+            })
+        })
         .border_color(move || {
             let t = active_theme();
-            if invalid.get() { t.danger } else { t.border }
+            if invalid.get() {
+                t.danger
+            } else {
+                t.field_border
+            }
         })
+        .shadow_xs()
+        .focus_visible(|s| {
+            s.outline(px(2.0))
+                .outline_offset(px(0.0))
+                .outline_color(move || {
+                    let t = active_theme();
+                    if invalid.get() { t.danger } else { t.focus }
+                })
+        })
+        .transition_colors()
+        .duration(150.0)
         .opacity(move || {
             if disabled.get() {
                 active_theme().disabled_opacity

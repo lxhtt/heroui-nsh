@@ -97,7 +97,8 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Colors should communicate purpose and state first. Visual variation comes from scale, emphasis, and context.",
                     cn: "颜色应首先传达用途与状态；视觉变化来自尺度、强调与上下文。",
                 },
-                DocBlock::Prose {
+                DocBlock::Callout {
+                    kind: "info",
                     en: "Want to create your own theme? Try the Theme Builder to visually customize colors, radius, fonts, and more - then export the CSS to use in your project.",
                     cn: "想要创建你自己的主题？ 试试 主题构建器，以可视化方式自定义颜色、圆角、字体等，然后导出 CSS 用于你的项目。",
                 },
@@ -114,84 +115,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Accent should be used intentionally and sparingly. Overuse reduces its impact and can harm visual hierarchy. In most cases, components derive multiple accent-related values (hover, subtle backgrounds, focus states) automatically from the base accent color.",
                     cn: "强调色应有意识地节制使用。滥用会削弱其冲击力，并破坏视觉层级。多数情况下，组件会从基础强调色自动派生悬停、柔和背景与聚焦等相关取值。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionSideBySide",
-                    cn: "<ColorSectionSideBySide",
-                },
-                DocBlock::Prose {
-                    en: "name=\"Accent\"",
-                    cn: "name=\"强调色\"",
-                },
-                DocBlock::Prose {
-                    en: "baseVariable=\"--accent\"",
-                    cn: "baseVariable=\"--accent\"",
-                },
-                DocBlock::Prose {
-                    en: "baseTooltip={\"--accent: oklch(0.6204 0.195 253.83)\"}",
-                    cn: "baseTooltip={\"--accent: oklch(0.6204 0.195 253.83)\"}",
-                },
-                DocBlock::Prose {
-                    en: "hoverVariable=\"--accent\"",
-                    cn: "hoverVariable=\"--accent\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverCssValue=\"color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%)\"",
-                    cn: "hoverCssValue=\"color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%)\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverTooltip={\"--color-accent-hover:\\n  color-mix(\\n    in oklab,\\n    var(--accent) 90%,\\n    var(--accent-foreground) 10%\\n  )\"}",
-                    cn: "hoverTooltip={\"--color-accent-hover:\\n  color-mix(\\n    in oklab,\\n    var(--accent) 90%,\\n    var(--accent-foreground) 10%\\n  )\"}",
-                },
-                DocBlock::Prose {
-                    en: "foregroundVariable=\"--accent-foreground\"",
-                    cn: "foregroundVariable=\"--accent-foreground\"",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip={\"--accent-foreground: var(--snow)\"}",
-                    cn: "foregroundTooltip={\"--accent-foreground: var(--snow)\"}",
-                },
-                DocBlock::Prose {
-                    en: "soft={{",
-                    cn: "soft={{",
-                },
-                DocBlock::Prose {
-                    en: "baseVariable: \"--accent\",",
-                    cn: "baseVariable: \"--accent\",",
-                },
-                DocBlock::Prose {
-                    en: "baseCssValue: \"color-mix(in oklab, var(--accent) 15%, transparent)\",",
-                    cn: "baseCssValue: \"color-mix(in oklab, var(--accent) 15%, transparent)\",",
-                },
-                DocBlock::Prose {
-                    en: "baseTooltip: \"--color-accent-soft:\\n  color-mix(\\n    in oklab,\\n    var(--accent) 15%,\\n    transparent\\n  )\",",
-                    cn: "baseTooltip: \"--color-accent-soft:\\n  color-mix(\\n    in oklab,\\n    var(--accent) 15%,\\n    transparent\\n  )\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverVariable: \"--accent\",",
-                    cn: "hoverVariable: \"--accent\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverCssValue: \"color-mix(in oklab, var(--accent) 20%, transparent)\",",
-                    cn: "hoverCssValue: \"color-mix(in oklab, var(--accent) 20%, transparent)\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverTooltip: \"--color-accent-soft-hover:\\n  color-mix(\\n    in oklab,\\n    var(--accent) 20%,\\n    transparent\\n  )\",",
-                    cn: "hoverTooltip: \"--color-accent-soft-hover:\\n  color-mix(\\n    in oklab,\\n    var(--accent) 20%,\\n    transparent\\n  )\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundVariable: \"--accent\",",
-                    cn: "foregroundVariable: \"--accent\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundCssValue: \"var(--accent)\",",
-                    cn: "foregroundCssValue: \"var(--accent)\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip: \"--color-accent-soft-foreground: var(--accent)\",",
-                    cn: "foregroundTooltip: \"--color-accent-soft-foreground: var(--accent)\",",
-                },
-                DocBlock::Prose { en: "}}", cn: "}}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_0),
                 DocBlock::H2 {
                     en: "Default (neutrals)",
                     cn: "默认（中性色）",
@@ -201,43 +125,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Default colors form the neutral backbone of the system. They are used for most non-emphasized UI elements.",
                     cn: "默认色构成系统的中性骨架，用于大多数非强调的界面元素。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionSideBySide",
-                    cn: "<ColorSectionSideBySide",
-                },
-                DocBlock::Prose {
-                    en: "name=\"Default\"",
-                    cn: "name=\"默认\"",
-                },
-                DocBlock::Prose {
-                    en: "baseVariable=\"--default\"",
-                    cn: "baseVariable=\"--default\"",
-                },
-                DocBlock::Prose {
-                    en: "baseTooltip={\"--default: oklch(94% 0.001 286.375)\"}",
-                    cn: "baseTooltip={\"--default: oklch(94% 0.001 286.375)\"}",
-                },
-                DocBlock::Prose {
-                    en: "hoverVariable=\"--default\"",
-                    cn: "hoverVariable=\"--default\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverCssValue=\"color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%)\"",
-                    cn: "hoverCssValue=\"color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%)\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverTooltip={\"--color-default-hover:\\n  color-mix(\\n    in oklab,\\n    var(--default) 96%,\\n    var(--default-foreground) 4%\\n  )\"}",
-                    cn: "hoverTooltip={\"--color-default-hover:\\n  color-mix(\\n    in oklab,\\n    var(--default) 96%,\\n    var(--default-foreground) 4%\\n  )\"}",
-                },
-                DocBlock::Prose {
-                    en: "foregroundVariable=\"--default-foreground\"",
-                    cn: "foregroundVariable=\"--default-foreground\"",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip={\"--default-foreground: var(--eclipse)\"}",
-                    cn: "foregroundTooltip={\"--default-foreground: var(--eclipse)\"}",
-                },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_1),
                 DocBlock::H2 {
                     en: "Success",
                     cn: "成功",
@@ -247,84 +135,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Success colors communicate positive outcomes, confirmations, and completed states. They are typically used in feedback components, status indicators, and validation states.",
                     cn: "成功色传达积极结果、确认与完成状态，常见于反馈组件、状态指示与校验通过等场景。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionSideBySide",
-                    cn: "<ColorSectionSideBySide",
-                },
-                DocBlock::Prose {
-                    en: "name=\"Success\"",
-                    cn: "name=\"成功\"",
-                },
-                DocBlock::Prose {
-                    en: "baseVariable=\"--success\"",
-                    cn: "baseVariable=\"--success\"",
-                },
-                DocBlock::Prose {
-                    en: "baseTooltip={\"--success: oklch(0.7329 0.1935 150.81)\"}",
-                    cn: "baseTooltip={\"--success: oklch(0.7329 0.1935 150.81)\"}",
-                },
-                DocBlock::Prose {
-                    en: "hoverVariable=\"--success\"",
-                    cn: "hoverVariable=\"--success\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverCssValue=\"color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%)\"",
-                    cn: "hoverCssValue=\"color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%)\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverTooltip={\"--color-success-hover:\\n  color-mix(\\n    in oklab,\\n    var(--success) 90%,\\n    var(--success-foreground) 10%\\n  )\"}",
-                    cn: "hoverTooltip={\"--color-success-hover:\\n  color-mix(\\n    in oklab,\\n    var(--success) 90%,\\n    var(--success-foreground) 10%\\n  )\"}",
-                },
-                DocBlock::Prose {
-                    en: "foregroundVariable=\"--success-foreground\"",
-                    cn: "foregroundVariable=\"--success-foreground\"",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip={\"--success-foreground: var(--eclipse)\"}",
-                    cn: "foregroundTooltip={\"--success-foreground: var(--eclipse)\"}",
-                },
-                DocBlock::Prose {
-                    en: "soft={{",
-                    cn: "soft={{",
-                },
-                DocBlock::Prose {
-                    en: "baseVariable: \"--success\",",
-                    cn: "baseVariable: \"--success\",",
-                },
-                DocBlock::Prose {
-                    en: "baseCssValue: \"color-mix(in oklab, var(--success) 15%, transparent)\",",
-                    cn: "baseCssValue: \"color-mix(in oklab, var(--success) 15%, transparent)\",",
-                },
-                DocBlock::Prose {
-                    en: "baseTooltip: \"--color-success-soft:\\n  color-mix(\\n    in oklab,\\n    var(--success) 15%,\\n    transparent\\n  )\",",
-                    cn: "baseTooltip: \"--color-success-soft:\\n  color-mix(\\n    in oklab,\\n    var(--success) 15%,\\n    transparent\\n  )\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverVariable: \"--success\",",
-                    cn: "hoverVariable: \"--success\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverCssValue: \"color-mix(in oklab, var(--success) 20%, transparent)\",",
-                    cn: "hoverCssValue: \"color-mix(in oklab, var(--success) 20%, transparent)\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverTooltip: \"--color-success-soft-hover:\\n  color-mix(\\n    in oklab,\\n    var(--success) 20%,\\n    transparent\\n  )\",",
-                    cn: "hoverTooltip: \"--color-success-soft-hover:\\n  color-mix(\\n    in oklab,\\n    var(--success) 20%,\\n    transparent\\n  )\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundVariable: \"--success\",",
-                    cn: "foregroundVariable: \"--success\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundCssValue: \"var(--success)\",",
-                    cn: "foregroundCssValue: \"var(--success)\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip: \"--color-success-soft-foreground: var(--success)\",",
-                    cn: "foregroundTooltip: \"--color-success-soft-foreground: var(--success)\",",
-                },
-                DocBlock::Prose { en: "}}", cn: "}}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_2),
                 DocBlock::H2 {
                     en: "Warning",
                     cn: "警告",
@@ -334,84 +145,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Warning colors indicate caution, risk, or actions that require attention but are not destructive. They are commonly used for alerts, messages, and transitional states where the user should pause or review information.",
                     cn: "警告色表示需谨慎、存在风险，或需要留意但非破坏性的操作，常用于提示、消息以及用户应暂停或复核信息的过渡状态。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionSideBySide",
-                    cn: "<ColorSectionSideBySide",
-                },
-                DocBlock::Prose {
-                    en: "name=\"Warning\"",
-                    cn: "name=\"警告\"",
-                },
-                DocBlock::Prose {
-                    en: "baseVariable=\"--warning\"",
-                    cn: "baseVariable=\"--warning\"",
-                },
-                DocBlock::Prose {
-                    en: "baseTooltip={\"--warning: oklch(0.7819 0.1585 72.33)\"}",
-                    cn: "baseTooltip={\"--warning: oklch(0.7819 0.1585 72.33)\"}",
-                },
-                DocBlock::Prose {
-                    en: "hoverVariable=\"--warning\"",
-                    cn: "hoverVariable=\"--warning\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverCssValue=\"color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%)\"",
-                    cn: "hoverCssValue=\"color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%)\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverTooltip={\"--color-warning-hover:\\n  color-mix(\\n    in oklab,\\n    var(--warning) 90%,\\n    var(--warning-foreground) 10%\\n  )\"}",
-                    cn: "hoverTooltip={\"--color-warning-hover:\\n  color-mix(\\n    in oklab,\\n    var(--warning) 90%,\\n    var(--warning-foreground) 10%\\n  )\"}",
-                },
-                DocBlock::Prose {
-                    en: "foregroundVariable=\"--warning-foreground\"",
-                    cn: "foregroundVariable=\"--warning-foreground\"",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip={\"--warning-foreground: var(--eclipse)\"}",
-                    cn: "foregroundTooltip={\"--warning-foreground: var(--eclipse)\"}",
-                },
-                DocBlock::Prose {
-                    en: "soft={{",
-                    cn: "soft={{",
-                },
-                DocBlock::Prose {
-                    en: "baseVariable: \"--warning\",",
-                    cn: "baseVariable: \"--warning\",",
-                },
-                DocBlock::Prose {
-                    en: "baseCssValue: \"color-mix(in oklab, var(--warning) 15%, transparent)\",",
-                    cn: "baseCssValue: \"color-mix(in oklab, var(--warning) 15%, transparent)\",",
-                },
-                DocBlock::Prose {
-                    en: "baseTooltip: \"--color-warning-soft:\\n  color-mix(\\n    in oklab,\\n    var(--warning) 15%,\\n    transparent\\n  )\",",
-                    cn: "baseTooltip: \"--color-warning-soft:\\n  color-mix(\\n    in oklab,\\n    var(--warning) 15%,\\n    transparent\\n  )\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverVariable: \"--warning\",",
-                    cn: "hoverVariable: \"--warning\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverCssValue: \"color-mix(in oklab, var(--warning) 20%, transparent)\",",
-                    cn: "hoverCssValue: \"color-mix(in oklab, var(--warning) 20%, transparent)\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverTooltip: \"--color-warning-soft-hover:\\n  color-mix(\\n    in oklab,\\n    var(--warning) 20%,\\n    transparent\\n  )\",",
-                    cn: "hoverTooltip: \"--color-warning-soft-hover:\\n  color-mix(\\n    in oklab,\\n    var(--warning) 20%,\\n    transparent\\n  )\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundVariable: \"--warning\",",
-                    cn: "foregroundVariable: \"--warning\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundCssValue: \"var(--warning)\",",
-                    cn: "foregroundCssValue: \"var(--warning)\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip: \"--color-warning-soft-foreground: var(--warning)\",",
-                    cn: "foregroundTooltip: \"--color-warning-soft-foreground: var(--warning)\",",
-                },
-                DocBlock::Prose { en: "}}", cn: "}}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_3),
                 DocBlock::H2 {
                     en: "Danger",
                     cn: "危险",
@@ -421,84 +155,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Danger colors represent destructive, irreversible, or critical actions and states. They should be immediately recognizable and used consistently for errors, destructive buttons, and critical alerts.",
                     cn: "危险色表示破坏性、不可逆或关键的操作与状态，应一眼可辨，并稳定用于错误、危险按钮与严重告警。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionSideBySide",
-                    cn: "<ColorSectionSideBySide",
-                },
-                DocBlock::Prose {
-                    en: "name=\"Danger\"",
-                    cn: "name=\"危险\"",
-                },
-                DocBlock::Prose {
-                    en: "baseVariable=\"--danger\"",
-                    cn: "baseVariable=\"--danger\"",
-                },
-                DocBlock::Prose {
-                    en: "baseTooltip={\"--danger: oklch(0.6532 0.2328 25.74)\"}",
-                    cn: "baseTooltip={\"--danger: oklch(0.6532 0.2328 25.74)\"}",
-                },
-                DocBlock::Prose {
-                    en: "hoverVariable=\"--danger\"",
-                    cn: "hoverVariable=\"--danger\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverCssValue=\"color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%)\"",
-                    cn: "hoverCssValue=\"color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%)\"",
-                },
-                DocBlock::Prose {
-                    en: "hoverTooltip={\"--color-danger-hover:\\n  color-mix(\\n    in oklab,\\n    var(--danger) 90%,\\n    var(--danger-foreground) 10%\\n  )\"}",
-                    cn: "hoverTooltip={\"--color-danger-hover:\\n  color-mix(\\n    in oklab,\\n    var(--danger) 90%,\\n    var(--danger-foreground) 10%\\n  )\"}",
-                },
-                DocBlock::Prose {
-                    en: "foregroundVariable=\"--danger-foreground\"",
-                    cn: "foregroundVariable=\"--danger-foreground\"",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip={\"--danger-foreground: var(--snow)\"}",
-                    cn: "foregroundTooltip={\"--danger-foreground: var(--snow)\"}",
-                },
-                DocBlock::Prose {
-                    en: "soft={{",
-                    cn: "soft={{",
-                },
-                DocBlock::Prose {
-                    en: "baseVariable: \"--danger\",",
-                    cn: "baseVariable: \"--danger\",",
-                },
-                DocBlock::Prose {
-                    en: "baseCssValue: \"color-mix(in oklab, var(--danger) 15%, transparent)\",",
-                    cn: "baseCssValue: \"color-mix(in oklab, var(--danger) 15%, transparent)\",",
-                },
-                DocBlock::Prose {
-                    en: "baseTooltip: \"--color-danger-soft:\\n  color-mix(\\n    in oklab,\\n    var(--danger) 15%,\\n    transparent\\n  )\",",
-                    cn: "baseTooltip: \"--color-danger-soft:\\n  color-mix(\\n    in oklab,\\n    var(--danger) 15%,\\n    transparent\\n  )\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverVariable: \"--danger\",",
-                    cn: "hoverVariable: \"--danger\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverCssValue: \"color-mix(in oklab, var(--danger) 20%, transparent)\",",
-                    cn: "hoverCssValue: \"color-mix(in oklab, var(--danger) 20%, transparent)\",",
-                },
-                DocBlock::Prose {
-                    en: "hoverTooltip: \"--color-danger-soft-hover:\\n  color-mix(\\n    in oklab,\\n    var(--danger) 20%,\\n    transparent\\n  )\",",
-                    cn: "hoverTooltip: \"--color-danger-soft-hover:\\n  color-mix(\\n    in oklab,\\n    var(--danger) 20%,\\n    transparent\\n  )\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundVariable: \"--danger\",",
-                    cn: "foregroundVariable: \"--danger\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundCssValue: \"var(--danger)\",",
-                    cn: "foregroundCssValue: \"var(--danger)\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip: \"--color-danger-soft-foreground: var(--danger)\",",
-                    cn: "foregroundTooltip: \"--color-danger-soft-foreground: var(--danger)\",",
-                },
-                DocBlock::Prose { en: "}}", cn: "}}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_4),
                 DocBlock::H2 {
                     en: "Foreground",
                     cn: "前景色",
@@ -508,61 +165,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Foreground colors are used for primary content such as text and icons. These colors are optimized for readability and accessibility and adapt automatically to background and surface contexts. Foreground colors should never be hard-coded at the component level.",
                     cn: "前景色用于正文级内容，如文字与图标。这些颜色针对可读性与无障碍优化，并会随背景与表面上下文自动适配。请勿在组件内硬编码前景色。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionStacked",
-                    cn: "<ColorSectionStacked",
-                },
-                DocBlock::Prose {
-                    en: "lightColors={[",
-                    cn: "lightColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Foreground\", variable: \"--foreground\", tooltip: \"--foreground: var(--eclipse)\" },",
-                    cn: "{ label: \"前景\", variable: \"--foreground\", tooltip: \"--foreground: var(--eclipse)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Muted\", variable: \"--muted\", tooltip: \"--muted: oklch(0.5517 0.0138 285.94)\" },",
-                    cn: "{ label: \"弱化\", variable: \"--muted\", tooltip: \"--muted: oklch(0.5517 0.0138 285.94)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Segment\", variable: \"--segment\", tooltip: \"--segment: var(--white)\" },",
-                    cn: "{ label: \"分段\", variable: \"--segment\", tooltip: \"--segment: var(--white)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Overlay\", variable: \"--overlay\", tooltip: \"--overlay: var(--white)\" },",
-                    cn: "{ label: \"遮罩\", variable: \"--overlay\", tooltip: \"--overlay: var(--white)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Link\", variable: \"--link\", tooltip: \"--link: var(--foreground)\" },",
-                    cn: "{ label: \"链接\", variable: \"--link\", tooltip: \"--link: var(--foreground)\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose {
-                    en: "darkColors={[",
-                    cn: "darkColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Foreground\", variable: \"--foreground\", border: true, tooltip: \"--foreground: var(--snow)\" },",
-                    cn: "{ label: \"前景\", variable: \"--foreground\", border: true, tooltip: \"--foreground: var(--snow)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Muted\", variable: \"--muted\", border: true, tooltip: \"--muted: oklch(70.5% 0.015 286.067)\" },",
-                    cn: "{ label: \"弱化\", variable: \"--muted\", border: true, tooltip: \"--muted: oklch(70.5% 0.015 286.067)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Segment\", variable: \"--segment\", border: true, tooltip: \"--segment: oklch(0.3964 0.01 285.93)\" },",
-                    cn: "{ label: \"分段\", variable: \"--segment\", border: true, tooltip: \"--segment: oklch(0.3964 0.01 285.93)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Overlay\", variable: \"--overlay\", border: true, tooltip: \"--overlay: oklch(0.2103 0.0059 285.89)\" },",
-                    cn: "{ label: \"遮罩\", variable: \"--overlay\", border: true, tooltip: \"--overlay: oklch(0.2103 0.0059 285.89)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Link\", variable: \"--link\", border: true, tooltip: \"--link: var(--foreground)\" },",
-                    cn: "{ label: \"链接\", variable: \"--link\", border: true, tooltip: \"--link: var(--foreground)\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_5),
                 DocBlock::H2 {
                     en: "Background",
                     cn: "背景色",
@@ -572,53 +175,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Background colors define the base canvas of the interface. They establish overall contrast and mood while staying visually quiet.",
                     cn: "背景色定义界面的基底画布，在保持视觉克制的前提下建立整体对比与氛围。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionStacked",
-                    cn: "<ColorSectionStacked",
-                },
-                DocBlock::Prose {
-                    en: "lightColors={[",
-                    cn: "lightColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Background\", variable: \"--background\", border: true, tooltip: \"--background: oklch(0.9702 0 0)\" },",
-                    cn: "{ label: \"背景\", variable: \"--background\", border: true, tooltip: \"--background: oklch(0.9702 0 0)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Secondary\", variable: \"--background\", cssValue: \"color-mix(in oklab, var(--background) 96%, var(--foreground) 4%)\", border: true, tooltip: \"--color-background-secondary:\\n  color-mix(\\n    in oklab,\\n    var(--background) 96%,\\n    var(--foreground) 4%\\n  )\" },",
-                    cn: "{ label: \"次级\", variable: \"--background\", cssValue: \"color-mix(in oklab, var(--background) 96%, var(--foreground) 4%)\", border: true, tooltip: \"--color-background-secondary:\\n  color-mix(\\n    in oklab,\\n    var(--background) 96%,\\n    var(--foreground) 4%\\n  )\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Tertiary\", variable: \"--background\", cssValue: \"color-mix(in oklab, var(--background) 92%, var(--foreground) 8%)\", border: true, tooltip: \"--color-background-tertiary:\\n  color-mix(\\n    in oklab,\\n    var(--background) 92%,\\n    var(--foreground) 8%\\n  )\" },",
-                    cn: "{ label: \"第三级\", variable: \"--background\", cssValue: \"color-mix(in oklab, var(--background) 92%, var(--foreground) 8%)\", border: true, tooltip: \"--color-background-tertiary:\\n  color-mix(\\n    in oklab,\\n    var(--background) 92%,\\n    var(--foreground) 8%\\n  )\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Inverse\", variable: \"--foreground\", tooltip: \"--color-background-inverse: var(--foreground)\" },",
-                    cn: "{ label: \"反色\", variable: \"--foreground\", tooltip: \"--color-background-inverse: var(--foreground)\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose {
-                    en: "darkColors={[",
-                    cn: "darkColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Background\", variable: \"--background\", border: true, tooltip: \"--background: oklch(12% 0.005 285.823)\" },",
-                    cn: "{ label: \"背景\", variable: \"--background\", border: true, tooltip: \"--background: oklch(12% 0.005 285.823)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Secondary\", variable: \"--background\", cssValue: \"color-mix(in oklab, var(--background) 96%, var(--foreground) 4%)\", border: true, tooltip: \"--color-background-secondary:\\n  color-mix(\\n    in oklab,\\n    var(--background) 96%,\\n    var(--foreground) 4%\\n  )\" },",
-                    cn: "{ label: \"次级\", variable: \"--background\", cssValue: \"color-mix(in oklab, var(--background) 96%, var(--foreground) 4%)\", border: true, tooltip: \"--color-background-secondary:\\n  color-mix(\\n    in oklab,\\n    var(--background) 96%,\\n    var(--foreground) 4%\\n  )\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Tertiary\", variable: \"--background\", cssValue: \"color-mix(in oklab, var(--background) 92%, var(--foreground) 8%)\", border: true, tooltip: \"--color-background-tertiary:\\n  color-mix(\\n    in oklab,\\n    var(--background) 92%,\\n    var(--foreground) 8%\\n  )\" },",
-                    cn: "{ label: \"第三级\", variable: \"--background\", cssValue: \"color-mix(in oklab, var(--background) 92%, var(--foreground) 8%)\", border: true, tooltip: \"--color-background-tertiary:\\n  color-mix(\\n    in oklab,\\n    var(--background) 92%,\\n    var(--foreground) 8%\\n  )\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Inverse\", variable: \"--foreground\", border: true, tooltip: \"--color-background-inverse: var(--foreground)\" },",
-                    cn: "{ label: \"反色\", variable: \"--foreground\", border: true, tooltip: \"--color-background-inverse: var(--foreground)\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_6),
                 DocBlock::H2 {
                     en: "Surface",
                     cn: "表面色",
@@ -628,45 +185,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Surface colors sit on top of backgrounds and are used for containers such as cards, panels, modals, and dropdown. Surfaces help create visual separation and hierarchy through elevation, contrast, and layering rather than strong color shifts.",
                     cn: "表面色叠在背景之上，用于卡片、面板、模态与下拉等容器。表面通过抬升、对比与分层形成区隔与层级，而非依赖强烈的色相跳跃。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionStacked",
-                    cn: "<ColorSectionStacked",
-                },
-                DocBlock::Prose {
-                    en: "lightColors={[",
-                    cn: "lightColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Surface\", variable: \"--surface\", border: true, tooltip: \"--surface: var(--white)\" },",
-                    cn: "{ label: \"表面\", variable: \"--surface\", border: true, tooltip: \"--surface: var(--white)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Secondary\", variable: \"--surface-secondary\", border: true, tooltip: \"--surface-secondary: oklch(0.9524 0.0013 286.37)\" },",
-                    cn: "{ label: \"次级\", variable: \"--surface-secondary\", border: true, tooltip: \"--surface-secondary: oklch(0.9524 0.0013 286.37)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Tertiary\", variable: \"--surface-tertiary\", border: true, tooltip: \"--surface-tertiary: oklch(0.9373 0.0013 286.37)\" },",
-                    cn: "{ label: \"第三级\", variable: \"--surface-tertiary\", border: true, tooltip: \"--surface-tertiary: oklch(0.9373 0.0013 286.37)\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose {
-                    en: "darkColors={[",
-                    cn: "darkColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Surface\", variable: \"--surface\", border: true, tooltip: \"--surface: oklch(0.2103 0.0059 285.89)\" },",
-                    cn: "{ label: \"表面\", variable: \"--surface\", border: true, tooltip: \"--surface: oklch(0.2103 0.0059 285.89)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Secondary\", variable: \"--surface-secondary\", border: true, tooltip: \"--surface-secondary: oklch(0.257 0.0037 286.14)\" },",
-                    cn: "{ label: \"次级\", variable: \"--surface-secondary\", border: true, tooltip: \"--surface-secondary: oklch(0.257 0.0037 286.14)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Tertiary\", variable: \"--surface-tertiary\", border: true, tooltip: \"--surface-tertiary: oklch(0.2721 0.0024 247.91)\" },",
-                    cn: "{ label: \"第三级\", variable: \"--surface-tertiary\", border: true, tooltip: \"--surface-tertiary: oklch(0.2721 0.0024 247.91)\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_7),
                 DocBlock::H2 {
                     en: "Form field",
                     cn: "表单字段",
@@ -676,52 +195,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Form field colors are specialized tokens used for inputs, controls, and interactive fields. They account for multiple states such as default, focus, and hover. Isolating them ensures form elements have a distinct visual language from buttons and the rest of the UI.",
                     cn: "表单字段色是面向输入、控件与可交互字段的专用令牌，覆盖默认、聚焦与悬停等多种状态。将其独立出来，可让表单元素在视觉上与按钮及界面其余部分保持清晰区分。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionFormField",
-                    cn: "<ColorSectionFormField",
-                },
-                DocBlock::Prose {
-                    en: "colors={{",
-                    cn: "colors={{",
-                },
-                DocBlock::Prose {
-                    en: "bg: \"--field-background\",",
-                    cn: "bg: \"--field-background\",",
-                },
-                DocBlock::Prose {
-                    en: "bgTooltip: \"--field-background: var(--white)\",",
-                    cn: "bgTooltip: \"--field-background: var(--white)\",",
-                },
-                DocBlock::Prose {
-                    en: "bgHover: \"color-mix(in oklab, var(--field-background) 90%, var(--field-foreground) 10%)\",",
-                    cn: "bgHover: \"color-mix(in oklab, var(--field-background) 90%, var(--field-foreground) 10%)\",",
-                },
-                DocBlock::Prose {
-                    en: "bgHoverTooltip: \"--color-field-hover:\\n  color-mix(\\n    in oklab,\\n    var(--field-background, var(--default)) 90%,\\n    var(--field-foreground, var(--foreground)) 2%\\n  )\",",
-                    cn: "bgHoverTooltip: \"--color-field-hover:\\n  color-mix(\\n    in oklab,\\n    var(--field-background, var(--default)) 90%,\\n    var(--field-foreground, var(--foreground)) 2%\\n  )\",",
-                },
-                DocBlock::Prose {
-                    en: "bgFocusTooltip: \"--color-field-focus:\\n  var(--field-background, var(--default))\",",
-                    cn: "bgFocusTooltip: \"--color-field-focus:\\n  var(--field-background, var(--default))\",",
-                },
-                DocBlock::Prose {
-                    en: "placeholder: \"--field-placeholder\",",
-                    cn: "placeholder: \"--field-placeholder\",",
-                },
-                DocBlock::Prose {
-                    en: "placeholderTooltip: \"--field-placeholder: var(--muted)\",",
-                    cn: "placeholderTooltip: \"--field-placeholder: var(--muted)\",",
-                },
-                DocBlock::Prose {
-                    en: "foreground: \"--field-foreground\",",
-                    cn: "foreground: \"--field-foreground\",",
-                },
-                DocBlock::Prose {
-                    en: "foregroundTooltip: \"--field-foreground: oklch(0.2103 0.0059 285.89)\",",
-                    cn: "foregroundTooltip: \"--field-foreground: oklch(0.2103 0.0059 285.89)\",",
-                },
-                DocBlock::Prose { en: "}}", cn: "}}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_8),
                 DocBlock::H2 {
                     en: "Separator",
                     cn: "分隔线",
@@ -731,45 +205,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Separator colors are used for dividers, outlines, and subtle boundaries. They exist to structure content and guide the eye without adding noise. Separator colors should remain low contrast and unobtrusive.",
                     cn: "分隔线色用于分割线、描边与轻量边界，用来组织内容、引导视线而不增加噪点。分隔线色应保持低对比、不抢眼。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionStacked",
-                    cn: "<ColorSectionStacked",
-                },
-                DocBlock::Prose {
-                    en: "lightColors={[",
-                    cn: "lightColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Separator\", variable: \"--separator\", border: true, tooltip: \"--separator: oklch(92% 0.004 286.32)\" },",
-                    cn: "{ label: \"分隔线\", variable: \"--separator\", border: true, tooltip: \"--separator: oklch(92% 0.004 286.32)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Secondary\", variable: \"--surface\", cssValue: \"color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%)\", border: true, tooltip: \"--color-separator-secondary:\\n  color-mix(\\n    in oklab,\\n    var(--surface) 85%,\\n    var(--surface-foreground) 15%\\n  )\" },",
-                    cn: "{ label: \"次级\", variable: \"--surface\", cssValue: \"color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%)\", border: true, tooltip: \"--color-separator-secondary:\\n  color-mix(\\n    in oklab,\\n    var(--surface) 85%,\\n    var(--surface-foreground) 15%\\n  )\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Tertiary\", variable: \"--surface\", cssValue: \"color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%)\", border: true, tooltip: \"--color-separator-tertiary:\\n  color-mix(\\n    in oklab,\\n    var(--surface) 81%,\\n    var(--surface-foreground) 19%\\n  )\" },",
-                    cn: "{ label: \"第三级\", variable: \"--surface\", cssValue: \"color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%)\", border: true, tooltip: \"--color-separator-tertiary:\\n  color-mix(\\n    in oklab,\\n    var(--surface) 81%,\\n    var(--surface-foreground) 19%\\n  )\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose {
-                    en: "darkColors={[",
-                    cn: "darkColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Separator\", variable: \"--separator\", border: true, tooltip: \"--separator: oklch(25% 0.006 286.033)\" },",
-                    cn: "{ label: \"分隔线\", variable: \"--separator\", border: true, tooltip: \"--separator: oklch(25% 0.006 286.033)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Secondary\", variable: \"--surface\", cssValue: \"color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%)\", border: true, tooltip: \"--color-separator-secondary:\\n  color-mix(\\n    in oklab,\\n    var(--surface) 85%,\\n    var(--surface-foreground) 15%\\n  )\" },",
-                    cn: "{ label: \"次级\", variable: \"--surface\", cssValue: \"color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%)\", border: true, tooltip: \"--color-separator-secondary:\\n  color-mix(\\n    in oklab,\\n    var(--surface) 85%,\\n    var(--surface-foreground) 15%\\n  )\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Tertiary\", variable: \"--surface\", cssValue: \"color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%)\", border: true, tooltip: \"--color-separator-tertiary:\\n  color-mix(\\n    in oklab,\\n    var(--surface) 81%,\\n    var(--surface-foreground) 19%\\n  )\" },",
-                    cn: "{ label: \"第三级\", variable: \"--surface\", cssValue: \"color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%)\", border: true, tooltip: \"--color-separator-tertiary:\\n  color-mix(\\n    in oklab,\\n    var(--surface) 81%,\\n    var(--surface-foreground) 19%\\n  )\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_9),
                 DocBlock::H2 {
                     en: "Other",
                     cn: "其他",
@@ -779,53 +215,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Other colors serve specific utility roles across the interface. They exist to structure content and guide the eye without adding noise.",
                     cn: "其他颜色在界面中承担特定工具性角色，用于组织内容、引导视线而不增加噪点。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionStacked",
-                    cn: "<ColorSectionStacked",
-                },
-                DocBlock::Prose {
-                    en: "lightColors={[",
-                    cn: "lightColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Border\", variable: \"--border\", tooltip: \"--border: oklch(90% 0.004 286.32)\" },",
-                    cn: "{ label: \"边框\", variable: \"--border\", tooltip: \"--border: oklch(90% 0.004 286.32)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Backdrop\", variable: \"--backdrop\", tooltip: \"--backdrop: rgba(0, 0, 0, 0.5)\" },",
-                    cn: "{ label: \"背衬\", variable: \"--backdrop\", tooltip: \"--backdrop: rgba(0, 0, 0, 0.5)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Overlay\", variable: \"--overlay\", border: true, tooltip: \"--overlay: var(--white)\" },",
-                    cn: "{ label: \"遮罩\", variable: \"--overlay\", border: true, tooltip: \"--overlay: var(--white)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Segment\", variable: \"--segment\", border: true, tooltip: \"--segment: var(--white)\" },",
-                    cn: "{ label: \"分段\", variable: \"--segment\", border: true, tooltip: \"--segment: var(--white)\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose {
-                    en: "darkColors={[",
-                    cn: "darkColors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Border\", variable: \"--border\", tooltip: \"--border: oklch(28% 0.006 286.033)\" },",
-                    cn: "{ label: \"边框\", variable: \"--border\", tooltip: \"--border: oklch(28% 0.006 286.033)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Backdrop\", variable: \"--backdrop\", tooltip: \"--backdrop: rgba(0, 0, 0, 0.6)\" },",
-                    cn: "{ label: \"背衬\", variable: \"--backdrop\", tooltip: \"--backdrop: rgba(0, 0, 0, 0.6)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Overlay\", variable: \"--overlay\", border: true, tooltip: \"--overlay: oklch(0.2103 0.0059 285.89)\" },",
-                    cn: "{ label: \"遮罩\", variable: \"--overlay\", border: true, tooltip: \"--overlay: oklch(0.2103 0.0059 285.89)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Segment\", variable: \"--segment\", border: true, tooltip: \"--segment: oklch(0.3964 0.01 285.93)\" },",
-                    cn: "{ label: \"分段\", variable: \"--segment\", border: true, tooltip: \"--segment: oklch(0.3964 0.01 285.93)\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_10),
                 DocBlock::H2 {
                     en: "Primitive",
                     cn: "基础色",
@@ -835,32 +225,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Primitive colors are mode agnostic values used as foundations for semantic color tokens. They do not change between light and dark themes.",
                     cn: "基础色是与模式无关的底层取值，作为语义色令牌的根基，在明暗主题之间不会改变。",
                 },
-                DocBlock::Prose {
-                    en: "<ColorSectionPrimitive",
-                    cn: "<ColorSectionPrimitive",
-                },
-                DocBlock::Prose {
-                    en: "colors={[",
-                    cn: "colors={[",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"White\", variable: \"--white\", border: true, tooltip: \"--white: oklch(100% 0 0)\" },",
-                    cn: "{ label: \"白\", variable: \"--white\", border: true, tooltip: \"--white: oklch(100% 0 0)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Black\", variable: \"--black\", tooltip: \"--black: oklch(0% 0 0)\" },",
-                    cn: "{ label: \"黑\", variable: \"--black\", tooltip: \"--black: oklch(0% 0 0)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Snow\", variable: \"--snow\", border: true, tooltip: \"--snow: oklch(0.9911 0 0)\" },",
-                    cn: "{ label: \"雪白\", variable: \"--snow\", border: true, tooltip: \"--snow: oklch(0.9911 0 0)\" },",
-                },
-                DocBlock::Prose {
-                    en: "{ label: \"Eclipse\", variable: \"--eclipse\", tooltip: \"--eclipse: oklch(0.2103 0.0059 285.89)\" },",
-                    cn: "{ label: \"月蚀\", variable: \"--eclipse\", tooltip: \"--eclipse: oklch(0.2103 0.0059 285.89)\" },",
-                },
-                DocBlock::Prose { en: "]}", cn: "]}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
+                DocBlock::ColorSection(&crate::handbook_colors::COLOR_11),
                 DocBlock::H2 {
                     en: "How to Use Colors",
                     cn: "如何使用颜色",
@@ -891,455 +256,311 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "The complete theme definition can be found in (variables.css). This theme automatically switches between light and dark modes based on the `class=\"dark\"` or `data-theme=\"dark\"` attributes.",
                     cn: "完整主题定义见仓库中的 variables.css。该主题会根据 `class=\"dark\"` 或 `data-theme=\"dark\"` 属性在明暗模式间自动切换。",
                 },
-                DocBlock::Prose {
-                    en: "<CollapsibleCode lang=\"css\" code={`  @layer base {",
-                    cn: "<CollapsibleCode lang=\"css\" code={`  @layer base {",
+                DocBlock::CodeBi {
+                    lang: "css",
+                    en: r#"  @layer base {
+    /* HeroUI Default Theme */
+    :root {
+      color-scheme: light;
+
+      /* == Common Variables == */
+
+      /* Primitive Colors (Do not change between light and dark) */
+      --white: oklch(100% 0 0);
+      --black: oklch(0% 0 0);
+      --snow: oklch(0.9911 0 0);
+      --eclipse: oklch(0.2103 0.0059 285.89);
+
+      /* Spacing scale */
+      --spacing: 0.25rem;
+
+      /* Border */
+      --border-width: 1px;
+      --field-border-width: 0px;
+      --disabled-opacity: 0.5;
+
+      /* Ring offset - Used for focus ring */
+      --ring-offset-width: 2px;
+
+      /* Cursor */
+      --cursor-interactive: pointer;
+      --cursor-disabled: not-allowed;
+
+      /* Radius */
+      --radius: 0.5rem;
+      --field-radius: calc(var(--radius) * 1.5);
+
+      /* == Light Theme Variables == */
+
+      /* Base Colors */
+      --background: oklch(0.9702 0 0);
+      --foreground: var(--eclipse);
+
+      /* Surface: Used for non-overlay components (cards, accordions, disclosure groups) */
+      --surface: var(--white);
+      --surface-foreground: var(--foreground);
+
+      /* Overlay: Used for floating/overlay components (tooltips, popovers, modals, menus) */
+      --overlay: var(--white);
+      --overlay-foreground: var(--foreground);
+
+      --muted: oklch(0.5517 0.0138 285.94);
+      --scrollbar: oklch(87.1% 0.006 286.286);
+
+      --default: oklch(94% 0.001 286.375);
+      --default-foreground: var(--eclipse);
+
+      --accent: oklch(0.6204 0.195 253.83);
+      --accent-foreground: var(--snow);
+
+      /* Form Field Defaults - Colors */
+      --field-background: var(--white);
+      --field-foreground: oklch(0.2103 0.0059 285.89);
+      --field-placeholder: var(--muted);
+      --field-border: transparent; /* no border by default on form fields */
+
+      /* Status Colors */
+      --success: oklch(0.7329 0.1935 150.81);
+      --success-foreground: var(--eclipse);
+
+      --warning: oklch(0.7819 0.1585 72.33);
+      --warning-foreground: var(--eclipse);
+
+      --danger: oklch(0.6532 0.2328 25.74);
+      --danger-foreground: var(--snow);
+
+      /* Component Colors */
+      --segment: var(--white);
+      --segment-foreground: var(--eclipse);
+
+      /* Misc Colors */
+      --border: oklch(92% 0.004 286.32);
+      --separator: oklch(92% 0.004 286.32);
+      --focus: var(--accent);
+      --link: var(--foreground);
+
+      /* Backdrop */
+      --backdrop: rgba(0, 0, 0, 0.5);
+
+      /* Shadows */
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+      /* Overlay shadow */
+      --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+      /* Skeleton Default Global Animation */
+      --skeleton-animation: shimmer; /* shimmer, pulse, none */
+
+      /* Tooltip Default Delays */
+      --tooltip-delay: 1500ms;
+      --tooltip-close-delay: 500ms;
+    }
+
+    .dark,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      /* == Dark Theme Variables == */
+
+      /* Base Colors */
+      --background: oklch(12% 0.005 285.823);
+      --foreground: var(--snow);
+
+      /* Surface: Used for non-overlay components (cards, accordions, disclosure groups) */
+      --surface: oklch(0.2103 0.0059 285.89);
+      --surface-foreground: var(--foreground);
+
+      /* Overlay: Used for floating/overlay components (tooltips, popovers, modals, menus) - lighter for contrast */
+      --overlay: oklch(0.22 0.0059 285.89); /* A bit lighter than surface for visibility in dark mode */
+      --overlay-foreground: var(--foreground);
+
+      --muted: oklch(70.5% 0.015 286.067);
+      --scrollbar: oklch(70.5% 0.015 286.067);
+
+      --default: oklch(27.4% 0.006 286.033);
+      --default-foreground: var(--snow);
+
+      /* Form Field Defaults - Colors (only the ones that are different from light theme) */
+      --field-background: var(--default);
+      --field-foreground: var(--foreground);
+
+      /* Status Colors */
+      --warning: oklch(0.8203 0.1388 76.34);
+      --warning-foreground: var(--eclipse);
+
+      --danger: oklch(0.594 0.1967 24.63);
+      --danger-foreground: var(--snow);
+
+      /* Component Colors */
+      --segment: oklch(0.3964 0.01 285.93);
+      --segment-foreground: var(--foreground);
+
+      /* Misc Colors */
+      --border: oklch(22% 0.006 286.033);
+      --separator: oklch(22% 0.006 286.033);
+      --focus: var(--accent);
+      --link: var(--foreground);
+
+      /* Backdrop */
+      --backdrop: rgba(0, 0, 0, 0.6);
+
+      /* Shadows */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --overlay-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    }
+  }
+"#,
+                    cn: r#"  @layer base {
+    /* HeroUI 默认主题 */
+    :root {
+      color-scheme: light;
+
+      /* == 通用变量 == */
+
+      /* 基础色（在明暗模式下勿改动） */
+      --white: oklch(100% 0 0);
+      --black: oklch(0% 0 0);
+      --snow: oklch(0.9911 0 0);
+      --eclipse: oklch(0.2103 0.0059 285.89);
+
+      /* 间距刻度 */
+      --spacing: 0.25rem;
+
+      /* 边框 */
+      --border-width: 1px;
+      --field-border-width: 0px;
+      --disabled-opacity: 0.5;
+
+      /* 聚焦环偏移，用于聚焦环 */
+      --ring-offset-width: 2px;
+
+      /* 光标 */
+      --cursor-interactive: pointer;
+      --cursor-disabled: not-allowed;
+
+      /* 圆角 */
+      --radius: 0.5rem;
+      --field-radius: calc(var(--radius) * 1.5);
+
+      /* == 浅色主题变量 == */
+
+      /* 基础颜色 */
+      --background: oklch(0.9702 0 0);
+      --foreground: var(--eclipse);
+
+      /* 表面：用于非浮层组件（卡片、手风琴、折叠组等） */
+      --surface: var(--white);
+      --surface-foreground: var(--foreground);
+
+      /* 遮罩层：用于悬浮/浮层组件（工具提示、气泡、模态框、菜单） */
+      --overlay: var(--white);
+      --overlay-foreground: var(--foreground);
+
+      --muted: oklch(0.5517 0.0138 285.94);
+      --scrollbar: oklch(87.1% 0.006 286.286);
+
+      --default: oklch(94% 0.001 286.375);
+      --default-foreground: var(--eclipse);
+
+      --accent: oklch(0.6204 0.195 253.83);
+      --accent-foreground: var(--snow);
+
+      /* 表单字段默认值 - 颜色 */
+      --field-background: var(--white);
+      --field-foreground: oklch(0.2103 0.0059 285.89);
+      --field-placeholder: var(--muted);
+      --field-border: transparent; /* 表单字段默认无边框 */
+
+      /* 状态色 */
+      --success: oklch(0.7329 0.1935 150.81);
+      --success-foreground: var(--eclipse);
+
+      --warning: oklch(0.7819 0.1585 72.33);
+      --warning-foreground: var(--eclipse);
+
+      --danger: oklch(0.6532 0.2328 25.74);
+      --danger-foreground: var(--snow);
+
+      /* 组件颜色 */
+      --segment: var(--white);
+      --segment-foreground: var(--eclipse);
+
+      /* 杂项颜色 */
+      --border: oklch(92% 0.004 286.32);
+      --separator: oklch(92% 0.004 286.32);
+      --focus: var(--accent);
+      --link: var(--foreground);
+
+      /* 背衬 */
+      --backdrop: rgba(0, 0, 0, 0.5);
+
+      /* 阴影 */
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+      /* 遮罩层阴影 */
+      --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+      /* 骨架屏全局默认动画 */
+      --skeleton-animation: shimmer; /* shimmer, pulse, none */
+
+      /* Tooltip 默认延迟 */
+      --tooltip-delay: 1500ms;
+      --tooltip-close-delay: 500ms;
+    }
+
+    .dark,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      /* == 深色主题变量 == */
+
+      /* 基础颜色 */
+      --background: oklch(12% 0.005 285.823);
+      --foreground: var(--snow);
+
+      /* 表面：用于非浮层组件（卡片、手风琴、折叠组等） */
+      --surface: oklch(0.2103 0.0059 285.89);
+      --surface-foreground: var(--foreground);
+
+      /* 遮罩层：用于悬浮/浮层组件（工具提示、气泡、模态框、菜单），略浅于表面以提高对比度 */
+      --overlay: oklch(0.22 0.0059 285.89); /* 比表面色略浅，便于在深色模式下辨识 */
+      --overlay-foreground: var(--foreground);
+
+      --muted: oklch(70.5% 0.015 286.067);
+      --scrollbar: oklch(70.5% 0.015 286.067);
+
+      --default: oklch(27.4% 0.006 286.033);
+      --default-foreground: var(--snow);
+
+      /* 表单字段默认值 - 颜色（仅列出与浅色主题不同的项） */
+      --field-background: var(--default);
+      --field-foreground: var(--foreground);
+
+      /* 状态色 */
+      --warning: oklch(0.8203 0.1388 76.34);
+      --warning-foreground: var(--eclipse);
+
+      --danger: oklch(0.594 0.1967 24.63);
+      --danger-foreground: var(--snow);
+
+      /* 组件颜色 */
+      --segment: oklch(0.3964 0.01 285.93);
+      --segment-foreground: var(--foreground);
+
+      /* 杂项颜色 */
+      --border: oklch(22% 0.006 286.033);
+      --separator: oklch(22% 0.006 286.033);
+      --focus: var(--accent);
+      --link: var(--foreground);
+
+      /* 背衬 */
+      --backdrop: rgba(0, 0, 0, 0.6);
+
+      /* 阴影 */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --overlay-shadow: 0 0 0 0 transparent inset; /* 深色模式下无阴影 */
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    }
+  }
+"#,
                 },
-                DocBlock::Prose {
-                    en: "/* HeroUI Default Theme */",
-                    cn: "/* HeroUI 默认主题 */",
-                },
-                DocBlock::Prose {
-                    en: ":root {",
-                    cn: ":root {",
-                },
-                DocBlock::Prose {
-                    en: "color-scheme: light;",
-                    cn: "color-scheme: light;",
-                },
-                DocBlock::Prose {
-                    en: "/* == Common Variables == */",
-                    cn: "/* == 通用变量 == */",
-                },
-                DocBlock::Prose {
-                    en: "/* Primitive Colors (Do not change between light and dark) */",
-                    cn: "/* 基础色（在明暗模式下勿改动） */",
-                },
-                DocBlock::Prose {
-                    en: "--white: oklch(100% 0 0);",
-                    cn: "--white: oklch(100% 0 0);",
-                },
-                DocBlock::Prose {
-                    en: "--black: oklch(0% 0 0);",
-                    cn: "--black: oklch(0% 0 0);",
-                },
-                DocBlock::Prose {
-                    en: "--snow: oklch(0.9911 0 0);",
-                    cn: "--snow: oklch(0.9911 0 0);",
-                },
-                DocBlock::Prose {
-                    en: "--eclipse: oklch(0.2103 0.0059 285.89);",
-                    cn: "--eclipse: oklch(0.2103 0.0059 285.89);",
-                },
-                DocBlock::Prose {
-                    en: "/* Spacing scale */",
-                    cn: "/* 间距刻度 */",
-                },
-                DocBlock::Prose {
-                    en: "--spacing: 0.25rem;",
-                    cn: "--spacing: 0.25rem;",
-                },
-                DocBlock::Prose {
-                    en: "/* Border */",
-                    cn: "/* 边框 */",
-                },
-                DocBlock::Prose {
-                    en: "--border-width: 1px;",
-                    cn: "--border-width: 1px;",
-                },
-                DocBlock::Prose {
-                    en: "--field-border-width: 0px;",
-                    cn: "--field-border-width: 0px;",
-                },
-                DocBlock::Prose {
-                    en: "--disabled-opacity: 0.5;",
-                    cn: "--disabled-opacity: 0.5;",
-                },
-                DocBlock::Prose {
-                    en: "/* Ring offset - Used for focus ring */",
-                    cn: "/* 聚焦环偏移，用于聚焦环 */",
-                },
-                DocBlock::Prose {
-                    en: "--ring-offset-width: 2px;",
-                    cn: "--ring-offset-width: 2px;",
-                },
-                DocBlock::Prose {
-                    en: "/* Cursor */",
-                    cn: "/* 光标 */",
-                },
-                DocBlock::Prose {
-                    en: "--cursor-interactive: pointer;",
-                    cn: "--cursor-interactive: pointer;",
-                },
-                DocBlock::Prose {
-                    en: "--cursor-disabled: not-allowed;",
-                    cn: "--cursor-disabled: not-allowed;",
-                },
-                DocBlock::Prose {
-                    en: "/* Radius */",
-                    cn: "/* 圆角 */",
-                },
-                DocBlock::Prose {
-                    en: "--radius: 0.5rem;",
-                    cn: "--radius: 0.5rem;",
-                },
-                DocBlock::Prose {
-                    en: "--field-radius: calc(var(--radius) * 1.5);",
-                    cn: "--field-radius: calc(var(--radius) * 1.5);",
-                },
-                DocBlock::Prose {
-                    en: "/* == Light Theme Variables == */",
-                    cn: "/* == 浅色主题变量 == */",
-                },
-                DocBlock::Prose {
-                    en: "/* Base Colors */",
-                    cn: "/* 基础颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--background: oklch(0.9702 0 0);",
-                    cn: "--background: oklch(0.9702 0 0);",
-                },
-                DocBlock::Prose {
-                    en: "--foreground: var(--eclipse);",
-                    cn: "--foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "/* Surface: Used for non-overlay components (cards, accordions, disclosure groups) */",
-                    cn: "/* 表面：用于非浮层组件（卡片、手风琴、折叠组等） */",
-                },
-                DocBlock::Prose {
-                    en: "--surface: var(--white);",
-                    cn: "--surface: var(--white);",
-                },
-                DocBlock::Prose {
-                    en: "--surface-foreground: var(--foreground);",
-                    cn: "--surface-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Overlay: Used for floating/overlay components (tooltips, popovers, modals, menus) */",
-                    cn: "/* 遮罩层：用于悬浮/浮层组件（工具提示、气泡、模态框、菜单） */",
-                },
-                DocBlock::Prose {
-                    en: "--overlay: var(--white);",
-                    cn: "--overlay: var(--white);",
-                },
-                DocBlock::Prose {
-                    en: "--overlay-foreground: var(--foreground);",
-                    cn: "--overlay-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--muted: oklch(0.5517 0.0138 285.94);",
-                    cn: "--muted: oklch(0.5517 0.0138 285.94);",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar: oklch(87.1% 0.006 286.286);",
-                    cn: "--scrollbar: oklch(87.1% 0.006 286.286);",
-                },
-                DocBlock::Prose {
-                    en: "--default: oklch(94% 0.001 286.375);",
-                    cn: "--default: oklch(94% 0.001 286.375);",
-                },
-                DocBlock::Prose {
-                    en: "--default-foreground: var(--eclipse);",
-                    cn: "--default-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "--accent: oklch(0.6204 0.195 253.83);",
-                    cn: "--accent: oklch(0.6204 0.195 253.83);",
-                },
-                DocBlock::Prose {
-                    en: "--accent-foreground: var(--snow);",
-                    cn: "--accent-foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Form Field Defaults - Colors */",
-                    cn: "/* 表单字段默认值 - 颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--field-background: var(--white);",
-                    cn: "--field-background: var(--white);",
-                },
-                DocBlock::Prose {
-                    en: "--field-foreground: oklch(0.2103 0.0059 285.89);",
-                    cn: "--field-foreground: oklch(0.2103 0.0059 285.89);",
-                },
-                DocBlock::Prose {
-                    en: "--field-placeholder: var(--muted);",
-                    cn: "--field-placeholder: var(--muted);",
-                },
-                DocBlock::Prose {
-                    en: "--field-border: transparent; /* no border by default on form fields */",
-                    cn: "--field-border: transparent; /* 表单字段默认无边框 */",
-                },
-                DocBlock::Prose {
-                    en: "/* Status Colors */",
-                    cn: "/* 状态色 */",
-                },
-                DocBlock::Prose {
-                    en: "--success: oklch(0.7329 0.1935 150.81);",
-                    cn: "--success: oklch(0.7329 0.1935 150.81);",
-                },
-                DocBlock::Prose {
-                    en: "--success-foreground: var(--eclipse);",
-                    cn: "--success-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "--warning: oklch(0.7819 0.1585 72.33);",
-                    cn: "--warning: oklch(0.7819 0.1585 72.33);",
-                },
-                DocBlock::Prose {
-                    en: "--warning-foreground: var(--eclipse);",
-                    cn: "--warning-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "--danger: oklch(0.6532 0.2328 25.74);",
-                    cn: "--danger: oklch(0.6532 0.2328 25.74);",
-                },
-                DocBlock::Prose {
-                    en: "--danger-foreground: var(--snow);",
-                    cn: "--danger-foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Component Colors */",
-                    cn: "/* 组件颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--segment: var(--white);",
-                    cn: "--segment: var(--white);",
-                },
-                DocBlock::Prose {
-                    en: "--segment-foreground: var(--eclipse);",
-                    cn: "--segment-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "/* Misc Colors */",
-                    cn: "/* 杂项颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--border: oklch(92% 0.004 286.32);",
-                    cn: "--border: oklch(92% 0.004 286.32);",
-                },
-                DocBlock::Prose {
-                    en: "--separator: oklch(92% 0.004 286.32);",
-                    cn: "--separator: oklch(92% 0.004 286.32);",
-                },
-                DocBlock::Prose {
-                    en: "--focus: var(--accent);",
-                    cn: "--focus: var(--accent);",
-                },
-                DocBlock::Prose {
-                    en: "--link: var(--foreground);",
-                    cn: "--link: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Backdrop */",
-                    cn: "/* 背衬 */",
-                },
-                DocBlock::Prose {
-                    en: "--backdrop: rgba(0, 0, 0, 0.5);",
-                    cn: "--backdrop: rgba(0, 0, 0, 0.5);",
-                },
-                DocBlock::Prose {
-                    en: "/* Shadows */",
-                    cn: "/* 阴影 */",
-                },
-                DocBlock::Prose {
-                    en: "--surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);",
-                    cn: "--surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);",
-                },
-                DocBlock::Prose {
-                    en: "/* Overlay shadow */",
-                    cn: "/* 遮罩层阴影 */",
-                },
-                DocBlock::Prose {
-                    en: "--overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);",
-                    cn: "--overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);",
-                },
-                DocBlock::Prose {
-                    en: "--field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);",
-                    cn: "--field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);",
-                },
-                DocBlock::Prose {
-                    en: "/* Skeleton Default Global Animation */",
-                    cn: "/* 骨架屏全局默认动画 */",
-                },
-                DocBlock::Prose {
-                    en: "--skeleton-animation: shimmer; /* shimmer, pulse, none */",
-                    cn: "--skeleton-animation: shimmer; /* shimmer, pulse, none */",
-                },
-                DocBlock::Prose {
-                    en: "/* Tooltip Default Delays */",
-                    cn: "/* Tooltip 默认延迟 */",
-                },
-                DocBlock::Prose {
-                    en: "--tooltip-delay: 1500ms;",
-                    cn: "--tooltip-delay: 1500ms;",
-                },
-                DocBlock::Prose {
-                    en: "--tooltip-close-delay: 500ms;",
-                    cn: "--tooltip-close-delay: 500ms;",
-                },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose {
-                    en: ".dark,",
-                    cn: ".dark,",
-                },
-                DocBlock::Prose {
-                    en: "[data-theme=\"dark\"] {",
-                    cn: "[data-theme=\"dark\"] {",
-                },
-                DocBlock::Prose {
-                    en: "color-scheme: dark;",
-                    cn: "color-scheme: dark;",
-                },
-                DocBlock::Prose {
-                    en: "/* == Dark Theme Variables == */",
-                    cn: "/* == 深色主题变量 == */",
-                },
-                DocBlock::Prose {
-                    en: "/* Base Colors */",
-                    cn: "/* 基础颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--background: oklch(12% 0.005 285.823);",
-                    cn: "--background: oklch(12% 0.005 285.823);",
-                },
-                DocBlock::Prose {
-                    en: "--foreground: var(--snow);",
-                    cn: "--foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Surface: Used for non-overlay components (cards, accordions, disclosure groups) */",
-                    cn: "/* 表面：用于非浮层组件（卡片、手风琴、折叠组等） */",
-                },
-                DocBlock::Prose {
-                    en: "--surface: oklch(0.2103 0.0059 285.89);",
-                    cn: "--surface: oklch(0.2103 0.0059 285.89);",
-                },
-                DocBlock::Prose {
-                    en: "--surface-foreground: var(--foreground);",
-                    cn: "--surface-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Overlay: Used for floating/overlay components (tooltips, popovers, modals, menus) - lighter for contrast */",
-                    cn: "/* 遮罩层：用于悬浮/浮层组件（工具提示、气泡、模态框、菜单），略浅于表面以提高对比度 */",
-                },
-                DocBlock::Prose {
-                    en: "--overlay: oklch(0.22 0.0059 285.89); /* A bit lighter than surface for visibility in dark mode */",
-                    cn: "--overlay: oklch(0.22 0.0059 285.89); /* 比表面色略浅，便于在深色模式下辨识 */",
-                },
-                DocBlock::Prose {
-                    en: "--overlay-foreground: var(--foreground);",
-                    cn: "--overlay-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--muted: oklch(70.5% 0.015 286.067);",
-                    cn: "--muted: oklch(70.5% 0.015 286.067);",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar: oklch(70.5% 0.015 286.067);",
-                    cn: "--scrollbar: oklch(70.5% 0.015 286.067);",
-                },
-                DocBlock::Prose {
-                    en: "--default: oklch(27.4% 0.006 286.033);",
-                    cn: "--default: oklch(27.4% 0.006 286.033);",
-                },
-                DocBlock::Prose {
-                    en: "--default-foreground: var(--snow);",
-                    cn: "--default-foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Form Field Defaults - Colors (only the ones that are different from light theme) */",
-                    cn: "/* 表单字段默认值 - 颜色（仅列出与浅色主题不同的项） */",
-                },
-                DocBlock::Prose {
-                    en: "--field-background: var(--default);",
-                    cn: "--field-background: var(--default);",
-                },
-                DocBlock::Prose {
-                    en: "--field-foreground: var(--foreground);",
-                    cn: "--field-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Status Colors */",
-                    cn: "/* 状态色 */",
-                },
-                DocBlock::Prose {
-                    en: "--warning: oklch(0.8203 0.1388 76.34);",
-                    cn: "--warning: oklch(0.8203 0.1388 76.34);",
-                },
-                DocBlock::Prose {
-                    en: "--warning-foreground: var(--eclipse);",
-                    cn: "--warning-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "--danger: oklch(0.594 0.1967 24.63);",
-                    cn: "--danger: oklch(0.594 0.1967 24.63);",
-                },
-                DocBlock::Prose {
-                    en: "--danger-foreground: var(--snow);",
-                    cn: "--danger-foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Component Colors */",
-                    cn: "/* 组件颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--segment: oklch(0.3964 0.01 285.93);",
-                    cn: "--segment: oklch(0.3964 0.01 285.93);",
-                },
-                DocBlock::Prose {
-                    en: "--segment-foreground: var(--foreground);",
-                    cn: "--segment-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Misc Colors */",
-                    cn: "/* 杂项颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--border: oklch(22% 0.006 286.033);",
-                    cn: "--border: oklch(22% 0.006 286.033);",
-                },
-                DocBlock::Prose {
-                    en: "--separator: oklch(22% 0.006 286.033);",
-                    cn: "--separator: oklch(22% 0.006 286.033);",
-                },
-                DocBlock::Prose {
-                    en: "--focus: var(--accent);",
-                    cn: "--focus: var(--accent);",
-                },
-                DocBlock::Prose {
-                    en: "--link: var(--foreground);",
-                    cn: "--link: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Backdrop */",
-                    cn: "/* 背衬 */",
-                },
-                DocBlock::Prose {
-                    en: "--backdrop: rgba(0, 0, 0, 0.6);",
-                    cn: "--backdrop: rgba(0, 0, 0, 0.6);",
-                },
-                DocBlock::Prose {
-                    en: "/* Shadows */",
-                    cn: "/* 阴影 */",
-                },
-                DocBlock::Prose {
-                    en: "--surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);",
-                    cn: "--surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);",
-                },
-                DocBlock::Prose {
-                    en: "--overlay-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */",
-                    cn: "--overlay-shadow: 0 0 0 0 transparent inset; /* 深色模式下无阴影 */",
-                },
-                DocBlock::Prose {
-                    en: "--field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);",
-                    cn: "--field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);",
-                },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose { en: "`}", cn: "`}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
                 DocBlock::H2 {
                     en: "Customizing Colors",
                     cn: "自定义颜色",
@@ -1432,7 +653,8 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "HeroUI uses CSS variables and BEM classes for theming. Customize everything from colors to component styles using standard CSS.",
                     cn: "HeroUI 使用 CSS 变量和 BEM 类来实现主题化。你可以使用标准 CSS 自定义从颜色到组件样式的所有内容。",
                 },
-                DocBlock::Prose {
+                DocBlock::Callout {
+                    kind: "info",
                     en: "Want to create your own theme? Try the Theme Builder to visually customize colors, radius, fonts, and more - then export the CSS to use in your project.",
                     cn: "想要创建你自己的主题？ 试试 主题构建器，以可视化方式自定义颜色、圆角、字体等，然后导出 CSS 用于你的项目。",
                 },
@@ -1522,479 +744,319 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Create your own theme:",
                     cn: "创建你自己的主题：",
                 },
-                DocBlock::Prose {
-                    en: "<CollapsibleCode lang=\"css\" code={`/* src/themes/ocean.css */",
-                    cn: "<CollapsibleCode lang=\"css\" code={`/* src/themes/ocean.css */",
+                DocBlock::CodeBi {
+                    lang: "css",
+                    en: r#"/* src/themes/ocean.css */
+@layer base {
+    /* Ocean Light */
+    [data-theme="ocean"] {
+      color-scheme: light;
+
+      /* Primitive Colors (Do not change between light and dark) */
+      --white: oklch(100% 0 0);
+      --black: oklch(0% 0 0);
+      --snow: oklch(0.9911 0 0);
+      --eclipse: oklch(0.2103 0.0059 285.89);
+
+      /* Spacing & Layout */
+      --spacing: 0.25rem;
+      --border-width: 1px;
+      --field-border-width: 0px;
+      --disabled-opacity: 0.5;
+      --ring-offset-width: 2px;
+      --cursor-interactive: pointer;
+      --cursor-disabled: not-allowed;
+
+      /* Radius */
+      --radius: 0.75rem;
+      --field-radius: calc(var(--radius) * 1.5);
+
+      /* Base Colors */
+      --background: oklch(0.985 0.015 225);
+      --foreground: var(--eclipse);
+
+      /* Surface: Used for non-overlay components */
+      --surface: var(--white);
+      --surface-foreground: var(--foreground);
+
+      /* Overlay: Used for floating/overlay components */
+      --overlay: var(--white);
+      --overlay-foreground: var(--foreground);
+
+      --muted: oklch(0.5517 0.0138 285.94);
+
+      --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+      --scrollbar-track: transparent;
+      --scrollbar-gutter: auto;
+      --scrollbar-width: thin;
+      --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      --scrollbar: var(--scrollbar-thumb);
+
+      --default: oklch(94% 0.001 286.375);
+      --default-foreground: var(--eclipse);
+
+      /* Ocean accent */
+      --accent: oklch(0.450 0.150 230);
+      --accent-foreground: var(--snow);
+
+      /* Form Field Defaults */
+      --field-background: var(--white);
+      --field-foreground: oklch(0.2103 0.0059 285.89);
+      --field-placeholder: var(--muted);
+      --field-border: transparent;
+
+      /* Status (kept compatible) */
+      --success: oklch(0.7329 0.1935 150.81);
+      --success-foreground: var(--eclipse);
+
+      --warning: oklch(0.7819 0.1585 72.33);
+      --warning-foreground: var(--eclipse);
+
+      --danger: oklch(0.6532 0.2328 25.74);
+      --danger-foreground: var(--snow);
+
+      /* Component Colors */
+      --segment: var(--white);
+      --segment-foreground: var(--foreground);
+
+      /* Misc */
+      --border: oklch(0.50 0.060 230 / 22%);
+      --separator: oklch(92% 0.004 286.32);
+      --focus: var(--accent);
+      --link: var(--accent);
+
+      /* Shadows */
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+      --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+
+      /* Skeleton Default Global Animation */
+      --skeleton-animation: shimmer; /* Possible values: shimmer, pulse, none */
+
+      /* Tooltip Default Delays */
+      --tooltip-delay: 1500ms;
+      --tooltip-close-delay: 500ms;
+    }
+
+    /* Ocean Dark */
+    [data-theme="ocean-dark"] {
+      color-scheme: dark;
+
+      /* Base Colors */
+      --background: oklch(0.140 0.020 230);
+      --foreground: var(--snow);
+
+      /* Surface: Used for non-overlay components */
+      --surface: oklch(0.2103 0.0059 285.89);
+      --surface-foreground: var(--foreground);
+
+      /* Overlay: Used for floating/overlay components */
+      --overlay: oklch(0.22 0.0059 285.89);
+      --overlay-foreground: var(--foreground);
+
+      --muted: oklch(70.5% 0.015 286.067);
+
+      --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+      --scrollbar-track: transparent;
+      --scrollbar-gutter: auto;
+      --scrollbar-width: thin;
+      --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      --scrollbar: var(--scrollbar-thumb);
+
+      --default: oklch(27.4% 0.006 286.033);
+      --default-foreground: var(--snow);
+
+      /* Form Field Defaults */
+      --field-background: var(--default);
+      --field-foreground: var(--foreground);
+
+      /* Ocean accent */
+      --accent: oklch(0.860 0.080 230);
+      --accent-foreground: var(--eclipse);
+
+      /* Status */
+      --success: oklch(0.7329 0.1935 150.81);
+      --success-foreground: var(--eclipse);
+
+      --warning: oklch(0.8203 0.1388 76.34);
+      --warning-foreground: var(--eclipse);
+
+      --danger: oklch(0.594 0.1967 24.63);
+      --danger-foreground: var(--snow);
+
+      /* Component Colors */
+      --segment: oklch(0.3964 0.01 285.93);
+      --segment-foreground: var(--foreground);
+
+      /* Misc */
+      --border: oklch(22% 0.006 286.033);
+      --separator: oklch(22% 0.006 286.033);
+      --focus: var(--accent);
+      --link: var(--accent);
+
+      /* Shadows */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --overlay-shadow: 0 0 0 0 transparent inset;
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    }
+}
+"#,
+                    cn: r#"/* src/themes/ocean.css */
+@layer base {
+    /* Ocean Light */
+    [data-theme="ocean"] {
+      color-scheme: light;
+
+      /* Primitive Colors (Do not change between light and dark) */
+      --white: oklch(100% 0 0);
+      --black: oklch(0% 0 0);
+      --snow: oklch(0.9911 0 0);
+      --eclipse: oklch(0.2103 0.0059 285.89);
+
+      /* Spacing & Layout */
+      --spacing: 0.25rem;
+      --border-width: 1px;
+      --field-border-width: 0px;
+      --disabled-opacity: 0.5;
+      --ring-offset-width: 2px;
+      --cursor-interactive: pointer;
+      --cursor-disabled: not-allowed;
+
+      /* Radius */
+      --radius: 0.75rem;
+      --field-radius: calc(var(--radius) * 1.5);
+
+      /* Base Colors */
+      --background: oklch(0.985 0.015 225);
+      --foreground: var(--eclipse);
+
+      /* Surface: Used for non-overlay components */
+      --surface: var(--white);
+      --surface-foreground: var(--foreground);
+
+      /* Overlay: Used for floating/overlay components */
+      --overlay: var(--white);
+      --overlay-foreground: var(--foreground);
+
+      --muted: oklch(0.5517 0.0138 285.94);
+
+      --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+      --scrollbar-track: transparent;
+      --scrollbar-gutter: auto;
+      --scrollbar-width: thin;
+      --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      --scrollbar: var(--scrollbar-thumb);
+
+      --default: oklch(94% 0.001 286.375);
+      --default-foreground: var(--eclipse);
+
+      /* Ocean accent */
+      --accent: oklch(0.450 0.150 230);
+      --accent-foreground: var(--snow);
+
+      /* Form Field Defaults */
+      --field-background: var(--white);
+      --field-foreground: oklch(0.2103 0.0059 285.89);
+      --field-placeholder: var(--muted);
+      --field-border: transparent;
+
+      /* Status (kept compatible) */
+      --success: oklch(0.7329 0.1935 150.81);
+      --success-foreground: var(--eclipse);
+
+      --warning: oklch(0.7819 0.1585 72.33);
+      --warning-foreground: var(--eclipse);
+
+      --danger: oklch(0.6532 0.2328 25.74);
+      --danger-foreground: var(--snow);
+
+      /* Component Colors */
+      --segment: var(--white);
+      --segment-foreground: var(--foreground);
+
+      /* Misc */
+      --border: oklch(0.50 0.060 230 / 22%);
+      --separator: oklch(92% 0.004 286.32);
+      --focus: var(--accent);
+      --link: var(--accent);
+
+      /* Shadows */
+      --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+      --overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);
+      --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+
+      /* Skeleton Default Global Animation */
+      --skeleton-animation: shimmer; /* Possible values: shimmer, pulse, none */
+
+      /* Tooltip Default Delays */
+      --tooltip-delay: 1500ms;
+      --tooltip-close-delay: 500ms;
+    }
+
+    /* Ocean Dark */
+    [data-theme="ocean-dark"] {
+      color-scheme: dark;
+
+      /* Base Colors */
+      --background: oklch(0.140 0.020 230);
+      --foreground: var(--snow);
+
+      /* Surface: Used for non-overlay components */
+      --surface: oklch(0.2103 0.0059 285.89);
+      --surface-foreground: var(--foreground);
+
+      /* Overlay: Used for floating/overlay components */
+      --overlay: oklch(0.22 0.0059 285.89);
+      --overlay-foreground: var(--foreground);
+
+      --muted: oklch(70.5% 0.015 286.067);
+
+      --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+      --scrollbar-track: transparent;
+      --scrollbar-gutter: auto;
+      --scrollbar-width: thin;
+      --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      --scrollbar: var(--scrollbar-thumb);
+
+      --default: oklch(27.4% 0.006 286.033);
+      --default-foreground: var(--snow);
+
+      /* Form Field Defaults */
+      --field-background: var(--default);
+      --field-foreground: var(--foreground);
+
+      /* Ocean accent */
+      --accent: oklch(0.860 0.080 230);
+      --accent-foreground: var(--eclipse);
+
+      /* Status */
+      --success: oklch(0.7329 0.1935 150.81);
+      --success-foreground: var(--eclipse);
+
+      --warning: oklch(0.8203 0.1388 76.34);
+      --warning-foreground: var(--eclipse);
+
+      --danger: oklch(0.594 0.1967 24.63);
+      --danger-foreground: var(--snow);
+
+      /* Component Colors */
+      --segment: oklch(0.3964 0.01 285.93);
+      --segment-foreground: var(--foreground);
+
+      /* Misc */
+      --border: oklch(22% 0.006 286.033);
+      --separator: oklch(22% 0.006 286.033);
+      --focus: var(--accent);
+      --link: var(--accent);
+
+      /* Shadows */
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --overlay-shadow: 0 0 0 0 transparent inset;
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    }
+}
+"#,
                 },
-                DocBlock::Prose {
-                    en: "@layer base {",
-                    cn: "@layer base {",
-                },
-                DocBlock::Prose {
-                    en: "/* Ocean Light */",
-                    cn: "/* Ocean Light */",
-                },
-                DocBlock::Prose {
-                    en: "[data-theme=\"ocean\"] {",
-                    cn: "[data-theme=\"ocean\"] {",
-                },
-                DocBlock::Prose {
-                    en: "color-scheme: light;",
-                    cn: "color-scheme: light;",
-                },
-                DocBlock::Prose {
-                    en: "/* Primitive Colors (Do not change between light and dark) */",
-                    cn: "/* Primitive Colors (Do not change between light and dark) */",
-                },
-                DocBlock::Prose {
-                    en: "--white: oklch(100% 0 0);",
-                    cn: "--white: oklch(100% 0 0);",
-                },
-                DocBlock::Prose {
-                    en: "--black: oklch(0% 0 0);",
-                    cn: "--black: oklch(0% 0 0);",
-                },
-                DocBlock::Prose {
-                    en: "--snow: oklch(0.9911 0 0);",
-                    cn: "--snow: oklch(0.9911 0 0);",
-                },
-                DocBlock::Prose {
-                    en: "--eclipse: oklch(0.2103 0.0059 285.89);",
-                    cn: "--eclipse: oklch(0.2103 0.0059 285.89);",
-                },
-                DocBlock::Prose {
-                    en: "/* Spacing & Layout */",
-                    cn: "/* Spacing & Layout */",
-                },
-                DocBlock::Prose {
-                    en: "--spacing: 0.25rem;",
-                    cn: "--spacing: 0.25rem;",
-                },
-                DocBlock::Prose {
-                    en: "--border-width: 1px;",
-                    cn: "--border-width: 1px;",
-                },
-                DocBlock::Prose {
-                    en: "--field-border-width: 0px;",
-                    cn: "--field-border-width: 0px;",
-                },
-                DocBlock::Prose {
-                    en: "--disabled-opacity: 0.5;",
-                    cn: "--disabled-opacity: 0.5;",
-                },
-                DocBlock::Prose {
-                    en: "--ring-offset-width: 2px;",
-                    cn: "--ring-offset-width: 2px;",
-                },
-                DocBlock::Prose {
-                    en: "--cursor-interactive: pointer;",
-                    cn: "--cursor-interactive: pointer;",
-                },
-                DocBlock::Prose {
-                    en: "--cursor-disabled: not-allowed;",
-                    cn: "--cursor-disabled: not-allowed;",
-                },
-                DocBlock::Prose {
-                    en: "/* Radius */",
-                    cn: "/* Radius */",
-                },
-                DocBlock::Prose {
-                    en: "--radius: 0.75rem;",
-                    cn: "--radius: 0.75rem;",
-                },
-                DocBlock::Prose {
-                    en: "--field-radius: calc(var(--radius) * 1.5);",
-                    cn: "--field-radius: calc(var(--radius) * 1.5);",
-                },
-                DocBlock::Prose {
-                    en: "/* Base Colors */",
-                    cn: "/* Base Colors */",
-                },
-                DocBlock::Prose {
-                    en: "--background: oklch(0.985 0.015 225);",
-                    cn: "--background: oklch(0.985 0.015 225);",
-                },
-                DocBlock::Prose {
-                    en: "--foreground: var(--eclipse);",
-                    cn: "--foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "/* Surface: Used for non-overlay components */",
-                    cn: "/* Surface: Used for non-overlay components */",
-                },
-                DocBlock::Prose {
-                    en: "--surface: var(--white);",
-                    cn: "--surface: var(--white);",
-                },
-                DocBlock::Prose {
-                    en: "--surface-foreground: var(--foreground);",
-                    cn: "--surface-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Overlay: Used for floating/overlay components */",
-                    cn: "/* Overlay: Used for floating/overlay components */",
-                },
-                DocBlock::Prose {
-                    en: "--overlay: var(--white);",
-                    cn: "--overlay: var(--white);",
-                },
-                DocBlock::Prose {
-                    en: "--overlay-foreground: var(--foreground);",
-                    cn: "--overlay-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--muted: oklch(0.5517 0.0138 285.94);",
-                    cn: "--muted: oklch(0.5517 0.0138 285.94);",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);",
-                    cn: "--scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-track: transparent;",
-                    cn: "--scrollbar-track: transparent;",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-gutter: auto;",
-                    cn: "--scrollbar-gutter: auto;",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-width: thin;",
-                    cn: "--scrollbar-width: thin;",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);",
-                    cn: "--scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar: var(--scrollbar-thumb);",
-                    cn: "--scrollbar: var(--scrollbar-thumb);",
-                },
-                DocBlock::Prose {
-                    en: "--default: oklch(94% 0.001 286.375);",
-                    cn: "--default: oklch(94% 0.001 286.375);",
-                },
-                DocBlock::Prose {
-                    en: "--default-foreground: var(--eclipse);",
-                    cn: "--default-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "/* Ocean accent */",
-                    cn: "/* Ocean accent */",
-                },
-                DocBlock::Prose {
-                    en: "--accent: oklch(0.450 0.150 230);",
-                    cn: "--accent: oklch(0.450 0.150 230);",
-                },
-                DocBlock::Prose {
-                    en: "--accent-foreground: var(--snow);",
-                    cn: "--accent-foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Form Field Defaults */",
-                    cn: "/* Form Field Defaults */",
-                },
-                DocBlock::Prose {
-                    en: "--field-background: var(--white);",
-                    cn: "--field-background: var(--white);",
-                },
-                DocBlock::Prose {
-                    en: "--field-foreground: oklch(0.2103 0.0059 285.89);",
-                    cn: "--field-foreground: oklch(0.2103 0.0059 285.89);",
-                },
-                DocBlock::Prose {
-                    en: "--field-placeholder: var(--muted);",
-                    cn: "--field-placeholder: var(--muted);",
-                },
-                DocBlock::Prose {
-                    en: "--field-border: transparent;",
-                    cn: "--field-border: transparent;",
-                },
-                DocBlock::Prose {
-                    en: "/* Status (kept compatible) */",
-                    cn: "/* Status (kept compatible) */",
-                },
-                DocBlock::Prose {
-                    en: "--success: oklch(0.7329 0.1935 150.81);",
-                    cn: "--success: oklch(0.7329 0.1935 150.81);",
-                },
-                DocBlock::Prose {
-                    en: "--success-foreground: var(--eclipse);",
-                    cn: "--success-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "--warning: oklch(0.7819 0.1585 72.33);",
-                    cn: "--warning: oklch(0.7819 0.1585 72.33);",
-                },
-                DocBlock::Prose {
-                    en: "--warning-foreground: var(--eclipse);",
-                    cn: "--warning-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "--danger: oklch(0.6532 0.2328 25.74);",
-                    cn: "--danger: oklch(0.6532 0.2328 25.74);",
-                },
-                DocBlock::Prose {
-                    en: "--danger-foreground: var(--snow);",
-                    cn: "--danger-foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Component Colors */",
-                    cn: "/* Component Colors */",
-                },
-                DocBlock::Prose {
-                    en: "--segment: var(--white);",
-                    cn: "--segment: var(--white);",
-                },
-                DocBlock::Prose {
-                    en: "--segment-foreground: var(--foreground);",
-                    cn: "--segment-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Misc */",
-                    cn: "/* Misc */",
-                },
-                DocBlock::Prose {
-                    en: "--border: oklch(0.50 0.060 230 / 22%);",
-                    cn: "--border: oklch(0.50 0.060 230 / 22%);",
-                },
-                DocBlock::Prose {
-                    en: "--separator: oklch(92% 0.004 286.32);",
-                    cn: "--separator: oklch(92% 0.004 286.32);",
-                },
-                DocBlock::Prose {
-                    en: "--focus: var(--accent);",
-                    cn: "--focus: var(--accent);",
-                },
-                DocBlock::Prose {
-                    en: "--link: var(--accent);",
-                    cn: "--link: var(--accent);",
-                },
-                DocBlock::Prose {
-                    en: "/* Shadows */",
-                    cn: "/* Shadows */",
-                },
-                DocBlock::Prose {
-                    en: "--surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);",
-                    cn: "--surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);",
-                },
-                DocBlock::Prose {
-                    en: "--overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);",
-                    cn: "--overlay-shadow: 0 4px 16px 0 rgba(24, 24, 27, 0.08), 0 8px 24px 0 rgba(24, 24, 27, 0.09);",
-                },
-                DocBlock::Prose {
-                    en: "--field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);",
-                    cn: "--field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.04);",
-                },
-                DocBlock::Prose {
-                    en: "/* Skeleton Default Global Animation */",
-                    cn: "/* Skeleton Default Global Animation */",
-                },
-                DocBlock::Prose {
-                    en: "--skeleton-animation: shimmer; /* Possible values: shimmer, pulse, none */",
-                    cn: "--skeleton-animation: shimmer; /* Possible values: shimmer, pulse, none */",
-                },
-                DocBlock::Prose {
-                    en: "/* Tooltip Default Delays */",
-                    cn: "/* Tooltip Default Delays */",
-                },
-                DocBlock::Prose {
-                    en: "--tooltip-delay: 1500ms;",
-                    cn: "--tooltip-delay: 1500ms;",
-                },
-                DocBlock::Prose {
-                    en: "--tooltip-close-delay: 500ms;",
-                    cn: "--tooltip-close-delay: 500ms;",
-                },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose {
-                    en: "/* Ocean Dark */",
-                    cn: "/* Ocean Dark */",
-                },
-                DocBlock::Prose {
-                    en: "[data-theme=\"ocean-dark\"] {",
-                    cn: "[data-theme=\"ocean-dark\"] {",
-                },
-                DocBlock::Prose {
-                    en: "color-scheme: dark;",
-                    cn: "color-scheme: dark;",
-                },
-                DocBlock::Prose {
-                    en: "/* Base Colors */",
-                    cn: "/* Base Colors */",
-                },
-                DocBlock::Prose {
-                    en: "--background: oklch(0.140 0.020 230);",
-                    cn: "--background: oklch(0.140 0.020 230);",
-                },
-                DocBlock::Prose {
-                    en: "--foreground: var(--snow);",
-                    cn: "--foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Surface: Used for non-overlay components */",
-                    cn: "/* Surface: Used for non-overlay components */",
-                },
-                DocBlock::Prose {
-                    en: "--surface: oklch(0.2103 0.0059 285.89);",
-                    cn: "--surface: oklch(0.2103 0.0059 285.89);",
-                },
-                DocBlock::Prose {
-                    en: "--surface-foreground: var(--foreground);",
-                    cn: "--surface-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Overlay: Used for floating/overlay components */",
-                    cn: "/* Overlay: Used for floating/overlay components */",
-                },
-                DocBlock::Prose {
-                    en: "--overlay: oklch(0.22 0.0059 285.89);",
-                    cn: "--overlay: oklch(0.22 0.0059 285.89);",
-                },
-                DocBlock::Prose {
-                    en: "--overlay-foreground: var(--foreground);",
-                    cn: "--overlay-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--muted: oklch(70.5% 0.015 286.067);",
-                    cn: "--muted: oklch(70.5% 0.015 286.067);",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);",
-                    cn: "--scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-track: transparent;",
-                    cn: "--scrollbar-track: transparent;",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-gutter: auto;",
-                    cn: "--scrollbar-gutter: auto;",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-width: thin;",
-                    cn: "--scrollbar-width: thin;",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);",
-                    cn: "--scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);",
-                },
-                DocBlock::Prose {
-                    en: "--scrollbar: var(--scrollbar-thumb);",
-                    cn: "--scrollbar: var(--scrollbar-thumb);",
-                },
-                DocBlock::Prose {
-                    en: "--default: oklch(27.4% 0.006 286.033);",
-                    cn: "--default: oklch(27.4% 0.006 286.033);",
-                },
-                DocBlock::Prose {
-                    en: "--default-foreground: var(--snow);",
-                    cn: "--default-foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Form Field Defaults */",
-                    cn: "/* Form Field Defaults */",
-                },
-                DocBlock::Prose {
-                    en: "--field-background: var(--default);",
-                    cn: "--field-background: var(--default);",
-                },
-                DocBlock::Prose {
-                    en: "--field-foreground: var(--foreground);",
-                    cn: "--field-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Ocean accent */",
-                    cn: "/* Ocean accent */",
-                },
-                DocBlock::Prose {
-                    en: "--accent: oklch(0.860 0.080 230);",
-                    cn: "--accent: oklch(0.860 0.080 230);",
-                },
-                DocBlock::Prose {
-                    en: "--accent-foreground: var(--eclipse);",
-                    cn: "--accent-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "/* Status */",
-                    cn: "/* Status */",
-                },
-                DocBlock::Prose {
-                    en: "--success: oklch(0.7329 0.1935 150.81);",
-                    cn: "--success: oklch(0.7329 0.1935 150.81);",
-                },
-                DocBlock::Prose {
-                    en: "--success-foreground: var(--eclipse);",
-                    cn: "--success-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "--warning: oklch(0.8203 0.1388 76.34);",
-                    cn: "--warning: oklch(0.8203 0.1388 76.34);",
-                },
-                DocBlock::Prose {
-                    en: "--warning-foreground: var(--eclipse);",
-                    cn: "--warning-foreground: var(--eclipse);",
-                },
-                DocBlock::Prose {
-                    en: "--danger: oklch(0.594 0.1967 24.63);",
-                    cn: "--danger: oklch(0.594 0.1967 24.63);",
-                },
-                DocBlock::Prose {
-                    en: "--danger-foreground: var(--snow);",
-                    cn: "--danger-foreground: var(--snow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Component Colors */",
-                    cn: "/* Component Colors */",
-                },
-                DocBlock::Prose {
-                    en: "--segment: oklch(0.3964 0.01 285.93);",
-                    cn: "--segment: oklch(0.3964 0.01 285.93);",
-                },
-                DocBlock::Prose {
-                    en: "--segment-foreground: var(--foreground);",
-                    cn: "--segment-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "/* Misc */",
-                    cn: "/* Misc */",
-                },
-                DocBlock::Prose {
-                    en: "--border: oklch(22% 0.006 286.033);",
-                    cn: "--border: oklch(22% 0.006 286.033);",
-                },
-                DocBlock::Prose {
-                    en: "--separator: oklch(22% 0.006 286.033);",
-                    cn: "--separator: oklch(22% 0.006 286.033);",
-                },
-                DocBlock::Prose {
-                    en: "--focus: var(--accent);",
-                    cn: "--focus: var(--accent);",
-                },
-                DocBlock::Prose {
-                    en: "--link: var(--accent);",
-                    cn: "--link: var(--accent);",
-                },
-                DocBlock::Prose {
-                    en: "/* Shadows */",
-                    cn: "/* Shadows */",
-                },
-                DocBlock::Prose {
-                    en: "--surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);",
-                    cn: "--surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);",
-                },
-                DocBlock::Prose {
-                    en: "--overlay-shadow: 0 0 0 0 transparent inset;",
-                    cn: "--overlay-shadow: 0 0 0 0 transparent inset;",
-                },
-                DocBlock::Prose {
-                    en: "--field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);",
-                    cn: "--field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);",
-                },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose { en: "`}", cn: "`}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
                 DocBlock::Prose {
                     en: "Use your theme:",
                     cn: "使用你的主题：",
@@ -2119,538 +1181,351 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "`themes/shared/theme.css` maps semantic variables to Tailwind tokens (`--color-*`, `--radius-*`, `--ease-*`). Calculated colors reference underlying vars (e.g. `--surface-hover`, `--accent-soft`) from `variables.css` - they are not inlined with `color-mix()` in this file:",
                     cn: "`themes/shared/theme.css` 将语义化变量映射为 Tailwind 令牌（`--color-*`、`--radius-*`、`--ease-*`）。计算颜色引用的是 `variables.css` 中的底层变量（例如 `--surface-hover`、`--accent-soft`），它们并不会在该文件中通过 `color-mix()` 内联展开：",
                 },
-                DocBlock::Prose {
-                    en: "<CollapsibleCode lang=\"css\" code={`  @theme inline {",
-                    cn: "<CollapsibleCode lang=\"css\" code={`  @theme inline {",
+                DocBlock::CodeBi {
+                    lang: "css",
+                    en: r"  @theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-surface: var(--surface);
+    --color-surface-foreground: var(--surface-foreground);
+    --color-surface-hover: var(--surface-hover);
+
+    --color-surface-secondary: var(--surface-secondary);
+    --color-surface-secondary-foreground: var(--surface-secondary-foreground);
+
+    --color-surface-tertiary: var(--surface-tertiary);
+    --color-surface-tertiary-foreground: var(--surface-tertiary-foreground);
+
+    --color-overlay: var(--overlay);
+    --color-overlay-foreground: var(--overlay-foreground);
+
+    --color-muted: var(--muted);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-segment: var(--segment);
+    --color-segment-foreground: var(--segment-foreground);
+
+    --color-border: var(--border);
+    --color-separator: var(--separator);
+    --color-focus: var(--focus);
+    --color-link: var(--link);
+
+    --color-default: var(--default);
+    --color-default-foreground: var(--default-foreground);
+
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+
+    --color-danger: var(--danger);
+    --color-danger-foreground: var(--danger-foreground);
+
+    --color-backdrop: var(--backdrop);
+
+    --shadow-surface: var(--surface-shadow);
+    --shadow-overlay: var(--overlay-shadow);
+    --shadow-field: var(--field-shadow);
+
+    /* Form Field Tokens */
+    --color-field: var(--field-background, var(--default));
+    --color-field-hover: var(--field-hover);
+    --color-field-foreground: var(--field-foreground, var(--foreground));
+    --color-field-placeholder: var(--field-placeholder, var(--muted));
+    --color-field-border: var(--field-border, var(--border));
+    --radius-field: var(--field-radius, calc(var(--radius) * 1.5));
+    --border-width-field: var(--field-border-width, var(--border-width));
+
+    /* Color Tokens */
+    --color-background-secondary: var(--background-secondary);
+    --color-background-tertiary: var(--background-tertiary);
+    --color-background-inverse: var(--background-inverse);
+
+    --color-default-hover: var(--default-hover);
+    --color-accent-hover: var(--accent-hover);
+    --color-success-hover: var(--success-hover);
+    --color-warning-hover: var(--warning-hover);
+    --color-danger-hover: var(--danger-hover);
+
+    /* Form Field Colors */
+    --color-field-focus: var(--field-focus);
+    --color-field-border-hover: var(--field-border-hover);
+    --color-field-border-focus: var(--field-border-focus);
+
+    /* Soft Colors */
+    --color-default-soft: var(--default-soft);
+    --color-default-soft-foreground: var(--default-soft-foreground);
+    --color-default-soft-hover: var(--default-soft-hover);
+
+    /* Fill Colors */
+    --color-fill: var(--fill);
+    --color-fill-hover: var(--fill-hover);
+
+    --color-accent-soft: var(--accent-soft);
+    --color-accent-soft-foreground: var(--accent-soft-foreground);
+    --color-accent-soft-hover: var(--accent-soft-hover);
+
+    --color-danger-soft: var(--danger-soft);
+    --color-danger-soft-foreground: var(--danger-soft-foreground);
+    --color-danger-soft-hover: var(--danger-soft-hover);
+
+    --color-warning-soft: var(--warning-soft);
+    --color-warning-soft-foreground: var(--warning-soft-foreground);
+    --color-warning-soft-hover: var(--warning-soft-hover);
+
+    --color-success-soft: var(--success-soft);
+    --color-success-soft-foreground: var(--success-soft-foreground);
+    --color-success-soft-hover: var(--success-soft-hover);
+
+    /* Separator Colors - Levels */
+    --color-separator-secondary: var(--separator-secondary);
+    --color-separator-tertiary: var(--separator-tertiary);
+
+    /* Border Colors - Levels */
+    --color-border-secondary: var(--border-secondary);
+    --color-border-tertiary: var(--border-tertiary);
+
+    /* Radius and default sizes - defaults can change by just changing the --radius */
+    --radius-xs: calc(var(--radius) * 0.25); /* 0.125rem (2px) */
+    --radius-sm: calc(var(--radius) * 0.5); /* 0.25rem (4px) */
+    --radius-md: calc(var(--radius) * 0.75); /* 0.375rem (6px) */
+    --radius-lg: calc(var(--radius) * 1); /* 0.5rem (8px) */
+    --radius-xl: calc(var(--radius) * 1.5); /* 0.75rem (12px) */
+    --radius-2xl: calc(var(--radius) * 2); /* 1rem (16px) */
+    --radius-3xl: calc(var(--radius) * 3); /* 1.5rem (24px) */
+    --radius-4xl: calc(var(--radius) * 4); /* 2rem (32px) */
+
+    /* Transition Timing Functions  */
+    --ease-smooth: ease; /* same as transition: ease; */
+    /* These custom curves are made by https://twitter.com/bdc */
+
+    /* From smoother to faster */
+    --ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+    --ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+    --ease-in-quart: cubic-bezier(0.895, 0.03, 0.685, 0.22);
+    --ease-in-quint: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+    --ease-in-expo: cubic-bezier(0.95, 0.05, 0.795, 0.035);
+    --ease-in-circ: cubic-bezier(0.6, 0.04, 0.98, 0.335);
+    /* From slower to faster */
+    --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+    --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+    --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+    --ease-out-circ: cubic-bezier(0.075, 0.82, 0.165, 1);
+    /* Custom smooth-out curve: fast start, smooth stop - Apple style */
+    --ease-out-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+    /* From slower to faster */
+    --ease-in-out-quad: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+    --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
+    --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-in-out-quint: cubic-bezier(0.86, 0, 0.07, 1);
+    --ease-in-out-expo: cubic-bezier(1, 0, 0, 1);
+    --ease-in-out-circ: cubic-bezier(0.785, 0.135, 0.15, 0.86);
+
+    /* Linear */
+    --ease-linear: linear;
+
+    /* Animations */
+    --animate-spin-fast: spin 0.75s linear infinite;
+    --animate-skeleton: skeleton 2s linear infinite;
+    --animate-caret-blink: caret-blink 1.2s ease-out infinite;
+
+    @keyframes skeleton {
+      100% {
+        transform: translateX(200%);
+      }
+    }
+
+    @keyframes caret-blink {
+      0%,
+      70%,
+      100% {
+        opacity: 1;
+      }
+      20%,
+      50% {
+        opacity: 0;
+      }
+    }
+  }
+",
+                    cn: r"  @theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-surface: var(--surface);
+    --color-surface-foreground: var(--surface-foreground);
+    --color-surface-hover: var(--surface-hover);
+
+    --color-surface-secondary: var(--surface-secondary);
+    --color-surface-secondary-foreground: var(--surface-secondary-foreground);
+
+    --color-surface-tertiary: var(--surface-tertiary);
+    --color-surface-tertiary-foreground: var(--surface-tertiary-foreground);
+
+    --color-overlay: var(--overlay);
+    --color-overlay-foreground: var(--overlay-foreground);
+
+    --color-muted: var(--muted);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-segment: var(--segment);
+    --color-segment-foreground: var(--segment-foreground);
+
+    --color-border: var(--border);
+    --color-separator: var(--separator);
+    --color-focus: var(--focus);
+    --color-link: var(--link);
+
+    --color-default: var(--default);
+    --color-default-foreground: var(--default-foreground);
+
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+
+    --color-danger: var(--danger);
+    --color-danger-foreground: var(--danger-foreground);
+
+    --color-backdrop: var(--backdrop);
+
+    --shadow-surface: var(--surface-shadow);
+    --shadow-overlay: var(--overlay-shadow);
+    --shadow-field: var(--field-shadow);
+
+    /* 表单字段令牌 */
+    --color-field: var(--field-background, var(--default));
+    --color-field-hover: var(--field-hover);
+    --color-field-foreground: var(--field-foreground, var(--foreground));
+    --color-field-placeholder: var(--field-placeholder, var(--muted));
+    --color-field-border: var(--field-border, var(--border));
+    --radius-field: var(--field-radius, calc(var(--radius) * 1.5));
+    --border-width-field: var(--field-border-width, var(--border-width));
+
+    /* 颜色令牌 */
+    --color-background-secondary: var(--background-secondary);
+    --color-background-tertiary: var(--background-tertiary);
+    --color-background-inverse: var(--background-inverse);
+
+    --color-default-hover: var(--default-hover);
+    --color-accent-hover: var(--accent-hover);
+    --color-success-hover: var(--success-hover);
+    --color-warning-hover: var(--warning-hover);
+    --color-danger-hover: var(--danger-hover);
+
+    /* 表单字段颜色 */
+    --color-field-focus: var(--field-focus);
+    --color-field-border-hover: var(--field-border-hover);
+    --color-field-border-focus: var(--field-border-focus);
+
+    /* 柔和（Soft）颜色 */
+    --color-default-soft: var(--default-soft);
+    --color-default-soft-foreground: var(--default-soft-foreground);
+    --color-default-soft-hover: var(--default-soft-hover);
+
+    /* 填充（Fill）颜色 */
+    --color-fill: var(--fill);
+    --color-fill-hover: var(--fill-hover);
+
+    --color-accent-soft: var(--accent-soft);
+    --color-accent-soft-foreground: var(--accent-soft-foreground);
+    --color-accent-soft-hover: var(--accent-soft-hover);
+
+    --color-danger-soft: var(--danger-soft);
+    --color-danger-soft-foreground: var(--danger-soft-foreground);
+    --color-danger-soft-hover: var(--danger-soft-hover);
+
+    --color-warning-soft: var(--warning-soft);
+    --color-warning-soft-foreground: var(--warning-soft-foreground);
+    --color-warning-soft-hover: var(--warning-soft-hover);
+
+    --color-success-soft: var(--success-soft);
+    --color-success-soft-foreground: var(--success-soft-foreground);
+    --color-success-soft-hover: var(--success-soft-hover);
+
+    /* 分隔线颜色 - 层级 */
+    --color-separator-secondary: var(--separator-secondary);
+    --color-separator-tertiary: var(--separator-tertiary);
+
+    /* 边框颜色 - 层级 */
+    --color-border-secondary: var(--border-secondary);
+    --color-border-tertiary: var(--border-tertiary);
+
+    /* 圆角与默认尺寸 - 只需更改 --radius 即可调整默认值 */
+    --radius-xs: calc(var(--radius) * 0.25); /* 0.125rem (2px) */
+    --radius-sm: calc(var(--radius) * 0.5); /* 0.25rem (4px) */
+    --radius-md: calc(var(--radius) * 0.75); /* 0.375rem (6px) */
+    --radius-lg: calc(var(--radius) * 1); /* 0.5rem (8px) */
+    --radius-xl: calc(var(--radius) * 1.5); /* 0.75rem (12px) */
+    --radius-2xl: calc(var(--radius) * 2); /* 1rem (16px) */
+    --radius-3xl: calc(var(--radius) * 3); /* 1.5rem (24px) */
+    --radius-4xl: calc(var(--radius) * 4); /* 2rem (32px) */
+
+    /* 过渡缓动函数 */
+    --ease-smooth: ease; /* 等同于 transition: ease; */
+    /* 这些自定义曲线由 https://twitter.com/bdc 制作 */
+
+    /* 由平缓到快速 */
+    --ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+    --ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+    --ease-in-quart: cubic-bezier(0.895, 0.03, 0.685, 0.22);
+    --ease-in-quint: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+    --ease-in-expo: cubic-bezier(0.95, 0.05, 0.795, 0.035);
+    --ease-in-circ: cubic-bezier(0.6, 0.04, 0.98, 0.335);
+    /* 由慢到快 */
+    --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+    --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+    --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+    --ease-out-circ: cubic-bezier(0.075, 0.82, 0.165, 1);
+    /* 自定义的平滑收尾曲线：快速启动、平滑结束，Apple 风格 */
+    --ease-out-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+    /* 由慢到快 */
+    --ease-in-out-quad: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+    --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
+    --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-in-out-quint: cubic-bezier(0.86, 0, 0.07, 1);
+    --ease-in-out-expo: cubic-bezier(1, 0, 0, 1);
+    --ease-in-out-circ: cubic-bezier(0.785, 0.135, 0.15, 0.86);
+
+    /* 线性 */
+    --ease-linear: linear;
+
+    /* 动画 */
+    --animate-spin-fast: spin 0.75s linear infinite;
+    --animate-skeleton: skeleton 2s linear infinite;
+    --animate-caret-blink: caret-blink 1.2s ease-out infinite;
+
+    @keyframes skeleton {
+      100% {
+        transform: translateX(200%);
+      }
+    }
+
+    @keyframes caret-blink {
+      0%,
+      70%,
+      100% {
+        opacity: 1;
+      }
+      20%,
+      50% {
+        opacity: 0;
+      }
+    }
+  }
+",
                 },
-                DocBlock::Prose {
-                    en: "--color-background: var(--background);",
-                    cn: "--color-background: var(--background);",
-                },
-                DocBlock::Prose {
-                    en: "--color-foreground: var(--foreground);",
-                    cn: "--color-foreground: var(--foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-surface: var(--surface);",
-                    cn: "--color-surface: var(--surface);",
-                },
-                DocBlock::Prose {
-                    en: "--color-surface-foreground: var(--surface-foreground);",
-                    cn: "--color-surface-foreground: var(--surface-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-surface-hover: var(--surface-hover);",
-                    cn: "--color-surface-hover: var(--surface-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-surface-secondary: var(--surface-secondary);",
-                    cn: "--color-surface-secondary: var(--surface-secondary);",
-                },
-                DocBlock::Prose {
-                    en: "--color-surface-secondary-foreground: var(--surface-secondary-foreground);",
-                    cn: "--color-surface-secondary-foreground: var(--surface-secondary-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-surface-tertiary: var(--surface-tertiary);",
-                    cn: "--color-surface-tertiary: var(--surface-tertiary);",
-                },
-                DocBlock::Prose {
-                    en: "--color-surface-tertiary-foreground: var(--surface-tertiary-foreground);",
-                    cn: "--color-surface-tertiary-foreground: var(--surface-tertiary-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-overlay: var(--overlay);",
-                    cn: "--color-overlay: var(--overlay);",
-                },
-                DocBlock::Prose {
-                    en: "--color-overlay-foreground: var(--overlay-foreground);",
-                    cn: "--color-overlay-foreground: var(--overlay-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-muted: var(--muted);",
-                    cn: "--color-muted: var(--muted);",
-                },
-                DocBlock::Prose {
-                    en: "--color-accent: var(--accent);",
-                    cn: "--color-accent: var(--accent);",
-                },
-                DocBlock::Prose {
-                    en: "--color-accent-foreground: var(--accent-foreground);",
-                    cn: "--color-accent-foreground: var(--accent-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-segment: var(--segment);",
-                    cn: "--color-segment: var(--segment);",
-                },
-                DocBlock::Prose {
-                    en: "--color-segment-foreground: var(--segment-foreground);",
-                    cn: "--color-segment-foreground: var(--segment-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-border: var(--border);",
-                    cn: "--color-border: var(--border);",
-                },
-                DocBlock::Prose {
-                    en: "--color-separator: var(--separator);",
-                    cn: "--color-separator: var(--separator);",
-                },
-                DocBlock::Prose {
-                    en: "--color-focus: var(--focus);",
-                    cn: "--color-focus: var(--focus);",
-                },
-                DocBlock::Prose {
-                    en: "--color-link: var(--link);",
-                    cn: "--color-link: var(--link);",
-                },
-                DocBlock::Prose {
-                    en: "--color-default: var(--default);",
-                    cn: "--color-default: var(--default);",
-                },
-                DocBlock::Prose {
-                    en: "--color-default-foreground: var(--default-foreground);",
-                    cn: "--color-default-foreground: var(--default-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-success: var(--success);",
-                    cn: "--color-success: var(--success);",
-                },
-                DocBlock::Prose {
-                    en: "--color-success-foreground: var(--success-foreground);",
-                    cn: "--color-success-foreground: var(--success-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-warning: var(--warning);",
-                    cn: "--color-warning: var(--warning);",
-                },
-                DocBlock::Prose {
-                    en: "--color-warning-foreground: var(--warning-foreground);",
-                    cn: "--color-warning-foreground: var(--warning-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-danger: var(--danger);",
-                    cn: "--color-danger: var(--danger);",
-                },
-                DocBlock::Prose {
-                    en: "--color-danger-foreground: var(--danger-foreground);",
-                    cn: "--color-danger-foreground: var(--danger-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-backdrop: var(--backdrop);",
-                    cn: "--color-backdrop: var(--backdrop);",
-                },
-                DocBlock::Prose {
-                    en: "--shadow-surface: var(--surface-shadow);",
-                    cn: "--shadow-surface: var(--surface-shadow);",
-                },
-                DocBlock::Prose {
-                    en: "--shadow-overlay: var(--overlay-shadow);",
-                    cn: "--shadow-overlay: var(--overlay-shadow);",
-                },
-                DocBlock::Prose {
-                    en: "--shadow-field: var(--field-shadow);",
-                    cn: "--shadow-field: var(--field-shadow);",
-                },
-                DocBlock::Prose {
-                    en: "/* Form Field Tokens */",
-                    cn: "/* 表单字段令牌 */",
-                },
-                DocBlock::Prose {
-                    en: "--color-field: var(--field-background, var(--default));",
-                    cn: "--color-field: var(--field-background, var(--default));",
-                },
-                DocBlock::Prose {
-                    en: "--color-field-hover: var(--field-hover);",
-                    cn: "--color-field-hover: var(--field-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-field-foreground: var(--field-foreground, var(--foreground));",
-                    cn: "--color-field-foreground: var(--field-foreground, var(--foreground));",
-                },
-                DocBlock::Prose {
-                    en: "--color-field-placeholder: var(--field-placeholder, var(--muted));",
-                    cn: "--color-field-placeholder: var(--field-placeholder, var(--muted));",
-                },
-                DocBlock::Prose {
-                    en: "--color-field-border: var(--field-border, var(--border));",
-                    cn: "--color-field-border: var(--field-border, var(--border));",
-                },
-                DocBlock::Prose {
-                    en: "--radius-field: var(--field-radius, calc(var(--radius) * 1.5));",
-                    cn: "--radius-field: var(--field-radius, calc(var(--radius) * 1.5));",
-                },
-                DocBlock::Prose {
-                    en: "--border-width-field: var(--field-border-width, var(--border-width));",
-                    cn: "--border-width-field: var(--field-border-width, var(--border-width));",
-                },
-                DocBlock::Prose {
-                    en: "/* Color Tokens */",
-                    cn: "/* 颜色令牌 */",
-                },
-                DocBlock::Prose {
-                    en: "--color-background-secondary: var(--background-secondary);",
-                    cn: "--color-background-secondary: var(--background-secondary);",
-                },
-                DocBlock::Prose {
-                    en: "--color-background-tertiary: var(--background-tertiary);",
-                    cn: "--color-background-tertiary: var(--background-tertiary);",
-                },
-                DocBlock::Prose {
-                    en: "--color-background-inverse: var(--background-inverse);",
-                    cn: "--color-background-inverse: var(--background-inverse);",
-                },
-                DocBlock::Prose {
-                    en: "--color-default-hover: var(--default-hover);",
-                    cn: "--color-default-hover: var(--default-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-accent-hover: var(--accent-hover);",
-                    cn: "--color-accent-hover: var(--accent-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-success-hover: var(--success-hover);",
-                    cn: "--color-success-hover: var(--success-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-warning-hover: var(--warning-hover);",
-                    cn: "--color-warning-hover: var(--warning-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-danger-hover: var(--danger-hover);",
-                    cn: "--color-danger-hover: var(--danger-hover);",
-                },
-                DocBlock::Prose {
-                    en: "/* Form Field Colors */",
-                    cn: "/* 表单字段颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--color-field-focus: var(--field-focus);",
-                    cn: "--color-field-focus: var(--field-focus);",
-                },
-                DocBlock::Prose {
-                    en: "--color-field-border-hover: var(--field-border-hover);",
-                    cn: "--color-field-border-hover: var(--field-border-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-field-border-focus: var(--field-border-focus);",
-                    cn: "--color-field-border-focus: var(--field-border-focus);",
-                },
-                DocBlock::Prose {
-                    en: "/* Soft Colors */",
-                    cn: "/* 柔和（Soft）颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--color-default-soft: var(--default-soft);",
-                    cn: "--color-default-soft: var(--default-soft);",
-                },
-                DocBlock::Prose {
-                    en: "--color-default-soft-foreground: var(--default-soft-foreground);",
-                    cn: "--color-default-soft-foreground: var(--default-soft-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-default-soft-hover: var(--default-soft-hover);",
-                    cn: "--color-default-soft-hover: var(--default-soft-hover);",
-                },
-                DocBlock::Prose {
-                    en: "/* Fill Colors */",
-                    cn: "/* 填充（Fill）颜色 */",
-                },
-                DocBlock::Prose {
-                    en: "--color-fill: var(--fill);",
-                    cn: "--color-fill: var(--fill);",
-                },
-                DocBlock::Prose {
-                    en: "--color-fill-hover: var(--fill-hover);",
-                    cn: "--color-fill-hover: var(--fill-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-accent-soft: var(--accent-soft);",
-                    cn: "--color-accent-soft: var(--accent-soft);",
-                },
-                DocBlock::Prose {
-                    en: "--color-accent-soft-foreground: var(--accent-soft-foreground);",
-                    cn: "--color-accent-soft-foreground: var(--accent-soft-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-accent-soft-hover: var(--accent-soft-hover);",
-                    cn: "--color-accent-soft-hover: var(--accent-soft-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-danger-soft: var(--danger-soft);",
-                    cn: "--color-danger-soft: var(--danger-soft);",
-                },
-                DocBlock::Prose {
-                    en: "--color-danger-soft-foreground: var(--danger-soft-foreground);",
-                    cn: "--color-danger-soft-foreground: var(--danger-soft-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-danger-soft-hover: var(--danger-soft-hover);",
-                    cn: "--color-danger-soft-hover: var(--danger-soft-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-warning-soft: var(--warning-soft);",
-                    cn: "--color-warning-soft: var(--warning-soft);",
-                },
-                DocBlock::Prose {
-                    en: "--color-warning-soft-foreground: var(--warning-soft-foreground);",
-                    cn: "--color-warning-soft-foreground: var(--warning-soft-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-warning-soft-hover: var(--warning-soft-hover);",
-                    cn: "--color-warning-soft-hover: var(--warning-soft-hover);",
-                },
-                DocBlock::Prose {
-                    en: "--color-success-soft: var(--success-soft);",
-                    cn: "--color-success-soft: var(--success-soft);",
-                },
-                DocBlock::Prose {
-                    en: "--color-success-soft-foreground: var(--success-soft-foreground);",
-                    cn: "--color-success-soft-foreground: var(--success-soft-foreground);",
-                },
-                DocBlock::Prose {
-                    en: "--color-success-soft-hover: var(--success-soft-hover);",
-                    cn: "--color-success-soft-hover: var(--success-soft-hover);",
-                },
-                DocBlock::Prose {
-                    en: "/* Separator Colors - Levels */",
-                    cn: "/* 分隔线颜色 - 层级 */",
-                },
-                DocBlock::Prose {
-                    en: "--color-separator-secondary: var(--separator-secondary);",
-                    cn: "--color-separator-secondary: var(--separator-secondary);",
-                },
-                DocBlock::Prose {
-                    en: "--color-separator-tertiary: var(--separator-tertiary);",
-                    cn: "--color-separator-tertiary: var(--separator-tertiary);",
-                },
-                DocBlock::Prose {
-                    en: "/* Border Colors - Levels */",
-                    cn: "/* 边框颜色 - 层级 */",
-                },
-                DocBlock::Prose {
-                    en: "--color-border-secondary: var(--border-secondary);",
-                    cn: "--color-border-secondary: var(--border-secondary);",
-                },
-                DocBlock::Prose {
-                    en: "--color-border-tertiary: var(--border-tertiary);",
-                    cn: "--color-border-tertiary: var(--border-tertiary);",
-                },
-                DocBlock::Prose {
-                    en: "/* Radius and default sizes - defaults can change by just changing the --radius */",
-                    cn: "/* 圆角与默认尺寸 - 只需更改 --radius 即可调整默认值 */",
-                },
-                DocBlock::Prose {
-                    en: "--radius-xs: calc(var(--radius) * 0.25); /* 0.125rem (2px) */",
-                    cn: "--radius-xs: calc(var(--radius) * 0.25); /* 0.125rem (2px) */",
-                },
-                DocBlock::Prose {
-                    en: "--radius-sm: calc(var(--radius) * 0.5); /* 0.25rem (4px) */",
-                    cn: "--radius-sm: calc(var(--radius) * 0.5); /* 0.25rem (4px) */",
-                },
-                DocBlock::Prose {
-                    en: "--radius-md: calc(var(--radius) * 0.75); /* 0.375rem (6px) */",
-                    cn: "--radius-md: calc(var(--radius) * 0.75); /* 0.375rem (6px) */",
-                },
-                DocBlock::Prose {
-                    en: "--radius-lg: calc(var(--radius) * 1); /* 0.5rem (8px) */",
-                    cn: "--radius-lg: calc(var(--radius) * 1); /* 0.5rem (8px) */",
-                },
-                DocBlock::Prose {
-                    en: "--radius-xl: calc(var(--radius) * 1.5); /* 0.75rem (12px) */",
-                    cn: "--radius-xl: calc(var(--radius) * 1.5); /* 0.75rem (12px) */",
-                },
-                DocBlock::Prose {
-                    en: "--radius-2xl: calc(var(--radius) * 2); /* 1rem (16px) */",
-                    cn: "--radius-2xl: calc(var(--radius) * 2); /* 1rem (16px) */",
-                },
-                DocBlock::Prose {
-                    en: "--radius-3xl: calc(var(--radius) * 3); /* 1.5rem (24px) */",
-                    cn: "--radius-3xl: calc(var(--radius) * 3); /* 1.5rem (24px) */",
-                },
-                DocBlock::Prose {
-                    en: "--radius-4xl: calc(var(--radius) * 4); /* 2rem (32px) */",
-                    cn: "--radius-4xl: calc(var(--radius) * 4); /* 2rem (32px) */",
-                },
-                DocBlock::Prose {
-                    en: "/* Transition Timing Functions  */",
-                    cn: "/* 过渡缓动函数 */",
-                },
-                DocBlock::Prose {
-                    en: "--ease-smooth: ease; /* same as transition: ease; */",
-                    cn: "--ease-smooth: ease; /* 等同于 transition: ease; */",
-                },
-                DocBlock::Prose {
-                    en: "/* These custom curves are made by https://twitter.com/bdc */",
-                    cn: "/* 这些自定义曲线由 https://twitter.com/bdc 制作 */",
-                },
-                DocBlock::Prose {
-                    en: "/* From smoother to faster */",
-                    cn: "/* 由平缓到快速 */",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);",
-                    cn: "--ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19);",
-                    cn: "--ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-quart: cubic-bezier(0.895, 0.03, 0.685, 0.22);",
-                    cn: "--ease-in-quart: cubic-bezier(0.895, 0.03, 0.685, 0.22);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-quint: cubic-bezier(0.755, 0.05, 0.855, 0.06);",
-                    cn: "--ease-in-quint: cubic-bezier(0.755, 0.05, 0.855, 0.06);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-expo: cubic-bezier(0.95, 0.05, 0.795, 0.035);",
-                    cn: "--ease-in-expo: cubic-bezier(0.95, 0.05, 0.795, 0.035);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-circ: cubic-bezier(0.6, 0.04, 0.98, 0.335);",
-                    cn: "--ease-in-circ: cubic-bezier(0.6, 0.04, 0.98, 0.335);",
-                },
-                DocBlock::Prose {
-                    en: "/* From slower to faster */",
-                    cn: "/* 由慢到快 */",
-                },
-                DocBlock::Prose {
-                    en: "--ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);",
-                    cn: "--ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);",
-                    cn: "--ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);",
-                    cn: "--ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);",
-                    cn: "--ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);",
-                    cn: "--ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-out-circ: cubic-bezier(0.075, 0.82, 0.165, 1);",
-                    cn: "--ease-out-circ: cubic-bezier(0.075, 0.82, 0.165, 1);",
-                },
-                DocBlock::Prose {
-                    en: "/* Custom smooth-out curve: fast start, smooth stop - Apple style */",
-                    cn: "/* 自定义的平滑收尾曲线：快速启动、平滑结束，Apple 风格 */",
-                },
-                DocBlock::Prose {
-                    en: "--ease-out-fluid: cubic-bezier(0.32, 0.72, 0, 1);",
-                    cn: "--ease-out-fluid: cubic-bezier(0.32, 0.72, 0, 1);",
-                },
-                DocBlock::Prose {
-                    en: "/* From slower to faster */",
-                    cn: "/* 由慢到快 */",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-out-quad: cubic-bezier(0.455, 0.03, 0.515, 0.955);",
-                    cn: "--ease-in-out-quad: cubic-bezier(0.455, 0.03, 0.515, 0.955);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);",
-                    cn: "--ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);",
-                    cn: "--ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-out-quint: cubic-bezier(0.86, 0, 0.07, 1);",
-                    cn: "--ease-in-out-quint: cubic-bezier(0.86, 0, 0.07, 1);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-out-expo: cubic-bezier(1, 0, 0, 1);",
-                    cn: "--ease-in-out-expo: cubic-bezier(1, 0, 0, 1);",
-                },
-                DocBlock::Prose {
-                    en: "--ease-in-out-circ: cubic-bezier(0.785, 0.135, 0.15, 0.86);",
-                    cn: "--ease-in-out-circ: cubic-bezier(0.785, 0.135, 0.15, 0.86);",
-                },
-                DocBlock::Prose {
-                    en: "/* Linear */",
-                    cn: "/* 线性 */",
-                },
-                DocBlock::Prose {
-                    en: "--ease-linear: linear;",
-                    cn: "--ease-linear: linear;",
-                },
-                DocBlock::Prose {
-                    en: "/* Animations */",
-                    cn: "/* 动画 */",
-                },
-                DocBlock::Prose {
-                    en: "--animate-spin-fast: spin 0.75s linear infinite;",
-                    cn: "--animate-spin-fast: spin 0.75s linear infinite;",
-                },
-                DocBlock::Prose {
-                    en: "--animate-skeleton: skeleton 2s linear infinite;",
-                    cn: "--animate-skeleton: skeleton 2s linear infinite;",
-                },
-                DocBlock::Prose {
-                    en: "--animate-caret-blink: caret-blink 1.2s ease-out infinite;",
-                    cn: "--animate-caret-blink: caret-blink 1.2s ease-out infinite;",
-                },
-                DocBlock::Prose {
-                    en: "@keyframes skeleton {",
-                    cn: "@keyframes skeleton {",
-                },
-                DocBlock::Prose {
-                    en: "100% {",
-                    cn: "100% {",
-                },
-                DocBlock::Prose {
-                    en: "transform: translateX(200%);",
-                    cn: "transform: translateX(200%);",
-                },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose {
-                    en: "@keyframes caret-blink {",
-                    cn: "@keyframes caret-blink {",
-                },
-                DocBlock::Prose {
-                    en: "0%,",
-                    cn: "0%,",
-                },
-                DocBlock::Prose {
-                    en: "70%,",
-                    cn: "70%,",
-                },
-                DocBlock::Prose {
-                    en: "100% {",
-                    cn: "100% {",
-                },
-                DocBlock::Prose {
-                    en: "opacity: 1;",
-                    cn: "opacity: 1;",
-                },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose {
-                    en: "20%,",
-                    cn: "20%,",
-                },
-                DocBlock::Prose {
-                    en: "50% {",
-                    cn: "50% {",
-                },
-                DocBlock::Prose {
-                    en: "opacity: 0;",
-                    cn: "opacity: 0;",
-                },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose { en: "}", cn: "}" },
-                DocBlock::Prose { en: "`}", cn: "`}" },
-                DocBlock::Prose { en: "/>", cn: "/>" },
                 DocBlock::Prose {
                     en: "Form controls rely on `--field-*` theme variables. Hover, focus, and border variants are defined under Calculated Colors in `variables.css` and mapped to Tailwind in `theme.css` (e.g. `--color-field-hover: var(--field-hover)`). Override `--field-background`, `--field-hover`, and related tokens in your theme to restyle inputs, checkboxes, radios, and OTP slots without affecting surfaces like buttons or cards.",
                     cn: "表单控件依赖 `--field-*` 主题变量。悬停、聚焦及边框变体定义于 `variables.css` 的 Calculated Colors 区块中，并在 `theme.css` 中映射到 Tailwind 令牌（例如 `--color-field-hover: var(--field-hover)`）。在你的主题中覆盖 `--field-background`、`--field-hover` 及相关令牌，即可重新设计输入框、复选框、单选框和 OTP 输入槽的样式，而不会影响按钮或卡片等表面（surface）。",
@@ -2799,9 +1674,10 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                         "`color-mix(color 92%, foreground 8%)`",
                     ]],
                 },
-                DocBlock::Prose {
+                DocBlock::Callout {
+                    kind: "warn",
                     en: "The vibrant palette prioritizes visual saturation over contrast. It may not meet WCAG accessibility guidelines for some color combinations, especially with lighter accent colors.",
-                    cn: "The vibrant palette prioritizes visual saturation over contrast. It may not meet WCAG accessibility guidelines for some color combinations, especially with lighter accent colors.",
+                    cn: "The vibrant palette prioritizes visual saturation over contrast, especially with lighter accent colors.",
                 },
                 DocBlock::Prose {
                     en: "You can also enable vibrant palette in the Theme Builder via the \"Vibrant palette\" toggle in the theme popover.",
@@ -2890,7 +1766,8 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     en: "Keep the `bg-background` and `text-foreground` classes on your app shell so the page canvas changes with the active theme.",
                     cn: "请保持你的应用根元素上有 `bg-background` 与 `text-foreground` 类，这样页面画布才会随着当前主题变化。",
                 },
-                DocBlock::Prose {
+                DocBlock::Callout {
+                    kind: "info",
                     en: "HeroUI's built-in light and dark themes respond to both `.light` / `.dark` classes and `data-theme=\"light\"` / `data-theme=\"dark\"` attributes. If you set both manually, keep the values in sync.",
                     cn: "HeroUI 内置的浅色和深色主题同时响应 `.light` / `.dark` 类以及 `data-theme=\"light\"` / `data-theme=\"dark\"` 属性。如果你手动同时设置两者，请确保它们的值保持一致。",
                 },
@@ -2908,21 +1785,14 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     cn: "安装 next-themes",
                     toc: true,
                 },
-                DocBlock::Code {
-                    lang: "bash",
-                    code: "    npm i next-themes",
-                },
-                DocBlock::Code {
-                    lang: "bash",
-                    code: "    pnpm add next-themes",
-                },
-                DocBlock::Code {
-                    lang: "bash",
-                    code: "    yarn add next-themes",
-                },
-                DocBlock::Code {
-                    lang: "bash",
-                    code: "    bun add next-themes",
+                DocBlock::CodeTabs {
+                    labels: &["npm", "pnpm", "yarn", "bun"],
+                    code: &[
+                        "npm i next-themes",
+                        "pnpm add next-themes",
+                        "yarn add next-themes",
+                        "bun add next-themes",
+                    ],
                 },
                 DocBlock::H3 {
                     en: "App Router",
@@ -2958,6 +1828,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     lang: "tsx",
                     code: "// app/components/theme-switcher.tsx\n\"use client\";\n\nimport {Button} from \"@heroui/react\";\nimport {useTheme} from \"next-themes\";\nimport {useEffect, useState} from \"react\";\n\nexport function ThemeSwitcher() {\n  const [mounted, setMounted] = useState(false);\n  const {resolvedTheme, setTheme, theme} = useTheme();\n\n  useEffect(() => {\n    setMounted(true);\n  }, []);\n\n  if (!mounted) return null;\n\n  const activeTheme = theme === \"system\" ? resolvedTheme : theme;\n\n  return (\n    <div className=\"flex items-center gap-2\">\n      <Button\n        variant={activeTheme === \"light\" ? \"primary\" : \"secondary\"}\n        onPress={() => setTheme(\"light\")}\n      >\n        Light\n      </Button>\n      <Button\n        variant={activeTheme === \"dark\" ? \"primary\" : \"secondary\"}\n        onPress={() => setTheme(\"dark\")}\n      >\n        Dark\n      </Button>\n      <Button variant={theme === \"system\" ? \"primary\" : \"secondary\"} onPress={() => setTheme(\"system\")}>\n        System\n      </Button>\n    </div>\n  );\n}",
                 },
+                DocBlock::HandbookExamples,
                 DocBlock::H3 {
                     en: "Pages Router",
                     cn: "Pages Router",
@@ -3005,7 +1876,8 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                     lang: "tsx",
                     code: "// src/components/theme-switcher.tsx\nimport {Button, useTheme} from \"@heroui/react\";\n\nexport function ThemeSwitcher() {\n  const {resolvedTheme, setTheme, theme} = useTheme(\"system\");\n\n  return (\n    <div className=\"flex items-center gap-2\">\n      <Button\n        variant={resolvedTheme === \"light\" ? \"primary\" : \"secondary\"}\n        onPress={() => setTheme(\"light\")}\n      >\n        Light\n      </Button>\n      <Button\n        variant={resolvedTheme === \"dark\" ? \"primary\" : \"secondary\"}\n        onPress={() => setTheme(\"dark\")}\n      >\n        Dark\n      </Button>\n      <Button variant={theme === \"system\" ? \"primary\" : \"secondary\"} onPress={() => setTheme(\"system\")}>\n        System\n      </Button>\n    </div>\n  );\n}",
                 },
-                DocBlock::Prose {
+                DocBlock::Callout {
+                    kind: "warning",
                     en: "Use one theme controller per app. In Next.js, prefer `next-themes` and its `useTheme` hook. In plain React apps, use `useTheme` from `@heroui/react`.",
                     cn: "每个应用只应使用一个主题控制器。在 Next.js 中，推荐使用 `next-themes` 及其 `useTheme` 钩子；在普通的 React 应用中，请使用 `@heroui/react` 提供的 `useTheme`。",
                 },
@@ -3809,7 +2681,7 @@ pub fn official_handbook_doc(slug: &str) -> Option<&'static ComponentDoc> {
                 },
                 DocBlock::Code {
                     lang: "tsx",
-                    code: "import { Link } from '@heroui/react';\nimport { linkVariants, buttonVariants } from '@heroui/styles';\n\n// Link styled with button variants\nconst buttonStyles = buttonVariants({ variant: \"tertiary\", size: \"md\" });\n\n<Link\n  className={buttonStyles}\n  href=\"https://heroui.com\"\n>\n  HeroUI\n</Link>",
+                    code: "import { Link } from '@heroui/react';\nimport { linkVariants, buttonVariants } from '@heroui/styles';\n\n// Link styled with button variants\nconst buttonStyles = buttonVariants({ variant: \"tertiary\", size: \"md\" });\n\n<Link\n  className={buttonStyles}\n  href=\"https://github.com/lxhtt/heroui-nsh\"\n>\n  HeroUI\n</Link>",
                 },
                 DocBlock::H2 {
                     en: "Custom Components",

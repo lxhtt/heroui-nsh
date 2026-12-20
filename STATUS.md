@@ -3,14 +3,14 @@
 - Official `meta.json` sidebar groups: **15 groups / 73 components** (exact 1:1 parity, zero extra categories)
 - Official MDX component docs in `.ref/heroui/apps/docs/content/docs/{en,cn}/react/components/`: **74 EN / 74 CN** (`73` component groups + `index`) — rendered verbatim in exact official MDX order (`gallery/src/docs_ref.rs`: **5,216** `DocBlock` entries + **1,700** `TocItem` entries + **353** tables, **zero** secondary categorization, **66** pages with `<RelatedComponents />` cards)
 - Inline official `<ComponentPreview name="..." />` slots wired: **703 / 703** slots across **73 / 73** component pages (`buttons::button_demo_slot`, `demo_slots_b1`, `demo_slots_b2_b3`, `demo_slots_b4_b7` — **0** `"Official demo slot"` placeholders verified by headless Chrome sweep `SWEEP_703`)
-- Verbatim official `.tsx` demo source code (`gallery/src/demo_sources.rs`): **703 / 703** (`34` shared + **`669` bilingual EN/ZH-CN**, `0` missing) — rendered automatically inside every preview block's `TSX` tab & `Copy` button
+- Upstream `.tsx` demo source code with project-link and sample-domain substitutions (`gallery/src/demo_sources.rs`): **703 / 703** (`34` shared + **`669` bilingual EN/ZH-CN**, `0` missing) — rendered automatically inside every preview block's `TSX` tab & `Copy` button
 - Official demo groups in `.ref/heroui/apps/docs/src/demos/{en,cn}`: **73** (**709 EN / 713 CN** `.tsx` demo files)
 - Official `DemoControlsPanel` definitions (`controls:`): **26 / 26** wired with live `preview_section_with_controls` (plus `Skeleton` = **27** live controls panels)
 - Implemented component groups in `heroui-nsh` + `gallery/`: **73 / 73** (plus `header` & `EmptyState` in library crate)
 - Registered TSX components in `#[native_module("heroui-nsh")]`: **92** (+ `HeroUI` theme module)
 - Gallery interactive sections (`preview_section` / `preview_section_with_controls`): **184** across **76** pages (**every** component group has `>= 2` live interactive sections in `pages/*.rs`, with primary `Usage` & flagship example slots mounted inline in exact MDX order)
 - Runtime dependencies of `heroui-nsh`: **`nsh-core = "0.10.1"` only** (zero bloat)
-- Repository URL: `https://github.com/lxhtt/heroui-nsh` (zero stale `heroui-inc` links)
+- Repository URL: `https://github.com/lxhtt/heroui-nsh`. In displayed upstream snippets, legacy project URLs and sample email domains are normalized to this repository URL and `example.com`, respectively.
 
 ## Native Upgrades, Animations & Honest NSH 0.10.1 Notes
 

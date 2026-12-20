@@ -37,7 +37,7 @@ pub fn render_page(id: CompId, active_page: Signal<CompId>) -> AnyElement {
         CompId::Overview => overview::render_overview(active_page).into_element(),
         CompId::Themes => overview::render_themes().into_element(),
         // Handbook
-        CompId::HandbookColors => handbook::colors().into_element(),
+        CompId::HandbookColors => view().into_element(),
         CompId::HandbookTheming => handbook::theming().into_element(),
         CompId::HandbookDarkMode => handbook::dark_mode().into_element(),
         CompId::HandbookStyling => handbook::styling().into_element(),

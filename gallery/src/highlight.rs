@@ -227,7 +227,7 @@ fn tokenize_line(line: &str, lang: CodeLang) -> Vec<(TokKind, &str)> {
         }
 
         // Quoted strings ("...", '...', `...`)
-        if b == b'"' || b == b'`' || (b == b'\'' && lang == CodeLang::Tsx) {
+        if b == b'"' || b == b'`' || (b == b'\'' && lang != CodeLang::Rust) {
             let quote = b;
             let start = i;
             i += 1;
@@ -290,7 +290,7 @@ fn tokenize_line(line: &str, lang: CodeLang) -> Vec<(TokKind, &str)> {
             i += 1;
             let cont = match lang {
                 CodeLang::Rust => is_rust_ident_continue,
-                CodeLang::Tsx => is_ident_continue,
+                CodeLang::Tsx | CodeLang::Css => is_ident_continue,
             };
             while i < len && cont(bytes[i]) {
                 i += 1;
@@ -306,6 +306,15 @@ fn tokenize_line(line: &str, lang: CodeLang) -> Vec<(TokKind, &str)> {
                 .iter()
                 .copied()
                 .find(|c| !c.is_ascii_whitespace());
+            if lang == CodeLang::Css {
+                let kind = if next_non_ws == Some(b'(') {
+                    TokKind::Fn
+                } else {
+                    TokKind::Base
+                };
+                push_merged(&mut spans, kind, start, i);
+                continue;
+            }
             let kind = match lang {
                 CodeLang::Rust => {
                     if is_rust_keyword(word) {
@@ -331,6 +340,7 @@ fn tokenize_line(line: &str, lang: CodeLang) -> Vec<(TokKind, &str)> {
                         TokKind::Base
                     }
                 }
+                CodeLang::Css => TokKind::Base,
             };
             push_merged(&mut spans, kind, start, i);
             continue;
@@ -535,6 +545,7 @@ pub fn code_block(
         move || match lang.get() {
             CodeLang::Rust => rust_code.to_owned(),
             CodeLang::Tsx => tsx_code.to_owned(),
+            CodeLang::Css => tsx_code.to_owned(),
         },
         lang,
         true,

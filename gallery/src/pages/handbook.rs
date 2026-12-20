@@ -11,237 +11,386 @@ use nsh_core::prelude::*;
 use crate::components::preview_section;
 use crate::i18n::tr;
 
-fn swatch_card(
-    name: &'static str,
-    hex_fn: fn(hero::HeroTheme) -> Rgba,
-    fg_fn: fn(hero::HeroTheme) -> Rgba,
-    note: &'static str,
-) -> impl IntoElement {
-    view()
-        .w(px(164.0))
-        .flex_col()
-        .rounded(move || px(hero::active_theme().radius_xl()))
-        .border(px(1.0))
-        .border_color(move || hero::active_theme().border)
-        .overflow_hidden()
-        .bg(move || hero::active_theme().surface)
-        .child(
-            view()
-                .h(px(64.0))
-                .px_3()
-                .py_2()
-                .justify_end()
-                .bg(move || hex_fn(hero::active_theme()))
-                .child(
-                    text(move || {
-                        let t = hero::active_theme();
-                        format!(
-                            "{:.1}:1",
-                            hero::contrast_ratio_on(fg_fn(t), hex_fn(t), t.surface)
-                        )
-                    })
-                    .text_size(px(11.0))
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(move || fg_fn(hero::active_theme())),
-                ),
-        )
-        .child(
-            view()
-                .flex_col()
-                .gap(px(2.0))
-                .p(px(10.0))
-                .child(
-                    text(name)
-                        .text_size(px(12.0))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(move || hero::active_theme().foreground),
-                )
-                .child(
-                    text(note)
-                        .text_size(px(11.0))
-                        .text_color(move || hero::active_theme().muted),
-                ),
-        )
+use crate::docs_ref::{
+    HandbookColorSection, HandbookColorSideBySide, HandbookColorSwatch, HandbookColorValue,
+};
+
+fn color_token(theme: hero::HeroTheme, token: &str) -> Option<Rgba> {
+    Some(match token {
+        "--accent" => theme.accent,
+        "--accent-foreground" => theme.accent_foreground,
+        "--backdrop" => theme.backdrop,
+        "--background" => theme.background,
+        "--black" => theme.black,
+        "--border" => theme.border,
+        "--danger" => theme.danger,
+        "--danger-foreground" => theme.danger_foreground,
+        "--default" => theme.default,
+        "--default-foreground" => theme.default_foreground,
+        "--eclipse" => theme.eclipse,
+        "--field-background" => theme.field_background,
+        "--field-foreground" => theme.field_foreground,
+        "--field-placeholder" => theme.field_placeholder,
+        "--foreground" => theme.foreground,
+        "--link" => theme.link,
+        "--muted" => theme.muted,
+        "--overlay" => theme.overlay,
+        "--segment" => theme.segment,
+        "--separator" => theme.separator,
+        "--snow" => theme.snow,
+        "--success" => theme.success,
+        "--success-foreground" => theme.success_foreground,
+        "--surface" => theme.surface,
+        "--surface-foreground" => theme.surface_foreground,
+        "--surface-secondary" => theme.surface_secondary,
+        "--surface-tertiary" => theme.surface_tertiary,
+        "--warning" => theme.warning,
+        "--warning-foreground" => theme.warning_foreground,
+        "--white" => theme.white,
+        "transparent" => hero::with_alpha(theme.black, 0.0),
+        _ => return None,
+    })
 }
 
-fn swatch_row(items: Vec<AnyElement>) -> impl IntoElement {
-    let mut row = view().flex_row().flex_wrap().gap_3();
-    for item in items {
-        row = row.child(item);
+// The MDX swatch props use only var() and two-stop OKLab mixes with explicit weights.
+fn color_value(theme: hero::HeroTheme, value: &str) -> Option<Rgba> {
+    if let Some(token) = value.strip_prefix("var(").and_then(|s| s.strip_suffix(')')) {
+        return color_token(theme, token);
     }
-    row
+    if let Some(mix) = value
+        .strip_prefix("color-mix(in oklab, ")
+        .and_then(|s| s.strip_suffix(')'))
+    {
+        let (a, b) = mix.split_once(", ")?;
+        let (color, weight) = a.rsplit_once(' ')?;
+        let a = color_value(theme, color)?;
+        let wa = weight.strip_suffix('%')?.parse::<f32>().ok()? / 100.0;
+        let (b, wb) = if let Some((color, weight)) = b.rsplit_once(' ') {
+            (
+                color_value(theme, color)?,
+                weight.strip_suffix('%')?.parse::<f32>().ok()? / 100.0,
+            )
+        } else {
+            (color_value(theme, b)?, 1.0 - wa)
+        };
+        return Some(hero::mix_oklab_css(a, wa, b, wb));
+    }
+    color_token(theme, value)
 }
 
-pub fn colors() -> impl IntoElement {
-    let vibrant = signal(hero::theme_overrides().vibrant_palette.unwrap_or(false));
+fn resolved(theme: hero::HeroTheme, value: HandbookColorValue) -> Rgba {
+    let source = value.css_value.unwrap_or(value.variable);
+    color_value(theme, source).unwrap_or(theme.background)
+}
+
+fn oklch_text(color: Rgba) -> String {
+    let lab = hero::rgba_to_oklab(color);
+    let chroma = lab.a.hypot(lab.b);
+    let hue = if chroma < 0.00005 {
+        0.0
+    } else {
+        lab.b.atan2(lab.a).to_degrees().rem_euclid(360.0)
+    };
+    let number = |v: f32| ((v * 10_000.0).round() / 10_000.0).to_string();
+    let alpha = if color.a < 1.0 {
+        format!(" / {}", number(color.a))
+    } else {
+        String::new()
+    };
+    format!(
+        "oklch({} {} {}{alpha})",
+        number(lab.l),
+        number(chroma),
+        number(hue)
+    )
+}
+
+fn color_label_color(theme: hero::HeroTheme, value: HandbookColorValue) -> Rgba {
+    let color = resolved(theme, value);
+    let black = hero::contrast_ratio_on(theme.black, color, theme.surface);
+    let white = hero::contrast_ratio_on(theme.white, color, theme.surface);
+    if black >= white {
+        theme.black
+    } else {
+        theme.white
+    }
+}
+
+fn wide() -> bool {
+    nsh_core::element::window().width.0 >= 640.0
+}
+
+fn flow(horizontal: bool) -> View {
+    if horizontal {
+        view().flex_row()
+    } else {
+        view().flex_col()
+    }
+}
+
+fn swatch(
+    label: (&'static str, &'static str),
+    mode_label: Option<&'static str>,
+    value: HandbookColorValue,
+    border: bool,
+    height: f32,
+) -> impl IntoElement {
+    let t = hero::active_theme();
+    let fill = resolved(t, value);
+    let foreground = color_label_color(t, value);
+    let content = move || {
+        tr(
+            value.tooltip_en.unwrap_or(value.variable),
+            value.tooltip_cn.unwrap_or(value.variable),
+        )
+    };
+    let mut labels = view().flex_col().min_w(px(0.0)).child(
+        text(move || tr(label.0, label.1))
+            .text_size(px(if mode_label.is_some() { 18.0 } else { 14.0 }))
+            .font_weight(FontWeight::MEDIUM)
+            .text_color(foreground),
+    );
+    if !wide() {
+        labels = labels.child(
+            text(move || content().split(':').next().unwrap_or(value.variable))
+                .font_family(crate::highlight::MONO_FONT)
+                .text_size(px(10.0))
+                .text_color(hero::with_alpha(foreground, 0.6)),
+        );
+    }
+    let mut tile = view()
+        .flex_row()
+        .min_h(px(height))
+        .items_center()
+        .justify_between()
+        .gap_2()
+        .px_4()
+        .py_2()
+        .rounded(px(t.radius_xl()))
+        .bg(fill)
+        .cursor_pointer()
+        .role(AccessibilityRole::Button)
+        .focusable(true)
+        .focus_visible(move |s| s.outline(px(2.0)).outline_color(t.focus))
+        .on_press(move || {
+            spawn(async move {
+                let value = oklch_text(fill);
+                if set_clipboard_text(&value).await != ClipboardWrite::Failed {
+                    hero::push_toast(
+                        tr("Copied color value", "已复制颜色值"),
+                        value,
+                        hero::HeroColor::Success,
+                    );
+                }
+            });
+        })
+        .child(labels);
+    if border {
+        tile = tile.border(px(1.0)).border_color(t.border);
+    }
+    if let Some(mode) = mode_label {
+        tile = tile.child(
+            text(mode)
+                .text_size(px(12.0))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(foreground),
+        );
+    }
+    view().flex_col().flex_1().min_w(px(0.0)).child(
+        hero::tooltip(content)
+            .delay(0.0)
+            .full_width(true)
+            .child(tile.w_full()),
+    )
+}
+
+fn mode_label(mode: hero::HeroThemeMode) -> &'static str {
+    match mode {
+        hero::HeroThemeMode::Light => "Light",
+        hero::HeroThemeMode::Dark => "Dark",
+    }
+}
+
+fn theme_chip(mode: hero::HeroThemeMode) -> impl IntoElement {
+    view()
+        .self_start()
+        .child(hero::chip(mode_label(mode)).size(hero::ChipSize::Sm).child(
+            crate::components::icon_gear(hero::active_theme().foreground, 14.0),
+        ))
+}
+
+fn swatch_row(swatches: &'static [HandbookColorSwatch]) -> View {
+    swatches.iter().fold(flow(wide()).gap_2(), |row, item| {
+        row.child(swatch(
+            (item.label_en, item.label_cn),
+            None,
+            item.value,
+            item.border,
+            56.0,
+        ))
+    })
+}
+
+fn color_group(label: impl IntoElement, value: HandbookColorValue) -> View {
+    let t = hero::active_theme();
     view()
         .flex_col()
-        .gap_8()
-        .child(preview_section(
-            "Accent & Status",
-            r#"let theme = hero::active_theme();
-let custom = hero::oklch_to_rgba(0.6204, 0.195, 253.83);
-let soft_fg = hero::mix_oklab_css(theme.accent, 0.70, theme.foreground, 0.30);
-let ratio = hero::contrast_ratio(theme.foreground, theme.surface);
-hero::set_vibrant_palette(true);"#,
-            r##"import { HeroUI } from "heroui-nsh";
+        .flex_1()
+        .min_w(px(0.0))
+        .gap(px(6.0))
+        .p_3()
+        .rounded(px(t.radius_xl()))
+        .bg(hero::composite_over(resolved(t, value), t.surface))
+        .child(label)
+}
 
-HeroUI.setVibrantPalette(true);
-HeroUI.setAccent("#0485F7", "#FCFCFC");"##,
-            move || {
+fn side_by_side(section: HandbookColorSideBySide, mode: hero::HeroThemeMode) -> impl IntoElement {
+    hero::theme_scope(mode, move || {
+        let t = hero::active_theme();
+        let name = (section.name_en, section.name_cn);
+        let base = color_group(
+            text(move || tr(name.0, name.1))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(color_label_color(t, section.base)),
+            section.base,
+        )
+        .child(swatch(("Hover", "Hover"), None, section.hover, false, 40.0))
+        .child(swatch(
+            ("Foreground", "Foreground"),
+            None,
+            section.foreground,
+            false,
+            40.0,
+        ));
+        let mut parts = flow(wide() && section.soft.is_some()).gap_2().child(base);
+        if let Some(soft) = section.soft {
+            parts = parts.child(
+                color_group(
+                    text(move || format!("{} Soft", tr(name.0, name.1)))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(t.foreground),
+                    soft.base,
+                )
+                .child(swatch(("Hover", "Hover"), None, soft.hover, true, 40.0))
+                .child(swatch(
+                    ("Foreground", "Foreground"),
+                    None,
+                    soft.foreground,
+                    false,
+                    40.0,
+                )),
+            );
+        }
+        view()
+            .flex_col()
+            .flex_1()
+            .min_w(px(0.0))
+            .gap_2()
+            .child(swatch(
+                name,
+                Some(mode_label(mode)),
+                section.base,
+                false,
+                52.0,
+            ))
+            .child(parts)
+    })
+}
+
+pub(crate) fn color_section(section: HandbookColorSection) -> AnyElement {
+    use hero::HeroThemeMode::{Dark, Light};
+    match section {
+        HandbookColorSection::SideBySide(section) => flow(wide())
+            .gap_4()
+            .child(
+                view()
+                    .flex_1()
+                    .min_w(px(0.0))
+                    .child(side_by_side(section, Light)),
+            )
+            .child(
+                view()
+                    .flex_1()
+                    .min_w(px(0.0))
+                    .child(side_by_side(section, Dark)),
+            )
+            .into_element(),
+        HandbookColorSection::Stacked { light, dark } => view()
+            .flex_col()
+            .gap_2()
+            .child(hero::theme_scope(Light, move || {
                 view()
                     .flex_col()
-                    .gap_4()
-                    .child(
-                        hero::switch(move || {
+                    .gap_2()
+                    .child(theme_chip(Light))
+                    .child(swatch_row(light))
+            }))
+            .child(hero::theme_scope(Dark, move || {
+                view()
+                    .flex_col()
+                    .gap_2()
+                    .child(theme_chip(Dark))
+                    .child(swatch_row(dark))
+            }))
+            .into_element(),
+        HandbookColorSection::Primitive(items) => swatch_row(items).into_element(),
+        HandbookColorSection::FormField(colors) => [Light, Dark]
+            .into_iter()
+            .fold(view().flex_col().gap_2(), |root, mode| {
+                root.child(hero::theme_scope(mode, move || {
+                    let t = hero::active_theme();
+                    let bg = color_group(
+                        hero::tooltip(move || {
                             tr(
-                                "Vibrant Palette ([data-vibrant-palette=\"true\"])",
-                                "鲜艳色板 ([data-vibrant-palette=\"true\"])",
+                                colors.bg.tooltip_en.unwrap_or(colors.bg.variable),
+                                colors.bg.tooltip_cn.unwrap_or(colors.bg.variable),
                             )
                         })
-                        .checked(move || vibrant.get())
-                        .on_change(move |ev: &hero::ToggleChangeEvent| {
-                            let hero::ToggleChangeEvent::Change { checked } = *ev;
-                            vibrant.set(checked);
-                            hero::set_vibrant_palette(checked);
-                        }),
+                        .child(text("Bg").text_color(color_label_color(t, colors.bg))),
+                        colors.bg,
                     )
-                    .child(swatch_row(vec![
-                        swatch_card(
-                            "accent",
-                            |t| t.accent,
-                            |t| t.accent_foreground,
-                            "oklch(0.6204 0.195 253.83)",
-                        )
-                        .into_element(),
-                        swatch_card(
-                            "accent-hover",
-                            |t| t.accent_hover,
-                            |t| t.accent_foreground,
-                            "90% / 10% oklab",
-                        )
-                        .into_element(),
-                        swatch_card(
-                            "accent-soft",
-                            |t| t.accent_soft,
-                            |t| t.accent_soft_foreground,
-                            "15% L / 12% D",
-                        )
-                        .into_element(),
-                        swatch_card(
-                            "success",
-                            |t| t.success,
-                            |t| t.success_foreground,
-                            "oklch(0.7329 0.1935 150.81)",
-                        )
-                        .into_element(),
-                        swatch_card(
-                            "warning",
-                            |t| t.warning,
-                            |t| t.warning_foreground,
-                            "oklch(0.7819 0.1585 72.33)",
-                        )
-                        .into_element(),
-                        swatch_card(
-                            "danger",
-                            |t| t.danger,
-                            |t| t.danger_foreground,
-                            "oklch(0.6532 0.2328 25.74)",
-                        )
-                        .into_element(),
-                        swatch_card(
-                            "danger-soft",
-                            |t| t.danger_soft,
-                            |t| t.danger_soft_foreground,
-                            "15% alpha L & D",
-                        )
-                        .into_element(),
-                    ]))
-            },
-        ))
-        .child(preview_section(
-            "Background & Surface",
-            r#"let t = hero::active_theme();
-// Surface elevation tiers (dark mode grows progressively lighter):
-// background -> surface -> surface_secondary -> surface_tertiary"#,
-            r#"<Surface variant="default" />
-<Surface variant="secondary" />
-<Surface variant="tertiary" />"#,
-            || {
-                swatch_row(vec![
-                    swatch_card(
-                        "background",
-                        |t| t.background,
-                        |t| t.foreground,
-                        "page canvas",
-                    )
-                    .into_element(),
-                    swatch_card("surface", |t| t.surface, |t| t.surface_foreground, "tier 1")
-                        .into_element(),
-                    swatch_card(
-                        "surface-secondary",
-                        |t| t.surface_secondary,
-                        |t| t.surface_secondary_foreground,
-                        "tier 2",
-                    )
-                    .into_element(),
-                    swatch_card(
-                        "surface-tertiary",
-                        |t| t.surface_tertiary,
-                        |t| t.surface_tertiary_foreground,
-                        "tier 3",
-                    )
-                    .into_element(),
-                    swatch_card(
-                        "overlay",
-                        |t| t.overlay,
-                        |t| t.overlay_foreground,
-                        "floating",
-                    )
-                    .into_element(),
-                    swatch_card(
-                        "default",
-                        |t| t.default,
-                        |t| t.default_foreground,
-                        "neutral",
-                    )
-                    .into_element(),
-                    swatch_card("muted", |t| t.muted, |t| t.background, "secondary text")
-                        .into_element(),
-                    swatch_card(
-                        "segment",
-                        |t| t.segment,
-                        |t| t.segment_foreground,
-                        "active pill",
-                    )
-                    .into_element(),
-                ])
-            },
-        ))
-        .child(preview_section(
-            "Form Field & Separator",
-            r#"let t = hero::active_theme();
-// field_hover: color-mix(in oklab, field 90%, foreground 2%)
-// field_border_hover: 88% / 10%; field_border_focus: 74% / 22%"#,
-            r#"// Automatic via active_theme() on every Input, TextField, Separator"#,
-            || {
-                swatch_row(vec![
-                    swatch_card(
-                        "field-background",
-                        |t| t.field_background,
-                        |t| t.field_foreground,
-                        "input base",
-                    )
-                    .into_element(),
-                    swatch_card("border", |t| t.border, |t| t.foreground, "1px border")
-                        .into_element(),
-                    swatch_card("separator", |t| t.separator, |t| t.foreground, "divider")
-                        .into_element(),
-                    swatch_card("focus", |t| t.focus, |t| t.accent_foreground, "focus-ring")
-                        .into_element(),
-                ])
-            },
-        ))
+                    .border(px(1.0))
+                    .border_color(t.border)
+                    .child(swatch(
+                        ("Hover", "Hover"),
+                        None,
+                        colors.bg_hover,
+                        true,
+                        40.0,
+                    ))
+                    .child(swatch(
+                        ("Focus", "Focus"),
+                        None,
+                        colors.bg_focus,
+                        true,
+                        40.0,
+                    ));
+                    let other = flow(!wide())
+                        .gap_2()
+                        .child(swatch(
+                            ("Placeholder", "Placeholder"),
+                            None,
+                            colors.placeholder,
+                            true,
+                            52.0,
+                        ))
+                        .child(swatch(
+                            ("Foreground", "Foreground"),
+                            None,
+                            colors.foreground,
+                            false,
+                            52.0,
+                        ));
+                    let other = if wide() { other.w(px(160.0)) } else { other };
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(theme_chip(mode))
+                        .child(flow(wide()).gap_2().child(bg).child(other))
+                }))
+            })
+            .into_element(),
+    }
 }
 
 pub fn theming() -> impl IntoElement {

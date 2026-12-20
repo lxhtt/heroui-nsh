@@ -10,6 +10,59 @@ pub struct TocItem {
 }
 
 #[derive(Clone, Copy)]
+pub struct HandbookColorValue {
+    pub variable: &'static str,
+    pub css_value: Option<&'static str>,
+    pub tooltip_en: Option<&'static str>,
+    pub tooltip_cn: Option<&'static str>,
+}
+
+#[derive(Clone, Copy)]
+pub struct HandbookColorSwatch {
+    pub label_en: &'static str,
+    pub label_cn: &'static str,
+    pub value: HandbookColorValue,
+    pub border: bool,
+}
+
+#[derive(Clone, Copy)]
+pub struct HandbookColorSoft {
+    pub base: HandbookColorValue,
+    pub hover: HandbookColorValue,
+    pub foreground: HandbookColorValue,
+}
+
+#[derive(Clone, Copy)]
+pub struct HandbookColorSideBySide {
+    pub name_en: &'static str,
+    pub name_cn: &'static str,
+    pub base: HandbookColorValue,
+    pub hover: HandbookColorValue,
+    pub foreground: HandbookColorValue,
+    pub soft: Option<HandbookColorSoft>,
+}
+
+#[derive(Clone, Copy)]
+pub struct HandbookColorFormField {
+    pub bg: HandbookColorValue,
+    pub bg_hover: HandbookColorValue,
+    pub bg_focus: HandbookColorValue,
+    pub placeholder: HandbookColorValue,
+    pub foreground: HandbookColorValue,
+}
+
+#[derive(Clone, Copy)]
+pub enum HandbookColorSection {
+    SideBySide(HandbookColorSideBySide),
+    Stacked {
+        light: &'static [HandbookColorSwatch],
+        dark: &'static [HandbookColorSwatch],
+    },
+    FormField(HandbookColorFormField),
+    Primitive(&'static [HandbookColorSwatch]),
+}
+
+#[derive(Clone, Copy)]
 pub enum DocBlock {
     H2 {
         en: &'static str,
@@ -29,6 +82,11 @@ pub enum DocBlock {
         en: &'static str,
         cn: &'static str,
     },
+    Callout {
+        kind: &'static str,
+        en: &'static str,
+        cn: &'static str,
+    },
     Bullet {
         en: &'static str,
         cn: &'static str,
@@ -36,6 +94,15 @@ pub enum DocBlock {
     Code {
         lang: &'static str,
         code: &'static str,
+    },
+    CodeBi {
+        lang: &'static str,
+        en: &'static str,
+        cn: &'static str,
+    },
+    CodeTabs {
+        labels: &'static [&'static str],
+        code: &'static [&'static str],
     },
     Preview {
         demo: &'static str,
@@ -46,6 +113,9 @@ pub enum DocBlock {
         rows_en: &'static [&'static [&'static str]],
         rows_cn: &'static [&'static [&'static str]],
     },
+    /// Explicit placement for the page's live Rust/TSX system examples.
+    HandbookExamples,
+    ColorSection(&'static HandbookColorSection),
     Related {
         slugs: &'static [&'static str],
     },

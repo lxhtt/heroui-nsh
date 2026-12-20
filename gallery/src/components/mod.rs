@@ -72,6 +72,7 @@ pub fn docs_tokens() -> DocsTokens {
 pub enum CodeLang {
     Rust,
     Tsx,
+    Css,
 }
 
 thread_local! {
@@ -492,7 +493,7 @@ where
                                 .child(code_lang_switch(global_lang, copied))
                                 .child(copy_pill(copied, move || match global_lang.get() {
                                     CodeLang::Rust => rust_code.to_owned(),
-                                    CodeLang::Tsx => demo_key
+                                    CodeLang::Tsx | CodeLang::Css => demo_key
                                         .and_then(|d| {
                                             crate::demo_sources::official_tsx(
                                                 d,
@@ -507,7 +508,7 @@ where
                         .child(code_block_dynamic(
                             move || match global_lang.get() {
                                 CodeLang::Rust => rust_code.to_owned(),
-                                CodeLang::Tsx => demo_key
+                                CodeLang::Tsx | CodeLang::Css => demo_key
                                     .and_then(|d| {
                                         crate::demo_sources::official_tsx(
                                             d,
@@ -753,13 +754,13 @@ where
                                 .child(code_lang_switch(global_lang, copied))
                                 .child(copy_pill(copied, move || match global_lang.get() {
                                     CodeLang::Rust => rust_for_copy(),
-                                    CodeLang::Tsx => tsx_for_copy(),
+                                    CodeLang::Tsx | CodeLang::Css => tsx_for_copy(),
                                 })),
                         )
                         .child(code_block_dynamic(
                             move || match global_lang.get() {
                                 CodeLang::Rust => rust_for_code(),
-                                CodeLang::Tsx => tsx_for_code(),
+                                CodeLang::Tsx | CodeLang::Css => tsx_for_code(),
                             },
                             global_lang,
                             true,
@@ -1111,14 +1112,7 @@ where
 
     let mut interactive_opt = Some(interactive_view);
 
-    // Mount live interactive runtime playground above official Handbook MDX prose/tables/code.
-    if slug.starts_with("handbook-")
-        && let Some(iv) = interactive_opt.take()
-    {
-        root = root.child(iv);
-        mounted_interactive = true;
-    }
-
+    // Handbook previews are inserted at their corresponding documentation section.
     for block in doc.blocks {
         if !matches!(block, crate::docs_ref::DocBlock::Bullet { .. }) {
             flush_bullets(&mut root, &mut pending_bullets);
@@ -1141,6 +1135,17 @@ where
                             .text_color(move || active_theme().foreground),
                     ),
                 );
+                let interactive_after = match slug {
+                    "handbook-theming" if en == "How It Works" => true,
+                    "handbook-styling" if en == "State-Based Styling" => true,
+                    "handbook-animation" if en == "Built-in Animations" => true,
+                    "handbook-composition" if en == "Compound Components" => true,
+                    _ => false,
+                };
+                if interactive_after && let Some(iv) = interactive_opt.take() {
+                    root = root.child(iv);
+                    mounted_interactive = true;
+                }
             }
             crate::docs_ref::DocBlock::H3 { en, cn, toc } => {
                 let mut wrap = view().pt_4().w(pct_full);
@@ -1179,14 +1184,94 @@ where
                         .text_color(move || docs_tokens().fg),
                 );
             }
+            crate::docs_ref::DocBlock::Callout { kind, en, cn } => {
+                let warning = matches!(kind, "warn" | "warning");
+                let color = move || {
+                    let theme = active_theme();
+                    if warning { theme.warning } else { theme.accent }
+                };
+                root = root.child(
+                    view()
+                        .w(pct_full)
+                        .border_l(px(3.0))
+                        .border_color(color)
+                        .rounded(px(8.0))
+                        .bg(move || with_alpha(color(), 0.1))
+                        .px_4()
+                        .py_3()
+                        .child(
+                            text(move || tr(en, cn))
+                                .text_size(px(15.0))
+                                .line_height(px(24.0))
+                                .text_color(move || docs_tokens().fg),
+                        ),
+                );
+            }
+            crate::docs_ref::DocBlock::CodeTabs { labels, code } => {
+                let selected = signal(0usize);
+                let list = labels.iter().zip(code).enumerate().fold(
+                    hero::tab_list(),
+                    |list, (index, (&label, _))| {
+                        list.child(
+                            hero::tab(label)
+                                .selected(move || selected.get() == index)
+                                .on_press(move || selected.set(index)),
+                        )
+                    },
+                );
+                root = root.child(
+                    hero::tabs().child(list).child(
+                        hero::tab_panel().child(
+                            view()
+                                .w(pct_full)
+                                .rounded(px(12.0))
+                                .bg(move || docs_tokens().demo)
+                                .overflow_hidden()
+                                .child(code_block_dynamic(
+                                    move || {
+                                        code.get(selected.get())
+                                            .copied()
+                                            .unwrap_or_default()
+                                            .to_owned()
+                                    },
+                                    signal(CodeLang::Tsx),
+                                    false,
+                                    false,
+                                )),
+                        ),
+                    ),
+                );
+            }
             crate::docs_ref::DocBlock::Bullet { en, cn } => {
                 pending_bullets.push((en, cn));
             }
+            crate::docs_ref::DocBlock::CodeBi { lang, en, cn } => {
+                let code_lang = signal(match lang {
+                    "rust" | "rs" => CodeLang::Rust,
+                    "css" => CodeLang::Css,
+                    _ => CodeLang::Tsx,
+                });
+                root = root.child(
+                    view()
+                        .w(pct_full)
+                        .rounded(px(16.0))
+                        .bg(move || docs_tokens().demo)
+                        .border(px(1.0))
+                        .border_color(move || docs_tokens().divider)
+                        .overflow_hidden()
+                        .child(code_block_dynamic(
+                            move || tr(en, cn).to_owned(),
+                            code_lang,
+                            false,
+                            true,
+                        )),
+                );
+            }
             crate::docs_ref::DocBlock::Code { lang, code } => {
-                let code_lang = signal(if lang == "rust" || lang == "rs" {
-                    CodeLang::Rust
-                } else {
-                    CodeLang::Tsx
+                let code_lang = signal(match lang {
+                    "rust" | "rs" => CodeLang::Rust,
+                    "css" => CodeLang::Css,
+                    _ => CodeLang::Tsx,
                 });
                 root = root.child(
                     view()
@@ -1329,6 +1414,16 @@ where
                 });
 
                 root = root.child(scroll().horizontal().w(pct_full).child(tbl_view));
+            }
+            crate::docs_ref::DocBlock::HandbookExamples => {
+                if let Some(examples) = interactive_opt.take() {
+                    root = root.child(examples);
+                    mounted_interactive = true;
+                }
+            }
+            crate::docs_ref::DocBlock::ColorSection(section) => {
+                mounted_interactive = true;
+                root = root.child(crate::pages::handbook::color_section(*section));
             }
             crate::docs_ref::DocBlock::Related { slugs } => {
                 let mut row = view().flex_row().flex_wrap().gap_3().w(pct_full);

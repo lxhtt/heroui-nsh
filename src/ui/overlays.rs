@@ -759,6 +759,9 @@ pub struct TooltipProps {
     /// Hover close delay in ms (`< 0` inherits `--tooltip-close-delay` from theme).
     #[prop(default = 0.0)]
     pub close_delay: Prop<f32>,
+    /// Stretch the trigger and its anchor to the available width.
+    #[prop(default)]
+    pub full_width: Prop<bool>,
     pub children: Prop<Children>,
 }
 
@@ -893,28 +896,34 @@ pub fn Tooltip(props: TooltipProps) -> impl IntoElement {
     };
 
     if has_trigger {
-        view()
-            .self_start()
-            .child(
-                view()
-                    .element_ref(&trigger_ref)
-                    .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
-                    .on_mouse_leave(move |_: &MouseEvent| hovered.set(false))
-                    .child(props.children),
-            )
-            .child(dynamic(move || {
-                mounted.get().then(|| {
-                    overlay()
-                        .anchor(&trigger_ref)
-                        .placement(placement.get_untracked().to_nsh())
-                        .align(Align::Center)
-                        .offset(px(8.0))
-                        .pointer_events(PointerEvents::None)
-                        .child(make_bubble())
-                        .into_element()
-                })
-            }))
-            .into_element()
+        let mut root = view();
+        let mut anchor = view();
+        if props.full_width.get() {
+            root = root.w_full();
+            anchor = anchor.w_full();
+        } else {
+            root = root.self_start();
+        }
+        root.child(
+            anchor
+                .element_ref(&trigger_ref)
+                .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
+                .on_mouse_leave(move |_: &MouseEvent| hovered.set(false))
+                .child(props.children),
+        )
+        .child(dynamic(move || {
+            mounted.get().then(|| {
+                overlay()
+                    .anchor(&trigger_ref)
+                    .placement(placement.get_untracked().to_nsh())
+                    .align(Align::Center)
+                    .offset(px(8.0))
+                    .pointer_events(PointerEvents::None)
+                    .child(make_bubble())
+                    .into_element()
+            })
+        }))
+        .into_element()
     } else {
         dynamic(move || mounted.get().then(|| make_bubble().into_element())).into_element()
     }

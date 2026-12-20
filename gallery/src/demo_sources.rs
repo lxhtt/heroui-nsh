@@ -6357,35 +6357,35 @@ export function UserSelection() {
   const users = [
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-      email: "bob@heroui.com",
+      email: "bob@example.com",
       fallback: "B",
       id: "1",
       name: "Bob",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-      email: "fred@heroui.com",
+      email: "fred@example.com",
       fallback: "F",
       id: "2",
       name: "Fred",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-      email: "martha@heroui.com",
+      email: "martha@example.com",
       fallback: "M",
       id: "3",
       name: "Martha",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg",
-      email: "john@heroui.com",
+      email: "john@example.com",
       fallback: "J",
       id: "4",
       name: "John",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg",
-      email: "jane@heroui.com",
+      email: "jane@example.com",
       fallback: "J",
       id: "5",
       name: "Jane",
@@ -6489,35 +6489,35 @@ export function UserSelection() {
   const users = [
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-      email: "bob@heroui.com",
+      email: "bob@example.com",
       fallback: "B",
       id: "1",
       name: "Bob",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-      email: "fred@heroui.com",
+      email: "fred@example.com",
       fallback: "F",
       id: "2",
       name: "Fred",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-      email: "martha@heroui.com",
+      email: "martha@example.com",
       fallback: "M",
       id: "3",
       name: "Martha",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg",
-      email: "john@heroui.com",
+      email: "john@example.com",
       fallback: "J",
       id: "4",
       name: "John",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg",
-      email: "jane@heroui.com",
+      email: "jane@example.com",
       fallback: "J",
       id: "5",
       name: "Jane",
@@ -6624,35 +6624,35 @@ export function UserSelectionMultiple() {
   const users = [
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-      email: "bob@heroui.com",
+      email: "bob@example.com",
       fallback: "B",
       id: "1",
       name: "Bob",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-      email: "fred@heroui.com",
+      email: "fred@example.com",
       fallback: "F",
       id: "2",
       name: "Fred",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-      email: "martha@heroui.com",
+      email: "martha@example.com",
       fallback: "M",
       id: "3",
       name: "Martha",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg",
-      email: "john@heroui.com",
+      email: "john@example.com",
       fallback: "J",
       id: "4",
       name: "John",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg",
-      email: "jane@heroui.com",
+      email: "jane@example.com",
       fallback: "J",
       id: "5",
       name: "Jane",
@@ -6767,35 +6767,35 @@ export function UserSelectionMultiple() {
   const users = [
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-      email: "bob@heroui.com",
+      email: "bob@example.com",
       fallback: "B",
       id: "1",
       name: "Bob",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-      email: "fred@heroui.com",
+      email: "fred@example.com",
       fallback: "F",
       id: "2",
       name: "Fred",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-      email: "martha@heroui.com",
+      email: "martha@example.com",
       fallback: "M",
       id: "3",
       name: "Martha",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg",
-      email: "john@heroui.com",
+      email: "john@example.com",
       fallback: "J",
       id: "4",
       name: "John",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg",
-      email: "jane@heroui.com",
+      email: "jane@example.com",
       fallback: "J",
       id: "5",
       name: "Jane",
@@ -13652,7 +13652,7 @@ export function Default() {
       <Card.Footer>
         <Link
           aria-label="前往 Acme 创作者中心（在新标签页打开）"
-          href="https://heroui.com"
+          href="https://github.com/lxhtt/heroui-nsh"
           rel="noopener noreferrer"
           target="_blank"
         >
@@ -13682,7 +13682,7 @@ export function Default() {
         <Link
           aria-label="Go to Acme Creator Hub (opens in new tab)"
           className="text-sm"
-          href="https://heroui.com"
+          href="https://github.com/lxhtt/heroui-nsh"
           rel="noopener noreferrer"
           target="_blank"
         >
@@ -20523,35 +20523,35 @@ export function CustomValue() {
   const users = [
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-      email: "bob@heroui.com",
+      email: "bob@example.com",
       fallback: "B",
       id: "1",
       name: "Bob",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-      email: "fred@heroui.com",
+      email: "fred@example.com",
       fallback: "F",
       id: "2",
       name: "Fred",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-      email: "martha@heroui.com",
+      email: "martha@example.com",
       fallback: "M",
       id: "3",
       name: "Martha",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg",
-      email: "john@heroui.com",
+      email: "john@example.com",
       fallback: "J",
       id: "4",
       name: "John",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg",
-      email: "jane@heroui.com",
+      email: "jane@example.com",
       fallback: "J",
       id: "5",
       name: "Jane",
@@ -20603,35 +20603,35 @@ export function CustomValue() {
   const users = [
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-      email: "bob@heroui.com",
+      email: "bob@example.com",
       fallback: "B",
       id: "1",
       name: "Bob",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-      email: "fred@heroui.com",
+      email: "fred@example.com",
       fallback: "F",
       id: "2",
       name: "Fred",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-      email: "martha@heroui.com",
+      email: "martha@example.com",
       fallback: "M",
       id: "3",
       name: "Martha",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg",
-      email: "john@heroui.com",
+      email: "john@example.com",
       fallback: "J",
       id: "4",
       name: "John",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg",
-      email: "jane@heroui.com",
+      email: "jane@example.com",
       fallback: "J",
       id: "5",
       name: "Jane",
@@ -26771,7 +26771,7 @@ export function CustomStyles() {
       <Label htmlFor="workspace-slug">工作区 URL</Label>
       <Input id="workspace-slug" placeholder="acme" type="text" />
       <Description className="leading-relaxed tracking-wide" id="workspace-slug-hint">
-        仅支持小写字母和连字符。将用于 app.heroui.com/acme
+        仅支持小写字母和连字符。将用于 app.example.com/acme
       </Description>
     </div>
   );
@@ -26785,7 +26785,7 @@ export function CustomStyles() {
       <Label htmlFor="workspace-slug">Workspace URL</Label>
       <Input id="workspace-slug" placeholder="acme" type="text" />
       <Description className="leading-relaxed tracking-wide" id="workspace-slug-hint">
-        Lowercase letters and hyphens only. Used in app.heroui.com/acme
+        Lowercase letters and hyphens only. Used in app.example.com/acme
       </Description>
     </div>
   );
@@ -27409,7 +27409,7 @@ export function CustomStyles() {
         </Disclosure.Heading>
         <Disclosure.Content>
           <Disclosure.Body className="text-sm text-muted">
-            请通过 help@heroui.com 联系我们。通常会在一个工作日内回复。
+            请通过 help@example.com 联系我们。通常会在一个工作日内回复。
           </Disclosure.Body>
         </Disclosure.Content>
       </Disclosure>
@@ -27447,7 +27447,7 @@ export function CustomStyles() {
         </Disclosure.Heading>
         <Disclosure.Content>
           <Disclosure.Body className="text-sm text-muted">
-            Reach us at help@heroui.com. Typical response time is under one business day.
+            Reach us at help@example.com. Typical response time is under one business day.
           </Disclosure.Body>
         </Disclosure.Content>
       </Disclosure>
@@ -31526,7 +31526,7 @@ import {Input} from "@heroui/react";
 import React from "react";
 
 export function Controlled() {
-  const [value, setValue] = React.useState("heroui.com");
+  const [value, setValue] = React.useState("example.com");
 
   return (
     <div className="flex w-80 flex-col gap-2">
@@ -31547,7 +31547,7 @@ import {Input} from "@heroui/react";
 import React from "react";
 
 export function Controlled() {
-  const [value, setValue] = React.useState("heroui.com");
+  const [value, setValue] = React.useState("example.com");
 
   return (
     <div className="flex w-80 flex-col gap-2">
@@ -32154,7 +32154,7 @@ import {Button, InputGroup, Label, TextField} from "@heroui/react";
 
 export function WithCopySuffix() {
   return (
-    <TextField className="w-full max-w-[280px]" defaultValue="heroui.com" name="website">
+    <TextField className="w-full max-w-[280px]" defaultValue="example.com" name="website">
       <Label>网站</Label>
       <InputGroup>
         <InputGroup.Input className="w-full max-w-[280px]" />
@@ -32175,7 +32175,7 @@ import {Button, InputGroup, Label, TextField} from "@heroui/react";
 
 export function WithCopySuffix() {
   return (
-    <TextField className="w-full max-w-[280px]" defaultValue="heroui.com" name="website">
+    <TextField className="w-full max-w-[280px]" defaultValue="example.com" name="website">
       <Label>Website</Label>
       <InputGroup>
         <InputGroup.Input className="w-full max-w-[280px]" />
@@ -32197,7 +32197,7 @@ import {Button, InputGroup, Label, TextField} from "@heroui/react";
 
 export function WithIconPrefixAndCopySuffix() {
   return (
-    <TextField className="w-full max-w-[280px]" defaultValue="heroui.com" name="website">
+    <TextField className="w-full max-w-[280px]" defaultValue="example.com" name="website">
       <Label>网站</Label>
       <InputGroup>
         <InputGroup.Prefix>
@@ -32221,7 +32221,7 @@ import {Button, InputGroup, Label, TextField} from "@heroui/react";
 
 export function WithIconPrefixAndCopySuffix() {
   return (
-    <TextField className="w-full max-w-[280px]" defaultValue="heroui.com" name="website">
+    <TextField className="w-full max-w-[280px]" defaultValue="example.com" name="website">
       <Label>Website</Label>
       <InputGroup>
         <InputGroup.Prefix>
@@ -32481,7 +32481,7 @@ import {InputGroup, Label, TextField} from "@heroui/react";
 
 export function WithTextPrefix() {
   return (
-    <TextField className="w-full max-w-[280px]" defaultValue="heroui.com" name="website">
+    <TextField className="w-full max-w-[280px]" defaultValue="example.com" name="website">
       <Label>网站</Label>
       <InputGroup>
         <InputGroup.Prefix>https://</InputGroup.Prefix>
@@ -32497,7 +32497,7 @@ import {InputGroup, Label, TextField} from "@heroui/react";
 
 export function WithTextPrefix() {
   return (
-    <TextField className="w-full max-w-[280px]" defaultValue="heroui.com" name="website">
+    <TextField className="w-full max-w-[280px]" defaultValue="example.com" name="website">
       <Label>Website</Label>
       <InputGroup>
         <InputGroup.Prefix>https://</InputGroup.Prefix>
@@ -34622,7 +34622,7 @@ export function Controlled() {
             </Avatar>
             <div className="flex flex-col">
               <Label>Bob</Label>
-              <Description>bob@heroui.com</Description>
+              <Description>bob@example.com</Description>
             </div>
             <ListBox.ItemIndicator>
               {({isSelected}) => (isSelected ? <Check className="size-4 text-accent" /> : null)}
@@ -34638,7 +34638,7 @@ export function Controlled() {
             </Avatar>
             <div className="flex flex-col">
               <Label>Fred</Label>
-              <Description>fred@heroui.com</Description>
+              <Description>fred@example.com</Description>
             </div>
             <ListBox.ItemIndicator>
               {({isSelected}) => (isSelected ? <Check className="size-4 text-accent" /> : null)}
@@ -34654,7 +34654,7 @@ export function Controlled() {
             </Avatar>
             <div className="flex flex-col">
               <Label>Martha</Label>
-              <Description>martha@heroui.com</Description>
+              <Description>martha@example.com</Description>
             </div>
             <ListBox.ItemIndicator>
               {({isSelected}) => (isSelected ? <Check className="size-4 text-accent" /> : null)}
@@ -34701,7 +34701,7 @@ export function Controlled() {
             </Avatar>
             <div className="flex flex-col">
               <Label>Bob</Label>
-              <Description>bob@heroui.com</Description>
+              <Description>bob@example.com</Description>
             </div>
             <ListBox.ItemIndicator>
               {({isSelected}) =>
@@ -34719,7 +34719,7 @@ export function Controlled() {
             </Avatar>
             <div className="flex flex-col">
               <Label>Fred</Label>
-              <Description>fred@heroui.com</Description>
+              <Description>fred@example.com</Description>
             </div>
             <ListBox.ItemIndicator>
               {({isSelected}) =>
@@ -34737,7 +34737,7 @@ export function Controlled() {
             </Avatar>
             <div className="flex flex-col">
               <Label>Martha</Label>
-              <Description>martha@heroui.com</Description>
+              <Description>martha@example.com</Description>
             </div>
             <ListBox.ItemIndicator>
               {({isSelected}) =>
@@ -34774,7 +34774,7 @@ export function CustomCheckIcon() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Bob</Label>
-            <Description>bob@heroui.com</Description>
+            <Description>bob@example.com</Description>
           </div>
           <ListBox.ItemIndicator>
             {({isSelected}) => (isSelected ? <Check className="size-4 text-accent" /> : null)}
@@ -34790,7 +34790,7 @@ export function CustomCheckIcon() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Fred</Label>
-            <Description>fred@heroui.com</Description>
+            <Description>fred@example.com</Description>
           </div>
           <ListBox.ItemIndicator>
             {({isSelected}) => (isSelected ? <Check className="size-4 text-accent" /> : null)}
@@ -34806,7 +34806,7 @@ export function CustomCheckIcon() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Martha</Label>
-            <Description>martha@heroui.com</Description>
+            <Description>martha@example.com</Description>
           </div>
           <ListBox.ItemIndicator>
             {({isSelected}) => (isSelected ? <Check className="size-4 text-accent" /> : null)}
@@ -34836,7 +34836,7 @@ export function CustomCheckIcon() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Bob</Label>
-            <Description>bob@heroui.com</Description>
+            <Description>bob@example.com</Description>
           </div>
           <ListBox.ItemIndicator>
             {({isSelected}) =>
@@ -34854,7 +34854,7 @@ export function CustomCheckIcon() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Fred</Label>
-            <Description>fred@heroui.com</Description>
+            <Description>fred@example.com</Description>
           </div>
           <ListBox.ItemIndicator>
             {({isSelected}) =>
@@ -34872,7 +34872,7 @@ export function CustomCheckIcon() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Martha</Label>
-            <Description>martha@heroui.com</Description>
+            <Description>martha@example.com</Description>
           </div>
           <ListBox.ItemIndicator>
             {({isSelected}) =>
@@ -34909,7 +34909,7 @@ export function CustomStyles() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Bob</Label>
-          <Description>bob@heroui.com</Description>
+          <Description>bob@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -34927,7 +34927,7 @@ export function CustomStyles() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Fred</Label>
-          <Description>fred@heroui.com</Description>
+          <Description>fred@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -34958,7 +34958,7 @@ export function CustomStyles() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Bob</Label>
-          <Description>bob@heroui.com</Description>
+          <Description>bob@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -34976,7 +34976,7 @@ export function CustomStyles() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Fred</Label>
-          <Description>fred@heroui.com</Description>
+          <Description>fred@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35000,7 +35000,7 @@ export function Default() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Bob</Label>
-          <Description>bob@heroui.com</Description>
+          <Description>bob@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35014,7 +35014,7 @@ export function Default() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Fred</Label>
-          <Description>fred@heroui.com</Description>
+          <Description>fred@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35028,7 +35028,7 @@ export function Default() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Martha</Label>
-          <Description>martha@heroui.com</Description>
+          <Description>martha@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35051,7 +35051,7 @@ export function Default() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Bob</Label>
-          <Description>bob@heroui.com</Description>
+          <Description>bob@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35065,7 +35065,7 @@ export function Default() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Fred</Label>
-          <Description>fred@heroui.com</Description>
+          <Description>fred@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35079,7 +35079,7 @@ export function Default() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Martha</Label>
-          <Description>martha@heroui.com</Description>
+          <Description>martha@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35104,7 +35104,7 @@ export function MultiSelect() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Bob</Label>
-            <Description>bob@heroui.com</Description>
+            <Description>bob@example.com</Description>
           </div>
           <ListBox.ItemIndicator />
         </ListBox.Item>
@@ -35118,7 +35118,7 @@ export function MultiSelect() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Fred</Label>
-            <Description>fred@heroui.com</Description>
+            <Description>fred@example.com</Description>
           </div>
           <ListBox.ItemIndicator />
         </ListBox.Item>
@@ -35132,7 +35132,7 @@ export function MultiSelect() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Martha</Label>
-            <Description>martha@heroui.com</Description>
+            <Description>martha@example.com</Description>
           </div>
           <ListBox.ItemIndicator />
         </ListBox.Item>
@@ -35157,7 +35157,7 @@ export function MultiSelect() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Bob</Label>
-            <Description>bob@heroui.com</Description>
+            <Description>bob@example.com</Description>
           </div>
           <ListBox.ItemIndicator />
         </ListBox.Item>
@@ -35171,7 +35171,7 @@ export function MultiSelect() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Fred</Label>
-            <Description>fred@heroui.com</Description>
+            <Description>fred@example.com</Description>
           </div>
           <ListBox.ItemIndicator />
         </ListBox.Item>
@@ -35185,7 +35185,7 @@ export function MultiSelect() {
           </Avatar>
           <div className="flex flex-col">
             <Label>Martha</Label>
-            <Description>martha@heroui.com</Description>
+            <Description>martha@example.com</Description>
           </div>
           <ListBox.ItemIndicator />
         </ListBox.Item>
@@ -35221,7 +35221,7 @@ export function RenderFunction() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Bob</Label>
-          <Description>bob@heroui.com</Description>
+          <Description>bob@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35239,7 +35239,7 @@ export function RenderFunction() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Fred</Label>
-          <Description>fred@heroui.com</Description>
+          <Description>fred@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35257,7 +35257,7 @@ export function RenderFunction() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Martha</Label>
-          <Description>martha@heroui.com</Description>
+          <Description>martha@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35291,7 +35291,7 @@ export function RenderFunction() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Bob</Label>
-          <Description>bob@heroui.com</Description>
+          <Description>bob@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35309,7 +35309,7 @@ export function RenderFunction() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Fred</Label>
-          <Description>fred@heroui.com</Description>
+          <Description>fred@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -35327,7 +35327,7 @@ export function RenderFunction() {
         </Avatar>
         <div className="flex flex-col">
           <Label>Martha</Label>
-          <Description>martha@heroui.com</Description>
+          <Description>martha@example.com</Description>
         </div>
         <ListBox.ItemIndicator />
       </ListBox.Item>
@@ -46795,35 +46795,35 @@ export function CustomValue() {
   const users = [
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-      email: "bob@heroui.com",
+      email: "bob@example.com",
       fallback: "B",
       id: "1",
       name: "Bob",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-      email: "fred@heroui.com",
+      email: "fred@example.com",
       fallback: "F",
       id: "2",
       name: "Fred",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-      email: "martha@heroui.com",
+      email: "martha@example.com",
       fallback: "M",
       id: "3",
       name: "Martha",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg",
-      email: "john@heroui.com",
+      email: "john@example.com",
       fallback: "J",
       id: "4",
       name: "John",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg",
-      email: "jane@heroui.com",
+      email: "jane@example.com",
       fallback: "J",
       id: "5",
       name: "Jane",
@@ -46902,35 +46902,35 @@ export function CustomValue() {
   const users = [
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg",
-      email: "bob@heroui.com",
+      email: "bob@example.com",
       fallback: "B",
       id: "1",
       name: "Bob",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg",
-      email: "fred@heroui.com",
+      email: "fred@example.com",
       fallback: "F",
       id: "2",
       name: "Fred",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg",
-      email: "martha@heroui.com",
+      email: "martha@example.com",
       fallback: "M",
       id: "3",
       name: "Martha",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg",
-      email: "john@heroui.com",
+      email: "john@example.com",
       fallback: "J",
       id: "4",
       name: "John",
     },
     {
       avatarUrl: "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg",
-      email: "jane@heroui.com",
+      email: "jane@example.com",
       fallback: "J",
       id: "5",
       name: "Jane",

@@ -744,6 +744,20 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                                 t.field_background
                             }
                         })
+                        .hover(|s| {
+                            s.bg(move || {
+                                let t = active_theme();
+                                if selected() {
+                                    if invalid.get() {
+                                        t.danger_hover
+                                    } else {
+                                        t.accent_hover
+                                    }
+                                } else {
+                                    t.field_hover
+                                }
+                            })
+                        })
                         .border(px(1.0))
                         .border_color(move || {
                             let t = active_theme();
@@ -917,6 +931,7 @@ pub fn Radio(props: RadioProps, cx: Scope<SelectEvent>) -> impl IntoElement {
                         .duration(150.0)
                         .ease_out()
                         .bg(move || active_theme().field_background)
+                        .hover(|s| s.bg(move || active_theme().field_hover))
                         .border(move || px(if selected.get() { 5.0 } else { 1.0 }))
                         .border_color(move || {
                             let t = active_theme();

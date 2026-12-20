@@ -65,65 +65,67 @@ pub fn ToggleButton(props: ToggleButtonProps, cx: Scope<ToggleButtonEvent>) -> i
         HeroSize::Lg => (40.0, 16.0, 14.0),
     };
 
-    view()
-        .role(AccessibilityRole::Button)
-        .disabled(move || disabled.get())
-        .accessibility_state(move || AccessibilityState {
-            selected: selected.get(),
-            ..AccessibilityState::default()
-        })
-        .h(move || px(metrics().0))
-        .when(icon_only.get_untracked(), |v| v.w(move || px(metrics().0)))
-        .when(!icon_only.get_untracked(), |v| {
-            v.px(move || px(metrics().1))
-        })
-        .items_center()
-        .justify_center()
-        .rounded(move || px(active_theme().radius_xl()))
-        .bg(move || {
-            let t = active_theme();
-            if selected.get() { t.accent } else { t.default }
-        })
-        .hover(|s| {
-            s.bg(move || {
-                let t = active_theme();
-                if selected.get() {
-                    t.accent_hover
-                } else {
-                    t.default_hover
-                }
+    crate::styles::apply_focus_ring(
+        view()
+            .role(AccessibilityRole::Button)
+            .disabled(move || disabled.get())
+            .accessibility_state(move || AccessibilityState {
+                selected: selected.get(),
+                ..AccessibilityState::default()
             })
-        })
-        .opacity(move || {
-            if disabled.get() {
-                active_theme().disabled_opacity
-            } else {
-                1.0
-            }
-        })
-        .transition_colors()
-        .duration(150.0)
-        .cursor_pointer()
-        .active(|s| s.scale(0.97))
-        .on_press(move || {
-            if !disabled.get() {
-                cx.emit(ToggleButtonEvent::Change {
-                    selected: !selected.get(),
-                });
-            }
-        })
-        .child(
-            text(move || label.get())
-                .text_size(move || px(metrics().2))
-                .text_color(move || {
+            .h(move || px(metrics().0))
+            .when(icon_only.get_untracked(), |v| v.w(move || px(metrics().0)))
+            .when(!icon_only.get_untracked(), |v| {
+                v.px(move || px(metrics().1))
+            })
+            .items_center()
+            .justify_center()
+            .rounded(move || px(active_theme().radius_xl()))
+            .bg(move || {
+                let t = active_theme();
+                if selected.get() { t.accent } else { t.default }
+            })
+            .hover(|s| {
+                s.bg(move || {
                     let t = active_theme();
                     if selected.get() {
-                        t.accent_foreground
+                        t.accent_hover
                     } else {
-                        t.default_foreground
+                        t.default_hover
                     }
-                }),
-        )
+                })
+            })
+            .opacity(move || {
+                if disabled.get() {
+                    active_theme().disabled_opacity
+                } else {
+                    1.0
+                }
+            })
+            .transition_colors()
+            .duration(150.0)
+            .cursor_pointer()
+            .active(|s| s.scale(0.97))
+            .on_press(move || {
+                if !disabled.get() {
+                    cx.emit(ToggleButtonEvent::Change {
+                        selected: !selected.get(),
+                    });
+                }
+            })
+            .child(
+                text(move || label.get())
+                    .text_size(move || px(metrics().2))
+                    .text_color(move || {
+                        let t = active_theme();
+                        if selected.get() {
+                            t.accent_foreground
+                        } else {
+                            t.default_foreground
+                        }
+                    }),
+            ),
+    )
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -216,61 +218,63 @@ pub fn Tab(props: TabProps, cx: Scope<PressEvent>) -> impl IntoElement {
     let label = props.label;
     let selected = props.selected;
     let disabled = props.disabled;
-    view()
-        .role(AccessibilityRole::Tab)
-        .disabled(move || disabled.get())
-        .accessibility_state(move || AccessibilityState {
-            selected: selected.get(),
-            ..AccessibilityState::default()
-        })
-        .h(px(30.0))
-        .px_3()
-        .items_center()
-        .justify_center()
-        .rounded(move || px(active_theme().radius_xl()))
-        .bg(move || {
-            let t = active_theme();
-            if selected.get() { t.segment } else { clear() }
-        })
-        .when(selected.get(), |v| v.shadow_xs())
-        .transition_all()
-        .duration(150.0)
-        .ease_bezier(0.23, 1.0, 0.32, 1.0)
-        .hover(move |s| {
-            s.bg(move || {
-                let t = active_theme();
-                if selected.get() {
-                    t.segment
-                } else {
-                    with_alpha(t.foreground, 0.04)
-                }
+    crate::styles::apply_focus_ring(
+        view()
+            .role(AccessibilityRole::Tab)
+            .disabled(move || disabled.get())
+            .accessibility_state(move || AccessibilityState {
+                selected: selected.get(),
+                ..AccessibilityState::default()
             })
-        })
-        .cursor_pointer()
-        .opacity(move || {
-            if disabled.get() {
-                active_theme().disabled_opacity
-            } else {
-                1.0
-            }
-        })
-        .on_press(move || {
-            if !disabled.get() {
-                cx.emit(PressEvent::Press);
-            }
-        })
-        .child(
-            text(move || label.get())
-                .text_size(px(13.0))
-                .text_color(move || {
+            .h(px(30.0))
+            .px_3()
+            .items_center()
+            .justify_center()
+            .rounded(move || px(active_theme().radius_xl()))
+            .bg(move || {
+                let t = active_theme();
+                if selected.get() { t.segment } else { clear() }
+            })
+            .when(selected.get(), |v| v.shadow_xs())
+            .transition_all()
+            .duration(150.0)
+            .ease_bezier(0.23, 1.0, 0.32, 1.0)
+            .hover(move |s| {
+                s.bg(move || {
                     let t = active_theme();
                     if selected.get() {
-                        t.segment_foreground
+                        t.segment
                     } else {
-                        t.muted
+                        with_alpha(t.foreground, 0.04)
                     }
-                }),
-        )
+                })
+            })
+            .cursor_pointer()
+            .opacity(move || {
+                if disabled.get() {
+                    active_theme().disabled_opacity
+                } else {
+                    1.0
+                }
+            })
+            .on_press(move || {
+                if !disabled.get() {
+                    cx.emit(PressEvent::Press);
+                }
+            })
+            .child(
+                text(move || label.get())
+                    .text_size(px(13.0))
+                    .text_color(move || {
+                        let t = active_theme();
+                        if selected.get() {
+                            t.segment_foreground
+                        } else {
+                            t.muted
+                        }
+                    }),
+            ),
+    )
 }
 
 #[component]
@@ -311,8 +315,13 @@ pub fn BreadcrumbItem(props: BreadcrumbItemProps, cx: Scope<PressEvent>) -> impl
         .flex_row()
         .items_center()
         .gap_1()
-        .child(
+        .child(crate::styles::apply_focus_ring(
             view()
+                .rounded(px(4.0))
+                .cursor_pointer()
+                .transition_colors()
+                .duration(150.0)
+                .hover(move |s| s.opacity(if current.get() { 1.0 } else { 0.8 }))
                 .on_press(move || {
                     if !current.get() {
                         cx.emit(PressEvent::Press);
@@ -326,7 +335,7 @@ pub fn BreadcrumbItem(props: BreadcrumbItemProps, cx: Scope<PressEvent>) -> impl
                             if current.get() { t.foreground } else { t.muted }
                         }),
                 ),
-        )
+        ))
         .child(dynamic(move || {
             sep.get()
                 .then(|| icon_chevron_right(active_theme().muted, 13.0).into_element())
@@ -355,7 +364,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
         .flex_row()
         .items_center()
         .gap_1()
-        .child(
+        .child(crate::styles::apply_focus_ring(
             view()
                 .role(AccessibilityRole::Button)
                 .h(px(32.0))
@@ -364,6 +373,17 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                 .justify_center()
                 .rounded(move || px(active_theme().radius_xl()))
                 .bg(move || active_theme().default)
+                .hover(|s| s.bg(move || active_theme().default_hover))
+                .transition_colors()
+                .duration(150.0)
+                .cursor_pointer()
+                .opacity(move || {
+                    if page.get() <= 1 {
+                        active_theme().disabled_opacity
+                    } else {
+                        1.0
+                    }
+                })
                 .on_press(move || {
                     let cur = page.get();
                     if cur > 1 {
@@ -375,7 +395,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                         .text_size(px(13.0))
                         .text_color(move || active_theme().default_foreground),
                 ),
-        )
+        ))
         .child(dynamic(move || {
             let cur = page.get();
             let tot = total.get().max(1);
@@ -416,7 +436,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
             }
             Some(row.into_element())
         }))
-        .child(
+        .child(crate::styles::apply_focus_ring(
             view()
                 .role(AccessibilityRole::Button)
                 .h(px(32.0))
@@ -425,6 +445,17 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                 .justify_center()
                 .rounded(move || px(active_theme().radius_xl()))
                 .bg(move || active_theme().default)
+                .hover(|s| s.bg(move || active_theme().default_hover))
+                .transition_colors()
+                .duration(150.0)
+                .cursor_pointer()
+                .opacity(move || {
+                    if page.get() >= total.get().max(1) {
+                        active_theme().disabled_opacity
+                    } else {
+                        1.0
+                    }
+                })
                 .on_press(move || {
                     let cur = page.get();
                     let tot = total.get().max(1);
@@ -437,7 +468,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                         .text_size(px(13.0))
                         .text_color(move || active_theme().default_foreground),
                 ),
-        )
+        ))
 }
 
 // ---------------------------------------------------------------------------
@@ -469,7 +500,7 @@ pub fn Disclosure(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl Into
         .bg(move || active_theme().surface)
         .border(px(1.0))
         .border_color(move || active_theme().border)
-        .child(
+        .child(crate::styles::apply_focus_ring(
             view()
                 .role(AccessibilityRole::Button)
                 .flex_row()
@@ -477,6 +508,11 @@ pub fn Disclosure(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl Into
                 .justify_between()
                 .px_4()
                 .py_3()
+                .rounded(move || px(active_theme().radius_2xl()))
+                .hover(|s| s.bg(move || active_theme().surface_hover))
+                .transition_colors()
+                .duration(150.0)
+                .cursor_pointer()
                 .on_press(move || {
                     cx.emit(ExpandedEvent::Change {
                         expanded: !expanded.get(),
@@ -495,7 +531,7 @@ pub fn Disclosure(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl Into
                         icon_chevron_right(t.muted, 16.0).into_element()
                     })
                 })),
-        )
+        ))
         .child(dynamic(move || {
             if expanded.get() {
                 Some(
@@ -541,7 +577,7 @@ pub fn AccordionItem(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl I
         .w(pct(1.0))
         .border_b(px(1.0))
         .border_color(move || active_theme().separator)
-        .child(
+        .child(crate::styles::apply_focus_ring(
             view()
                 .role(AccessibilityRole::Button)
                 .flex_row()
@@ -550,6 +586,9 @@ pub fn AccordionItem(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl I
                 .px_4()
                 .py_3()
                 .hover(|s| s.bg(move || active_theme().surface_hover))
+                .transition_colors()
+                .duration(150.0)
+                .cursor_pointer()
                 .on_press(move || {
                     cx.emit(ExpandedEvent::Change {
                         expanded: !expanded.get(),
@@ -568,7 +607,7 @@ pub fn AccordionItem(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl I
                         icon_chevron_right(t.muted, 16.0).into_element()
                     })
                 })),
-        )
+        ))
         .child(dynamic(move || {
             if expanded.get() {
                 Some(
@@ -613,46 +652,63 @@ pub fn Tag(props: TagProps, cx: Scope<TagEvent>) -> impl IntoElement {
     let selected = props.selected;
     let removable = props.removable;
 
-    view()
-        .flex_row()
-        .items_center()
-        .gap_1()
-        .h(px(26.0))
-        .px(px(10.0))
-        .rounded(px(999.0))
-        .bg(move || {
-            let t = active_theme();
-            if selected.get() { t.accent } else { t.default }
-        })
-        .on_press(move || cx.emit(TagEvent::Press))
-        .child(
-            text(move || label.get())
-                .text_size(px(12.0))
-                .text_color(move || {
+    crate::styles::apply_focus_ring(
+        view()
+            .flex_row()
+            .items_center()
+            .gap_1()
+            .h(px(26.0))
+            .px(px(10.0))
+            .rounded(px(999.0))
+            .bg(move || {
+                let t = active_theme();
+                if selected.get() { t.accent } else { t.default }
+            })
+            .hover(|s| {
+                s.bg(move || {
                     let t = active_theme();
                     if selected.get() {
-                        t.accent_foreground
+                        t.accent_hover
                     } else {
-                        t.default_foreground
+                        t.default_hover
                     }
-                }),
-        )
-        .child(dynamic(move || {
-            removable.get().then(|| {
-                view()
-                    .role(AccessibilityRole::Button)
-                    .on_press(move || cx.emit(TagEvent::Remove))
-                    .child(icon_x(
-                        if selected.get() {
-                            active_theme().accent_foreground
-                        } else {
-                            active_theme().muted
-                        },
-                        11.0,
-                    ))
-                    .into_element()
+                })
             })
-        }))
+            .transition_colors()
+            .duration(150.0)
+            .cursor_pointer()
+            .on_press(move || cx.emit(TagEvent::Press))
+            .child(
+                text(move || label.get())
+                    .text_size(px(12.0))
+                    .text_color(move || {
+                        let t = active_theme();
+                        if selected.get() {
+                            t.accent_foreground
+                        } else {
+                            t.default_foreground
+                        }
+                    }),
+            )
+            .child(dynamic(move || {
+                removable.get().then(|| {
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .rounded(px(999.0))
+                        .cursor_pointer()
+                        .on_press(move || cx.emit(TagEvent::Remove))
+                        .child(icon_x(
+                            if selected.get() {
+                                active_theme().accent_foreground
+                            } else {
+                                active_theme().muted
+                            },
+                            11.0,
+                        ))
+                        .into_element()
+                })
+            })),
+    )
 }
 
 #[component]
@@ -765,56 +821,70 @@ pub fn ListBoxItem(props: ListBoxItemProps, cx: Scope<PressEvent>) -> impl IntoE
     let selected = props.selected;
     let disabled = props.disabled;
 
-    view()
-        .role(AccessibilityRole::Button)
-        .disabled(move || disabled.get())
-        .flex_col()
-        .gap(px(2.0))
-        .px_3()
-        .py_2()
-        .rounded(move || px(active_theme().radius_xl()))
-        .bg(move || {
-            let t = active_theme();
-            if selected.get() {
-                t.accent_soft
-            } else {
-                clear()
-            }
-        })
-        .hover(|s| s.bg(move || active_theme().default_soft))
-        .opacity(move || {
-            if disabled.get() {
-                active_theme().disabled_opacity
-            } else {
-                1.0
-            }
-        })
-        .on_press(move || {
-            if !disabled.get() {
-                cx.emit(PressEvent::Press);
-            }
-        })
-        .child(
-            text(move || label.get())
-                .text_size(px(14.0))
-                .text_color(move || {
+    crate::styles::apply_focus_ring(
+        view()
+            .role(AccessibilityRole::Button)
+            .disabled(move || disabled.get())
+            .flex_col()
+            .gap(px(2.0))
+            .px_3()
+            .py_2()
+            .rounded(move || px(active_theme().radius_xl()))
+            .bg(move || {
+                let t = active_theme();
+                if selected.get() {
+                    t.accent_soft
+                } else {
+                    clear()
+                }
+            })
+            .hover(|s| {
+                s.bg(move || {
                     let t = active_theme();
                     if selected.get() {
-                        t.accent_soft_foreground
+                        t.accent_soft_hover
                     } else {
-                        t.foreground
+                        t.default_soft
                     }
-                }),
-        )
-        .child(dynamic(move || {
-            let d = desc.get();
-            (!d.is_empty()).then(|| {
-                text(d)
-                    .text_size(px(12.0))
-                    .text_color(move || active_theme().muted)
-                    .into_element()
+                })
             })
-        }))
+            .transition_colors()
+            .duration(150.0)
+            .cursor_pointer()
+            .opacity(move || {
+                if disabled.get() {
+                    active_theme().disabled_opacity
+                } else {
+                    1.0
+                }
+            })
+            .on_press(move || {
+                if !disabled.get() {
+                    cx.emit(PressEvent::Press);
+                }
+            })
+            .child(
+                text(move || label.get())
+                    .text_size(px(14.0))
+                    .text_color(move || {
+                        let t = active_theme();
+                        if selected.get() {
+                            t.accent_soft_foreground
+                        } else {
+                            t.foreground
+                        }
+                    }),
+            )
+            .child(dynamic(move || {
+                let d = desc.get();
+                (!d.is_empty()).then(|| {
+                    text(d)
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element()
+                })
+            })),
+    )
 }
 
 #[component]
@@ -854,6 +924,18 @@ pub fn TableRow(props: TableRowProps) -> impl IntoElement {
                 clear()
             }
         })
+        .hover(|s| {
+            s.bg(move || {
+                let t = active_theme();
+                if is_header.get() {
+                    t.surface_secondary
+                } else {
+                    t.surface_hover
+                }
+            })
+        })
+        .transition_colors()
+        .duration(120.0)
         .border_b(px(1.0))
         .border_color(move || active_theme().separator)
         .child(props.children)

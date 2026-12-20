@@ -2560,26 +2560,180 @@ fn sheet_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "sheet-placements"
-        | "sheet-snap-points"
+        "sheet-placements" => {
+            let active = signal(None::<hero::DrawerPlacement>);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::sheet()
+    .open(move || active.get().is_some())
+    .placement(move || active.get().unwrap_or(DrawerPlacement::Bottom))
+    .title("Sheet Placement")"#,
+                    r#"<Sheet placement="top|bottom|left|right">...</Sheet>"#,
+                    move || {
+                        let btn = |pl: hero::DrawerPlacement, en: &'static str, zh: &'static str| {
+                            hero::button(move || tr(en, zh))
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || active.set(Some(pl)))
+                        };
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .gap_2()
+                            .child(btn(hero::DrawerPlacement::Top, "Top", "顶部"))
+                            .child(btn(hero::DrawerPlacement::Bottom, "Bottom", "底部"))
+                            .child(btn(hero::DrawerPlacement::Left, "Left", "左侧"))
+                            .child(btn(hero::DrawerPlacement::Right, "Right", "右侧"))
+                            .child(
+                                hero::sheet()
+                                    .open(move || active.get().is_some())
+                                    .placement(move || active.get().unwrap_or(hero::DrawerPlacement::Bottom))
+                                    .title(move || match active.get().unwrap_or(hero::DrawerPlacement::Bottom) {
+                                        hero::DrawerPlacement::Top => tr("Top Sheet", "顶部面板"),
+                                        hero::DrawerPlacement::Bottom => tr("Bottom Sheet", "底部面板"),
+                                        hero::DrawerPlacement::Left => tr("Left Sheet", "左侧面板"),
+                                        hero::DrawerPlacement::Right => tr("Right Sheet", "右侧面板"),
+                                    })
+                                    .on_close(move || active.set(None))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .gap_3()
+                                            .child(text(move || tr("Slides in from the chosen edge with smooth easing.", "从所选边缘平滑滑入。")).text_size(px(13.5)).text_color(move || active_theme().muted))
+                                            .child(hero::button(move || tr("Close", "关闭")).size(ButtonSize::Sm).on_press(move || active.set(None))),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "sheet-detached" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::sheet().detached(true).open(move || open.get()).title("Detached Sheet")"#,
+                    r#"<Sheet isDetached>...</Sheet>"#,
+                    move || {
+                        view()
+                            .child(hero::button(move || tr("Open Detached Sheet", "打开悬浮面板")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true)))
+                            .child(
+                                hero::sheet()
+                                    .detached(true)
+                                    .open(move || open.get())
+                                    .title(move || tr("Detached Sheet", "悬浮面板"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .gap_3()
+                                            .child(text(move || tr("Detached sheets float 8px from the viewport edges with rounded corners on all sides.", "悬浮面板四周保留 8px 间距并拥有完整圆角。")).text_size(px(13.5)).text_color(move || active_theme().muted))
+                                            .child(hero::button(move || tr("Done", "完成")).size(ButtonSize::Sm).on_press(move || open.set(false))),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "sheet-with-form" => {
+            let open = signal(false);
+            let title_val = signal(String::new());
+            let note_val = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::sheet().open(move || open.get()).title("Create note")
+    .child(hero::input_field().placeholder("Title"))"#,
+                    r#"<Sheet><form>...</form></Sheet>"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Create note", "新建笔记"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::sheet()
+                                    .open(move || open.get())
+                                    .title(move || tr("Create note", "新建笔记"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .gap_3()
+                                            .child(
+                                                hero::input_field()
+                                                    .value(move || title_val.get())
+                                                    .placeholder(move || {
+                                                        tr("Note title", "笔记标题")
+                                                    })
+                                                    .on_change(move |ev: &hero::InputEvent| {
+                                                        if let hero::InputEvent::Change { value } =
+                                                            ev
+                                                        {
+                                                            title_val.set(value.clone());
+                                                        }
+                                                    }),
+                                            )
+                                            .child(
+                                                hero::text_area()
+                                                    .value(move || note_val.get())
+                                                    .placeholder(move || {
+                                                        tr("Write details...", "输入详情...")
+                                                    })
+                                                    .on_change(move |ev: &hero::InputEvent| {
+                                                        if let hero::InputEvent::Change { value } =
+                                                            ev
+                                                        {
+                                                            note_val.set(value.clone());
+                                                        }
+                                                    }),
+                                            )
+                                            .child(
+                                                view()
+                                                    .flex_row()
+                                                    .justify_end()
+                                                    .gap_2()
+                                                    .child(
+                                                        hero::button(move || tr("Cancel", "取消"))
+                                                            .size(ButtonSize::Sm)
+                                                            .variant(ButtonVariant::Tertiary)
+                                                            .on_press(move || open.set(false)),
+                                                    )
+                                                    .child(
+                                                        hero::button(move || tr("Save", "保存"))
+                                                            .size(ButtonSize::Sm)
+                                                            .on_press(move || open.set(false)),
+                                                    ),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "sheet-snap-points"
         | "sheet-snap-points-sequential"
         | "sheet-snap-points-custom-fade"
         | "sheet-non-dismissable"
         | "sheet-scrollable-content"
-        | "sheet-with-form"
-        | "sheet-detached"
         | "sheet-controlled"
         | "sheet-handle-only"
         | "sheet-nested"
         | "sheet-professions-picker" => {
             let open = signal(false);
             let title = match demo {
-                "sheet-with-form" => ("Create note", "新建笔记"),
                 "sheet-professions-picker" => ("Choose profession", "选择职业"),
-                "sheet-snap-points" | "sheet-snap-points-sequential" => {
-                    ("Snap points sheet", "吸附档位面板")
-                }
-                _ => ("Bottom Sheet", "底部面板"),
+                "sheet-non-dismissable" => ("Required action", "必须确认"),
+                "sheet-scrollable-content" => ("Scrollable sheet", "可滚动面板"),
+                "sheet-controlled" => ("Controlled sheet", "受控面板"),
+                "sheet-nested" => ("Primary sheet", "主面板"),
+                _ => ("Snap points sheet", "吸附档位面板"),
             };
             Some(
                 preview_section(
@@ -2588,7 +2742,11 @@ fn sheet_slot(demo: &str) -> Option<AnyElement> {
                     r#"<Sheet isOpen={open} onOpenChange={setOpen}>...</Sheet>"#,
                     move || {
                         view()
-                            .child(hero::button(move || tr("Open Sheet", "打开底部面板")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true)))
+                            .flex_row()
+                            .items_center()
+                            .gap_3()
+                            .child(hero::button(move || tr(title.0, title.1)).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true)))
+                            .child(text(move || if open.get() { tr("Open", "已打开") } else { tr("Closed", "已关闭") }).text_size(px(12.0)).text_color(move || active_theme().muted))
                             .child(
                                 hero::sheet()
                                     .open(move || open.get())
@@ -2645,15 +2803,72 @@ hero::tooltip("Bottom").placement(TooltipPlacement::Bottom)..."#,
             )
             .into_element(),
         ),
-        "tooltip-with-arrow" | "tooltip-custom-trigger" | "tooltip-render-function" | "tooltip-custom-styles" => Some(
+        "tooltip-with-arrow" => Some(
             preview_section(
                 "",
-                r#"hero::tooltip("Helpful hint").placement(TooltipPlacement::Top).child(hero::button("Hover"))"#,
-                r#"<Tooltip><Button>Hover</Button><Tooltip.Content>Helpful hint</Tooltip.Content></Tooltip>"#,
+                r#"hero::tooltip("Tooltip with arrow")
+    .show_arrow(true)
+    .placement(TooltipPlacement::Top)
+    .child(hero::button("Hover me"))"#,
+                r#"<Tooltip><Tooltip.Content showArrow><Tooltip.Arrow />Tooltip with arrow</Tooltip.Content></Tooltip>"#,
+                || {
+                    hero::tooltip(move || tr("Tooltip with arrow", "带箭头的工具提示"))
+                        .show_arrow(true)
+                        .placement(TooltipPlacement::Top)
+                        .child(hero::button(move || tr("Hover for arrow", "悬停查看箭头")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary))
+                },
+            )
+            .into_element(),
+        ),
+        "tooltip-custom-trigger" => Some(
+            preview_section(
+                "",
+                r#"hero::tooltip("Verified status").show_arrow(true).child(hero::chip("Verified"))"#,
+                r#"<Tooltip><Tooltip.Trigger>...</Tooltip.Trigger><Tooltip.Content>...</Tooltip.Content></Tooltip>"#,
+                || {
+                    hero::tooltip(move || tr("Verified workspace member", "已认证工作区成员"))
+                        .show_arrow(true)
+                        .child(hero::chip(move || tr("Verified", "已认证")).color(hero::ChipColor::Success).variant(hero::ChipVariant::Soft))
+                },
+            )
+            .into_element(),
+        ),
+        "tooltip-render-function" => {
+            let forced = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::tooltip("Controlled hint").open(move || forced.get()).show_arrow(true).child(...)"#,
+                    r#"<Tooltip isOpen={open}>...</Tooltip>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_3()
+                            .child(hero::switch(move || tr("Force open", "强制显示")).checked(move || forced.get()).on_change(move |ev: &hero::ToggleChangeEvent| { let hero::ToggleChangeEvent::Change { checked } = *ev; forced.set(checked); }))
+                            .child(
+                                hero::tooltip(move || tr("Controlled overlay tooltip", "受控浮层工具提示"))
+                                    .open(move || forced.get())
+                                    .show_arrow(true)
+                                    .placement(TooltipPlacement::Right)
+                                    .child(hero::button(move || tr("Target", "目标元素")).size(ButtonSize::Sm).variant(ButtonVariant::Outline)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "tooltip-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::tooltip("Helpful keyboard hint (⌘K)").delay(250.0).show_arrow(true).child(...)"#,
+                r#"<Tooltip delay={250}><Tooltip.Content className="...">...</Tooltip.Content></Tooltip>"#,
                 || {
                     hero::tooltip(move || tr("Helpful keyboard hint (⌘K)", "快捷键提示 (⌘K)"))
-                        .placement(TooltipPlacement::Top)
-                        .child(hero::button(move || tr("Hover trigger", "悬停触发")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary))
+                        .delay(250.0)
+                        .show_arrow(true)
+                        .placement(TooltipPlacement::Bottom)
+                        .child(hero::button(move || tr("Hover (250ms delay)", "悬停 (250ms 延迟)")).size(ButtonSize::Sm).variant(ButtonVariant::Tertiary))
                 },
             )
             .into_element(),

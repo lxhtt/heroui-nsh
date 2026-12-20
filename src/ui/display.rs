@@ -396,29 +396,34 @@ pub enum CloseButtonEvent {
 pub fn CloseButton(props: CloseButtonProps, cx: Scope<CloseButtonEvent>) -> impl IntoElement {
     let disabled = props.disabled;
     let label = props.label;
-    view()
-        .role(AccessibilityRole::Button)
-        .label(move || label.get())
-        .disabled(move || disabled.get())
-        .w(px(28.0))
-        .h(px(28.0))
-        .items_center()
-        .justify_center()
-        .rounded(px(999.0))
-        .bg(move || active_theme().default_soft)
-        .hover(|s| s.bg(move || active_theme().default))
-        .active(|s| s.scale(0.95))
-        .opacity(move || {
-            if disabled.get() {
-                active_theme().disabled_opacity
-            } else {
-                1.0
-            }
-        })
-        .on_press(move || cx.emit(CloseButtonEvent::Press))
-        .child(dynamic(move || {
-            Some(icon_x(active_theme().muted, 14.0).into_element())
-        }))
+    crate::styles::apply_focus_ring(
+        view()
+            .role(AccessibilityRole::Button)
+            .label(move || label.get())
+            .disabled(move || disabled.get())
+            .w(px(28.0))
+            .h(px(28.0))
+            .items_center()
+            .justify_center()
+            .rounded(px(999.0))
+            .bg(move || active_theme().default_soft)
+            .hover(|s| s.bg(move || active_theme().default))
+            .active(|s| s.scale(0.95))
+            .transition_all()
+            .duration(150.0)
+            .cursor_pointer()
+            .opacity(move || {
+                if disabled.get() {
+                    active_theme().disabled_opacity
+                } else {
+                    1.0
+                }
+            })
+            .on_press(move || cx.emit(CloseButtonEvent::Press))
+            .child(dynamic(move || {
+                Some(icon_x(active_theme().muted, 14.0).into_element())
+            })),
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -458,50 +463,56 @@ pub fn Link(props: LinkProps, cx: Scope<LinkEvent>) -> impl IntoElement {
     let disabled = props.disabled;
     let underline = props.underline;
 
-    view()
-        .role(AccessibilityRole::Link)
-        .disabled(move || disabled.get())
-        .flex_row()
-        .items_center()
-        .gap_1()
-        .opacity(move || {
-            if disabled.get() {
-                active_theme().disabled_opacity
-            } else {
-                1.0
-            }
-        })
-        .hover(|s| s.opacity(0.8))
-        .on_press(move || {
-            let url = href.get();
-            if !url.is_empty() {
-                let target = url.to_string();
-                spawn(async move {
-                    let _ = open_url(target).await;
-                });
-            }
-            cx.emit(LinkEvent::Press);
-        })
-        .child(
-            text(move || label.get())
-                .text_size(px(14.0))
-                .text_color(move || active_theme().accent_soft_foreground),
-        )
-        .child(dynamic(move || {
-            if underline.get() == LinkUnderline::Always {
-                Some(
-                    view()
-                        .w(px(4.0))
-                        .h(px(4.0))
-                        .rounded(px(2.0))
-                        .bg(move || active_theme().accent_soft_foreground)
-                        .into_element(),
-                )
-            } else {
-                None
-            }
-        }))
-        .child(props.children)
+    crate::styles::apply_focus_ring(
+        view()
+            .role(AccessibilityRole::Link)
+            .disabled(move || disabled.get())
+            .flex_row()
+            .items_center()
+            .gap_1()
+            .rounded(px(4.0))
+            .cursor_pointer()
+            .transition_colors()
+            .duration(100.0)
+            .opacity(move || {
+                if disabled.get() {
+                    active_theme().disabled_opacity
+                } else {
+                    1.0
+                }
+            })
+            .hover(|s| s.opacity(0.75))
+            .on_press(move || {
+                let url = href.get();
+                if !url.is_empty() {
+                    let target = url.to_string();
+                    spawn(async move {
+                        let _ = open_url(target).await;
+                    });
+                }
+                cx.emit(LinkEvent::Press);
+            })
+            .child(
+                text(move || label.get())
+                    .text_size(px(14.0))
+                    .text_color(move || active_theme().link),
+            )
+            .child(dynamic(move || {
+                if underline.get() == LinkUnderline::Always {
+                    Some(
+                        view()
+                            .w(px(4.0))
+                            .h(px(4.0))
+                            .rounded(px(2.0))
+                            .bg(move || active_theme().link)
+                            .into_element(),
+                    )
+                } else {
+                    None
+                }
+            }))
+            .child(props.children),
+    )
 }
 
 // ---------------------------------------------------------------------------

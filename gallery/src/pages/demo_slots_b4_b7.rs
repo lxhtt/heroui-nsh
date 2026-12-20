@@ -1100,27 +1100,69 @@ fn color_swatch_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn alert_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(demo, "alert-basic" | "alert-custom-styles") {
-        return None;
+    match demo {
+        "alert-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::alert("New features available")
+    .description("Check out our latest updates")
+    .status(AlertStatus::Default)"#,
+                r#"<Alert><Alert.Indicator /><Alert.Content>...</Alert.Content></Alert>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                        .child(hero::alert(move || tr("New features available", "有新功能可用")).description(move || tr("Check out our latest updates including dark mode support and improved accessibility features.", "查看最新更新，包括深色模式支持和无障碍改进。")))
+                        .child(hero::alert(move || tr("Update available", "有可用更新")).description(move || tr("A new version of the application is available.", "应用有新版本可用。请刷新以获取最新功能和修复。" )).status(AlertStatus::Accent).child(hero::button(move || tr("Refresh", "刷新")).size(ButtonSize::Sm)))
+                        .child(hero::alert(move || tr("Unable to connect to server", "无法连接服务器")).description(move || tr("We're experiencing connection issues. Please try again.", "连接出现问题，请重试。" )).status(AlertStatus::Danger).child(hero::button(move || tr("Retry", "重试")).size(ButtonSize::Sm).variant(ButtonVariant::Danger)))
+                        .child(hero::alert(move || tr("Profile updated successfully", "个人资料更新成功")).status(AlertStatus::Success).child(hero::close_button()))
+                        .child(hero::alert(move || tr("Processing your request", "正在处理请求")).description(move || tr("Please wait while we sync your data.", "同步数据期间请稍候。" )).status(AlertStatus::Accent).child(hero::spinner().size(hero::HeroSize::Sm)))
+                        .child(hero::alert(move || tr("Scheduled maintenance", "计划维护")).description(move || tr("Our services will be unavailable during scheduled maintenance.", "计划维护期间服务将暂时不可用。" )).status(AlertStatus::Warning))
+                },
+            )
+            .into_element(),
+        ),
+        "alert-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::alert("Payment method expires soon")
+    .status(AlertStatus::Warning)
+    .child(hero::button("Update billing"))"#,
+                r#"<Alert className="rounded-xl border border-warning/20 ...">...</Alert>"#,
+                || {
+                    view()
+                        .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                        .relative()
+                        .overflow_hidden()
+                        .rounded(px(18.0))
+                        .border(px(1.0))
+                        .border_color(move || hero::with_alpha(active_theme().warning, 0.25))
+                        .bg(move || hero::with_alpha(active_theme().warning, 0.08))
+                        .p_2()
+                        .child(
+                            view()
+                                .absolute()
+                                .w(px(112.0))
+                                .h(px(112.0))
+                                .right(px(-28.0))
+                                .top(px(-28.0))
+                                .rounded(px(56.0))
+                                .bg(move || hero::with_alpha(active_theme().warning, 0.16)),
+                        )
+                        .child(
+                            hero::alert(move || tr("Payment method expires soon", "付款方式即将过期"))
+                                .description(move || tr("Your Visa ending in 4242 expires on March 28. Update billing to avoid interrupting your Pro subscription.", "尾号 4242 的 Visa 将于 3 月 28 日过期。请更新账单信息，以免 Pro 订阅中断。"))
+                                .status(AlertStatus::Warning)
+                                .child(hero::button(move || tr("Update billing", "更新账单")).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                                .child(hero::close_button()),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section(
-            "",
-            r#"hero::alert("Information").description("Updates are available.").status(AlertStatus::Accent)"#,
-            r#"<Alert status="accent"><Alert.Title>Information</Alert.Title></Alert>"#,
-            || {
-                view()
-                    .flex_col()
-                    .gap_3()
-                    .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
-                    .child(hero::alert(move || tr("Information", "提示")).description(move || tr("New release v3.2.9 tokens are active.", "HeroUI v3.2.9 令牌已生效。")).status(AlertStatus::Accent))
-                    .child(hero::alert(move || tr("Success", "成功")).description(move || tr("All unit tests passed.", "所有单元测试已通过。")).status(AlertStatus::Success))
-                    .child(hero::alert(move || tr("Warning", "警告")).description(move || tr("Approaching rate limit.", "即将达到速率限制。")).status(AlertStatus::Warning))
-                    .child(hero::alert(move || tr("Danger", "危险")).description(move || tr("Unable to save changes.", "无法保存更改。")).status(AlertStatus::Danger))
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn meter_slot(demo: &str) -> Option<AnyElement> {

@@ -63,12 +63,12 @@ pub use ui::datetime_color::{
 };
 pub use ui::display::{
     Alert, AlertElement, AlertStatus, Avatar, AvatarElement, AvatarGroup, AvatarGroupElement,
-    AvatarVariant, Badge, BadgeAnchor, BadgeAnchorElement, BadgeElement, BadgePlacement,
-    BadgeVariant, CloseButton, CloseButtonElement, CloseButtonEvent, EmptyState, EmptyStateElement,
-    Header, HeaderElement, Kbd, KbdElement, Link, LinkElement, LinkEvent, LinkUnderline, Meter,
-    MeterElement, ProgressBar, ProgressBarElement, ProgressCircle, ProgressCircleElement, Skeleton,
-    SkeletonAnimationType, SkeletonElement, Spinner, SpinnerElement, TextVariant, Typography,
-    TypographyElement,
+    AvatarVariant, Badge, BadgeAnchor, BadgeAnchorElement, BadgeElement, BadgeLabel,
+    BadgeLabelElement, BadgePlacement, BadgeVariant, CloseButton, CloseButtonElement,
+    CloseButtonEvent, EmptyState, EmptyStateElement, Header, HeaderElement, Kbd, KbdElement, Link,
+    LinkElement, LinkEvent, LinkUnderline, Meter, MeterElement, ProgressBar, ProgressBarElement,
+    ProgressCircle, ProgressCircleElement, Skeleton, SkeletonAnimationType, SkeletonElement,
+    Spinner, SpinnerElement, TextVariant, Typography, TypographyElement,
 };
 pub use ui::forms::{
     Checkbox, CheckboxElement, CheckboxGroup, CheckboxGroupElement, Description,
@@ -148,6 +148,9 @@ pub fn badge<M>(label: impl IntoProp<SharedString, M>) -> BadgeElement {
 }
 pub fn badge_anchor() -> BadgeAnchorElement {
     ui::display::badge_anchor()
+}
+pub fn badge_label<M>(label: impl IntoProp<SharedString, M>) -> BadgeLabelElement {
+    ui::display::badge_label().text(label)
 }
 pub fn avatar<M>(name: impl IntoProp<SharedString, M>) -> AvatarElement {
     ui::display::avatar().name(name)

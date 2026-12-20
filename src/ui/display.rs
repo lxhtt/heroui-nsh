@@ -17,8 +17,8 @@ use crate::ui::helpers::{
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
 pub enum BadgeVariant {
-    Primary,
     #[default]
+    Primary,
     Secondary,
     Soft,
 }
@@ -48,7 +48,31 @@ pub struct BadgeProps {
     pub size: Prop<HeroSize>,
     #[prop(default)]
     pub placement: Prop<BadgePlacement>,
+    #[prop(default)]
+    pub min_width: Prop<f32>,
+    #[prop(default)]
+    pub emphasized: Prop<bool>,
     pub children: Prop<Children>,
+}
+
+#[derive(Clone, Copy)]
+struct BadgeAnchorContext;
+
+#[derive(Clone, Copy)]
+struct BadgeLabelContext {
+    color: Prop<HeroColor>,
+    variant: Prop<BadgeVariant>,
+    size: Prop<HeroSize>,
+    emphasized: Prop<bool>,
+}
+
+fn badge_colors(color: HeroColor, variant: BadgeVariant) -> (Rgba, Rgba) {
+    let t = active_theme();
+    match variant {
+        BadgeVariant::Primary => solid_colors(t, color),
+        BadgeVariant::Soft => soft_colors(t, color),
+        BadgeVariant::Secondary => (t.default, soft_fg(t, color)),
+    }
 }
 
 #[component]
@@ -58,31 +82,52 @@ pub fn Badge(props: BadgeProps) -> impl IntoElement {
     let variant = props.variant;
     let size = props.size;
 
-    let colors = move || {
-        let t = active_theme();
-        match variant.get() {
-            BadgeVariant::Primary => solid_colors(t, color.get()),
-            BadgeVariant::Soft => soft_colors(t, color.get()),
-            BadgeVariant::Secondary => (t.default, soft_fg(t, color.get())),
-        }
+    provide_context(BadgeLabelContext {
+        color,
+        variant,
+        size,
+        emphasized: props.emphasized,
+    });
+    let colors = move || badge_colors(color.get(), variant.get());
+
+    let dimension = move || match size.get() {
+        HeroSize::Sm => 16.0_f32,
+        HeroSize::Md => 28.0,
+        HeroSize::Lg => 32.0,
+    };
+    let placement = props.placement;
+    let root = view().self_start().flex_shrink_0();
+    let root = if use_context::<BadgeAnchorContext>().is_some() {
+        let left = move || {
+            matches!(
+                placement.get(),
+                BadgePlacement::TopLeft | BadgePlacement::BottomLeft
+            )
+        };
+        let top = move || {
+            matches!(
+                placement.get(),
+                BadgePlacement::TopLeft | BadgePlacement::TopRight
+            )
+        };
+        let edge = |active| if active { px(0.0).into() } else { Length::Auto };
+        root.absolute()
+            .left(move || edge(left()))
+            .right(move || edge(!left()))
+            .top(move || edge(top()))
+            .bottom(move || edge(!top()))
+            .translate_x(move || relative(if left() { -0.25 } else { 0.25 }))
+            .translate_y(move || relative(if top() { -0.25 } else { 0.25 }))
+    } else {
+        root
     };
 
-    view()
-        .self_start()
-        .flex_shrink_0()
-        .flex_row()
+    root.flex_row()
         .items_center()
         .justify_center()
-        .px(move || match size.get() {
-            HeroSize::Sm => px(5.0),
-            HeroSize::Md => px(7.0),
-            HeroSize::Lg => px(9.0),
-        })
-        .h(move || match size.get() {
-            HeroSize::Sm => px(16.0),
-            HeroSize::Md => px(28.0),
-            HeroSize::Lg => px(32.0),
-        })
+        .gap(px(2.0))
+        .min_h(move || px(dimension()))
+        .min_w(move || px(dimension().max(props.min_width.get())))
         .rounded(move || {
             let t = active_theme();
             match size.get() {
@@ -94,16 +139,57 @@ pub fn Badge(props: BadgeProps) -> impl IntoElement {
         .bg(move || colors().0)
         .border(px(1.0))
         .border_color(move || active_theme().background)
-        .child(
-            text(move || label.get())
-                .text_size(move || match size.get() {
-                    HeroSize::Sm => px(10.0),
-                    HeroSize::Md => px(12.0),
-                    HeroSize::Lg => px(14.0),
-                })
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(move || colors().1),
-        )
+        .child(dynamic(move || {
+            let label = label.get();
+            (!label.is_empty()).then(|| badge_label().text(label))
+        }))
+        .child(props.children)
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct BadgeLabelProps {
+    #[prop(default)]
+    pub text: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+#[component]
+pub fn BadgeLabel(props: BadgeLabelProps) -> impl IntoElement {
+    let badge = use_context::<BadgeLabelContext>();
+    let size = move || badge.map_or(HeroSize::Md, |ctx| ctx.size.get());
+    view()
+        .px(px(2.0))
+        .child(dynamic(move || {
+            let label = props.text.get();
+            (!label.is_empty()).then(|| {
+                text(label)
+                    .text_size(move || {
+                        px(match size() {
+                            HeroSize::Sm => 10.0,
+                            HeroSize::Md => 12.0,
+                            HeroSize::Lg => 14.0,
+                        })
+                    })
+                    .line_height(move || {
+                        px(match size() {
+                            HeroSize::Sm => 13.4,
+                            HeroSize::Md => 16.08,
+                            HeroSize::Lg => 20.02,
+                        })
+                    })
+                    .font_weight(if badge.is_some_and(|ctx| ctx.emphasized.get()) {
+                        FontWeight::SEMIBOLD
+                    } else {
+                        FontWeight::MEDIUM
+                    })
+                    .text_color(move || {
+                        badge.map_or_else(
+                            || active_theme().foreground,
+                            |ctx| badge_colors(ctx.color.get(), ctx.variant.get()).1,
+                        )
+                    })
+            })
+        }))
         .child(props.children)
 }
 
@@ -114,7 +200,12 @@ pub struct BadgeAnchorProps {
 
 #[component]
 pub fn BadgeAnchor(props: BadgeAnchorProps) -> impl IntoElement {
-    view().relative().flex_row().child(props.children)
+    provide_context(BadgeAnchorContext);
+    view()
+        .relative()
+        .flex_shrink_0()
+        .flex_row()
+        .child(props.children)
 }
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,19 @@
-# HeroUI v3.2.9 → NSH 1:1 Port Status
+# HeroUI v3.2.9 → NSH Port Status
+
+## Current acceptance boundary
+
+**The complete 1:1 port is not yet accepted.** The inventory and historical results below describe implementation coverage, not proof of visual or behavioral parity. In particular, 703 wired preview slots and available source snippets do not establish 703 independent matching demos. Historical package sizes are not measurements of the current worktree.
+
+Recent completed implementation work:
+
+- Bilingual Handbook structured Colors sections, callouts, CSS blocks, install tabs, and corrected Dark Mode preview placement (`fa27b22`). Full six-page parity remains unverified.
+- B4–B7 preview dispatch uses exact official names rather than prefix guards (`ef1282b`). Shared implementations remain and must still be split.
+- Independent basic/custom-style Alert previews (`ccf81a6`).
+- Eight explicit Badge previews; `BadgeAnchor` positioning and `BadgeLabel` composition registered for Rust and TSX. Badge verification covers all four corners, content, and absence of viewport overflow at 1440×900, 960×900, and 390×844 in EN/zh-CN and light/dark. A second 12-case CDP matrix checks route, desktop/compact TOC navigation, keyboard focus and Enter code switching, and search open/Escape exit. Both runs reported zero console errors; desktop EN light and mobile zh-CN dark screenshots were reviewed. These checks do not establish all upstream styling or general overlay animation parity. Badge has no hover/pressed/disabled/selected behavior in its upstream contract; search/code controls are tested separately.
+
+Latest local gates: root/Gallery formatting and strict Clippy; root 13 tests and Gallery 4 tests; diff and forbidden-link checks. No dependency manifest changes in the Badge batch. Detailed local browser artifacts are under `/tmp/heroui-continuation/screenshots/badge-{results,interaction-results}.json`; these temporary artifacts are not included in the repository.
+
+## Historical implementation inventory (not acceptance evidence)
 
 - Official `meta.json` sidebar groups: **15 groups / 73 components** (exact 1:1 parity, zero extra categories)
 - Official MDX component docs in `.ref/heroui/apps/docs/content/docs/{en,cn}/react/components/`: **74 EN / 74 CN** (`73` component groups + `index`) — rendered verbatim in exact official MDX order (`gallery/src/docs_ref.rs`: **5,216** `DocBlock` entries + **1,700** `TocItem` entries + **353** tables, **zero** secondary categorization, **66** pages with `<RelatedComponents />` cards)
@@ -36,7 +51,7 @@
 - **Sibling icon crate (`/root/work/MCSLTeam/gravity-icons-nsh`, commit `60bfb4d`)**: 144 verbatim `@gravity-ui/icons` v2.24.1 MIT `16×16` SVG glyphs (including all 114 HeroUI icons), `nsh-core = "0.10.1"` only, dual Rust + TSX (`#[native_module("gravity-icons-nsh")]`), 5/5 tests passing (local git repo; remote not yet created).
 - **Remaining Honest Differences vs React/DOM**:
   - All **703 / 703** official MDX `<ComponentPreview>` slots across **73 / 73** component pages render live, interactive native Rust components inline beneath their exact official headings (**0** placeholders), AND **all 703 / 703 `TSX` code tabs display the exact verbatim EN/ZH-CN `.ref/heroui` `.tsx` source code** (`gallery/src/demo_sources.rs`).
-  - Core flagship demos plus newly split `Sheet` (`placements`, `detached`, `with-form`), `Tooltip` (`with-arrow`, `custom-trigger`, `render-function`, `custom-styles`), and `Toast` (`custom-indicator`, `custom-toast`, `custom-styles`) slots are live and distinct. Remaining secondary variant/customization slots in `demo_slots_b1.rs` (6 grouped arms), `demo_slots_b2_b3.rs` (11 grouped arms), and `demo_slots_b4_b7.rs` (39 `starts_with` guards with specialized primary arms) still share grouped native Rust preview implementations, and `gravity-icons-nsh` has not yet been wired in to replace remaining inline/Unicode glyphs in `gallery/`.
+  - Core flagship demos plus newly split `Sheet` (`placements`, `detached`, `with-form`), `Tooltip` (`with-arrow`, `custom-trigger`, `render-function`, `custom-styles`), `Toast` (`custom-indicator`, `custom-toast`, `custom-styles`), Alert, and Badge slots are live and distinct. Secondary slots in all three demo files still include shared native Rust preview implementations; the former 39 B4–B7 prefix guards have been replaced by exact-name dispatch, not fully independent previews. `gravity-icons-nsh` has not yet been wired in to replace remaining inline/Unicode glyphs in `gallery/`.
   - `Slider` covers single-value, stepped, marked, vertical discrete bar, dual-bound range controls, formatted, controlled, and disabled states (native continuous dual-thumb track dragging on one shared track is not yet exposed by `nsh-core 0.10.1`).
   - `highlight.rs` is a single-line lexical tokenizer (multi-line block comments/raw strings are not tracked across lines).
   - Latest production web package (`nsh package --target web --out /tmp/heroui-web-dist .`, **13.6 MB** dir total) measures **`nsh.17c626d9a3.wasm`: `12,418,656 B` (11.84 MiB) raw / `2,668,053 B` (2.54 MiB) gz / `1,817,534 B` (1.73 MiB) br**; core initial transfer (`index.html`, CSS, JS, `nsh-woff.wasm`, `nsh.wasm`): **`12,962,853 B` (12.36 MiB) raw / `2,874,771 B` (2.74 MiB) gz / `1,971,323 B` (1.88 MiB) br**.

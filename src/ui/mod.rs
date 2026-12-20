@@ -30,6 +30,7 @@ pub(crate) fn register(registry: &mut Registry) {
     // Batch 2
     registry.register::<display::Badge>();
     registry.register::<display::BadgeAnchor>();
+    registry.register::<display::BadgeLabel>();
     registry.register::<display::Avatar>();
     registry.register::<display::AvatarGroup>();
     registry.register::<display::Alert>();

@@ -1913,55 +1913,227 @@ fn avatar_group_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn badge_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "badge-basic"
-            | "badge-variants"
-            | "badge-sizes"
-            | "badge-colors"
-            | "badge-placements"
-            | "badge-dot"
-            | "badge-with-content"
-            | "badge-custom-styles"
-    ) {
-        return None;
-    }
-    let is_dot = demo == "badge-dot";
-    let is_pl = demo == "badge-placements";
-    Some(
-        preview_section(
-            "",
-            r#"hero::badge_anchor().child(hero::avatar("JD")).child(hero::badge("3").color(HeroColor::Danger))"#,
-            r#"<Badge.Anchor><Avatar /><Badge>3</Badge></Badge.Anchor>"#,
-            move || {
-                if is_pl {
-                    view()
-                        .flex_row()
-                        .items_center()
-                        .gap_6()
-                        .child(hero::badge_anchor().child(hero::avatar("TL")).child(hero::badge("1").color(HeroColor::Accent).placement(BadgePlacement::TopLeft)))
-                        .child(hero::badge_anchor().child(hero::avatar("TR")).child(hero::badge("2").color(HeroColor::Danger).placement(BadgePlacement::TopRight)))
-                        .child(hero::badge_anchor().child(hero::avatar("BL")).child(hero::badge("3").color(HeroColor::Warning).placement(BadgePlacement::BottomLeft)))
-                        .child(hero::badge_anchor().child(hero::avatar("BR")).child(hero::badge("4").color(HeroColor::Success).placement(BadgePlacement::BottomRight)))
-                } else if is_dot {
-                    view()
-                        .flex_row()
-                        .items_center()
-                        .gap_5()
-                        .child(hero::badge_anchor().child(hero::avatar("JD")).child(hero::badge("").color(HeroColor::Success).placement(BadgePlacement::BottomRight)))
-                        .child(hero::badge_anchor().child(hero::avatar("AL")).child(hero::badge("").color(HeroColor::Danger).placement(BadgePlacement::TopRight)))
-                } else {
-                    view()
-                        .flex_row()
-                        .items_center()
-                        .gap_5()
-                        .child(hero::badge("New").color(HeroColor::Accent).variant(BadgeVariant::Soft))
-                        .child(hero::badge_anchor().child(hero::avatar("JD")).child(hero::badge("3").color(HeroColor::Danger).placement(BadgePlacement::TopRight)))
+    const GREEN: &str = "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg";
+    const ORANGE: &str = "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg";
+    const BLUE: &str = "https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg";
+    const COLORS: [HeroColor; 5] = [
+        HeroColor::Default,
+        HeroColor::Accent,
+        HeroColor::Success,
+        HeroColor::Warning,
+        HeroColor::Danger,
+    ];
+    let anchor = |initials, src, size, badge: hero::BadgeElement| {
+        hero::badge_anchor()
+            .child(hero::avatar(initials).src(src).size(size))
+            .child(badge)
+    };
+    let row = || view().flex_row().flex_wrap().items_center().gap_6();
+    let (rust, render): (&'static str, Box<dyn Fn() -> View>) = match demo {
+        "badge-basic" => (
+            r#"hero::badge_anchor().child(hero::avatar("JD")).child(hero::badge("5").color(HeroColor::Danger).size(HeroSize::Sm))"#,
+            Box::new(move || {
+                row()
+                    .child(anchor(
+                        "JD",
+                        GREEN,
+                        HeroSize::Md,
+                        hero::badge("5").color(HeroColor::Danger).size(HeroSize::Sm),
+                    ))
+                    .child(anchor(
+                        "AB",
+                        ORANGE,
+                        HeroSize::Md,
+                        hero::badge(move || tr("New", "新"))
+                            .color(HeroColor::Accent)
+                            .size(HeroSize::Sm),
+                    ))
+                    .child(anchor(
+                        "CD",
+                        BLUE,
+                        HeroSize::Md,
+                        hero::badge("")
+                            .color(HeroColor::Success)
+                            .placement(BadgePlacement::BottomRight)
+                            .size(HeroSize::Sm),
+                    ))
+            }),
+        ),
+        "badge-variants" => (
+            r#"hero::badge("5").variant(BadgeVariant::Primary).size(HeroSize::Sm)"#,
+            Box::new(move || {
+                let mut stack = view().flex_col().gap_4();
+                for (index, (label, variant)) in [
+                    ("Primary", BadgeVariant::Primary),
+                    ("Secondary", BadgeVariant::Secondary),
+                    ("Soft", BadgeVariant::Soft),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    if index > 0 {
+                        stack = stack.child(hero::separator());
+                    }
+                    let samples = COLORS.into_iter().fold(row(), |row, color| {
+                        row.child(anchor(
+                            "JD",
+                            GREEN,
+                            HeroSize::Md,
+                            hero::badge("5")
+                                .color(color)
+                                .variant(variant)
+                                .size(HeroSize::Sm),
+                        ))
+                    });
+                    stack = stack.child(
+                        view()
+                            .flex_col()
+                            .gap_4()
+                            .child(text(label).text_color(move || active_theme().muted))
+                            .child(samples),
+                    );
                 }
-            },
-        )
-        .into_element(),
-    )
+                stack
+            }),
+        ),
+        "badge-sizes" => (
+            r#"hero::badge("5").color(HeroColor::Danger).size(HeroSize::Lg)"#,
+            Box::new(move || {
+                [HeroSize::Sm, HeroSize::Md, HeroSize::Lg]
+                    .into_iter()
+                    .fold(row(), |row, size| {
+                        row.child(anchor(
+                            "JD",
+                            GREEN,
+                            size,
+                            hero::badge("5").color(HeroColor::Danger).size(size),
+                        ))
+                    })
+            }),
+        ),
+        "badge-colors" => (
+            r#"hero::badge("").color(HeroColor::Success).size(HeroSize::Sm)"#,
+            Box::new(move || {
+                COLORS.into_iter().fold(row(), |row, color| {
+                    row.child(anchor(
+                        "JD",
+                        GREEN,
+                        HeroSize::Md,
+                        hero::badge("").color(color).size(HeroSize::Sm),
+                    ))
+                })
+            }),
+        ),
+        "badge-placements" => (
+            r#"hero::badge("").placement(BadgePlacement::BottomRight).size(HeroSize::Sm)"#,
+            Box::new(move || {
+                [
+                    ("top-right", BadgePlacement::TopRight),
+                    ("top-left", BadgePlacement::TopLeft),
+                    ("bottom-right", BadgePlacement::BottomRight),
+                    ("bottom-left", BadgePlacement::BottomLeft),
+                ]
+                .into_iter()
+                .fold(row().gap_8(), |row, (label, placement)| {
+                    row.child(
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(anchor(
+                                "JD",
+                                GREEN,
+                                HeroSize::Md,
+                                hero::badge("")
+                                    .color(HeroColor::Accent)
+                                    .placement(placement)
+                                    .size(HeroSize::Sm),
+                            ))
+                            .child(
+                                text(label)
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            ),
+                    )
+                })
+            }),
+        ),
+        "badge-dot" => (
+            r#"hero::badge("").color(HeroColor::Success).placement(BadgePlacement::BottomRight).size(HeroSize::Sm)"#,
+            Box::new(move || {
+                COLORS.into_iter().skip(1).fold(row(), |row, color| {
+                    row.child(anchor(
+                        "JD",
+                        GREEN,
+                        HeroSize::Md,
+                        hero::badge("")
+                            .color(color)
+                            .placement(BadgePlacement::BottomRight)
+                            .size(HeroSize::Sm),
+                    ))
+                })
+            }),
+        ),
+        "badge-with-content" => (
+            r#"hero::badge("").color(HeroColor::Danger).size(HeroSize::Sm)
+    .child(hero::badge_label("99+"))"#,
+            Box::new(move || {
+                row()
+                    .child(anchor(
+                        "JD",
+                        GREEN,
+                        HeroSize::Md,
+                        hero::badge("5").color(HeroColor::Danger).size(HeroSize::Sm),
+                    ))
+                    .child(anchor(
+                        "JD",
+                        GREEN,
+                        HeroSize::Md,
+                        hero::badge(move || tr("New", "新"))
+                            .color(HeroColor::Danger)
+                            .size(HeroSize::Sm),
+                    ))
+                    .child(anchor(
+                        "JD",
+                        GREEN,
+                        HeroSize::Md,
+                        hero::badge("")
+                            .color(HeroColor::Danger)
+                            .size(HeroSize::Sm)
+                            .child(hero::badge_label("99+")),
+                    ))
+                    .child(anchor(
+                        "JD",
+                        GREEN,
+                        HeroSize::Md,
+                        hero::badge("")
+                            .color(HeroColor::Accent)
+                            .size(HeroSize::Sm)
+                            .child(dynamic(|| {
+                                crate::components::icon_bell(active_theme().accent_foreground, 10.0)
+                            })),
+                    ))
+            }),
+        ),
+        "badge-custom-styles" => (
+            r#"hero::badge("5").color(HeroColor::Accent).variant(BadgeVariant::Soft).size(HeroSize::Sm)"#,
+            Box::new(move || {
+                row().child(anchor(
+                    "KW",
+                    BLUE,
+                    HeroSize::Md,
+                    hero::badge("5")
+                        .color(HeroColor::Accent)
+                        .variant(BadgeVariant::Soft)
+                        .size(HeroSize::Sm)
+                        .min_width(20.0)
+                        .emphasized(true),
+                ))
+            }),
+        ),
+        _ => return None,
+    };
+    Some(preview_section("", rust, "<Badge />", render).into_element())
 }
 
 fn chip_slot(demo: &str) -> Option<AnyElement> {

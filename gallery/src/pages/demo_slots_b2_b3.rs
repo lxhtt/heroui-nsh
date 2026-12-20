@@ -11,11 +11,14 @@ use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
 use crate::components::{
-    control_segmented, control_switch, icon_check, icon_copy, icon_magnifier, preview_section,
-    preview_section_with_controls,
+    control_segmented, control_switch, icon_bell, icon_check, icon_copy, icon_magnifier,
+    icon_xmark, preview_section, preview_section_with_controls,
 };
 use crate::i18n::tr;
 
+fn pct_full() -> Length {
+    Length::Definite(DefiniteLength::Fraction(Percentage(1.0)))
+}
 pub fn demo_slot_b2_b3(slug: &str, demo: &str) -> Option<AnyElement> {
     match slug {
         // Batch 2: Forms (16)
@@ -277,62 +280,53 @@ hero::checkbox("Option").checked(move || checked.get()).on_change(move |ev| { ..
 fn checkbox_group_slot(demo: &str) -> Option<AnyElement> {
     match demo {
         "checkbox-group-basic" => {
-            let a = signal(false);
-            let b = signal(false);
-            let c = signal(false);
+            let coding = signal(false);
+            let design = signal(false);
+            let writing = signal(false);
             Some(
                 preview_section(
                     "",
                     r#"hero::checkbox_group().label("Select your interests")
-    .child(hero::checkbox("Coding")...)
-    .child(hero::checkbox("Design")...)
-    .child(hero::checkbox("Writing")...)"#,
-                    r#"<CheckboxGroup name="interests">
-  <Label>Select your interests</Label>
-  <Description>Choose all that apply</Description>
-  <Checkbox value="coding">Coding</Checkbox>
-  <Checkbox value="design">Design</Checkbox>
-  <Checkbox value="writing">Writing</Checkbox>
+    .child(hero::checkbox("Coding").description("Love building software"))
+    .child(hero::checkbox("Design").description("Enjoy creating beautiful interfaces"))
+    .child(hero::checkbox("Writing").description("Passionate about content creation"))"#,
+                    r#"<CheckboxGroup name="interests">...
 </CheckboxGroup>"#,
                     move || {
                         hero::checkbox_group()
                             .label(move || tr("Select your interests", "选择你的兴趣"))
-                            .child(hero::description(move || {
-                                tr("Choose all that apply", "可多选")
-                            }))
+                            .description(move || tr("Choose all that apply", "可多选"))
                             .child(
                                 hero::checkbox(move || tr("Coding", "编程"))
-                                    .checked(move || a.get())
+                                    .description(move || tr("Love building software", "热爱构建软件"))
+                                    .checked(move || coding.get())
                                     .on_change(move |ev: &ToggleChangeEvent| {
                                         let ToggleChangeEvent::Change { checked } = ev;
-                                        a.set(*checked);
+                                        coding.set(*checked);
                                     }),
                             )
-                            .child(hero::description(move || {
-                                tr("Love building software", "热爱构建软件")
-                            }))
                             .child(
                                 hero::checkbox(move || tr("Design", "设计"))
-                                    .checked(move || b.get())
+                                    .description(move || {
+                                        tr("Enjoy creating beautiful interfaces", "喜欢打造精美界面")
+                                    })
+                                    .checked(move || design.get())
                                     .on_change(move |ev: &ToggleChangeEvent| {
                                         let ToggleChangeEvent::Change { checked } = ev;
-                                        b.set(*checked);
+                                        design.set(*checked);
                                     }),
                             )
-                            .child(hero::description(move || {
-                                tr("Enjoy creating beautiful interfaces", "喜欢打造精美界面")
-                            }))
                             .child(
                                 hero::checkbox(move || tr("Writing", "写作"))
-                                    .checked(move || c.get())
+                                    .description(move || {
+                                        tr("Passionate about content creation", "热衷于内容创作")
+                                    })
+                                    .checked(move || writing.get())
                                     .on_change(move |ev: &ToggleChangeEvent| {
                                         let ToggleChangeEvent::Change { checked } = ev;
-                                        c.set(*checked);
+                                        writing.set(*checked);
                                     }),
                             )
-                            .child(hero::description(move || {
-                                tr("Passionate about content creation", "热衷于内容创作")
-                            }))
                     },
                 )
                 .into_element(),
@@ -341,71 +335,295 @@ fn checkbox_group_slot(demo: &str) -> Option<AnyElement> {
         "checkbox-group-disabled" => Some(
             preview_section(
                 "",
-                r#"hero::checkbox_group().label("Channels").child(hero::checkbox("Email").disabled(true))"#,
-                r#"<CheckboxGroup isDisabled>...</CheckboxGroup>"#,
+                r#"hero::checkbox_group().label("Features")
+    .child(hero::checkbox("Feature 1").disabled(true))
+    .child(hero::checkbox("Feature 2").disabled(true))"#,
+                r#"<CheckboxGroup isDisabled name="disabled-features">...</CheckboxGroup>"#,
                 || {
                     hero::checkbox_group()
-                        .label(move || tr("Channels", "通知方式"))
-                        .child(hero::checkbox("Email").checked(true).disabled(true))
-                        .child(hero::checkbox("SMS").disabled(true))
+                        .label(move || tr("Features", "功能"))
+                        .description(move || {
+                            tr(
+                                "Feature selection is temporarily disabled",
+                                "功能选择暂时禁用",
+                            )
+                        })
+                        .child(
+                            hero::checkbox(move || tr("Feature 1", "功能 1"))
+                                .description(move || tr("This feature is coming soon", "此功能即将推出"))
+                                .checked(true)
+                                .disabled(true),
+                        )
+                        .child(
+                            hero::checkbox(move || tr("Feature 2", "功能 2"))
+                                .description(move || tr("This feature is coming soon", "此功能即将推出"))
+                                .disabled(true),
+                        )
                 },
             )
             .into_element(),
         ),
-        "checkbox-group-on-surface" | "checkbox-group-indeterminate" | "checkbox-group-controlled" | "checkbox-group-validation" | "checkbox-group-features-and-addons" | "checkbox-group-with-custom-indicator" | "checkbox-group-render-function" | "checkbox-group-custom-styles" => {
-            let a = signal(true);
-            let b = signal(demo == "checkbox-group-controlled");
-            let c = signal(false);
-            let is_surface = demo == "checkbox-group-on-surface";
-            let is_val = demo == "checkbox-group-validation";
-            let is_indet = demo == "checkbox-group-indeterminate";
+        "checkbox-group-on-surface" => {
+            let coding = signal(false);
+            let design = signal(false);
+            let writing = signal(false);
             Some(
                 preview_section(
                     "",
-                    r#"hero::checkbox_group().label("Features")..."#,
-                    r#"<CheckboxGroup value={selected} onChange={setSelected}>...</CheckboxGroup>"#,
+                    r#"hero::surface().child(hero::checkbox_group().label("Select your interests"))"#,
+                    r#"<Surface className="w-full rounded-3xl p-6">
+  <CheckboxGroup variant="secondary">...</CheckboxGroup>
+</Surface>"#,
                     move || {
-                        let grp = hero::checkbox_group()
-                            .label(move || tr("Features", "功能选项"))
+                        hero::surface()
+                            .w(pct_full())
+                            .rounded(px(24.0))
+                            .p_6()
                             .child(
-                                hero::checkbox(move || tr("Select all", "全选"))
-                                    .checked(move || a.get() && b.get() && c.get())
-                                    .indeterminate(move || is_indet && (a.get() || b.get() || c.get()) && !(a.get() && b.get() && c.get()))
-                                    .on_change(move |ev: &ToggleChangeEvent| {
-                                        let ToggleChangeEvent::Change { checked } = ev;
-                                        a.set(*checked);
-                                        b.set(*checked);
-                                        c.set(*checked);
-                                    }),
+                                hero::checkbox_group()
+                                    .label(move || tr("Select your interests", "选择你的兴趣"))
+                                    .description(move || tr("Choose all that apply", "可多选"))
+                                    .child(
+                                        hero::checkbox(move || tr("Coding", "编程"))
+                                            .description(move || tr("Love building software", "热爱构建软件"))
+                                            .checked(move || coding.get())
+                                            .on_change(move |ev: &ToggleChangeEvent| {
+                                                let ToggleChangeEvent::Change { checked } = ev;
+                                                coding.set(*checked);
+                                            }),
+                                    )
+                                    .child(
+                                        hero::checkbox(move || tr("Design", "设计"))
+                                            .description(move || tr("Enjoy creating beautiful interfaces", "喜欢打造精美界面"))
+                                            .checked(move || design.get())
+                                            .on_change(move |ev: &ToggleChangeEvent| {
+                                                let ToggleChangeEvent::Change { checked } = ev;
+                                                design.set(*checked);
+                                            }),
+                                    )
+                                    .child(
+                                        hero::checkbox(move || tr("Writing", "写作"))
+                                            .description(move || tr("Passionate about content creation", "热衷于内容创作"))
+                                            .checked(move || writing.get())
+                                            .on_change(move |ev: &ToggleChangeEvent| {
+                                                let ToggleChangeEvent::Change { checked } = ev;
+                                                writing.set(*checked);
+                                            }),
+                                    ),
                             )
-                            .child(hero::checkbox(move || tr("Email alerts", "邮件提醒")).checked(move || a.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; a.set(*checked); }))
-                            .child(hero::checkbox(move || tr("SMS alerts", "短信提醒")).checked(move || b.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; b.set(*checked); }))
-                            .child(hero::checkbox(move || tr("Push alerts", "推送提醒")).checked(move || c.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; c.set(*checked); }));
-                        let mut box_v = if is_surface {
-                            view().flex_col().gap_2().child(
-                                hero::surface()
-                                    .p_4()
-                                    .rounded(move || px(active_theme().radius_3xl()))
-                                    .child(grp),
-                            )
-                        } else {
-                            view().flex_col().gap_2().child(grp)
-                        };
-                        if is_val {
-                            box_v = box_v.child(dynamic(move || {
-                                if !a.get() && !b.get() && !c.get() {
-                                    Some(hero::field_error(move || tr("Select at least one option.", "请至少选择一项。")).into_element())
-                                } else {
-                                    None
-                                }
-                            }));
-                        }
-                        box_v
                     },
                 )
                 .into_element(),
             )
         }
+        "checkbox-group-controlled" => {
+            let coding = signal(true);
+            let design = signal(true);
+            let writing = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::checkbox_group().label("Your skills")
+    .checked(["coding", "design"])
+    .on_change(...)"#,
+                    r#"<CheckboxGroup value={selected} onChange={setSelected}>...</CheckboxGroup>"#,
+                    move || {
+                        let selected = move || {
+                            let mut values = Vec::new();
+                            if coding.get() { values.push("coding"); }
+                            if design.get() { values.push("design"); }
+                            if writing.get() { values.push("writing"); }
+                            if values.is_empty() { "None".to_string() } else { values.join(", ") }
+                        };
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .child(
+                                hero::checkbox_group()
+                                    .label(move || tr("Your skills", "你的技能"))
+                                    .child(hero::checkbox(move || tr("Coding", "编程")).checked(move || coding.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; coding.set(*checked); }))
+                                    .child(hero::checkbox(move || tr("Design", "设计")).checked(move || design.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; design.set(*checked); }))
+                                    .child(hero::checkbox(move || tr("Writing", "写作")).checked(move || writing.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; writing.set(*checked); })),
+                            )
+                            .child(text(move || format!("{}: {}", tr("Selected", "已选择"), selected())).text_size(px(13.0)).text_color(move || active_theme().muted))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "checkbox-group-indeterminate" => {
+            let coding = signal(true);
+            let design = signal(false);
+            let writing = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::checkbox("Select all")
+    .indeterminate(true)
+    .child(hero::checkbox_group())"#,
+                    r#"<Checkbox isIndeterminate={selected.length > 0 && selected.length < allOptions.length}>Select all</Checkbox>"#,
+                    move || {
+                        let any = move || coding.get() || design.get() || writing.get();
+                        let all = move || coding.get() && design.get() && writing.get();
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(
+                                hero::checkbox(move || tr("Select all", "全选"))
+                                    .checked(all)
+                                    .indeterminate(move || any() && !all())
+                                    .on_change(move |ev: &ToggleChangeEvent| {
+                                        let ToggleChangeEvent::Change { checked } = ev;
+                                        coding.set(*checked);
+                                        design.set(*checked);
+                                        writing.set(*checked);
+                                    }),
+                            )
+                            .child(
+                                view()
+                                    .pl_6()
+                                    .child(
+                                        hero::checkbox_group()
+                                            .child(hero::checkbox(move || tr("Coding", "编程")).checked(move || coding.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; coding.set(*checked); }))
+                                            .child(hero::checkbox(move || tr("Design", "设计")).checked(move || design.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; design.set(*checked); }))
+                                            .child(hero::checkbox(move || tr("Writing", "写作")).checked(move || writing.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; writing.set(*checked); })),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "checkbox-group-validation" => {
+            let email = signal(false);
+            let sms = signal(false);
+            let push = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::checkbox_group().label("Preferences").required(true)
+    .child(hero::field_error("Please select at least one notification method."))"#,
+                    r#"<CheckboxGroup isRequired name="preferences">...
+  <FieldError>Please select at least one notification method.</FieldError>
+</CheckboxGroup>"#,
+                    move || {
+                        let invalid = move || !email.get() && !sms.get() && !push.get();
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(
+                                hero::checkbox_group()
+                                    .label(move || tr("Preferences", "偏好设置"))
+                                    .child(hero::checkbox(move || tr("Email notifications", "邮件通知")).checked(move || email.get()).invalid(invalid).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; email.set(*checked); }))
+                                    .child(hero::checkbox(move || tr("SMS notifications", "短信通知")).checked(move || sms.get()).invalid(invalid).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; sms.set(*checked); }))
+                                    .child(hero::checkbox(move || tr("Push notifications", "推送通知")).checked(move || push.get()).invalid(invalid).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; push.set(*checked); })),
+                            )
+                            .child(dynamic(move || invalid().then(|| hero::field_error(move || tr("Please select at least one notification method.", "请至少选择一种通知方式。")).into_element())))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "checkbox-group-features-and-addons" => {
+            let email = signal(false);
+            let sms = signal(false);
+            let push = signal(false);
+            let card = |icon: fn(Rgba, f32) -> Svg, label: &'static str, cn: &'static str, desc: &'static str, dcn: &'static str, checked: Signal<bool>| {
+                view()
+                    .flex_row()
+                    .items_start()
+                    .gap_3()
+                    .w(pct_full())
+                    .p_4()
+                    .rounded(px(18.0))
+                    .bg(move || active_theme().surface)
+                    .child(dynamic(move || icon(active_theme().accent_soft_foreground, 20.0).into_element()))
+                    .child(hero::checkbox(move || tr(label, cn)).description(move || tr(desc, dcn)).checked(move || checked.get()))
+            };
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::checkbox_group().child(add_on_card("Email Notifications", "Receive updates via email"))"#,
+                    r#"<Checkbox.Content className="... bg-surface px-5 py-4">...
+  <Envelope /> Email Notifications
+</Checkbox.Content>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(pct_full())
+                            .child(hero::checkbox_group().label(move || tr("Notification preferences", "通知偏好")).description(move || tr("Choose how you want to receive updates", "选择接收更新的方式")).child(card(icon_copy, "Email Notifications", "邮件通知", "Receive updates via email", "通过电子邮件接收更新", email)).child(card(icon_magnifier, "SMS Alerts", "短信提醒", "Get instant SMS notifications", "获取即时短信通知", sms)).child(card(icon_bell, "Push Notifications", "推送通知", "Browser and mobile push alerts", "浏览器和移动推送提醒", push)))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "checkbox-group-with-custom-indicator" => {
+            let selected = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::checkbox("Email notifications").custom_indicator(icon_xmark)"#,
+                    r#"<Checkbox.Indicator>{({isSelected}) => isSelected ? <svg ... /> : null}</Checkbox.Indicator>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(hero::checkbox_group().label(move || tr("Features", "功能")).description(move || tr("Select the features you want", "选择所需功能")).child(view().flex_row().items_center().gap_2().child(hero::checkbox(move || tr("Email notifications", "邮件通知")).description(move || tr("Receive updates via email", "接收电子邮件更新")).checked(move || selected.get()).on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; selected.set(*checked); })).child(dynamic(move || selected.get().then(|| icon_xmark(active_theme().danger, 14.0).into_element())))))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "checkbox-group-render-function" => Some(
+            preview_section(
+                "",
+                r#"hero::checkbox_group().render(|props| view().border(...).child(props))"#,
+                r#"<CheckboxGroup render={(props) => <div {...props} data-custom="foo" />}>...</CheckboxGroup>"#,
+                || {
+                    view()
+                        .border(px(1.0))
+                        .border_color(move || hero::with_alpha(active_theme().accent, 0.45))
+                        .rounded(px(16.0))
+                        .p_4()
+                        .child(
+                            hero::checkbox_group()
+                                .label(move || tr("Select your interests", "选择你的兴趣"))
+                                .description(move || tr("Choose all that apply", "可多选"))
+                                .child(hero::checkbox(move || tr("Coding", "编程")))
+                                .child(hero::checkbox(move || tr("Design", "设计")))
+                                .child(hero::checkbox(move || tr("Writing", "写作"))),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "checkbox-group-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::checkbox_group().slot_style(SlotStyle::new().gap(12.0))"#,
+                r#"<CheckboxGroup className="gap-3 **:data-[slot=checkbox]:mt-0">...</CheckboxGroup>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .p_4()
+                        .rounded(px(18.0))
+                        .bg(move || hero::with_alpha(active_theme().success, 0.08))
+                        .border(px(1.0))
+                        .border_color(move || hero::with_alpha(active_theme().success, 0.3))
+                        .child(
+                            hero::checkbox_group()
+                                .label(move || tr("Notification channels", "通知渠道"))
+                                .description(move || tr("Choose how we should reach you for account updates.", "选择接收账户更新的方式。"))
+                                .child(hero::checkbox(move || tr("Email", "电子邮件")).checked(true))
+                                .child(hero::checkbox(move || tr("SMS", "短信")))
+                                .child(hero::checkbox(move || tr("Push", "推送"))),
+                        )
+                },
+            )
+            .into_element(),
+        ),
         _ => None,
     }
 }

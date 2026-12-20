@@ -1079,16 +1079,19 @@ pub fn docs_shell() -> impl IntoElement {
                                                         .left(px(0.0))
                                                         .right(px(0.0))
                                                         .h(px(28.0))
+                                                        .pointer_events(PointerEvents::None)
                                                         .bg_linear_to_b()
-                                                        .gradient_from(AdaptiveColor::from(
-                                                            hero::with_alpha(
+                                                        .gradient_from(move || {
+                                                            AdaptiveColor::from(hero::with_alpha(
                                                                 active_theme().overlay,
                                                                 0.0,
-                                                            ),
-                                                        ))
-                                                        .gradient_to(AdaptiveColor::from(
-                                                            active_theme().overlay,
-                                                        )),
+                                                            ))
+                                                        })
+                                                        .gradient_to(move || {
+                                                            AdaptiveColor::from(
+                                                                active_theme().overlay,
+                                                            )
+                                                        }),
                                                 ),
                                             0.98,
                                             0.0,

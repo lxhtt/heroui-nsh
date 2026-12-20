@@ -15,7 +15,8 @@ use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
 use crate::components::{
-    control_segmented, control_switch, preview_section, preview_section_with_controls,
+    control_segmented, control_switch, icon_star, icon_star_fill, icon_thumbs_up, icon_xmark,
+    preview_section, preview_section_with_controls,
 };
 use crate::i18n::tr;
 
@@ -114,12 +115,34 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
                                     )
                                     .child(
                                         hero::button_group()
-                                            .child(hero::button("👍 2.4K").variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                                            .child(
+                                                hero::button("2.4K")
+                                                    .variant(ButtonVariant::Tertiary)
+                                                    .size(ButtonSize::Sm)
+                                                    .child(dynamic(move || {
+                                                        icon_thumbs_up(
+                                                            active_theme().default_foreground,
+                                                            14.0,
+                                                        )
+                                                        .into_element()
+                                                    })),
+                                            )
                                             .child(hero::button("👎").icon_only(true).variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
                                     )
                                     .child(
                                         hero::button_group()
-                                            .child(hero::button("★ Star").variant(ButtonVariant::Tertiary).size(ButtonSize::Sm))
+                                            .child(
+                                                hero::button("Star")
+                                                    .variant(ButtonVariant::Tertiary)
+                                                    .size(ButtonSize::Sm)
+                                                    .child(dynamic(move || {
+                                                        icon_star(
+                                                            active_theme().default_foreground,
+                                                            14.0,
+                                                        )
+                                                        .into_element()
+                                                    })),
+                                            )
                                             .child(hero::button("104").variant(ButtonVariant::Tertiary).size(ButtonSize::Sm)),
                                     ),
                             )
@@ -548,11 +571,10 @@ hero::close_button().variant(CloseButtonVariant::Outline)"#,
                                             .on_press(move || {
                                                 last.set("Alternative Icon".to_string())
                                             })
-                                            .child(
-                                                text("✕")
-                                                    .text_size(px(13.0))
-                                                    .text_color(move || active_theme().muted),
-                                            ),
+                                            .child(dynamic(move || {
+                                                icon_xmark(active_theme().muted, 13.0)
+                                                    .into_element()
+                                            })),
                                     ),
                             )
                             .child(
@@ -806,12 +828,24 @@ hero::toggle_button("Ghost").selected(move || b.get())"#,
                                     }),
                             )
                             .child(
-                                hero::toggle_button("★")
+                                hero::toggle_button("")
                                     .selected(move || star.get())
                                     .on_change(move |e: &ToggleButtonEvent| {
                                         let ToggleButtonEvent::Change { selected } = e;
                                         star.set(*selected);
-                                    }),
+                                    })
+                                    .child(dynamic(move || {
+                                        if star.get() {
+                                            icon_star_fill(
+                                                active_theme().accent_soft_foreground,
+                                                15.0,
+                                            )
+                                            .into_element()
+                                        } else {
+                                            icon_star(active_theme().default_foreground, 15.0)
+                                                .into_element()
+                                        }
+                                    })),
                             )
                             .child(
                                 hero::toggle_button("🔇")
@@ -896,12 +930,19 @@ hero::toggle_button("Auto-save")
                             })
                             .cursor_pointer()
                             .on_press(move || saved.update(|s| *s = !*s))
+                            .child(dynamic(move || {
+                                if saved.get() {
+                                    icon_star_fill(active_theme().accent, 14.0).into_element()
+                                } else {
+                                    icon_star(active_theme().foreground, 14.0).into_element()
+                                }
+                            }))
                             .child(
                                 text(move || {
                                     if saved.get() {
-                                        tr("★ Bookmarked", "★ 已收藏")
+                                        tr("Bookmarked", "已收藏")
                                     } else {
-                                        tr("☆ Bookmark", "☆ 收藏")
+                                        tr("Bookmark", "收藏")
                                     }
                                 })
                                 .text_size(px(13.0))

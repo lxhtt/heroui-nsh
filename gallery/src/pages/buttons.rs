@@ -7,7 +7,9 @@ use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
 use crate::components::{
-    control_segmented, control_switch, preview_section, preview_section_with_controls,
+    control_segmented, control_switch, icon_chevron_left, icon_ellipsis, icon_gear,
+    icon_gravity_chevron_right, icon_magnifier, icon_star, icon_star_fill, icon_xmark,
+    preview_section, preview_section_with_controls,
 };
 use crate::i18n::tr;
 
@@ -238,10 +240,24 @@ export function WithIcons() {
                         .flex_row()
                         .flex_wrap()
                         .gap_3()
-                        .child(hero::button(move || tr("⌕  Search", "⌕  搜索")).variant(ButtonVariant::Primary))
+                        .child(
+                            hero::button(move || tr("Search", "搜索"))
+                                .variant(ButtonVariant::Primary)
+                                .child(dynamic(move || {
+                                    icon_magnifier(active_theme().accent_foreground, 15.0)
+                                        .into_element()
+                                })),
+                        )
                         .child(hero::button(move || tr("+  Add Member", "+  添加成员")).variant(ButtonVariant::Secondary))
                         .child(hero::button(move || tr("✉  Email", "✉  邮件")).variant(ButtonVariant::Tertiary))
-                        .child(hero::button(move || tr("✕  Delete", "✕  删除")).variant(ButtonVariant::Danger))
+                        .child(
+                            hero::button(move || tr("Delete", "删除"))
+                                .variant(ButtonVariant::Danger)
+                                .child(dynamic(move || {
+                                    icon_xmark(active_theme().danger_foreground, 15.0)
+                                        .into_element()
+                                })),
+                        )
                 },
             )
             .into_element(),
@@ -270,19 +286,31 @@ export function IconOnly() {
                         .items_center()
                         .gap_3()
                         .child(
-                            hero::button("⋯")
+                            hero::button("")
                                 .icon_only(true)
-                                .variant(ButtonVariant::Tertiary),
+                                .variant(ButtonVariant::Tertiary)
+                                .child(dynamic(move || {
+                                    icon_ellipsis(active_theme().default_foreground, 16.0)
+                                        .into_element()
+                                })),
                         )
                         .child(
-                            hero::button("⚙")
+                            hero::button("")
                                 .icon_only(true)
-                                .variant(ButtonVariant::Secondary),
+                                .variant(ButtonVariant::Secondary)
+                                .child(dynamic(move || {
+                                    icon_gear(active_theme().accent_soft_foreground, 16.0)
+                                        .into_element()
+                                })),
                         )
                         .child(
-                            hero::button("✕")
+                            hero::button("")
                                 .icon_only(true)
-                                .variant(ButtonVariant::Danger),
+                                .variant(ButtonVariant::Danger)
+                                .child(dynamic(move || {
+                                    icon_xmark(active_theme().danger_foreground, 16.0)
+                                        .into_element()
+                                })),
                         )
                 },
             )
@@ -882,7 +910,14 @@ hero::button("× Delete").variant(ButtonVariant::Danger)"#,
                     .flex_row()
                     .flex_wrap()
                     .gap_3()
-                    .child(hero::button("⌕ Search").variant(ButtonVariant::Primary))
+                    .child(
+                        hero::button(move || tr("Search", "搜索"))
+                            .variant(ButtonVariant::Primary)
+                            .child(dynamic(move || {
+                                icon_magnifier(active_theme().accent_foreground, 15.0)
+                                    .into_element()
+                            })),
+                    )
                     .child(hero::button("+ Add Member").variant(ButtonVariant::Secondary))
                     .child(hero::button("↗ Open Docs").variant(ButtonVariant::Tertiary))
                     .child(hero::button("× Delete").variant(ButtonVariant::Danger))
@@ -1198,14 +1233,25 @@ pub fn button_group() -> impl IntoElement {
             || {
                 hero::button_group()
                     .child(
-                        hero::button("◀")
+                        hero::button("")
                             .icon_only(true)
-                            .variant(ButtonVariant::Secondary),
+                            .variant(ButtonVariant::Secondary)
+                            .child(dynamic(move || {
+                                icon_chevron_left(active_theme().accent_soft_foreground, 16.0)
+                                    .into_element()
+                            })),
                     )
                     .child(
-                        hero::button("▶")
+                        hero::button("")
                             .icon_only(true)
-                            .variant(ButtonVariant::Secondary),
+                            .variant(ButtonVariant::Secondary)
+                            .child(dynamic(move || {
+                                icon_gravity_chevron_right(
+                                    active_theme().accent_soft_foreground,
+                                    16.0,
+                                )
+                                .into_element()
+                            })),
                     )
                     .child(
                         hero::button("↻")
@@ -1411,13 +1457,21 @@ hero::toggle_button("Large").size(HeroSize::Lg)"#,
                     .items_center()
                     .gap_3()
                     .child(
-                        hero::toggle_button(move || if star.get() { "★" } else { "☆" })
+                        hero::toggle_button("")
                             .icon_only(true)
                             .selected(move || star.get())
                             .on_change(move |ev: &ToggleButtonEvent| {
                                 let ToggleButtonEvent::Change { selected } = ev;
                                 star.set(*selected);
-                            }),
+                            })
+                            .child(dynamic(move || {
+                                if star.get() {
+                                    icon_star_fill(active_theme().accent_soft_foreground, 16.0)
+                                        .into_element()
+                                } else {
+                                    icon_star(active_theme().default_foreground, 16.0).into_element()
+                                }
+                            })),
                     )
                     .child(
                         hero::toggle_button("I")

@@ -82,18 +82,20 @@ fn checkbox_demo_preview(
                     mixed.set(false);
                 });
             let content = if let Some((help, help_cn)) = description {
-                view()
-                    .flex_col()
-                    .gap_2()
-                    .child(checkbox)
-                    .child(text(move || tr(help, help_cn)).text_size(px(12.0)).text_color(move || active_theme().muted))
+                view().flex_col().gap_2().child(checkbox).child(
+                    text(move || tr(help, help_cn))
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted),
+                )
             } else {
                 view().child(checkbox)
             };
             if show_status {
-                content.child(text(move || {
-                    format!("{}: {}", tr("Selected", "选中"), checked.get())
-                }).text_size(px(12.0)).text_color(move || active_theme().muted))
+                content.child(
+                    text(move || format!("{}: {}", tr("Selected", "选中"), checked.get()))
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted),
+                )
             } else {
                 content
             }
@@ -1015,69 +1017,72 @@ fn input_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
-        "input-variants"
-        | "input-on-surface"
-        | "input-types"
-        | "input-controlled"
-        | "input-custom-styles" => {
-            let val = signal("hello@example.com".to_string());
-            let is_surf = demo == "input-on-surface";
-            let is_types = demo == "input-types";
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::input_field().placeholder("Enter value...").value(move || val.get())"#,
-                    r#"<Input variant="primary|secondary" value={val} onChange={setVal} />"#,
-                    move || {
-                        let inner = if is_types {
-                            view()
-                                .flex_col()
-                                .gap_2()
-                                .w(px(320.0))
-                                .child(hero::input_field().placeholder(move || tr("Email", "邮箱")))
-                                .child(
-                                    hero::input_field()
-                                        .placeholder(move || tr("Password", "密码"))
-                                        .masked(true),
-                                )
-                                .child(hero::input_field().placeholder(move || tr("URL", "网址")))
-                        } else {
-                            view()
-                                .flex_col()
-                                .gap_2()
-                                .w(px(320.0))
-                                .child(
-                                    hero::input_field()
-                                        .value(move || val.get())
-                                        .placeholder(move || tr("Type here...", "在此输入..."))
-                                        .on_change(move |ev: &InputEvent| {
-                                            if let InputEvent::Change { value } = ev {
-                                                val.set(value.to_string());
-                                            }
-                                        }),
-                                )
-                                .child(
-                                    text(move || {
-                                        format!("{}: {}", tr("Value", "当前值"), val.get())
-                                    })
-                                    .text_size(px(12.0))
-                                    .text_color(move || active_theme().muted),
-                                )
-                        };
-                        if is_surf {
-                            view()
-                                .p_4()
-                                .rounded(px(14.0))
-                                .bg(move || active_theme().surface)
-                                .child(inner)
-                        } else {
-                            inner
-                        }
-                    },
-                )
-                .into_element(),
-            )
+        "input-variants" => Some(
+            preview_section(
+                "",
+                r#"hero::input_field().variant(InputVariant::Primary).placeholder("Primary input")
+hero::input_field().variant(InputVariant::Secondary).placeholder("Secondary input")"#,
+                r#"<Input fullWidth variant="primary" placeholder="Primary input" />
+<Input fullWidth variant="secondary" placeholder="Secondary input" />"#,
+                || view().flex_col().gap_2().w(px(240.0))
+                    .child(hero::input_field().full_width(true).variant(hero::InputVariant::Primary).placeholder(move || tr("Primary input", "主输入框")))
+                    .child(hero::input_field().full_width(true).variant(hero::InputVariant::Secondary).placeholder(move || tr("Secondary input", "次输入框"))),
+            ).into_element(),
+        ),
+        "input-on-surface" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::input_field().variant(InputVariant::Secondary).placeholder("Your name"))"#,
+                r#"<Surface><Input className="w-full" variant="secondary" placeholder="Your name" /></Surface>"#,
+                || view().w(px(280.0)).h(px(180.0)).p_4().items_center().justify_center()
+                    .rounded(px(24.0)).bg(move || active_theme().surface)
+                    .child(hero::input_field().full_width(true).variant(hero::InputVariant::Secondary).placeholder(move || tr("Your name", "你的姓名"))),
+            ).into_element(),
+        ),
+        "input-types" => Some(
+            preview_section(
+                "",
+                r#"hero::label("Email")
+hero::input_field().placeholder("jane@example.com")
+hero::label("Age")
+hero::input_field().placeholder("30")
+hero::label("Password")
+hero::input_field().masked(true)"#,
+                r#"<Label>Email</Label><Input type="email" />
+<Label>Age</Label><Input type="number" />
+<Label>Password</Label><Input type="password" />"#,
+                || view().flex_col().gap_1().w(px(320.0))
+                    .child(hero::label(move || tr("Email", "邮箱")))
+                    .child(hero::input_field().placeholder("jane@example.com"))
+                    .child(hero::label(move || tr("Age", "年龄")))
+                    .child(hero::input_field().placeholder("30"))
+                    .child(hero::label(move || tr("Password", "密码")))
+                    .child(hero::input_field().masked(true).placeholder("••••••••")),
+            ).into_element(),
+        ),
+        "input-controlled" => {
+            let val = signal("example.dev".to_string());
+            Some(preview_section(
+                "",
+                r#"let value = signal("example.dev");
+hero::input_field().value(move || value.get()).on_change(move |ev| { ... })"#,
+                r#"<Input value={value} onChange={setValue} />
+<span>https://{value || "your-domain"}</span>"#,
+                move || view().flex_col().gap_2().w(px(320.0))
+                    .child(hero::input_field().placeholder("domain").value(move || val.get()).on_change(move |ev: &InputEvent| {
+                        if let InputEvent::Change { value } = ev { val.set(value.to_string()); }
+                    }))
+                    .child(text(move || format!("https://{}", if val.get().is_empty() { "your-domain".to_string() } else { val.get() })).text_size(px(14.0)).text_color(move || active_theme().muted)),
+            ).into_element())
         }
+        "input-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::input_field().placeholder("Search projects...").variant(InputVariant::Secondary)"#,
+                r#"<Input className="rounded-xl border border-border/80 bg-default" placeholder="Search projects..." />"#,
+                || view().w(px(256.0)).child(hero::input_field().variant(hero::InputVariant::Secondary).placeholder(move || tr("Search projects...", "搜索项目..."))),
+            ).into_element(),
+        ),
         _ => None,
     }
 }

@@ -8,7 +8,7 @@
 use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
-use crate::components::{doc_header, preview_section};
+use crate::components::preview_section;
 use crate::i18n::tr;
 
 fn swatch_card(
@@ -35,7 +35,10 @@ fn swatch_card(
                 .child(
                     text(move || {
                         let t = hero::active_theme();
-                        format!("{:.1}:1", hero::contrast_ratio(fg_fn(t), hex_fn(t)))
+                        format!(
+                            "{:.1}:1",
+                            hero::contrast_ratio_on(fg_fn(t), hex_fn(t), t.surface)
+                        )
                     })
                     .text_size(px(11.0))
                     .font_weight(FontWeight::MEDIUM)
@@ -74,12 +77,6 @@ pub fn colors() -> impl IntoElement {
     view()
         .flex_col()
         .gap_8()
-        .child(doc_header(
-            "handbook-colors",
-            "Colors",
-            "Color palette and theming system for HeroUI v3",
-            false,
-        ))
         .child(preview_section(
             "Accent & Status",
             r#"let theme = hero::active_theme();
@@ -276,18 +273,9 @@ pub fn theming() -> impl IntoElement {
         },
     );
 
-    view()
-        .flex_col()
-        .gap_8()
-        .child(doc_header(
-            "handbook-theming",
-            "Theming",
-            "Customize HeroUI's design system with tokens and theme overrides",
-            false,
-        ))
-        .child(preview_section(
-            "Named Themes & Radius Scale",
-            r#"use heroui_nsh as hero;
+    view().flex_col().gap_8().child(preview_section(
+        "Named Themes & Radius Scale",
+        r#"use heroui_nsh as hero;
 
 hero::register_theme(
     "violet",
@@ -299,100 +287,94 @@ hero::register_theme(
 );
 hero::set_theme_name("violet");
 hero::set_radius(12.0);"#,
-            r#"import { HeroUI } from "heroui-nsh";
+        r#"import { HeroUI } from "heroui-nsh";
 
 HeroUI.setTheme("violet");
 HeroUI.setRadius(12);
 HeroUI.resetTheme();"#,
-            move || {
-                let mut theme_row = view().flex_row().flex_wrap().gap_2();
-                for (key, lbl_en, lbl_zh) in [
-                    ("default", "Default", "默认"),
-                    ("violet", "Violet", "紫罗兰"),
-                    ("emerald", "Emerald", "翡翠绿"),
-                    ("rose", "Rose", "玫瑰红"),
-                ] {
-                    theme_row = theme_row.child(
-                        hero::button(move || tr(lbl_en, lbl_zh))
-                            .size(hero::ButtonSize::Sm)
-                            .variant(move || {
-                                if active_name.get() == key {
-                                    hero::ButtonVariant::Primary
-                                } else {
-                                    hero::ButtonVariant::Secondary
-                                }
-                            })
-                            .on_press(move || {
-                                hero::set_theme_name(key);
-                                active_name.set(key.to_string());
-                            }),
-                    );
-                }
+        move || {
+            let mut theme_row = view().flex_row().flex_wrap().gap_2();
+            for (key, lbl_en, lbl_zh) in [
+                ("default", "Default", "默认"),
+                ("violet", "Violet", "紫罗兰"),
+                ("emerald", "Emerald", "翡翠绿"),
+                ("rose", "Rose", "玫瑰红"),
+            ] {
+                theme_row = theme_row.child(
+                    hero::button(move || tr(lbl_en, lbl_zh))
+                        .size(hero::ButtonSize::Sm)
+                        .variant(move || {
+                            if active_name.get() == key {
+                                hero::ButtonVariant::Primary
+                            } else {
+                                hero::ButtonVariant::Secondary
+                            }
+                        })
+                        .on_press(move || {
+                            hero::set_theme_name(key);
+                            active_name.set(key.to_string());
+                        }),
+                );
+            }
 
-                let mut rad_row = view().flex_row().flex_wrap().gap_2();
-                for r in [0.0_f32, 4.0, 8.0, 12.0, 16.0] {
-                    rad_row = rad_row.child(
-                        hero::button(format!("{r:.0}px"))
-                            .size(hero::ButtonSize::Sm)
-                            .variant(move || {
-                                if (radius.get() - r).abs() < 0.1 {
-                                    hero::ButtonVariant::Primary
-                                } else {
-                                    hero::ButtonVariant::Tertiary
-                                }
-                            })
-                            .on_press(move || {
-                                hero::set_radius(r);
-                                radius.set(r);
-                            }),
-                    );
-                }
+            let mut rad_row = view().flex_row().flex_wrap().gap_2();
+            for r in [0.0_f32, 4.0, 8.0, 12.0, 16.0] {
+                rad_row = rad_row.child(
+                    hero::button(format!("{r:.0}px"))
+                        .size(hero::ButtonSize::Sm)
+                        .variant(move || {
+                            if (radius.get() - r).abs() < 0.1 {
+                                hero::ButtonVariant::Primary
+                            } else {
+                                hero::ButtonVariant::Tertiary
+                            }
+                        })
+                        .on_press(move || {
+                            hero::set_radius(r);
+                            radius.set(r);
+                        }),
+                );
+            }
 
-                view()
-                    .flex_col()
-                    .gap_4()
-                    .child(theme_row)
-                    .child(rad_row)
-                    .child(
-                        view()
-                            .flex_row()
-                            .flex_wrap()
-                            .items_center()
-                            .gap_3()
-                            .child(hero::button(move || tr("Primary Action", "主要操作")))
-                            .child(
-                                hero::chip(move || tr("Status Chip", "状态标签"))
-                                    .color(hero::ChipColor::Accent),
-                            )
-                            .child(
-                                hero::input_field().full_width(false).placeholder(move || {
-                                    tr("field-radius = 1.5×", "表单圆角 = 1.5×")
+            view()
+                .flex_col()
+                .gap_4()
+                .child(theme_row)
+                .child(rad_row)
+                .child(
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .items_center()
+                        .gap_3()
+                        .child(hero::button(move || tr("Primary Action", "主要操作")))
+                        .child(
+                            hero::chip(move || tr("Status Chip", "状态标签"))
+                                .color(hero::ChipColor::Accent),
+                        )
+                        .child(
+                            hero::input_field()
+                                .full_width(false)
+                                .placeholder(move || tr("field-radius = 1.5×", "表单圆角 = 1.5×")),
+                        )
+                        .child(
+                            hero::button(move || tr("Reset Default", "恢复默认"))
+                                .variant(hero::ButtonVariant::Outline)
+                                .on_press(move || {
+                                    hero::reset_theme_overrides();
+                                    active_name.set("default".to_string());
+                                    radius.set(8.0);
                                 }),
-                            )
-                            .child(
-                                hero::button(move || tr("Reset Default", "恢复默认"))
-                                    .variant(hero::ButtonVariant::Outline)
-                                    .on_press(move || {
-                                        hero::reset_theme_overrides();
-                                        active_name.set("default".to_string());
-                                        radius.set(8.0);
-                                    }),
-                            ),
-                    )
-            },
-        ))
+                        ),
+                )
+        },
+    ))
 }
 
 pub fn dark_mode() -> impl IntoElement {
     view()
         .flex_col()
         .gap_8()
-        .child(doc_header(
-            "handbook-dark-mode",
-            "Dark Mode",
-            "Add light, dark, and system theme switching to HeroUI v3",
-            false,
-        ))
         .child(preview_section(
             "System / Light / Dark",
             r#"hero::set_theme_preference(HeroThemePreference::System);
@@ -442,52 +424,50 @@ HeroUI.setPreference("dark");"#,
                     .flex_row()
                     .flex_wrap()
                     .gap_4()
-                    .child(
-                        hero::theme_provider().mode("light").child(
-                            view()
-                                .w(px(280.0))
-                                .p_5()
-                                .rounded(px(16.0))
-                                .border(px(1.0))
-                                .border_color(move || hero::active_theme().border)
-                                .flex_col()
-                                .gap_3()
-                                .child(
-                                    text(move || tr("Forced Light Subtree", "强制浅色子树"))
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .text_color(move || hero::active_theme().foreground),
-                                )
-                                .child(
-                                    text(move || tr("Backdrop opacity: 0.5", "遮罩透明度: 0.5"))
-                                        .text_size(px(13.0))
-                                        .text_color(move || hero::active_theme().muted),
-                                )
-                                .child(hero::button(move || tr("Light Button", "浅色按钮"))),
-                        ),
-                    )
-                    .child(
-                        hero::theme_provider().mode("dark").child(
-                            view()
-                                .w(px(280.0))
-                                .p_5()
-                                .rounded(px(16.0))
-                                .border(px(1.0))
-                                .border_color(move || hero::active_theme().border)
-                                .flex_col()
-                                .gap_3()
-                                .child(
-                                    text(move || tr("Forced Dark Subtree", "强制深色子树"))
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .text_color(move || hero::active_theme().foreground),
-                                )
-                                .child(
-                                    text(move || tr("Backdrop opacity: 0.6", "遮罩透明度: 0.6"))
-                                        .text_size(px(13.0))
-                                        .text_color(move || hero::active_theme().muted),
-                                )
-                                .child(hero::button(move || tr("Dark Button", "深色按钮"))),
-                        ),
-                    )
+                    .child(hero::theme_scope(hero::HeroThemeMode::Light, || {
+                        view()
+                            .w(px(280.0))
+                            .p_5()
+                            .rounded(px(16.0))
+                            .bg(move || hero::active_theme().surface)
+                            .border(px(1.0))
+                            .border_color(move || hero::active_theme().border)
+                            .flex_col()
+                            .gap_3()
+                            .child(
+                                text(move || tr("Forced Light Subtree", "强制浅色子树"))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_color(move || hero::active_theme().foreground),
+                            )
+                            .child(
+                                text(move || tr("Backdrop opacity: 0.5", "遮罩透明度: 0.5"))
+                                    .text_size(px(13.0))
+                                    .text_color(move || hero::active_theme().muted),
+                            )
+                            .child(hero::button(move || tr("Light Button", "浅色按钮")))
+                    }))
+                    .child(hero::theme_scope(hero::HeroThemeMode::Dark, || {
+                        view()
+                            .w(px(280.0))
+                            .p_5()
+                            .rounded(px(16.0))
+                            .bg(move || hero::active_theme().surface)
+                            .border(px(1.0))
+                            .border_color(move || hero::active_theme().border)
+                            .flex_col()
+                            .gap_3()
+                            .child(
+                                text(move || tr("Forced Dark Subtree", "强制深色子树"))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_color(move || hero::active_theme().foreground),
+                            )
+                            .child(
+                                text(move || tr("Backdrop opacity: 0.6", "遮罩透明度: 0.6"))
+                                    .text_size(px(13.0))
+                                    .text_color(move || hero::active_theme().muted),
+                            )
+                            .child(hero::button(move || tr("Dark Button", "深色按钮")))
+                    }))
             },
         ))
 }
@@ -499,12 +479,6 @@ pub fn styling() -> impl IntoElement {
     view()
         .flex_col()
         .gap_8()
-        .child(doc_header(
-            "handbook-styling",
-            "Styling",
-            "Style HeroUI components with utilities, states, and SlotStyle overrides",
-            false,
-        ))
         .child(preview_section(
             "Surface Hierarchy",
             r#"hero::surface().variant(SurfaceVariant::Default)
@@ -612,12 +586,6 @@ pub fn animation() -> impl IntoElement {
     view()
         .flex_col()
         .gap_8()
-        .child(doc_header(
-            "handbook-animation",
-            "Animation",
-            "Add smooth animations and transitions to HeroUI v3 components",
-            false,
-        ))
         .child(preview_section(
             "Motion Preference",
             r#"hero::set_motion_preference(MotionPreference::Reduced);
@@ -764,18 +732,9 @@ pub fn composition() -> impl IntoElement {
     let email = signal(String::new());
     let err = signal(String::new());
 
-    view()
-        .flex_col()
-        .gap_8()
-        .child(doc_header(
-            "handbook-composition",
-            "Composition",
-            "Build flexible UI with component composition patterns",
-            false,
-        ))
-        .child(preview_section(
-            "Compound Components",
-            r#"hero::card().child(
+    view().flex_col().gap_8().child(preview_section(
+        "Compound Components",
+        r#"hero::card().child(
     hero::text_field()
         .required(true)
         .disabled(false)
@@ -783,77 +742,74 @@ pub fn composition() -> impl IntoElement {
         .child(hero::input_field().placeholder("name@example.com"))
         .child(hero::description().text("Inherited via FieldContext.")),
 );"#,
-            r#"<Card>
+        r#"<Card>
   <TextField required>
     <Label text="Email address" />
     <Input placeholder="name@example.com" />
     <Description text="Inherited via FieldContext." />
   </TextField>
 </Card>"#,
-            move || {
-                hero::card().child(
-                    view()
-                        .flex_col()
-                        .gap_4()
-                        .w(px(360.0))
-                        .max_w(px(420.0))
-                        .child(
-                            view()
-                                .flex_row()
-                                .flex_wrap()
-                                .gap_4()
-                                .child(
-                                    hero::switch(move || tr("Required", "必填"))
-                                        .checked(move || required.get())
-                                        .on_change(move |ev: &hero::ToggleChangeEvent| {
-                                            let hero::ToggleChangeEvent::Change { checked } = *ev;
-                                            required.set(checked);
-                                        }),
-                                )
-                                .child(
-                                    hero::switch(move || tr("Disabled", "禁用"))
-                                        .checked(move || disabled.get())
-                                        .on_change(move |ev: &hero::ToggleChangeEvent| {
-                                            let hero::ToggleChangeEvent::Change { checked } = *ev;
-                                            disabled.set(checked);
-                                        }),
-                                ),
-                        )
-                        .child(
-                            hero::text_field()
-                                .required(move || required.get())
-                                .disabled(move || disabled.get())
-                                .error(move || err.get())
-                                .child(hero::label(move || tr("Email address", "电子邮箱")))
-                                .child(
-                                    hero::input_field()
-                                        .value(move || email.get())
-                                        .placeholder("name@example.com")
-                                        .on_change(move |ev: &hero::InputEvent| {
-                                            if let hero::InputEvent::Change { value } = ev {
-                                                email.set(value.to_string());
-                                                if !value.is_empty() && !value.contains('@') {
-                                                    err.set(
-                                                        tr(
-                                                            "Enter a valid email",
-                                                            "请输入有效的邮箱",
-                                                        )
+        move || {
+            hero::card().child(
+                view()
+                    .flex_col()
+                    .gap_4()
+                    .w(px(360.0))
+                    .max_w(px(420.0))
+                    .child(
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .gap_4()
+                            .child(
+                                hero::switch(move || tr("Required", "必填"))
+                                    .checked(move || required.get())
+                                    .on_change(move |ev: &hero::ToggleChangeEvent| {
+                                        let hero::ToggleChangeEvent::Change { checked } = *ev;
+                                        required.set(checked);
+                                    }),
+                            )
+                            .child(
+                                hero::switch(move || tr("Disabled", "禁用"))
+                                    .checked(move || disabled.get())
+                                    .on_change(move |ev: &hero::ToggleChangeEvent| {
+                                        let hero::ToggleChangeEvent::Change { checked } = *ev;
+                                        disabled.set(checked);
+                                    }),
+                            ),
+                    )
+                    .child(
+                        hero::text_field()
+                            .required(move || required.get())
+                            .disabled(move || disabled.get())
+                            .error(move || err.get())
+                            .child(hero::label(move || tr("Email address", "电子邮箱")))
+                            .child(
+                                hero::input_field()
+                                    .value(move || email.get())
+                                    .placeholder("name@example.com")
+                                    .on_change(move |ev: &hero::InputEvent| {
+                                        if let hero::InputEvent::Change { value } = ev {
+                                            email.set(value.to_string());
+                                            if !value.is_empty() && !value.contains('@') {
+                                                err.set(
+                                                    tr("Enter a valid email", "请输入有效的邮箱")
                                                         .to_string(),
-                                                    );
-                                                } else {
-                                                    err.set(String::new());
-                                                }
+                                                );
+                                            } else {
+                                                err.set(String::new());
                                             }
-                                        }),
+                                        }
+                                    }),
+                            )
+                            .child(hero::description(move || {
+                                tr(
+                                    "Inherited via FieldContext & SurfaceContext.",
+                                    "状态通过 FieldContext 与 SurfaceContext 自动继承。",
                                 )
-                                .child(hero::description(move || {
-                                    tr(
-                                        "Inherited via FieldContext & SurfaceContext.",
-                                        "状态通过 FieldContext 与 SurfaceContext 自动继承。",
-                                    )
-                                })),
-                        ),
-                )
-            },
-        ))
+                            })),
+                    ),
+            )
+        },
+    ))
 }

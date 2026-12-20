@@ -22,12 +22,13 @@ pub use styles::{
 pub use theme::{
     HERO_DEFAULT_ACCENT, HERO_DEFAULT_ACCENT_FG, HeroSkeletonAnimation, HeroTheme, HeroThemeMode,
     HeroThemeOverrides, HeroThemePreference, Oklab, ThemeProvider, ThemeProviderElement,
-    ThemeProviderProps, active_theme, auto_foreground, contrast_ratio, cycle_theme_preference,
-    hex_rgba, mix_oklab, mix_oklab_css, mix_rgba, oklab_to_rgba, oklch_to_rgba, parse_hex_color,
-    register_theme, registered_theme, relative_luminance, reset_theme_overrides, rgba_to_oklab,
-    set_accent, set_radius, set_skeleton_animation, set_theme_mode, set_theme_name,
-    set_theme_overrides, set_theme_preference, set_vibrant_palette, theme_name, theme_overrides,
-    theme_preference, toggle_theme_mode, with_alpha,
+    ThemeProviderProps, active_theme, auto_foreground, composite_over, contrast_ratio,
+    contrast_ratio_on, cycle_theme_preference, hex_rgba, mix_oklab, mix_oklab_css, mix_rgba,
+    oklab_to_rgba, oklch_to_rgba, parse_hex_color, register_theme, registered_theme,
+    relative_luminance, reset_theme_overrides, rgba_to_oklab, set_accent, set_radius,
+    set_skeleton_animation, set_theme_mode, set_theme_name, set_theme_overrides,
+    set_theme_preference, set_vibrant_palette, theme_name, theme_overrides, theme_preference,
+    theme_scope, toggle_theme_mode, with_alpha,
 };
 pub use ui::button::{Button, ButtonElement, ButtonEvent, ButtonSize, ButtonVariant};
 pub use ui::card::{

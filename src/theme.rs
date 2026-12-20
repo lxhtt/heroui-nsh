@@ -179,12 +179,39 @@ pub fn relative_luminance(c: Rgba) -> f32 {
     0.2126 * srgb_to_linear(c.r) + 0.7152 * srgb_to_linear(c.g) + 0.0722 * srgb_to_linear(c.b)
 }
 
+/// Composite a translucent foreground `fg` over an opaque `backdrop` (source-over sRGB).
+pub fn composite_over(fg: Rgba, backdrop: Rgba) -> Rgba {
+    let a = fg.a.clamp(0.0, 1.0);
+    let inv = 1.0 - a;
+    Rgba {
+        r: fg.r * a + backdrop.r * inv,
+        g: fg.g * a + backdrop.g * inv,
+        b: fg.b * a + backdrop.b * inv,
+        a: 1.0,
+    }
+}
+
 /// WCAG 2.1 contrast ratio (`1.0` .. `21.0`).
 pub fn contrast_ratio(a: Rgba, b: Rgba) -> f32 {
     let la = relative_luminance(a);
     let lb = relative_luminance(b);
     let (hi, lo) = if la >= lb { (la, lb) } else { (lb, la) };
     (hi + 0.05) / (lo + 0.05)
+}
+
+/// WCAG 2.1 contrast ratio accounting for translucent `bg` composited over `surface`.
+pub fn contrast_ratio_on(fg: Rgba, bg: Rgba, surface: Rgba) -> f32 {
+    let eff_bg = if bg.a < 0.999 {
+        composite_over(bg, surface)
+    } else {
+        bg
+    };
+    let eff_fg = if fg.a < 0.999 {
+        composite_over(fg, eff_bg)
+    } else {
+        fg
+    };
+    contrast_ratio(eff_fg, eff_bg)
 }
 
 /// Choose high-contrast foreground (`snow` or `eclipse`) for a given background color.
@@ -1026,6 +1053,49 @@ pub fn ThemeProvider(props: ThemeProviderProps) -> impl IntoElement {
         .bg(move || scoped.get().background)
         .text_color(move || scoped.get().foreground)
         .child(props.children)
+}
+
+/// Run a lazy child builder inside an isolated scoped [`HeroThemeMode`] context so sibling
+/// light/dark subtrees never interfere and every descendant calling [`active_theme()`] resolves
+/// to the overridden Light/Dark palette.
+pub fn theme_scope<F, E>(mode: HeroThemeMode, build: F) -> impl IntoElement
+where
+    F: FnOnce() -> E + 'static,
+    E: IntoElement,
+{
+    let build_cell = std::rc::Rc::new(RefCell::new(Some(build)));
+    dynamic(move || {
+        let parent_scope = nsh_core::element::reactive::use_context::<HeroThemeScope>();
+        let compute = move || {
+            let parent = parent_scope.map(|s| s.0.get()).unwrap_or_else(|| {
+                let m = resolve_mode(ensure_pref_signal().get());
+                let ov = ensure_overrides_signal().get();
+                HeroTheme::build_with_overrides(m, ov)
+            });
+            HeroTheme::build_with_overrides(
+                mode,
+                HeroThemeOverrides {
+                    accent: Some(parent.accent),
+                    accent_foreground: Some(parent.accent_foreground),
+                    radius: Some(parent.radius),
+                    vibrant_palette: Some(parent.vibrant_palette),
+                    skeleton_animation: Some(parent.skeleton_animation),
+                    ..Default::default()
+                },
+            )
+        };
+        let scoped = signal(compute());
+        effect(move || {
+            scoped.set(compute());
+        });
+        provide_context(HeroThemeScope(scoped));
+        let child = build_cell
+            .borrow_mut()
+            .take()
+            .map(|f| f().into_element())
+            .unwrap_or_else(|| view().into_element());
+        Some(child)
+    })
 }
 
 #[cfg(test)]

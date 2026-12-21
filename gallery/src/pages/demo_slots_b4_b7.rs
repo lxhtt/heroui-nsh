@@ -602,38 +602,7 @@ fn dropdown_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn list_box_slot(demo: &str) -> Option<AnyElement> {
-    let valid = matches!(
-        demo,
-        "list-box-default"
-            | "list-box-with-disabled-items"
-            | "list-box-with-sections"
-            | "list-box-multi-select"
-            | "list-box-controlled"
-            | "list-box-virtualization"
-            | "list-box-custom-check-icon"
-            | "list-box-render-function"
-            | "list-box-custom-styles"
-    );
-    if !valid {
-        return None;
-    }
-    let single = signal(0u8);
-    let has_dis = demo == "list-box-with-disabled-items";
-    let actions = has_dis || demo == "list-box-with-sections";
-    let controlled = demo == "list-box-controlled";
-    let custom_styles = demo == "list-box-custom-styles";
-    let is_multi =
-        controlled || matches!(demo, "list-box-multi-select" | "list-box-custom-check-icon");
-    let multi = signal(if controlled { 1u8 } else { 0u8 });
-    let last = signal("");
-    let width = if demo == "list-box-default" {
-        220.0
-    } else {
-        256.0
-    };
     if demo == "list-box-virtualization" {
-        // Native Shell's List recycles rows around the viewport, matching the
-        // upstream Virtualizer/ListLayout contract without allocating 1,000 children.
         const FIRST: [&str; 20] = [
             "Emma",
             "Liam",
@@ -729,250 +698,574 @@ fn list_box_slot(demo: &str) -> Option<AnyElement> {
             .into_element(),
         );
     }
-    Some(
-        preview_section(
-            "",
-            r#"hero::list_box().child(hero::list_box_item("Bob").description("bob@example.com"))..."#,
-            r#"<ListBox><ListBoxItem label="Bob" description="bob@example.com" /></ListBox>"#,
-            move || {
-                let mut list = hero::list_box();
-                if actions {
-                    list = list
-                        .child(hero::list_box_section(tr("Actions", "操作"))
-                            .child(hero::list_box_item(tr("New file", "新建文件")).description(tr("Create a new file", "创建新文件")).on_press(move || last.set("new-file")))
-                            .child(hero::list_box_item(tr("Edit file", "编辑文件")).description(tr("Make changes", "进行修改")).on_press(move || last.set("edit-file"))))
-                        .child(hero::list_box_section(tr("Danger zone", "危险区域"))
-                            .child(hero::list_box_item(tr("Delete file", "删除文件")).description(tr("Move to trash", "移至废纸篓")).disabled(has_dis).on_press(move || last.set("delete-file"))));
-                } else {
-                    for (index, name, email) in [(1u8, "Bob", "bob@example.com"), (2, "Fred", "fred@example.com"), (3, "Martha", "martha@example.com")] {
-                        if custom_styles && index == 3 { continue; }
-                        let bit = 1 << (index - 1);
-                        list = list.child(hero::list_box_item(name).description(email)
-                            .selected(move || if is_multi { multi.get() & bit != 0 } else { single.get() == index })
-                            .on_press(move || if is_multi { multi.update(|mask| *mask ^= bit); } else { single.set(index); }));
-                    }
+
+    let make_users = |multi_mode: bool, controlled: bool, two_only: bool, width: f32| {
+        let single = signal(0u8);
+        let multi = signal(if controlled { 1u8 } else { 0u8 });
+        move || {
+            let mut lb = hero::list_box();
+            for (index, name, email) in [
+                (1u8, "Bob", "bob@example.com"),
+                (2, "Fred", "fred@example.com"),
+                (3, "Martha", "martha@example.com"),
+            ] {
+                if two_only && index == 3 {
+                    continue;
                 }
-                view().w(px(width)).flex_col().gap_2().child(list)
-                    .child(dynamic(move || {
-                        if controlled {
-                            let ids = (1..=3).filter(|index| multi.get() & (1 << (index - 1)) != 0).map(|index| index.to_string()).collect::<Vec<_>>().join(", ");
-                            Some(text(format!("{}: {}", tr("Selected", "已选择"), if ids.is_empty() { tr("None", "无").to_string() } else { ids })).into_element())
-                        } else if actions && !last.get().is_empty() {
-                            Some(text(format!("{}: {}", tr("Selected item", "所选项目"), last.get())).into_element())
-                        } else { None }
-                    }))
-            },
-        )
-        .into_element(),
-    )
+                let bit = 1 << (index - 1);
+                lb = lb.child(
+                    hero::list_box_item(name)
+                        .description(email)
+                        .selected(move || {
+                            if multi_mode {
+                                multi.get() & bit != 0
+                            } else {
+                                single.get() == index
+                            }
+                        })
+                        .on_press(move || {
+                            if multi_mode {
+                                multi.update(|mask| *mask ^= bit);
+                            } else {
+                                single.set(index);
+                            }
+                        }),
+                );
+            }
+            view()
+                .w(px(width))
+                .flex_col()
+                .gap_2()
+                .child(lb)
+                .child(dynamic(move || {
+                    controlled.then(|| {
+                        let ids = (1..=3)
+                            .filter(|i| multi.get() & (1 << (i - 1)) != 0)
+                            .map(|i| i.to_string())
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        text(format!(
+                            "{}: {}",
+                            tr("Selected", "已选择"),
+                            if ids.is_empty() {
+                                tr("None", "无").to_string()
+                            } else {
+                                ids
+                            }
+                        ))
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element()
+                    })
+                }))
+        }
+    };
+
+    let make_actions = |disable_delete: bool| {
+        let last = signal("");
+        move || {
+            let lb = hero::list_box()
+                .child(
+                    hero::list_box_section(tr("Actions", "操作"))
+                        .child(
+                            hero::list_box_item(tr("New file", "新建文件"))
+                                .description(tr("Create a new file", "创建新文件"))
+                                .on_press(move || last.set("new-file")),
+                        )
+                        .child(
+                            hero::list_box_item(tr("Edit file", "编辑文件"))
+                                .description(tr("Make changes", "进行修改"))
+                                .on_press(move || last.set("edit-file")),
+                        ),
+                )
+                .child(
+                    hero::list_box_section(tr("Danger zone", "危险区域")).child(
+                        hero::list_box_item(tr("Delete file", "删除文件"))
+                            .description(tr("Move to trash", "移至废纸篓"))
+                            .disabled(disable_delete)
+                            .on_press(move || last.set("delete-file")),
+                    ),
+                );
+            view()
+                .w(px(256.0))
+                .flex_col()
+                .gap_2()
+                .child(lb)
+                .child(dynamic(move || {
+                    (!last.get().is_empty()).then(|| {
+                        text(format!(
+                            "{}: {}",
+                            tr("Selected item", "所选项目"),
+                            last.get()
+                        ))
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element()
+                    })
+                }))
+        }
+    };
+
+    match demo {
+        "list-box-default" => Some(preview_section("", r#"hero::list_box().child(hero::list_box_item("Bob").description("bob@example.com"))..."#, r#"<ListBox aria-label="Users"><ListBox.Item>...</ListBox.Item></ListBox>"#, make_users(false, false, false, 220.0)).into_element()),
+        "list-box-with-disabled-items" => Some(preview_section("", r#"hero::list_box_item("Delete file").disabled(true)"#, r#"<ListBox disabledKeys={["delete-file"]}>...</ListBox>"#, make_actions(true)).into_element()),
+        "list-box-with-sections" => Some(preview_section("", r#"hero::list_box_section("Actions")..."#, r#"<ListBox><ListBox.Section><Header>Actions</Header>...</ListBox.Section></ListBox>"#, make_actions(false)).into_element()),
+        "list-box-multi-select" => Some(preview_section("", r#"// Multi-select ListBox"#, r#"<ListBox selectionMode="multiple">...</ListBox>"#, make_users(true, false, false, 256.0)).into_element()),
+        "list-box-controlled" => Some(preview_section("", r#"// Controlled multi-select ListBox"#, r#"<ListBox selectedKeys={selected} onSelectionChange={setSelected} />"#, make_users(true, true, false, 256.0)).into_element()),
+        "list-box-custom-check-icon" => Some(preview_section("", r#"// Multi-select ListBox with custom indicator"#, r#"<ListBox><ListBox.Item><ListBox.ItemIndicator /></ListBox.Item></ListBox>"#, make_users(true, false, false, 256.0)).into_element()),
+        "list-box-render-function" => Some(preview_section("", r#"hero::list_box().child(hero::list_box_item("Bob")...)"#, r#"<ListBox render={(props) => <div {...props} data-custom="foo" />} />"#, make_users(false, false, false, 256.0)).into_element()),
+        "list-box-custom-styles" => Some(preview_section("", r#"// Custom styled compact ListBox"#, r#"<ListBox className="w-64 rounded-2xl bg-surface p-2 shadow-sm" />"#, make_users(false, false, true, 256.0)).into_element()),
+        _ => None,
+    }
 }
 
 fn tag_group_slot(demo: &str) -> Option<AnyElement> {
-    let valid = matches!(
-        demo,
-        "tag-group-basic"
-            | "tag-group-sizes"
-            | "tag-group-variants"
-            | "tag-group-disabled"
-            | "tag-group-selection-modes"
-            | "tag-group-controlled"
-            | "tag-group-with-error-message"
-            | "tag-group-with-list-data"
-            | "tag-group-with-prefix"
-            | "tag-group-with-remove-button"
-            | "tag-group-render-function"
-            | "tag-group-custom-styles"
-    );
-    if !valid {
-        return None;
-    }
-    let tags = signal(vec!["News", "Travel", "Gaming", "Shopping"]);
-    let frameworks = signal(vec!["React", "Vue", "Angular", "Svelte"]);
-    let is_dis = demo == "tag-group-disabled";
-    let is_err = demo == "tag-group-with-error-message";
-    let is_remove = demo == "tag-group-with-remove-button";
-    let is_sizes = demo == "tag-group-sizes";
-    let is_variants = demo == "tag-group-variants";
-    let is_modes = demo == "tag-group-selection-modes";
-    let controlled = demo == "tag-group-controlled";
-    let is_list_data = demo == "tag-group-with-list-data";
-    let is_prefix = demo == "tag-group-with-prefix";
-    let first = signal(if controlled {
-        3u8
-    } else if is_modes {
-        1
-    } else {
-        0
-    });
-    let second = signal(if is_modes { 3u8 } else { 0 });
-    let third = signal(0u8);
-    Some(
-        preview_section(
-            "",
-            r#"hero::tag_group().child(hero::tag("News"))"#,
-            r#"<TagGroup><Tag label="News" /></TagGroup>"#,
-            move || {
-                let mut root = view().flex_col().gap_4();
-                let groups = if is_sizes {
-                    3
-                } else if is_dis || is_variants || is_modes || is_remove {
-                    2
-                } else {
-                    1
+    let make_basic = |size: HeroSize,
+                      on_surface: bool,
+                      multiple: bool,
+                      initial: u8,
+                      dis_mode: u8,
+                      show_val: bool,
+                      err_msg: bool,
+                      prefix: bool| {
+        let sel = signal(initial);
+        let items: Vec<(&'static str, &'static str, &'static str)> = if err_msg {
+            vec![
+                ("laundry", "Laundry", "洗衣"),
+                ("fitness", "Fitness center", "健身中心"),
+                ("parking", "Parking", "停车"),
+                ("pool", "Swimming pool", "游泳池"),
+                ("breakfast", "Breakfast", "早餐"),
+            ]
+        } else if prefix {
+            vec![
+                ("news", "◆ News", "◆ 资讯"),
+                ("travel", "◆ Travel", "◆ 旅行"),
+                ("gaming", "◆ Gaming", "◆ 游戏"),
+                ("shopping", "◆ Shopping", "◆ 购物"),
+            ]
+        } else {
+            vec![
+                ("news", "News", "资讯"),
+                ("travel", "Travel", "旅行"),
+                ("gaming", "Gaming", "游戏"),
+                ("shopping", "Shopping", "购物"),
+            ]
+        };
+        move || {
+            let mut g = hero::tag_group();
+            for (idx, (_id, en, zh)) in items.iter().copied().enumerate() {
+                let bit = 1u8 << idx;
+                let disabled = match dis_mode {
+                    1 => idx != 1,
+                    2 => idx == 1,
+                    _ => false,
                 };
-                for group in 0..groups {
-                    let selected = [first, second, third][group];
-                    let multiple = is_err || controlled || (is_modes && group == 1);
-                    let size = if is_sizes {
-                        [HeroSize::Sm, HeroSize::Md, HeroSize::Lg][group]
-                    } else {
-                        HeroSize::Md
-                    };
-                    let title = if is_sizes {
-                        [tr("Small", "小"), tr("Medium", "中"), tr("Large", "大")][group]
-                    } else if is_variants {
-                        [tr("Default", "默认"), tr("Surface", "表面")][group]
-                    } else if is_dis {
-                        [
-                            tr("Disabled Tags", "已禁用的标签"),
-                            tr("Disabled Keys", "禁用的键"),
-                        ][group]
-                    } else if is_modes {
-                        [
-                            tr("Single Selection", "单选"),
-                            tr("Multiple Selection", "多选"),
-                        ][group]
-                    } else if controlled {
-                        tr("Categories (controlled)", "分类（受控）")
-                    } else if is_err {
-                        tr("Amenities", "设施")
-                    } else {
-                        ""
-                    };
-                    root = root.child(
+                g = g.child(
+                    hero::tag(move || tr(en, zh))
+                        .size(size)
+                        .on_surface(on_surface)
+                        .disabled(disabled)
+                        .selected(move || sel.get() & bit != 0)
+                        .on_press(move || {
+                            sel.update(|mask| {
+                                if multiple {
+                                    *mask ^= bit;
+                                } else {
+                                    *mask = if *mask == bit { 0 } else { bit };
+                                }
+                            });
+                        }),
+                );
+            }
+            view().flex_col().gap_2().child(g).child(dynamic(move || {
+                if err_msg && sel.get() == 0 {
+                    Some(
+                        hero::field_error(move || {
+                            tr("Please select at least one category", "请至少选择一个分类")
+                        })
+                        .into_element(),
+                    )
+                } else if show_val {
+                    Some(
+                        text(move || format!("{}: {}", tr("Selected", "已选"), sel.get()))
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted)
+                            .into_element(),
+                    )
+                } else {
+                    None
+                }
+            }))
+        }
+    };
+    match demo {
+        "tag-group-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::tag_group().child(hero::tag("News"))"#,
+                r#"<TagGroup><TagGroup.List><Tag>News</Tag>...</TagGroup.List></TagGroup>"#,
+                make_basic(HeroSize::Md, false, false, 0, 0, false, false, false),
+            )
+            .into_element(),
+        ),
+        "tag-group-sizes" => Some(
+            preview_section(
+                "",
+                r#"// Small, Medium, and Large TagGroups"#,
+                r#"<TagGroup size="sm|md|lg" />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_4()
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1p5()
+                                .child(
+                                    text(move || tr("Small", "小"))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(make_basic(
+                                    HeroSize::Sm,
+                                    false,
+                                    false,
+                                    0,
+                                    0,
+                                    false,
+                                    false,
+                                    false,
+                                )()),
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1p5()
+                                .child(
+                                    text(move || tr("Medium", "中"))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(make_basic(
+                                    HeroSize::Md,
+                                    false,
+                                    false,
+                                    0,
+                                    0,
+                                    false,
+                                    false,
+                                    false,
+                                )()),
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1p5()
+                                .child(
+                                    text(move || tr("Large", "大"))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(make_basic(
+                                    HeroSize::Lg,
+                                    false,
+                                    false,
+                                    0,
+                                    0,
+                                    false,
+                                    false,
+                                    false,
+                                )()),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "tag-group-variants" => Some(
+            preview_section(
+                "",
+                r#"// Default & Surface TagGroup variants"#,
+                r#"<TagGroup variant="default|surface" />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_4()
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1p5()
+                                .child(
+                                    text(move || tr("Default", "默认"))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(make_basic(
+                                    HeroSize::Md,
+                                    false,
+                                    false,
+                                    1,
+                                    0,
+                                    false,
+                                    false,
+                                    false,
+                                )()),
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1p5()
+                                .child(
+                                    text(move || tr("Surface", "表面"))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(
+                                    hero::surface()
+                                        .p_3()
+                                        .rounded(move || px(active_theme().radius_xl()))
+                                        .child(make_basic(
+                                            HeroSize::Md,
+                                            true,
+                                            false,
+                                            1,
+                                            0,
+                                            false,
+                                            false,
+                                            false,
+                                        )()),
+                                ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "tag-group-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::tag("News").disabled(true)"#,
+                r#"<TagGroup disabledKeys={["travel"]} />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_4()
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1p5()
+                                .child(
+                                    text(move || tr("Disabled Tags", "已禁用的标签"))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(make_basic(
+                                    HeroSize::Md,
+                                    false,
+                                    false,
+                                    0,
+                                    1,
+                                    false,
+                                    false,
+                                    false,
+                                )()),
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1p5()
+                                .child(
+                                    text(move || tr("Disabled Keys", "禁用的键"))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(make_basic(
+                                    HeroSize::Md,
+                                    false,
+                                    false,
+                                    0,
+                                    2,
+                                    false,
+                                    false,
+                                    false,
+                                )()),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "tag-group-selection-modes" => Some(
+            preview_section(
+                "",
+                r#"// Single & Multiple selection modes"#,
+                r#"<TagGroup selectionMode="single|multiple" />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_4()
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1p5()
+                                .child(
+                                    text(move || tr("Single Selection", "单选"))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(make_basic(
+                                    HeroSize::Md,
+                                    false,
+                                    false,
+                                    1,
+                                    0,
+                                    false,
+                                    false,
+                                    false,
+                                )()),
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_1p5()
+                                .child(
+                                    text(move || tr("Multiple Selection", "多选"))
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(make_basic(
+                                    HeroSize::Md,
+                                    false,
+                                    true,
+                                    3,
+                                    0,
+                                    false,
+                                    false,
+                                    false,
+                                )()),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "tag-group-controlled" => Some(
+            preview_section(
+                "",
+                r#"// Controlled multi-select TagGroup"#,
+                r#"<TagGroup selectedKeys={selected} onSelectionChange={setSelected} />"#,
+                make_basic(HeroSize::Md, false, true, 3, 0, true, false, false),
+            )
+            .into_element(),
+        ),
+        "tag-group-with-error-message" => Some(
+            preview_section(
+                "",
+                r#"// TagGroup with validation error message"#,
+                r#"<TagGroup errorMessage="Please select at least one category" />"#,
+                make_basic(HeroSize::Md, false, true, 0, 0, true, true, false),
+            )
+            .into_element(),
+        ),
+        "tag-group-with-list-data" => {
+            let people = signal(vec!["Ada Lovelace", "Grace Hopper", "Linus Torvalds"]);
+            Some(
+                preview_section(
+                    "",
+                    r#"// TagGroup backed by reactive list data"#,
+                    r#"<TagGroup><TagGroup.List items={list.items}>...</TagGroup.List></TagGroup>"#,
+                    move || {
+                        dynamic(move || {
+                            let mut g = hero::tag_group();
+                            for p in people.get() {
+                                g =
+                                    g.child(hero::tag(p).removable(true).on_remove(move || {
+                                        people.update(|v| v.retain(|x| *x != p))
+                                    }));
+                            }
+                            g.into_element()
+                        })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "tag-group-with-prefix" => Some(
+            preview_section(
+                "",
+                r#"// TagGroup with prefix markers"#,
+                r#"<Tag><Icon />News</Tag>"#,
+                make_basic(HeroSize::Md, false, false, 0, 0, false, false, true),
+            )
+            .into_element(),
+        ),
+        "tag-group-with-remove-button" => {
+            let tags = signal(vec!["News", "Travel", "Gaming", "Shopping"]);
+            let frameworks = signal(vec!["React", "Vue", "Angular", "Svelte"]);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::tag("News").removable(true).on_remove(...)"#,
+                    r#"<TagGroup onRemove={...}><Tag>News</Tag></TagGroup>"#,
+                    move || {
                         view()
                             .flex_col()
-                            .gap_2()
-                            .child(text(title))
+                            .gap_3()
                             .child(dynamic(move || {
                                 let mut g = hero::tag_group();
-                                let items = if is_err {
-                                    vec![
-                                        "Laundry",
-                                        "Fitness center",
-                                        "Parking",
-                                        "Swimming pool",
-                                        "Breakfast",
-                                    ]
-                                } else if is_remove {
-                                    if group == 0 {
-                                        tags.get()
-                                    } else {
-                                        frameworks.get()
-                                    }
-                                } else if is_list_data {
-                                    vec!["Ada Lovelace", "Grace Hopper", "Linus Torvalds"]
-                                } else if is_prefix {
-                                    vec!["◆ News", "◆ Travel", "◆ Gaming", "◆ Shopping"]
-                                } else if is_sizes || is_variants || is_dis {
-                                    vec!["News", "Travel", "Gaming"]
-                                } else {
-                                    vec!["News", "Travel", "Gaming", "Shopping"]
-                                };
-                                for (index, item) in items.into_iter().enumerate() {
-                                    let label = match item {
-                                        "News" => tr("News", "资讯"),
-                                        "Travel" => tr("Travel", "旅行"),
-                                        "Gaming" => tr("Gaming", "游戏"),
-                                        "Shopping" => tr("Shopping", "购物"),
-                                        "◆ News" => tr("◆ News", "◆ 资讯"),
-                                        "◆ Travel" => tr("◆ Travel", "◆ 旅行"),
-                                        "◆ Gaming" => tr("◆ Gaming", "◆ 游戏"),
-                                        "◆ Shopping" => tr("◆ Shopping", "◆ 购物"),
-                                        "Laundry" => tr("Laundry", "洗衣"),
-                                        "Fitness center" => tr("Fitness center", "健身中心"),
-                                        "Parking" => tr("Parking", "停车"),
-                                        "Swimming pool" => tr("Swimming pool", "游泳池"),
-                                        "Breakfast" => tr("Breakfast", "早餐"),
-                                        "Ada Lovelace" => tr("Ada Lovelace", "Ada Lovelace"),
-                                        "Grace Hopper" => tr("Grace Hopper", "Grace Hopper"),
-                                        "Linus Torvalds" => tr("Linus Torvalds", "Linus Torvalds"),
-                                        _ => item,
-                                    };
-                                    let bit = 1u8 << index;
-                                    let disabled =
-                                        is_dis && if group == 0 { index != 1 } else { index == 1 };
-                                    let remove_store = if group == 0 { tags } else { frameworks };
-                                    g = g.child(
-                                        hero::tag(label)
-                                            .size(size)
-                                            .on_surface(is_variants && group == 1)
-                                            .disabled(disabled)
-                                            .removable(is_remove)
-                                            .selected(move || selected.get() & bit != 0)
-                                            .on_press(move || {
-                                                selected.update(|mask| {
-                                                    if multiple {
-                                                        *mask ^= bit;
-                                                    } else {
-                                                        *mask = if *mask == bit { 0 } else { bit };
-                                                    }
-                                                })
-                                            })
-                                            .on_remove(move || {
-                                                remove_store.update(|v| v.retain(|x| *x != item));
-                                                selected.set(0);
-                                            }),
-                                    );
+                                for t in tags.get() {
+                                    g =
+                                        g.child(hero::tag(t).removable(true).on_remove(
+                                            move || tags.update(|v| v.retain(|x| *x != t)),
+                                        ));
                                 }
                                 g.into_element()
                             }))
                             .child(dynamic(move || {
-                                if is_err {
-                                    Some(
-                                        view()
-                                            .flex_col()
-                                            .gap_1()
-                                            .child(if selected.get() == 0 {
-                                                hero::field_error(tr(
-                                                    "Please select at least one category",
-                                                    "请至少选择一个分类",
-                                                ))
-                                                .into_element()
-                                            } else {
-                                                text(move || {
-                                                    format!(
-                                                        "{}: {}",
-                                                        tr("Selected", "已选"),
-                                                        selected.get()
-                                                    )
-                                                })
-                                                .into_element()
-                                            })
-                                            .into_element(),
-                                    )
-                                } else if controlled {
-                                    Some(
-                                        text(move || {
-                                            format!(
-                                                "{}: {}",
-                                                tr("Selected", "已选"),
-                                                selected.get()
-                                            )
-                                        })
-                                        .into_element(),
-                                    )
-                                } else {
-                                    None
+                                let mut g = hero::tag_group();
+                                for f in frameworks.get() {
+                                    g = g.child(hero::tag(f).removable(true).on_remove(
+                                        move || frameworks.update(|v| v.retain(|x| *x != f)),
+                                    ));
                                 }
-                            })),
-                    );
-                }
-                root
-            },
-        )
-        .into_element(),
-    )
+                                g.into_element()
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "tag-group-render-function" => Some(
+            preview_section(
+                "",
+                r#"hero::tag_group().child(hero::tag("News"))"#,
+                r#"<TagGroup render={(props) => <div {...props} data-custom="foo" />} />"#,
+                make_basic(HeroSize::Md, false, false, 0, 0, false, false, false),
+            )
+            .into_element(),
+        ),
+        "tag-group-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().p_3().child(hero::tag_group()...)"#,
+                r#"<TagGroup className="rounded-2xl bg-surface p-3" />"#,
+                move || {
+                    hero::surface()
+                        .p_3()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(make_basic(
+                            HeroSize::Md,
+                            true,
+                            true,
+                            1,
+                            0,
+                            false,
+                            false,
+                            false,
+                        )())
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn autocomplete_slot(demo: &str) -> Option<AnyElement> {
@@ -9829,152 +10122,228 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
         );
     }
 
-    match demo {
-        "tabs-basic"
-        | "tabs-vertical"
-        | "tabs-disabled"
-        | "tabs-with-separator"
-        | "tabs-secondary"
-        | "tabs-secondary-vertical"
-        | "tabs-vertical-alignment" => {}
-        _ => return None,
-    }
-
-    let active = signal("overview".to_string());
-    let is_dis = demo == "tabs-disabled";
-    let is_vertical = matches!(
-        demo,
-        "tabs-vertical" | "tabs-secondary-vertical" | "tabs-vertical-alignment"
-    );
-    let is_secondary = matches!(
-        demo,
-        "tabs-secondary" | "tabs-secondary-vertical" | "tabs-vertical-alignment"
-    );
-    let is_alignment = demo == "tabs-vertical-alignment";
-    let with_sep = demo == "tabs-with-separator";
-    let orientation = if is_vertical {
-        hero::TabsOrientation::Vertical
-    } else {
-        hero::TabsOrientation::Horizontal
-    };
-    let variant = if is_secondary {
-        hero::TabsVariant::Secondary
-    } else {
-        hero::TabsVariant::Primary
-    };
-    let align = if is_alignment {
-        hero::TabsAlign::Start
-    } else {
-        hero::TabsAlign::Center
-    };
-
-    Some(
-        preview_section(
-            "",
-            r#"hero::tabs().orientation(TabsOrientation::Horizontal)
-    .child(hero::tab_list().child(hero::tab("Overview")))
-    .child(hero::tab_panel())"#,
-            r#"<Tabs orientation="horizontal" variant="primary">...</Tabs>"#,
-            move || {
-                let choose = |id: &'static str| {
-                    let selected = active;
-                    move || selected.get() == id
-                };
-                let press = |id: &'static str| {
-                    let selected = active;
-                    move || {
-                        if !is_dis {
-                            selected.set(id.to_string());
-                        }
+    let make_tabs = |orientation: hero::TabsOrientation,
+                     variant: hero::TabsVariant,
+                     align: hero::TabsAlign,
+                     is_dis: bool,
+                     with_sep: bool,
+                     extra_vertical: bool,
+                     include_privacy: bool| {
+        let active = signal("overview".to_string());
+        move || {
+            let choose = |id: &'static str| move || active.get() == id;
+            let press = |id: &'static str| {
+                move || {
+                    if !is_dis {
+                        active.set(id.to_string());
                     }
-                };
-
-                let mut list = hero::tab_list().orientation(orientation).child(
-                    hero::tab(move || tr("Overview", "概览"))
-                        .selected(choose("overview"))
-                        .on_press(press("overview")),
+                }
+            };
+            let mut list = hero::tab_list().orientation(orientation).child(
+                hero::tab(move || tr("Overview", "概览"))
+                    .selected(choose("overview"))
+                    .on_press(press("overview")),
+            );
+            if with_sep {
+                list = list.child(hero::separator().orientation(SeparatorOrientation::Vertical));
+            }
+            list = list
+                .child(
+                    hero::tab(move || tr("Analytics", "分析"))
+                        .selected(choose("analytics"))
+                        .on_press(press("analytics")),
+                )
+                .child(
+                    hero::tab(move || tr("Reports", "报告"))
+                        .selected(choose("reports"))
+                        .on_press(press("reports")),
                 );
-                if with_sep {
-                    list =
-                        list.child(hero::separator().orientation(SeparatorOrientation::Vertical));
-                }
-                list = list
-                    .child(
-                        hero::tab(move || tr("Analytics", "分析"))
-                            .selected(choose("analytics"))
-                            .on_press(press("analytics")),
-                    )
-                    .child(
-                        hero::tab(move || tr("Reports", "报告"))
-                            .selected(choose("reports"))
-                            .on_press(press("reports")),
-                    );
-
-                if is_vertical {
+            if extra_vertical {
+                list = list.child(
+                    hero::tab(move || tr("Notifications", "通知"))
+                        .selected(choose("notifications"))
+                        .on_press(press("notifications")),
+                );
+                if include_privacy {
                     list = list.child(
-                        hero::tab(move || tr("Notifications", "通知"))
-                            .selected(choose("notifications"))
-                            .on_press(press("notifications")),
+                        hero::tab(move || tr("Privacy", "隐私"))
+                            .selected(choose("privacy"))
+                            .on_press(press("privacy")),
                     );
-                    if is_alignment {
-                        list = list.child(
-                            hero::tab(move || tr("Privacy", "隐私"))
-                                .selected(choose("privacy"))
-                                .on_press(press("privacy")),
-                        );
-                    }
                 }
+            }
+            let shell = hero::tabs()
+                .orientation(orientation)
+                .variant(variant)
+                .align(align)
+                .child(view().child(list));
+            let body = move || match active.get().as_str() {
+                "analytics" => tr(
+                    "Track your metrics and analyze performance data.",
+                    "追踪核心指标并分析性能数据。",
+                ),
+                "reports" => tr(
+                    "Generate and download detailed reports.",
+                    "生成并下载详细报告。",
+                ),
+                "notifications" => tr(
+                    "Choose how and when you want to receive notifications.",
+                    "选择接收通知的方式和时间。",
+                ),
+                "privacy" => tr(
+                    "Control what you share and who can see your activity.",
+                    "控制你分享的内容和可见范围。",
+                ),
+                _ if extra_vertical => tr(
+                    "Manage your account information and preferences.",
+                    "管理你的账户信息和偏好设置。",
+                ),
+                _ => tr(
+                    "View your project overview and recent activity.",
+                    "查看项目概览与近期动态。",
+                ),
+            };
+            view()
+                .flex_col()
+                .items_start()
+                .gap_4()
+                .w(px(420.0))
+                .max_w(pct(1.0))
+                .child(if is_dis {
+                    view()
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(shell)
+                } else {
+                    view().child(shell)
+                })
+                .child(
+                    text(body)
+                        .text_size(px(14.0))
+                        .text_color(move || active_theme().foreground),
+                )
+        }
+    };
 
-                let tab_shell = hero::tabs()
-                    .orientation(orientation)
-                    .variant(variant)
-                    .align(align)
-                    .child(view().child(list));
-                let body = move || match active.get().as_str() {
-                    "analytics" => tr(
-                        "Track your metrics and analyze performance data.",
-                        "追踪核心指标并分析性能数据。",
-                    ),
-                    "reports" => tr(
-                        "Generate and download detailed reports.",
-                        "生成并下载详细报告。",
-                    ),
-                    "notifications" => tr(
-                        "Choose how and when you want to receive notifications.",
-                        "选择接收通知的方式和时间。",
-                    ),
-                    "privacy" => tr(
-                        "Control what you share and who can see your activity.",
-                        "控制你分享的内容和可见范围。",
-                    ),
-                    _ if is_vertical => tr(
-                        "Manage your account information and preferences.",
-                        "管理你的账户信息和偏好设置。",
-                    ),
-                    _ => tr(
-                        "View your project overview and recent activity.",
-                        "查看项目概览与近期动态。",
-                    ),
-                };
-
-                view()
-                    .flex_col()
-                    .items_start()
-                    .gap_4()
-                    .w(px(420.0))
-                    .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
-                    .child(if is_dis {
-                        view().opacity(0.5).child(tab_shell)
-                    } else {
-                        view().child(tab_shell)
-                    })
-                    .child(
-                        text(body)
-                            .text_size(px(14.0))
-                            .text_color(move || active_theme().foreground),
-                    )
-            },
-        )
-        .into_element(),
-    )
+    match demo {
+        "tabs-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::tabs().orientation(TabsOrientation::Horizontal)..."#,
+                r#"<Tabs orientation="horizontal" variant="primary">...</Tabs>"#,
+                make_tabs(
+                    hero::TabsOrientation::Horizontal,
+                    hero::TabsVariant::Primary,
+                    hero::TabsAlign::Center,
+                    false,
+                    false,
+                    false,
+                    false,
+                ),
+            )
+            .into_element(),
+        ),
+        "tabs-vertical" => Some(
+            preview_section(
+                "",
+                r#"hero::tabs().orientation(TabsOrientation::Vertical)..."#,
+                r#"<Tabs orientation="vertical">...</Tabs>"#,
+                make_tabs(
+                    hero::TabsOrientation::Vertical,
+                    hero::TabsVariant::Primary,
+                    hero::TabsAlign::Center,
+                    false,
+                    false,
+                    true,
+                    false,
+                ),
+            )
+            .into_element(),
+        ),
+        "tabs-disabled" => Some(
+            preview_section(
+                "",
+                r#"// Disabled Tabs"#,
+                r#"<Tabs isDisabled>...</Tabs>"#,
+                make_tabs(
+                    hero::TabsOrientation::Horizontal,
+                    hero::TabsVariant::Primary,
+                    hero::TabsAlign::Center,
+                    true,
+                    false,
+                    false,
+                    false,
+                ),
+            )
+            .into_element(),
+        ),
+        "tabs-with-separator" => Some(
+            preview_section(
+                "",
+                r#"// Tabs with vertical separator"#,
+                r#"<Tabs.List>...<Separator orientation="vertical" />...</Tabs.List>"#,
+                make_tabs(
+                    hero::TabsOrientation::Horizontal,
+                    hero::TabsVariant::Primary,
+                    hero::TabsAlign::Center,
+                    false,
+                    true,
+                    false,
+                    false,
+                ),
+            )
+            .into_element(),
+        ),
+        "tabs-secondary" => Some(
+            preview_section(
+                "",
+                r#"hero::tabs().variant(TabsVariant::Secondary)..."#,
+                r#"<Tabs variant="secondary">...</Tabs>"#,
+                make_tabs(
+                    hero::TabsOrientation::Horizontal,
+                    hero::TabsVariant::Secondary,
+                    hero::TabsAlign::Center,
+                    false,
+                    false,
+                    false,
+                    false,
+                ),
+            )
+            .into_element(),
+        ),
+        "tabs-secondary-vertical" => Some(
+            preview_section(
+                "",
+                r#"hero::tabs().orientation(Vertical).variant(Secondary)..."#,
+                r#"<Tabs orientation="vertical" variant="secondary">...</Tabs>"#,
+                make_tabs(
+                    hero::TabsOrientation::Vertical,
+                    hero::TabsVariant::Secondary,
+                    hero::TabsAlign::Center,
+                    false,
+                    false,
+                    true,
+                    false,
+                ),
+            )
+            .into_element(),
+        ),
+        "tabs-vertical-alignment" => Some(
+            preview_section(
+                "",
+                r#"hero::tabs().orientation(Vertical).align(TabsAlign::Start)..."#,
+                r#"<Tabs orientation="vertical" variant="secondary" align="start">...</Tabs>"#,
+                make_tabs(
+                    hero::TabsOrientation::Vertical,
+                    hero::TabsVariant::Secondary,
+                    hero::TabsAlign::Start,
+                    false,
+                    false,
+                    true,
+                    true,
+                ),
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }

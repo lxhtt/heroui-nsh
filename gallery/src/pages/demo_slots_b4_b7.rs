@@ -2988,34 +2988,121 @@ fn kbd_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn typography_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "typography-default"
-            | "typography-typography-scale"
-            | "typography-primitives"
-            | "typography-prose"
-            | "typography-render-props"
-            | "typography-custom-styles"
-    ) {
-        return None;
+    match demo {
+        "typography-default" => Some(
+            preview_section(
+                "",
+                r#"hero::typography("Display").variant(TextVariant::Display)"#,
+                r#"<Typography>Body text</Typography>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(hero::typography("Display").variant(TextVariant::Display))
+                        .child(hero::typography("Title").variant(TextVariant::Title))
+                        .child(hero::typography("Body text").variant(TextVariant::Body))
+                        .child(hero::typography("let x = 42;").variant(TextVariant::Code))
+                },
+            )
+            .into_element(),
+        ),
+        "typography-typography-scale" => Some(
+            preview_section(
+                "",
+                r#"// Typography scale: Display, Title, Subtitle, Body, Caption"#,
+                r#"<h1 /><h2 /><h3 /><p /><small />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(hero::typography("Display / 36px").variant(TextVariant::Display))
+                        .child(hero::typography("Title / 24px").variant(TextVariant::Title))
+                        .child(hero::typography("Body / 15px").variant(TextVariant::Body))
+                        .child(
+                            text(move || tr("Muted / 13px", "弱化 / 13px"))
+                                .text_size(px(13.0))
+                                .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "typography-primitives" => Some(
+            preview_section(
+                "",
+                r#"hero::typography("Inline code").variant(TextVariant::Code)"#,
+                r#"<code>const theme = "default";</code>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(hero::typography("Heading").variant(TextVariant::Title))
+                        .child(hero::typography("Paragraph body copy.").variant(TextVariant::Body))
+                        .child(
+                            hero::typography(r#"const theme = "default";"#)
+                                .variant(TextVariant::Code),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "typography-prose" => Some(
+            preview_section(
+                "",
+                r#"// Long-form prose block"#,
+                r#"<article className="prose">...</article>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .max_w(px(460.0))
+                        .child(hero::typography("Design Principles").variant(TextVariant::Title))
+                        .child(
+                            text(move || {
+                                tr(
+                                    "Semantic color tokens adapt automatically between light and dark themes while preserving contrast.",
+                                    "语义颜色令牌会在浅色与深色主题之间自动适配，同时保持足够的对比度。",
+                                )
+                            })
+                            .text_size(px(14.5))
+                            .line_height(px(24.0))
+                            .text_color(move || active_theme().foreground),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "typography-render-props" => Some(
+            preview_section(
+                "",
+                r#"// Typography with custom accent tone"#,
+                r#"<Typography className="text-accent">Accent text</Typography>"#,
+                || {
+                    text(move || tr("Styled via semantic tokens", "通过语义令牌样式化"))
+                        .text_size(px(15.0))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(move || active_theme().accent)
+                },
+            )
+            .into_element(),
+        ),
+        "typography-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Custom tracking & monospace uppercase label"#,
+                r#"<Typography className="font-mono text-xs tracking-widest uppercase" />"#,
+                || {
+                    text("HEROUI V3 · NSH 0.10.1")
+                        .font_family(crate::highlight::MONO_FONT)
+                        .text_size(px(12.0))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(move || active_theme().muted)
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section(
-            "",
-            r#"hero::typography("Display").variant(TextVariant::Display)"#,
-            r#"<Typography>Body text</Typography>"#,
-            || {
-                view()
-                    .flex_col()
-                    .gap_2()
-                    .child(hero::typography("Display").variant(TextVariant::Display))
-                    .child(hero::typography("Title").variant(TextVariant::Title))
-                    .child(hero::typography("Body text").variant(TextVariant::Body))
-                    .child(hero::typography("let x = 42;").variant(TextVariant::Code))
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn accordion_slot(demo: &str) -> Option<AnyElement> {
@@ -3244,88 +3331,278 @@ fn breadcrumbs_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn disclosure_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "disclosure-basic" | "disclosure-render-function" | "disclosure-custom-styles"
-    ) {
-        return None;
-    }
-    let open = signal(true);
-    Some(
-        preview_section(
-            "",
-            r#"hero::disclosure("Details").expanded(move || open.get())"#,
-            r#"<Disclosure><Disclosure.Heading>Details</Disclosure.Heading></Disclosure>"#,
-            move || {
-                view().w(px(360.0)).child(
-                    hero::disclosure(move || tr("More details", "更多详情"))
-                        .expanded(move || open.get())
-                        .on_change(move |ev: &ExpandedEvent| {
-                            let ExpandedEvent::Change { expanded } = ev;
-                            open.set(*expanded);
-                        })
-                        .child(
-                            text(move || {
-                                tr(
-                                    "Expandable content with smooth reveal animation.",
-                                    "带平滑展开动画的折叠内容。",
-                                )
-                            })
-                            .text_size(px(13.0)),
-                        ),
+    match demo {
+        "disclosure-basic" => {
+            let open = signal(true);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::disclosure("Details").expanded(move || open.get())"#,
+                    r#"<Disclosure><Disclosure.Heading>Details</Disclosure.Heading></Disclosure>"#,
+                    move || {
+                        view().w(px(360.0)).child(
+                            hero::disclosure(move || tr("More details", "更多详情"))
+                                .expanded(move || open.get())
+                                .on_change(move |ev: &ExpandedEvent| {
+                                    let ExpandedEvent::Change { expanded } = ev;
+                                    open.set(*expanded);
+                                })
+                                .child(
+                                    text(move || {
+                                        tr(
+                                            "Expandable content with smooth reveal animation.",
+                                            "带平滑展开动画的折叠内容。",
+                                        )
+                                    })
+                                    .text_size(px(13.0)),
+                                ),
+                        )
+                    },
                 )
-            },
-        )
-        .into_element(),
-    )
+                .into_element(),
+            )
+        }
+        "disclosure-render-function" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::disclosure(move || if open.get() { "Hide" } else { "Show" }).expanded(move || open.get())"#,
+                    r#"<Disclosure>{({isExpanded}) => ...}</Disclosure>"#,
+                    move || {
+                        view().w(px(360.0)).child(
+                            hero::disclosure(move || {
+                                if open.get() {
+                                    tr("Hide release notes", "隐藏更新说明")
+                                } else {
+                                    tr("Show release notes", "查看更新说明")
+                                }
+                            })
+                            .expanded(move || open.get())
+                            .on_change(move |ev: &ExpandedEvent| {
+                                let ExpandedEvent::Change { expanded } = ev;
+                                open.set(*expanded);
+                            })
+                            .child(
+                                text(move || {
+                                    tr(
+                                        "HeroUI v3.2.9 tokens & animations ported to NSH 0.10.1.",
+                                        "HeroUI v3.2.9 令牌与动画已移植至 NSH 0.10.1。",
+                                    )
+                                })
+                                .text_size(px(13.0)),
+                            ),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "disclosure-custom-styles" => {
+            let open = signal(true);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Surface-wrapped Disclosure with custom radius"#,
+                    r#"<Disclosure className="rounded-2xl bg-surface p-3 shadow-surface" />"#,
+                    move || {
+                        hero::surface()
+                            .w(px(360.0))
+                            .p_3()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(
+                                hero::disclosure(move || {
+                                    tr("Custom styled panel", "自定义样式面板")
+                                })
+                                .expanded(move || open.get())
+                                .on_change(move |ev: &ExpandedEvent| {
+                                    let ExpandedEvent::Change { expanded } = ev;
+                                    open.set(*expanded);
+                                })
+                                .child(
+                                    text(move || {
+                                        tr(
+                                            "Uses Surface shadow hierarchy without hard borders.",
+                                            "使用 Surface 阴影层级，无生硬边框。",
+                                        )
+                                    })
+                                    .text_size(px(13.0)),
+                                ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        _ => None,
+    }
 }
 
 fn disclosure_group_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "disclosure-group-basic" | "disclosure-group-controlled" | "disclosure-group-custom-styles"
-    ) {
-        return None;
-    }
-    let a = signal(true);
-    let b = signal(false);
-    Some(
-        preview_section(
-            "",
-            r#"hero::disclosure_group().child(hero::disclosure("Tokens")...)"#,
-            r#"<DisclosureGroup><Disclosure />...</DisclosureGroup>"#,
-            move || {
-                view().w(px(360.0)).child(
-                    hero::disclosure_group()
-                        .child(
-                            hero::disclosure("Tokens")
-                                .expanded(move || a.get())
-                                .on_change(move |ev: &ExpandedEvent| {
-                                    let ExpandedEvent::Change { expanded } = ev;
-                                    a.set(*expanded);
-                                })
+    match demo {
+        "disclosure-group-basic" => {
+            let a = signal(true);
+            let b = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::disclosure_group().child(hero::disclosure("Tokens")...)"#,
+                    r#"<DisclosureGroup><Disclosure />...</DisclosureGroup>"#,
+                    move || {
+                        view().w(px(360.0)).child(
+                            hero::disclosure_group()
                                 .child(
-                                    text("Semantic colors from @heroui/styles 3.2.9.")
-                                        .text_size(px(13.0)),
+                                    hero::disclosure("Tokens")
+                                        .expanded(move || a.get())
+                                        .on_change(move |ev: &ExpandedEvent| {
+                                            let ExpandedEvent::Change { expanded } = ev;
+                                            a.set(*expanded);
+                                        })
+                                        .child(
+                                            text("Semantic colors from @heroui/styles 3.2.9.")
+                                                .text_size(px(13.0)),
+                                        ),
+                                )
+                                .child(
+                                    hero::disclosure("Motion")
+                                        .expanded(move || b.get())
+                                        .on_change(move |ev: &ExpandedEvent| {
+                                            let ExpandedEvent::Change { expanded } = ev;
+                                            b.set(*expanded);
+                                        })
+                                        .child(
+                                            text("Official cubic-bezier curves honoring reduce_motion.")
+                                                .text_size(px(13.0)),
+                                        ),
                                 ),
                         )
-                        .child(
-                            hero::disclosure("Motion")
-                                .expanded(move || b.get())
-                                .on_change(move |ev: &ExpandedEvent| {
-                                    let ExpandedEvent::Change { expanded } = ev;
-                                    b.set(*expanded);
-                                })
-                                .child(
-                                    text("Official cubic-bezier curves honoring reduce_motion.")
-                                        .text_size(px(13.0)),
-                                ),
-                        ),
+                    },
                 )
-            },
-        )
-        .into_element(),
-    )
+                .into_element(),
+            )
+        }
+        "disclosure-group-controlled" => {
+            let active = signal(0_u8);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Controlled single-expanded DisclosureGroup"#,
+                    r#"<DisclosureGroup expandedKeys={keys} onExpandedChange={setKeys} />"#,
+                    move || {
+                        view()
+                            .w(px(360.0))
+                            .flex_col()
+                            .gap_2()
+                            .child(
+                                hero::disclosure_group()
+                                    .child(
+                                        hero::disclosure(move || {
+                                            tr("Step 1: Tokens", "步骤 1：令牌")
+                                        })
+                                        .expanded(move || active.get() == 0)
+                                        .on_change(move |ev: &ExpandedEvent| {
+                                            let ExpandedEvent::Change { expanded } = ev;
+                                            if *expanded {
+                                                active.set(0);
+                                            }
+                                        })
+                                        .child(
+                                            text(move || {
+                                                tr(
+                                                    "OKLCH palettes and radius scales.",
+                                                    "OKLCH 色板与圆角比例。",
+                                                )
+                                            })
+                                            .text_size(px(13.0)),
+                                        ),
+                                    )
+                                    .child(
+                                        hero::disclosure(move || {
+                                            tr("Step 2: Components", "步骤 2：组件")
+                                        })
+                                        .expanded(move || active.get() == 1)
+                                        .on_change(move |ev: &ExpandedEvent| {
+                                            let ExpandedEvent::Change { expanded } = ev;
+                                            if *expanded {
+                                                active.set(1);
+                                            }
+                                        })
+                                        .child(
+                                            text(move || {
+                                                tr(
+                                                    "Dual Rust + TSX native bindings.",
+                                                    "Rust + TSX 双端原生绑定。",
+                                                )
+                                            })
+                                            .text_size(px(13.0)),
+                                        ),
+                                    ),
+                            )
+                            .child(
+                                text(move || {
+                                    format!(
+                                        "{}: {}",
+                                        tr("Active step", "当前步骤"),
+                                        active.get() + 1
+                                    )
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "disclosure-group-custom-styles" => {
+            let a = signal(false);
+            let b = signal(true);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Surface-grouped DisclosureGroup"#,
+                    r#"<DisclosureGroup className="rounded-2xl bg-surface p-2" />"#,
+                    move || {
+                        hero::surface()
+                            .w(px(360.0))
+                            .p_2()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(
+                                hero::disclosure_group()
+                                    .child(
+                                        hero::disclosure("Accessibility")
+                                            .expanded(move || a.get())
+                                            .on_change(move |ev: &ExpandedEvent| {
+                                                let ExpandedEvent::Change { expanded } = ev;
+                                                a.set(*expanded);
+                                            })
+                                            .child(
+                                                text("ARIA roles and focus-visible rings.")
+                                                    .text_size(px(13.0)),
+                                            ),
+                                    )
+                                    .child(
+                                        hero::disclosure("Reduced motion")
+                                            .expanded(move || b.get())
+                                            .on_change(move |ev: &ExpandedEvent| {
+                                                let ExpandedEvent::Change { expanded } = ev;
+                                                b.set(*expanded);
+                                            })
+                                            .child(
+                                                text(
+                                                    "Honors system reduce_motion() automatically.",
+                                                )
+                                                .text_size(px(13.0)),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        _ => None,
+    }
 }
 
 fn link_slot(demo: &str) -> Option<AnyElement> {

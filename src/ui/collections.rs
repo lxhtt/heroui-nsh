@@ -13,10 +13,21 @@ use crate::ui::helpers::{HeroSize, clear, icon_chevron_down, icon_chevron_right,
 // ButtonGroup, ToggleButton, ToggleButtonGroup, Toolbar
 // ---------------------------------------------------------------------------
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum ButtonGroupOrientation {
+    #[default]
+    Horizontal,
+    Vertical,
+}
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct GroupChildrenProps {
+    /// Legacy boolean alias for `orientation="vertical"`.
     #[prop(default)]
     pub vertical: Prop<bool>,
+    /// Official HeroUI orientation contract.
+    #[prop(default)]
+    pub orientation: Prop<ButtonGroupOrientation>,
     /// Stretch the group to the available width (`ButtonGroup` `fullWidth`).
     #[prop(default)]
     pub full_width: Prop<bool>,
@@ -31,17 +42,19 @@ pub struct GroupChildrenProps {
 #[component]
 pub fn ButtonGroup(props: GroupChildrenProps) -> impl IntoElement {
     let vertical = props.vertical;
+    let orientation = props.orientation;
     let full_width = props.full_width;
     let disabled = props.disabled;
     view()
         .role(AccessibilityRole::Group)
         .disabled(move || disabled.get())
         .gap(px(0.0))
-        .rounded(move || px(active_theme().radius_3xl()))
-        .overflow_hidden()
         .when(full_width.get(), |v| v.w(pct(1.0)))
         .flex_row()
-        .when(vertical.get(), |v| v.flex_col())
+        .when(
+            vertical.get() || orientation.get() == ButtonGroupOrientation::Vertical,
+            |v| v.flex_col(),
+        )
         .opacity(move || {
             if disabled.get() {
                 active_theme().disabled_opacity
@@ -1240,13 +1253,20 @@ pub fn Table(props: ContainerProps) -> impl IntoElement {
         .rounded(move || px((active_theme().radius * 2.5).min(32.0)))
         .bg(move || active_theme().surface_secondary)
         .child(
-            view()
-                .flex_col()
+            scroll()
+                .horizontal()
                 .w(pct(1.0))
-                .overflow_hidden()
                 .rounded(move || px(active_theme().radius_2xl().min(28.0)))
-                .bg(move || active_theme().surface)
-                .child(props.children),
+                .child(
+                    view()
+                        .flex_col()
+                        .w(pct(1.0))
+                        .min_w(px(500.0))
+                        .overflow_hidden()
+                        .rounded(move || px(active_theme().radius_2xl().min(28.0)))
+                        .bg(move || active_theme().surface)
+                        .child(props.children),
+                ),
         )
 }
 
@@ -1263,6 +1283,7 @@ pub fn TableRow(props: TableRowProps) -> impl IntoElement {
     view()
         .flex_row()
         .items_center()
+        .gap_3()
         .w(pct(1.0))
         .px_4()
         .py_3()
@@ -1314,7 +1335,7 @@ pub fn TableCell(props: TableCellProps, cx: Scope<TableCellEvent>) -> impl IntoE
     let sortable = props.sortable;
     view()
         .flex_1()
-        .min_w(px(0.0))
+        .min_w(px(72.0))
         .when(sortable.get_untracked(), |v| v.cursor_pointer())
         .on_press(move || {
             if sortable.get() {

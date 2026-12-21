@@ -1874,11 +1874,12 @@ fn input_otp_slot(demo: &str) -> Option<AnyElement> {
                             .text_color(move || active_theme().muted),
                         );
                         if is_surf {
-                            view()
-                                .p_4()
-                                .rounded(px(14.0))
-                                .bg(move || active_theme().surface)
-                                .child(inner)
+                            view().child(
+                                hero::surface()
+                                    .p_4()
+                                    .rounded(move || px(active_theme().radius_2xl()))
+                                    .child(inner),
+                            )
                         } else {
                             inner
                         }
@@ -2066,11 +2067,12 @@ fn number_field_slot(demo: &str) -> Option<AnyElement> {
                             }));
                         }
                         if is_surf {
-                            view()
-                                .p_4()
-                                .rounded(px(14.0))
-                                .bg(move || active_theme().surface)
-                                .child(col)
+                            view().child(
+                                hero::surface()
+                                    .p_4()
+                                    .rounded(move || px(active_theme().radius_2xl()))
+                                    .child(col),
+                            )
                         } else {
                             col
                         }
@@ -2153,6 +2155,7 @@ fn radio_group_slot(demo: &str) -> Option<AnyElement> {
             let is_dis = demo == "radio-group-disabled";
             let is_surf = demo == "radio-group-on-surface";
             let is_deliv = demo == "radio-group-delivery-and-payment";
+            let is_horiz = demo == "radio-group-horizontal";
             Some(
                 preview_section(
                     "",
@@ -2175,6 +2178,7 @@ fn radio_group_slot(demo: &str) -> Option<AnyElement> {
                             ("Enterprise", "企业版")
                         };
                         let grp = hero::radio_group()
+                            .orientation(if is_horiz { "horizontal" } else { "vertical" })
                             .label(move || {
                                 if is_deliv {
                                     tr("Delivery method", "配送方式")
@@ -2201,11 +2205,12 @@ fn radio_group_slot(demo: &str) -> Option<AnyElement> {
                                     .on_select(move || plan.set("enterprise".to_string())),
                             );
                         if is_surf {
-                            view()
-                                .p_4()
-                                .rounded(px(14.0))
-                                .bg(move || active_theme().surface)
-                                .child(grp)
+                            view().child(
+                                hero::surface()
+                                    .p_4()
+                                    .rounded(move || px(active_theme().radius_2xl()))
+                                    .child(grp),
+                            )
                         } else {
                             view().child(grp)
                         }

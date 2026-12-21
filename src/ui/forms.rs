@@ -947,6 +947,8 @@ pub struct GroupFieldProps {
     pub description: Prop<SharedString>,
     #[prop(default)]
     pub error: Prop<SharedString>,
+    #[prop(default)]
+    pub orientation: Prop<SharedString>,
     pub children: Prop<Children>,
 }
 
@@ -955,6 +957,7 @@ pub fn CheckboxGroup(props: GroupFieldProps) -> impl IntoElement {
     let label = props.label;
     let desc = props.description;
     let err = props.error;
+    let orientation = props.orientation;
     view()
         .flex_col()
         .gap_2()
@@ -967,7 +970,16 @@ pub fn CheckboxGroup(props: GroupFieldProps) -> impl IntoElement {
                     .into_element()
             })
         }))
-        .child(view().flex_col().gap_2().child(props.children))
+        .child(
+            view()
+                .when(orientation.get_untracked().as_str() == "horizontal", |v| {
+                    v.flex_row().flex_wrap().gap_4()
+                })
+                .when(orientation.get_untracked().as_str() != "horizontal", |v| {
+                    v.flex_col().gap_2()
+                })
+                .child(props.children),
+        )
         .child(dynamic(move || {
             let e = err.get();
             if !e.is_empty() {
@@ -1101,6 +1113,7 @@ pub fn RadioGroup(props: GroupFieldProps) -> impl IntoElement {
     let label = props.label;
     let desc = props.description;
     let err = props.error;
+    let orientation = props.orientation;
     view()
         .flex_col()
         .gap_2()
@@ -1113,7 +1126,16 @@ pub fn RadioGroup(props: GroupFieldProps) -> impl IntoElement {
                     .into_element()
             })
         }))
-        .child(view().flex_col().gap_2().child(props.children))
+        .child(
+            view()
+                .when(orientation.get_untracked().as_str() == "horizontal", |v| {
+                    v.flex_row().flex_wrap().gap_4()
+                })
+                .when(orientation.get_untracked().as_str() != "horizontal", |v| {
+                    v.flex_col().gap_2()
+                })
+                .child(props.children),
+        )
         .child(dynamic(move || {
             let e = err.get();
             if !e.is_empty() {

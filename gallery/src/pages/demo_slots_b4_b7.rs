@@ -3812,181 +3812,288 @@ fn range_calendar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn date_field_slot(demo: &str) -> Option<AnyElement> {
+    let make = |v: Signal<String>,
+                dis: bool,
+                inv: bool,
+                req: bool,
+                full: bool,
+                surf: bool,
+                desc: &'static str,
+                err: &'static str| {
+        let field = hero::date_field()
+            .value(move || v.get())
+            .disabled(dis)
+            .invalid(inv)
+            .required(req)
+            .full_width(full)
+            .description(desc)
+            .error_message(err)
+            .on_change(move |ev: &StringChangeEvent| {
+                let StringChangeEvent::Change { value } = ev;
+                v.set(value.to_string());
+            });
+        let sized = if full {
+            view().w(pct(1.0)).child(field)
+        } else {
+            view().w(px(260.0)).child(field)
+        };
+        if surf {
+            hero::surface()
+                .p_5()
+                .rounded(move || px(active_theme().radius_2xl()))
+                .child(sized)
+                .into_element()
+        } else {
+            sized.into_element()
+        }
+    };
     let v = signal("2026-04-15".to_string());
-    let is_disabled = demo == "date-field-disabled";
-    let is_invalid = demo == "date-field-invalid" || demo == "date-field-with-validation";
-    let is_required = demo == "date-field-required" || demo == "date-field-with-validation";
-    let is_full_width = demo == "date-field-full-width";
-    let is_surface = demo == "date-field-on-surface";
-    let description = if is_invalid {
-        ""
-    } else if is_required {
-        "Enter a date from today onwards"
-    } else if demo == "date-field-with-description" {
-        "Format: YYYY-MM-DD"
-    } else {
-        ""
-    };
-    let error_msg = if is_invalid {
-        "Date must be today or in the future"
-    } else {
-        ""
-    };
     match demo {
-        "date-field-basic"
-        | "date-field-with-prefix-icon"
-        | "date-field-with-suffix-icon"
-        | "date-field-with-prefix-and-suffix"
-        | "date-field-variants"
-        | "date-field-on-surface"
-        | "date-field-with-description"
-        | "date-field-required"
-        | "date-field-disabled"
-        | "date-field-full-width"
-        | "date-field-invalid"
-        | "date-field-granularity"
-        | "date-field-controlled"
-        | "date-field-form-example"
-        | "date-field-with-validation"
-        | "date-field-render-function"
-        | "date-field-custom-styles" => Some(
-            preview_section(
-                "",
-                r#"hero::date_field().label("Birth date").value(move || v.get())"#,
-                r#"<DateField><Label>Birth date</Label><DateInput /></DateField>"#,
-                move || {
-                    let field = hero::date_field()
-                        .value(move || v.get())
-                        .disabled(is_disabled)
-                        .invalid(is_invalid)
-                        .required(is_required)
-                        .full_width(is_full_width)
-                        .description(description)
-                        .error_message(error_msg)
-                        .on_change(move |ev: &StringChangeEvent| {
-                            let StringChangeEvent::Change { value } = ev;
-                            v.set(value.to_string());
-                        });
-                    let sized = if is_full_width {
-                        view()
-                            .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
-                            .child(field)
-                    } else {
-                        view().w(px(260.0)).child(field)
-                    };
-                    if is_surface {
-                        hero::surface()
-                            .p_5()
-                            .rounded(move || px(active_theme().radius_2xl()))
-                            .child(sized)
-                            .into_element()
-                    } else {
-                        sized.into_element()
-                    }
-                },
-            )
-            .into_element(),
-        ),
+        "date-field-basic" => Some(preview_section("", r#"hero::date_field().value(move || v.get())"#, r#"<DateField><Label>Birth date</Label><DateInput /></DateField>"#, move || make(v, false, false, false, false, false, "", "")).into_element()),
+        "date-field-with-prefix-icon" => Some(preview_section("", r#"// DateField with leading icon"#, r#"<DateField><DateInputGroup><DateInputGroup.Prefix><CalendarIcon /></DateInputGroup.Prefix><DateInput /></DateInputGroup></DateField>"#, move || make(v, false, false, false, false, false, "Leading calendar icon slot", "")).into_element()),
+        "date-field-with-suffix-icon" => Some(preview_section("", r#"// DateField with trailing icon"#, r#"<DateField><DateInputGroup><DateInput /><DateInputGroup.Suffix><CalendarIcon /></DateInputGroup.Suffix></DateInputGroup></DateField>"#, move || make(v, false, false, false, false, false, "Trailing calendar icon slot", "")).into_element()),
+        "date-field-with-prefix-and-suffix" => Some(preview_section("", r#"// DateField with prefix and suffix icons"#, r#"<DateField><DateInputGroup>...</DateInputGroup></DateField>"#, move || make(v, false, false, false, false, false, "Prefix + suffix icon slots", "")).into_element()),
+        "date-field-variants" => Some(preview_section("", r#"// Primary & Secondary DateField"#, r#"<DateField variant="primary" /> <DateField variant="secondary" />"#, move || {
+            view().flex_col().gap_3()
+                .child(make(v, false, false, false, false, false, "", ""))
+                .child(make(v, false, false, false, false, true, "", ""))
+        }).into_element()),
+        "date-field-on-surface" => Some(preview_section("", r#"hero::surface().child(hero::date_field())"#, r#"<Surface><DateField variant="secondary" /></Surface>"#, move || make(v, false, false, false, false, true, "", "")).into_element()),
+        "date-field-with-description" => Some(preview_section("", r#"hero::date_field().description("Format: YYYY-MM-DD")"#, r#"<DateField><Description>Format: YYYY-MM-DD</Description></DateField>"#, move || make(v, false, false, false, false, false, "Format: YYYY-MM-DD", "")).into_element()),
+        "date-field-required" => Some(preview_section("", r#"hero::date_field().required(true)"#, r#"<DateField isRequired><Label>Date *</Label></DateField>"#, move || make(v, false, false, true, false, false, "Enter a date from today onwards", "")).into_element()),
+        "date-field-disabled" => Some(preview_section("", r#"hero::date_field().disabled(true)"#, r#"<DateField isDisabled />"#, move || view().opacity(move || active_theme().disabled_opacity).child(make(v, true, false, false, false, false, "", ""))).into_element()),
+        "date-field-full-width" => Some(preview_section("", r#"hero::date_field().full_width(true)"#, r#"<DateField fullWidth />"#, move || make(v, false, false, false, true, false, "", "")).into_element()),
+        "date-field-invalid" => Some(preview_section("", r#"hero::date_field().invalid(true).error_message("...")"#, r#"<DateField isInvalid><FieldError /></DateField>"#, move || make(v, false, true, false, false, false, "", "Date must be today or in the future")).into_element()),
+        "date-field-granularity" => Some(preview_section("", r#"hero::date_field().value("2026-04-15")"#, r#"<DateField granularity="day|minute|second" />"#, move || make(v, false, false, false, false, false, "ISO date granularity (YYYY-MM-DD)", "")).into_element()),
+        "date-field-controlled" => Some(preview_section("", r#"hero::date_field().value(move || v.get())"#, r#"<DateField value={date} onChange={setDate} />"#, move || {
+            view().flex_col().gap_2()
+                .child(make(v, false, false, false, false, false, "", ""))
+                .child(text(move || format!("{}: {}", tr("Value", "当前值"), v.get())).text_size(px(12.0)).text_color(move || active_theme().muted))
+        }).into_element()),
+        "date-field-form-example" => {
+            let msg = signal(String::new());
+            Some(preview_section("", r#"// DateField inside a submit form"#, r#"<Form onSubmit={...}><DateField /><Button type="submit">Save</Button></Form>"#, move || {
+                view().flex_col().items_start().gap_2()
+                    .child(make(v, false, false, true, false, false, "", ""))
+                    .child(hero::button(move || tr("Save date", "保存日期")).size(ButtonSize::Sm).on_press(move || msg.set(format!("{} {}", tr("Saved:", "已保存:"), v.get()))))
+                    .child(dynamic(move || (!msg.get().is_empty()).then(|| text(move || msg.get()).text_size(px(12.0)).text_color(move || active_theme().success).into_element())))
+            }).into_element())
+        }
+        "date-field-with-validation" => Some(preview_section("", r#"hero::date_field().required(true).invalid(true)"#, r#"<DateField isRequired isInvalid><FieldError /></DateField>"#, move || make(v, false, true, true, false, false, "", "Date must be today or in the future")).into_element()),
+        "date-field-render-function" => Some(preview_section("", r#"hero::date_field().value(move || v.get())"#, r#"<DateField render={(props) => <div {...props} />} />"#, move || make(v, false, false, false, false, false, "", "")).into_element()),
+        "date-field-custom-styles" => Some(preview_section("", r#"// Custom styled DateField wrapper"#, r#"<DateField className="rounded-xl bg-default p-3" />"#, move || {
+            view().p_3().rounded(move || px(active_theme().radius_xl())).bg(move || active_theme().default).child(make(v, false, false, false, false, false, "", ""))
+        }).into_element()),
         _ => None,
     }
 }
 
 fn date_picker_slot(demo: &str) -> Option<AnyElement> {
+    let make = |open: Signal<bool>,
+                v: Signal<String>,
+                dis: bool,
+                inv: bool,
+                req: bool,
+                min_v: &'static str,
+                err: &'static str| {
+        hero::date_picker()
+            .label(move || tr("Event date", "活动日期"))
+            .open(move || open.get())
+            .value(move || v.get())
+            .disabled(dis)
+            .invalid(inv)
+            .required(req)
+            .min_value(min_v)
+            .error_message(err)
+            .on_toggle(move || open.update(|o| *o = !*o))
+            .on_change(move |ev: &PickerToggleEvent| {
+                if let PickerToggleEvent::Change { value } = ev {
+                    v.set(value.to_string());
+                    open.set(false);
+                }
+            })
+    };
     let open = signal(false);
     let v = signal("2026-04-15".to_string());
-    let is_disabled = demo == "date-picker-disabled";
-    let is_invalid = demo == "date-picker-with-validation";
-    let is_required = is_invalid;
-    let error_msg = if is_invalid {
-        "Date must be today or in the future."
-    } else {
-        ""
-    };
     match demo {
-        "date-picker-basic"
-        | "date-picker-disabled"
-        | "date-picker-controlled"
-        | "date-picker-with-validation"
-        | "date-picker-format-options"
-        | "date-picker-form-example"
-        | "date-picker-with-custom-indicator"
-        | "date-picker-render-function"
-        | "date-picker-international-calendar"
-        | "date-picker-custom-styles" => Some(
-            preview_section(
-                "",
-                r#"hero::date_picker().label("Event date").open(move || open.get()).value(move || v.get())"#,
-                r#"<DatePicker label="Event date" />"#,
-                move || {
-                    hero::date_picker()
-                        .label(move || tr("Event date", "活动日期"))
-                        .open(move || open.get())
-                        .value(move || v.get())
-                        .disabled(is_disabled)
-                        .invalid(is_invalid)
-                        .required(is_required)
-                        .min_value(if is_invalid { "2026-04-15" } else { "" })
-                        .error_message(error_msg)
-                        .on_toggle(move || open.update(|o| *o = !*o))
-                        .on_change(move |ev: &PickerToggleEvent| {
-                            if let PickerToggleEvent::Change { value } = ev {
-                                v.set(value.to_string());
-                                open.set(false);
-                            }
-                        })
-                },
-            )
-            .into_element(),
-        ),
+        "date-picker-basic" => Some(preview_section("", r#"hero::date_picker().label("Event date").open(move || open.get()).value(move || v.get())"#, r#"<DatePicker label="Event date" />"#, move || make(open, v, false, false, false, "", "")).into_element()),
+        "date-picker-disabled" => Some(preview_section("", r#"hero::date_picker().disabled(true)"#, r#"<DatePicker isDisabled label="Event date" />"#, move || view().opacity(move || active_theme().disabled_opacity).child(make(open, v, true, false, false, "", ""))).into_element()),
+        "date-picker-controlled" => Some(preview_section("", r#"hero::date_picker().value(move || v.get())"#, r#"<DatePicker value={date} onChange={setDate} />"#, move || {
+            view().flex_col().items_start().gap_2()
+                .child(make(open, v, false, false, false, "", ""))
+                .child(text(move || format!("{}: {}", tr("Selected", "已选"), v.get())).text_size(px(12.0)).text_color(move || active_theme().muted))
+        }).into_element()),
+        "date-picker-with-validation" => Some(preview_section("", r#"hero::date_picker().invalid(true).min_value("2026-04-15")"#, r#"<DatePicker isRequired isInvalid><FieldError /></DatePicker>"#, move || make(open, v, false, true, true, "2026-04-15", "Date must be today or in the future.")).into_element()),
+        "date-picker-format-options" => Some(preview_section("", r#"// DatePicker formatting readout"#, r#"<DatePicker value={date} />"#, move || make(open, v, false, false, false, "", "")).into_element()),
+        "date-picker-form-example" => {
+            let msg = signal(String::new());
+            Some(preview_section("", r#"// DatePicker inside a booking form"#, r#"<Form onSubmit={...}><DatePicker /><Button type="submit">Book</Button></Form>"#, move || {
+                view().flex_col().items_start().gap_2()
+                    .child(make(open, v, false, false, true, "", ""))
+                    .child(hero::button(move || tr("Confirm booking", "确认预订")).size(ButtonSize::Sm).on_press(move || msg.set(format!("{} {}", tr("Booked:", "已预订:"), v.get()))))
+                    .child(dynamic(move || (!msg.get().is_empty()).then(|| text(move || msg.get()).text_size(px(12.0)).text_color(move || active_theme().success).into_element())))
+            }).into_element())
+        }
+        "date-picker-with-custom-indicator" => Some(preview_section("", r#"hero::date_picker().label("Event date")"#, r#"<DatePicker><DatePicker.TriggerIndicator><CalendarIcon /></DatePicker.TriggerIndicator></DatePicker>"#, move || make(open, v, false, false, false, "", "")).into_element()),
+        "date-picker-render-function" => Some(preview_section("", r#"hero::date_picker().label("Event date")"#, r#"<DatePicker render={(props) => <div {...props} />} />"#, move || make(open, v, false, false, false, "", "")).into_element()),
+        "date-picker-international-calendar" => Some(preview_section("", r#"// International DatePicker locale demo"#, r#"<I18nProvider locale="zh-CN"><DatePicker /></I18nProvider>"#, move || make(open, v, false, false, false, "", "")).into_element()),
+        "date-picker-custom-styles" => Some(preview_section("", r#"hero::surface().p_4().child(hero::date_picker())"#, r#"<DatePicker className="rounded-2xl bg-surface p-4" />"#, move || {
+            hero::surface().p_4().rounded(move || px(active_theme().radius_2xl())).child(make(open, v, false, false, false, "", ""))
+        }).into_element()),
         _ => None,
     }
 }
 
 fn date_range_picker_slot(demo: &str) -> Option<AnyElement> {
+    let make = |open: Signal<bool>,
+                s: Signal<String>,
+                e: Signal<String>,
+                dis: bool,
+                inv: bool,
+                req: bool,
+                min_v: &'static str,
+                err: &'static str| {
+        hero::date_range_picker()
+            .label(move || tr("Trip dates", "行程日期"))
+            .open(move || open.get())
+            .start(move || s.get())
+            .end(move || e.get())
+            .disabled(dis)
+            .invalid(inv)
+            .required(req)
+            .min_value(min_v)
+            .error_message(err)
+            .on_toggle(move || open.update(|o| *o = !*o))
+            .on_change(move |ev: &RangePickerEvent| {
+                if let RangePickerEvent::Change { start, end } = ev {
+                    s.set(start.to_string());
+                    e.set(end.to_string());
+                }
+            })
+    };
     let open = signal(false);
     let s = signal("2026-04-10".to_string());
     let e = signal("2026-04-18".to_string());
-    let is_disabled = demo == "date-range-picker-disabled";
-    let is_invalid = demo == "date-range-picker-with-validation";
-    let is_required = is_invalid;
-    let error_msg = if is_invalid {
-        "Select a valid range starting today or later."
-    } else {
-        ""
-    };
     match demo {
-        "date-range-picker-basic"
-        | "date-range-picker-disabled"
-        | "date-range-picker-controlled"
-        | "date-range-picker-with-validation"
-        | "date-range-picker-format-options"
-        | "date-range-picker-form-example"
-        | "date-range-picker-with-custom-indicator"
-        | "date-range-picker-render-function"
-        | "date-range-picker-international-calendar"
-        | "date-range-picker-custom-styles" => Some(
+        "date-range-picker-basic" => Some(
             preview_section(
                 "",
                 r#"hero::date_range_picker().label("Trip").start(...).end(...)"#,
                 r#"<DateRangePicker label="Trip" />"#,
+                move || make(open, s, e, false, false, false, "", ""),
+            )
+            .into_element(),
+        ),
+        "date-range-picker-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::date_range_picker().disabled(true)"#,
+                r#"<DateRangePicker isDisabled />"#,
                 move || {
-                    hero::date_range_picker()
-                        .label(move || tr("Trip dates", "行程日期"))
-                        .open(move || open.get())
-                        .start(move || s.get())
-                        .end(move || e.get())
-                        .disabled(is_disabled)
-                        .invalid(is_invalid)
-                        .required(is_required)
-                        .min_value(if is_invalid { "2026-04-15" } else { "" })
-                        .error_message(error_msg)
-                        .on_toggle(move || open.update(|o| *o = !*o))
-                        .on_change(move |ev: &RangePickerEvent| {
-                            if let RangePickerEvent::Change { start, end } = ev {
-                                s.set(start.to_string());
-                                e.set(end.to_string());
-                            }
-                        })
+                    view()
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(make(open, s, e, true, false, false, "", ""))
+                },
+            )
+            .into_element(),
+        ),
+        "date-range-picker-controlled" => Some(
+            preview_section(
+                "",
+                r#"hero::date_range_picker().start(move || s.get()).end(move || e.get())"#,
+                r#"<DateRangePicker value={range} onChange={setRange} />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .items_start()
+                        .gap_2()
+                        .child(make(open, s, e, false, false, false, "", ""))
+                        .child(
+                            text(move || {
+                                format!("{} {} → {}", tr("Range:", "已选范围:"), s.get(), e.get())
+                            })
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "date-range-picker-with-validation" => Some(
+            preview_section(
+                "",
+                r#"hero::date_range_picker().invalid(true).min_value("2026-04-15")"#,
+                r#"<DateRangePicker isRequired isInvalid><FieldError /></DateRangePicker>"#,
+                move || {
+                    make(
+                        open,
+                        s,
+                        e,
+                        false,
+                        true,
+                        true,
+                        "2026-04-15",
+                        "Select a valid range starting today or later.",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "date-range-picker-format-options" => Some(
+            preview_section(
+                "",
+                r#"// DateRangePicker formatting demo"#,
+                r#"<DateRangePicker value={range} />"#,
+                move || make(open, s, e, false, false, false, "", ""),
+            )
+            .into_element(),
+        ),
+        "date-range-picker-form-example" => {
+            let msg = signal(String::new());
+            Some(preview_section("", r#"// DateRangePicker inside a trip booking form"#, r#"<Form onSubmit={...}><DateRangePicker /><Button type="submit">Reserve</Button></Form>"#, move || {
+                view().flex_col().items_start().gap_2()
+                    .child(make(open, s, e, false, false, true, "", ""))
+                    .child(hero::button(move || tr("Reserve dates", "预订日期")).size(ButtonSize::Sm).on_press(move || msg.set(format!("{} {} – {}", tr("Reserved:", "已预订:"), s.get(), e.get()))))
+                    .child(dynamic(move || (!msg.get().is_empty()).then(|| text(move || msg.get()).text_size(px(12.0)).text_color(move || active_theme().success).into_element())))
+            }).into_element())
+        }
+        "date-range-picker-with-custom-indicator" => Some(
+            preview_section(
+                "",
+                r#"hero::date_range_picker().label("Trip dates")"#,
+                r#"<DateRangePicker><DatePicker.TriggerIndicator /></DateRangePicker>"#,
+                move || make(open, s, e, false, false, false, "", ""),
+            )
+            .into_element(),
+        ),
+        "date-range-picker-render-function" => Some(
+            preview_section(
+                "",
+                r#"hero::date_range_picker().label("Trip dates")"#,
+                r#"<DateRangePicker render={(props) => <div {...props} />} />"#,
+                move || make(open, s, e, false, false, false, "", ""),
+            )
+            .into_element(),
+        ),
+        "date-range-picker-international-calendar" => Some(
+            preview_section(
+                "",
+                r#"// International DateRangePicker locale demo"#,
+                r#"<I18nProvider locale="zh-CN"><DateRangePicker /></I18nProvider>"#,
+                move || make(open, s, e, false, false, false, "", ""),
+            )
+            .into_element(),
+        ),
+        "date-range-picker-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().p_4().child(hero::date_range_picker())"#,
+                r#"<DateRangePicker className="rounded-2xl bg-surface p-4" />"#,
+                move || {
+                    hero::surface()
+                        .p_4()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(make(open, s, e, false, false, false, "", ""))
                 },
             )
             .into_element(),
@@ -3996,70 +4103,250 @@ fn date_range_picker_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn time_field_slot(demo: &str) -> Option<AnyElement> {
-    let v = signal("09:30".to_string());
-    let is_disabled = demo == "time-field-disabled";
-    let is_invalid = demo == "time-field-invalid" || demo == "time-field-with-validation";
-    let is_required = demo == "time-field-required" || demo == "time-field-with-validation";
-    let is_full_width = demo == "time-field-full-width";
-    let is_surface = demo == "time-field-on-surface";
-    let description = if is_invalid {
-        ""
-    } else if demo == "time-field-with-description" {
-        "Enter the meeting time"
-    } else {
-        ""
+    let make = |v: Signal<String>,
+                dis: bool,
+                inv: bool,
+                req: bool,
+                full: bool,
+                surf: bool,
+                desc: &'static str,
+                err: &'static str| {
+        let field = hero::time_field()
+            .label(move || tr("Meeting time", "会议时间"))
+            .value(move || v.get())
+            .disabled(dis)
+            .invalid(inv)
+            .required(req)
+            .full_width(full)
+            .description(desc)
+            .error_message(err)
+            .on_change(move |ev: &StringChangeEvent| {
+                let StringChangeEvent::Change { value } = ev;
+                v.set(value.to_string());
+            });
+        let sized = if full {
+            view().w(pct(1.0)).child(field)
+        } else {
+            view().w(px(220.0)).child(field)
+        };
+        if surf {
+            hero::surface()
+                .p_5()
+                .rounded(move || px(active_theme().radius_2xl()))
+                .child(sized)
+                .into_element()
+        } else {
+            sized.into_element()
+        }
     };
-    let error_msg = if is_invalid { "Enter a valid time" } else { "" };
+    let v = signal("09:30".to_string());
     match demo {
-        "time-field-basic"
-        | "time-field-with-prefix-icon"
-        | "time-field-with-suffix-icon"
-        | "time-field-with-prefix-and-suffix"
-        | "time-field-on-surface"
-        | "time-field-with-description"
-        | "time-field-required"
-        | "time-field-disabled"
-        | "time-field-full-width"
-        | "time-field-invalid"
-        | "time-field-controlled"
-        | "time-field-form-example"
-        | "time-field-with-validation"
-        | "time-field-render-function"
-        | "time-field-custom-styles" => Some(
+        "time-field-basic" => Some(
             preview_section(
                 "",
                 r#"hero::time_field().label("Meeting time").value(move || v.get())"#,
                 r#"<TimeField><Label>Meeting time</Label><TimeField.Input /></TimeField>"#,
+                move || make(v, false, false, false, false, false, "", ""),
+            )
+            .into_element(),
+        ),
+        "time-field-with-prefix-icon" => Some(
+            preview_section(
+                "",
+                r#"// TimeField with leading clock icon"#,
+                r#"<TimeField><TimeField.Prefix><ClockIcon /></TimeField.Prefix></TimeField>"#,
                 move || {
-                    let field = hero::time_field()
-                        .label(move || tr("Meeting time", "会议时间"))
-                        .value(move || v.get())
-                        .disabled(is_disabled)
-                        .invalid(is_invalid)
-                        .required(is_required)
-                        .full_width(is_full_width)
-                        .description(description)
-                        .error_message(error_msg)
-                        .on_change(move |ev: &StringChangeEvent| {
-                            let StringChangeEvent::Change { value } = ev;
-                            v.set(value.to_string());
-                        });
-                    let sized = if is_full_width {
-                        view()
-                            .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
-                            .child(field)
-                    } else {
-                        view().w(px(220.0)).child(field)
-                    };
-                    if is_surface {
-                        hero::surface()
-                            .p_5()
-                            .rounded(move || px(active_theme().radius_2xl()))
-                            .child(sized)
-                            .into_element()
-                    } else {
-                        sized.into_element()
-                    }
+                    make(
+                        v,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        "Leading clock icon slot",
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "time-field-with-suffix-icon" => Some(
+            preview_section(
+                "",
+                r#"// TimeField with trailing clock icon"#,
+                r#"<TimeField><TimeField.Suffix><ClockIcon /></TimeField.Suffix></TimeField>"#,
+                move || {
+                    make(
+                        v,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        "Trailing clock icon slot",
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "time-field-with-prefix-and-suffix" => Some(
+            preview_section(
+                "",
+                r#"// TimeField with prefix and suffix icons"#,
+                r#"<TimeField>...</TimeField>"#,
+                move || {
+                    make(
+                        v,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        "Prefix + suffix slots",
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "time-field-on-surface" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::time_field())"#,
+                r#"<Surface><TimeField variant="secondary" /></Surface>"#,
+                move || make(v, false, false, false, false, true, "", ""),
+            )
+            .into_element(),
+        ),
+        "time-field-with-description" => Some(
+            preview_section(
+                "",
+                r#"hero::time_field().description("Enter the meeting time")"#,
+                r#"<TimeField><Description>Enter the meeting time</Description></TimeField>"#,
+                move || {
+                    make(
+                        v,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        "Enter the meeting time",
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "time-field-required" => Some(
+            preview_section(
+                "",
+                r#"hero::time_field().required(true)"#,
+                r#"<TimeField isRequired><Label>Meeting time *</Label></TimeField>"#,
+                move || make(v, false, false, true, false, false, "Required field", ""),
+            )
+            .into_element(),
+        ),
+        "time-field-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::time_field().disabled(true)"#,
+                r#"<TimeField isDisabled />"#,
+                move || {
+                    view()
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(make(v, true, false, false, false, false, "", ""))
+                },
+            )
+            .into_element(),
+        ),
+        "time-field-full-width" => Some(
+            preview_section(
+                "",
+                r#"hero::time_field().full_width(true)"#,
+                r#"<TimeField fullWidth />"#,
+                move || make(v, false, false, false, true, false, "", ""),
+            )
+            .into_element(),
+        ),
+        "time-field-invalid" => Some(
+            preview_section(
+                "",
+                r#"hero::time_field().invalid(true).error_message("Enter a valid time")"#,
+                r#"<TimeField isInvalid><FieldError /></TimeField>"#,
+                move || {
+                    make(
+                        v,
+                        false,
+                        true,
+                        false,
+                        false,
+                        false,
+                        "",
+                        "Enter a valid time",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "time-field-controlled" => Some(
+            preview_section(
+                "",
+                r#"hero::time_field().value(move || v.get())"#,
+                r#"<TimeField value={time} onChange={setTime} />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(make(v, false, false, false, false, false, "", ""))
+                        .child(
+                            text(move || format!("{}: {}", tr("Value", "当前值"), v.get()))
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "time-field-form-example" => {
+            let msg = signal(String::new());
+            Some(preview_section("", r#"// TimeField inside a scheduling form"#, r#"<Form onSubmit={...}><TimeField /><Button type="submit">Schedule</Button></Form>"#, move || {
+                view().flex_col().items_start().gap_2()
+                    .child(make(v, false, false, true, false, false, "", ""))
+                    .child(hero::button(move || tr("Schedule", "预约时间")).size(ButtonSize::Sm).on_press(move || msg.set(format!("{} {}", tr("Scheduled:", "已预约:"), v.get()))))
+                    .child(dynamic(move || (!msg.get().is_empty()).then(|| text(move || msg.get()).text_size(px(12.0)).text_color(move || active_theme().success).into_element())))
+            }).into_element())
+        }
+        "time-field-with-validation" => Some(
+            preview_section(
+                "",
+                r#"hero::time_field().required(true).invalid(true)"#,
+                r#"<TimeField isRequired isInvalid><FieldError /></TimeField>"#,
+                move || make(v, false, true, true, false, false, "", "Enter a valid time"),
+            )
+            .into_element(),
+        ),
+        "time-field-render-function" => Some(
+            preview_section(
+                "",
+                r#"hero::time_field().label("Meeting time")"#,
+                r#"<TimeField render={(props) => <div {...props} />} />"#,
+                move || make(v, false, false, false, false, false, "", ""),
+            )
+            .into_element(),
+        ),
+        "time-field-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Custom styled TimeField wrapper"#,
+                r#"<TimeField className="rounded-xl bg-default p-3" />"#,
+                move || {
+                    view()
+                        .p_3()
+                        .rounded(move || px(active_theme().radius_xl()))
+                        .bg(move || active_theme().default)
+                        .child(make(v, false, false, false, false, false, "", ""))
                 },
             )
             .into_element(),

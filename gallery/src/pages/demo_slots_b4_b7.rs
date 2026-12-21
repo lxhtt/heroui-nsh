@@ -90,141 +90,515 @@ pub fn demo_slot_b4_b7(slug: &str, demo: &str) -> Option<AnyElement> {
 }
 
 fn dropdown_slot(demo: &str) -> Option<AnyElement> {
-    let valid = matches!(
-        demo,
-        "dropdown-default"
-            | "dropdown-with-icons"
-            | "dropdown-with-descriptions"
-            | "dropdown-with-disabled-items"
-            | "dropdown-with-sections"
-            | "dropdown-with-multiple-selection"
-            | "dropdown-controlled"
-            | "dropdown-controlled-open-state"
-            | "dropdown-with-single-selection"
-            | "dropdown-single-with-custom-indicator"
-            | "dropdown-with-section-level-selection"
-            | "dropdown-with-keyboard-shortcuts"
-            | "dropdown-with-submenus"
-            | "dropdown-with-custom-submenu-indicator"
-            | "dropdown-custom-trigger"
-            | "dropdown-long-press-trigger"
-            | "dropdown-custom-styles"
-    );
-    if !valid {
-        return None;
-    }
-    let open = signal(false);
-    let submenu_open = signal(false);
-    let email_open = signal(false);
-    let last = signal("None".to_string());
-    let has_dis = demo == "dropdown-with-disabled-items";
-    let with_desc = demo == "dropdown-with-descriptions";
-    let with_kbd = demo == "dropdown-with-keyboard-shortcuts";
-    let is_submenu = matches!(
-        demo,
-        "dropdown-with-submenus" | "dropdown-with-custom-submenu-indicator"
-    );
-    let with_sec = matches!(
-        demo,
-        "dropdown-with-sections" | "dropdown-with-section-level-selection"
-    );
-    let lbl = if is_submenu {
-        ("Share", "分享")
-    } else if demo == "dropdown-custom-trigger" {
-        ("Menu ▾", "菜单 ▾")
-    } else {
-        ("Actions", "操作菜单")
-    };
-    Some(
-        preview_section(
-            "",
-            r#"hero::dropdown().trigger_label("Actions").open(move || open.get())..."#,
-            r#"<Dropdown><Button>Actions</Button><Dropdown.Popover>...</Dropdown.Popover></Dropdown>"#,
-            move || {
-                let mut dd = hero::dropdown()
-                    .trigger_label(move || tr(lbl.0, lbl.1))
-                    .open(move || open.get())
-                    .on_toggle(move || open.update(|o| *o = !*o));
-                if is_submenu {
-                    let email = hero::dropdown_submenu()
-                        .label(move || tr("Email", "邮件"))
-                        .open(move || email_open.get())
-                        .on_toggle(move || email_open.update(|o| *o = !*o))
-                        .child(hero::dropdown_item(move || tr("Work email", "工作邮箱")).on_press(move || {
-                            last.set("Work email".to_string());
-                            email_open.set(false);
-                            submenu_open.set(false);
-                            open.set(false);
-                        }))
-                        .child(hero::dropdown_item(move || tr("Personal email", "个人邮箱")).on_press(move || {
-                            last.set("Personal email".to_string());
-                            email_open.set(false);
-                            submenu_open.set(false);
-                            open.set(false);
-                        }));
-                    let other = hero::dropdown_submenu()
-                        .label(move || tr("Other", "其他"))
-                        .open(move || submenu_open.get())
-                        .on_toggle(move || submenu_open.update(|o| *o = !*o))
-                        .child(hero::dropdown_item(move || tr("WhatsApp", "WhatsApp")).on_press(move || {
-                            last.set("WhatsApp".to_string());
-                            submenu_open.set(false);
-                            open.set(false);
-                        }))
-                        .child(hero::dropdown_item(move || tr("Telegram", "Telegram")).on_press(move || {
-                            last.set("Telegram".to_string());
-                            submenu_open.set(false);
-                            open.set(false);
-                        }))
-                        .child(hero::dropdown_item(move || tr("Discord", "Discord")).on_press(move || {
-                            last.set("Discord".to_string());
-                            submenu_open.set(false);
-                            open.set(false);
-                        }))
-                        .child(email);
-                    dd = dd
-                        .child(hero::dropdown_item(move || tr("Copy Link", "复制链接")).on_press(move || {
-                            last.set("Copy Link".to_string());
-                            open.set(false);
-                        }))
-                        .child(hero::dropdown_item("Facebook").on_press(move || {
-                            last.set("Facebook".to_string());
-                            open.set(false);
-                        }))
-                        .child(hero::dropdown_item("X / Twitter").on_press(move || {
-                            last.set("X / Twitter".to_string());
-                            open.set(false);
-                        }))
-                        .child(other);
-                } else if with_sec {
-                    dd = dd.child(hero::dropdown_item(move || tr("— Edit", "— 编辑")).on_press(move || { last.set("Edit".to_string()); open.set(false); }))
-                        .child(hero::dropdown_item(move || tr("— Duplicate", "— 复制")).on_press(move || { last.set("Duplicate".to_string()); open.set(false); }))
-                        .child(hero::dropdown_item(move || tr("— Archive", "— 归档")).on_press(move || { last.set("Archive".to_string()); open.set(false); }));
-                } else {
-                    let e_lbl = if with_kbd { "New file   ⌘N" } else if with_desc { "New file — Create a new file" } else { "New file" };
-                    let c_lbl = if with_kbd { "Copy link   ⌘L" } else if with_desc { "Copy link — Copy share URL" } else { "Copy link" };
-                    let d_lbl = if with_kbd { "Edit file   ⌘E" } else if with_desc { "Edit file — Modify file" } else { "Edit file" };
-                    let del_lbl = if with_kbd { "Delete file   ⌫" } else if with_desc { "Delete file — Remove permanently" } else { "Delete file" };
-                    dd = dd
-                        .child(hero::dropdown_item(e_lbl).on_press(move || { last.set("New file".to_string()); open.set(false); }))
-                        .child(hero::dropdown_item(c_lbl).on_press(move || { last.set("Copy link".to_string()); open.set(false); }))
-                        .child(hero::dropdown_item(d_lbl).on_press(move || { last.set("Edit file".to_string()); open.set(false); }))
-                        .child(hero::dropdown_item(del_lbl).disabled(has_dis).on_press(move || { last.set("Delete file".to_string()); open.set(false); }));
-                }
-                view()
-                    .flex_col()
-                    .items_center()
-                    .gap_2()
-                    .child(dd)
-                    .child(
-                        text(move || format!("{}: {}", tr("Action", "操作"), last.get()))
-                            .text_size(px(12.0))
-                            .text_color(move || active_theme().muted),
-                    )
-            },
+    let basic_items = |dd: hero::DropdownElement,
+                       open: Signal<bool>,
+                       last: Signal<String>,
+                       with_desc: bool,
+                       with_kbd: bool,
+                       disable_del: bool| {
+        let e = if with_kbd {
+            "New file   ⌘N"
+        } else if with_desc {
+            "New file — Create a new file"
+        } else {
+            "New file"
+        };
+        let c = if with_kbd {
+            "Copy link   ⌘L"
+        } else if with_desc {
+            "Copy link — Copy share URL"
+        } else {
+            "Copy link"
+        };
+        let d = if with_kbd {
+            "Edit file   ⌘E"
+        } else if with_desc {
+            "Edit file — Modify file"
+        } else {
+            "Edit file"
+        };
+        let del = if with_kbd {
+            "Delete file   ⌫"
+        } else if with_desc {
+            "Delete file — Remove permanently"
+        } else {
+            "Delete file"
+        };
+        dd.child(hero::dropdown_item(e).on_press(move || {
+            last.set("New file".to_string());
+            open.set(false);
+        }))
+        .child(hero::dropdown_item(c).on_press(move || {
+            last.set("Copy link".to_string());
+            open.set(false);
+        }))
+        .child(hero::dropdown_item(d).on_press(move || {
+            last.set("Edit file".to_string());
+            open.set(false);
+        }))
+        .child(
+            hero::dropdown_item(del)
+                .disabled(disable_del)
+                .on_press(move || {
+                    last.set("Delete file".to_string());
+                    open.set(false);
+                }),
         )
-        .into_element(),
-    )
+    };
+    let wrap = |dd: hero::DropdownElement, last: Signal<String>| {
+        view().flex_col().items_center().gap_2().child(dd).child(
+            text(move || format!("{}: {}", tr("Action", "操作"), last.get()))
+                .text_size(px(12.0))
+                .text_color(move || active_theme().muted),
+        )
+    };
+    match demo {
+        "dropdown-default" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(preview_section("", r#"hero::dropdown().trigger_label("Actions").open(move || open.get())..."#, r#"<Dropdown><Button>Actions</Button><Dropdown.Popover>...</Dropdown.Popover></Dropdown>"#, move || {
+                wrap(basic_items(hero::dropdown().trigger_label(move || tr("Actions", "操作菜单")).open(move || open.get()).on_toggle(move || open.update(|o| *o = !*o)), open, last, false, false, false), last)
+            }).into_element())
+        }
+        "dropdown-with-icons" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Dropdown items with icon prefixes"#,
+                    r#"<Dropdown><Dropdown.Item><Icon />New file</Dropdown.Item></Dropdown>"#,
+                    move || {
+                        wrap(
+                            hero::dropdown()
+                                .trigger_label(move || tr("Actions", "操作菜单"))
+                                .open(move || open.get())
+                                .on_toggle(move || open.update(|o| *o = !*o))
+                                .child(
+                                    hero::dropdown_item(move || tr("+ New file", "+ 新建文件"))
+                                        .on_press(move || {
+                                            last.set("New file".to_string());
+                                            open.set(false);
+                                        }),
+                                )
+                                .child(
+                                    hero::dropdown_item(move || tr("↗ Copy link", "↗ 复制链接"))
+                                        .on_press(move || {
+                                            last.set("Copy link".to_string());
+                                            open.set(false);
+                                        }),
+                                )
+                                .child(
+                                    hero::dropdown_item(move || tr("✎ Edit file", "✎ 编辑文件"))
+                                        .on_press(move || {
+                                            last.set("Edit file".to_string());
+                                            open.set(false);
+                                        }),
+                                ),
+                            last,
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "dropdown-with-descriptions" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(preview_section("", r#"// Dropdown items with descriptions"#, r#"<Dropdown><Dropdown.Item><Label /><Description /></Dropdown.Item></Dropdown>"#, move || {
+                wrap(basic_items(hero::dropdown().trigger_label(move || tr("Actions", "操作菜单")).open(move || open.get()).on_toggle(move || open.update(|o| *o = !*o)), open, last, true, false, false), last)
+            }).into_element())
+        }
+        "dropdown-with-disabled-items" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(preview_section("", r#"hero::dropdown_item("Delete file").disabled(true)"#, r#"<Dropdown><Dropdown.Menu disabledKeys={["delete"]}>...</Dropdown.Menu></Dropdown>"#, move || {
+                wrap(basic_items(hero::dropdown().trigger_label(move || tr("Actions", "操作菜单")).open(move || open.get()).on_toggle(move || open.update(|o| *o = !*o)), open, last, false, false, true), last)
+            }).into_element())
+        }
+        "dropdown-with-sections" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(preview_section("", r#"// Sectioned dropdown items"#, r#"<Dropdown><Dropdown.Section><Header>Edit</Header>...</Dropdown.Section></Dropdown>"#, move || {
+                wrap(hero::dropdown().trigger_label(move || tr("Actions", "操作菜单")).open(move || open.get()).on_toggle(move || open.update(|o| *o = !*o))
+                    .child(hero::dropdown_item(move || tr("— Edit", "— 编辑")).on_press(move || { last.set("Edit".to_string()); open.set(false); }))
+                    .child(hero::dropdown_item(move || tr("— Duplicate", "— 复制")).on_press(move || { last.set("Duplicate".to_string()); open.set(false); }))
+                    .child(hero::dropdown_item(move || tr("— Archive", "— 归档")).on_press(move || { last.set("Archive".to_string()); open.set(false); })), last)
+            }).into_element())
+        }
+        "dropdown-with-multiple-selection" => {
+            let open = signal(false);
+            let selected = signal("Edit,Copy".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Dropdown tracking multiple selection"#,
+                    r#"<Dropdown.Menu selectionMode="multiple" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::dropdown()
+                                    .trigger_label(move || tr("Select items", "选择多项"))
+                                    .open(move || open.get())
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .child(hero::dropdown_item("Edit").on_press(move || {
+                                        selected.update(|s| {
+                                            *s = if s.contains("Edit") {
+                                                s.replace("Edit", "")
+                                            } else {
+                                                format!("{s},Edit")
+                                            }
+                                            .trim_matches(',')
+                                            .to_string();
+                                        })
+                                    }))
+                                    .child(hero::dropdown_item("Copy").on_press(move || {
+                                        selected.update(|s| {
+                                            *s = if s.contains("Copy") {
+                                                s.replace("Copy", "")
+                                            } else {
+                                                format!("{s},Copy")
+                                            }
+                                            .trim_matches(',')
+                                            .to_string();
+                                        })
+                                    }))
+                                    .child(hero::dropdown_item("Share").on_press(move || {
+                                        selected.update(|s| {
+                                            *s = if s.contains("Share") {
+                                                s.replace("Share", "")
+                                            } else {
+                                                format!("{s},Share")
+                                            }
+                                            .trim_matches(',')
+                                            .to_string();
+                                        })
+                                    })),
+                            )
+                            .child(
+                                text(move || {
+                                    format!("{}: {}", tr("Selected", "已选"), selected.get())
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "dropdown-controlled" => {
+            let open = signal(false);
+            let last = signal("Edit".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::dropdown().open(move || open.get())"#,
+                    r#"<Dropdown isOpen={open} onOpenChange={setOpen}>...</Dropdown>"#,
+                    move || {
+                        wrap(
+                            basic_items(
+                                hero::dropdown()
+                                    .trigger_label(move || tr("Controlled", "受控菜单"))
+                                    .open(move || open.get())
+                                    .on_toggle(move || open.update(|o| *o = !*o)),
+                                open,
+                                last,
+                                false,
+                                false,
+                                false,
+                            ),
+                            last,
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "dropdown-controlled-open-state" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(preview_section("", r#"// External trigger toggling Dropdown open state"#, r#"<Button onPress={() => setOpen(true)}>Open</Button><Dropdown isOpen={open} />"#, move || {
+                view().flex_col().items_center().gap_2()
+                    .child(hero::button(move || if open.get() { tr("Close menu", "关闭菜单") } else { tr("Open menu", "打开菜单") }).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.update(|o| *o = !*o)))
+                    .child(basic_items(hero::dropdown().trigger_label(move || tr("Actions", "操作菜单")).open(move || open.get()).on_toggle(move || open.update(|o| *o = !*o)), open, last, false, false, false))
+            }).into_element())
+        }
+        "dropdown-with-single-selection" => {
+            let open = signal(false);
+            let chosen = signal("Name".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Single-selection Dropdown"#,
+                    r#"<Dropdown.Menu selectionMode="single" />"#,
+                    move || {
+                        view().flex_col().items_center().gap_2().child(
+                            hero::dropdown()
+                                .trigger_label(move || {
+                                    format!("{} {}", tr("Sort:", "排序:"), chosen.get())
+                                })
+                                .open(move || open.get())
+                                .on_toggle(move || open.update(|o| *o = !*o))
+                                .child(hero::dropdown_item("Name").on_press(move || {
+                                    chosen.set("Name".to_string());
+                                    open.set(false);
+                                }))
+                                .child(hero::dropdown_item("Date").on_press(move || {
+                                    chosen.set("Date".to_string());
+                                    open.set(false);
+                                }))
+                                .child(hero::dropdown_item("Size").on_press(move || {
+                                    chosen.set("Size".to_string());
+                                    open.set(false);
+                                })),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "dropdown-single-with-custom-indicator" => {
+            let open = signal(false);
+            let chosen = signal("Medium".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Single-selection with custom checkmark indicator"#,
+                    r#"<Dropdown.ItemIndicator><Check /></Dropdown.ItemIndicator>"#,
+                    move || {
+                        hero::dropdown()
+                            .trigger_label(move || chosen.get())
+                            .open(move || open.get())
+                            .on_toggle(move || open.update(|o| *o = !*o))
+                            .child(
+                                hero::dropdown_item(move || {
+                                    if chosen.get() == "Low" {
+                                        "✓ Low"
+                                    } else {
+                                        "Low"
+                                    }
+                                })
+                                .on_press(move || {
+                                    chosen.set("Low".to_string());
+                                    open.set(false);
+                                }),
+                            )
+                            .child(
+                                hero::dropdown_item(move || {
+                                    if chosen.get() == "Medium" {
+                                        "✓ Medium"
+                                    } else {
+                                        "Medium"
+                                    }
+                                })
+                                .on_press(move || {
+                                    chosen.set("Medium".to_string());
+                                    open.set(false);
+                                }),
+                            )
+                            .child(
+                                hero::dropdown_item(move || {
+                                    if chosen.get() == "High" {
+                                        "✓ High"
+                                    } else {
+                                        "High"
+                                    }
+                                })
+                                .on_press(move || {
+                                    chosen.set("High".to_string());
+                                    open.set(false);
+                                }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "dropdown-with-section-level-selection" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Section-level selection dropdown"#,
+                    r#"<Dropdown.Section selectionMode="single">...</Dropdown.Section>"#,
+                    move || {
+                        wrap(
+                            hero::dropdown()
+                                .trigger_label(move || tr("View options", "视图选项"))
+                                .open(move || open.get())
+                                .on_toggle(move || open.update(|o| *o = !*o))
+                                .child(
+                                    hero::dropdown_item(move || tr("— Grid", "— 网格")).on_press(
+                                        move || {
+                                            last.set("Grid".to_string());
+                                            open.set(false);
+                                        },
+                                    ),
+                                )
+                                .child(
+                                    hero::dropdown_item(move || tr("— List", "— 列表")).on_press(
+                                        move || {
+                                            last.set("List".to_string());
+                                            open.set(false);
+                                        },
+                                    ),
+                                )
+                                .child(
+                                    hero::dropdown_item(move || tr("— Compact", "— 紧凑"))
+                                        .on_press(move || {
+                                            last.set("Compact".to_string());
+                                            open.set(false);
+                                        }),
+                                ),
+                            last,
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "dropdown-with-keyboard-shortcuts" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Dropdown items showing keyboard shortcuts"#,
+                    r#"<Dropdown.Item><Kbd>⌘N</Kbd></Dropdown.Item>"#,
+                    move || {
+                        wrap(
+                            basic_items(
+                                hero::dropdown()
+                                    .trigger_label(move || tr("Actions", "操作菜单"))
+                                    .open(move || open.get())
+                                    .on_toggle(move || open.update(|o| *o = !*o)),
+                                open,
+                                last,
+                                false,
+                                true,
+                                false,
+                            ),
+                            last,
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "dropdown-with-submenus" | "dropdown-with-custom-submenu-indicator" => {
+            let open = signal(false);
+            let submenu_open = signal(false);
+            let email_open = signal(false);
+            let last = signal("None".to_string());
+            let custom_ind = demo == "dropdown-with-custom-submenu-indicator";
+            Some(preview_section("", r#"hero::dropdown_submenu().label("Other").open(move || submenu_open.get())"#, r#"<Dropdown><Dropdown.SubmenuTrigger>...</Dropdown.SubmenuTrigger></Dropdown>"#, move || {
+                let email = hero::dropdown_submenu().label(move || tr("Email", "邮件")).open(move || email_open.get()).on_toggle(move || email_open.update(|o| *o = !*o))
+                    .child(hero::dropdown_item(move || tr("Work email", "工作邮箱")).on_press(move || { last.set("Work email".to_string()); email_open.set(false); submenu_open.set(false); open.set(false); }))
+                    .child(hero::dropdown_item(move || tr("Personal email", "个人邮箱")).on_press(move || { last.set("Personal email".to_string()); email_open.set(false); submenu_open.set(false); open.set(false); }));
+                let other = hero::dropdown_submenu().label(move || if custom_ind { tr("More ›", "更多 ›") } else { tr("Other", "其他") }).open(move || submenu_open.get()).on_toggle(move || submenu_open.update(|o| *o = !*o))
+                    .child(hero::dropdown_item("WhatsApp").on_press(move || { last.set("WhatsApp".to_string()); submenu_open.set(false); open.set(false); }))
+                    .child(hero::dropdown_item("Telegram").on_press(move || { last.set("Telegram".to_string()); submenu_open.set(false); open.set(false); }))
+                    .child(email);
+                wrap(hero::dropdown().trigger_label(move || tr("Share", "分享")).open(move || open.get()).on_toggle(move || open.update(|o| *o = !*o))
+                    .child(hero::dropdown_item(move || tr("Copy Link", "复制链接")).on_press(move || { last.set("Copy Link".to_string()); open.set(false); }))
+                    .child(hero::dropdown_item("X / Twitter").on_press(move || { last.set("X / Twitter".to_string()); open.set(false); }))
+                    .child(other), last)
+            }).into_element())
+        }
+        "dropdown-custom-trigger" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::dropdown().trigger_label("Menu ▾")"#,
+                    r#"<Dropdown.Trigger><Avatar /></Dropdown.Trigger>"#,
+                    move || {
+                        wrap(
+                            basic_items(
+                                hero::dropdown()
+                                    .trigger_label(move || tr("Menu ▾", "菜单 ▾"))
+                                    .open(move || open.get())
+                                    .on_toggle(move || open.update(|o| *o = !*o)),
+                                open,
+                                last,
+                                false,
+                                false,
+                                false,
+                            ),
+                            last,
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "dropdown-long-press-trigger" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Press trigger to open actions menu"#,
+                    r#"<Dropdown.Trigger><Button>Long press</Button></Dropdown.Trigger>"#,
+                    move || {
+                        wrap(
+                            basic_items(
+                                hero::dropdown()
+                                    .trigger_label(move || tr("Options", "选项"))
+                                    .open(move || open.get())
+                                    .on_toggle(move || open.update(|o| *o = !*o)),
+                                open,
+                                last,
+                                false,
+                                false,
+                                false,
+                            ),
+                            last,
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "dropdown-custom-styles" => {
+            let open = signal(false);
+            let last = signal("None".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Custom styled dropdown container"#,
+                    r#"<Dropdown.Popover className="rounded-2xl shadow-lg" />"#,
+                    move || {
+                        hero::surface()
+                            .p_3()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(wrap(
+                                basic_items(
+                                    hero::dropdown()
+                                        .trigger_label(move || tr("Styled Menu", "自定义菜单"))
+                                        .open(move || open.get())
+                                        .on_toggle(move || open.update(|o| *o = !*o)),
+                                    open,
+                                    last,
+                                    false,
+                                    false,
+                                    false,
+                                ),
+                                last,
+                            ))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        _ => None,
+    }
 }
 
 fn list_box_slot(demo: &str) -> Option<AnyElement> {
@@ -439,7 +813,9 @@ fn tag_group_slot(demo: &str) -> Option<AnyElement> {
             r#"<TagGroup><Tag label="News" /></TagGroup>"#,
             move || {
                 let mut root = view().flex_col().gap_4();
-                let groups = if is_sizes || is_dis || is_variants || is_modes || is_remove {
+                let groups = if is_sizes {
+                    3
+                } else if is_dis || is_variants || is_modes || is_remove {
                     2
                 } else {
                     1

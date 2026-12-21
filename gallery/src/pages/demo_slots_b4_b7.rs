@@ -2191,20 +2191,83 @@ fn card_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn separator_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "separator-basic"
-            | "separator-variants"
-            | "separator-with-surface"
-            | "separator-vertical"
-            | "separator-with-content"
-            | "separator-render-function"
-            | "separator-custom-styles"
-    ) {
-        return None;
-    }
-    if demo == "separator-vertical" {
-        return Some(
+    match demo {
+        "separator-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::separator().variant(SeparatorVariant::Default)"#,
+                r#"<Separator />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .w(px(340.0))
+                        .child(text(move || tr("Section A", "区块 A")).text_size(px(13.5)))
+                        .child(hero::separator().variant(SeparatorVariant::Default))
+                        .child(text(move || tr("Section B", "区块 B")).text_size(px(13.5)))
+                },
+            )
+            .into_element(),
+        ),
+        "separator-variants" => Some(
+            preview_section(
+                "",
+                r#"hero::separator().variant(SeparatorVariant::Secondary)"#,
+                r#"<Separator variant="default" /> <Separator variant="secondary" />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_4()
+                        .w(px(340.0))
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_2()
+                                .child(
+                                    text("Default")
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(hero::separator().variant(SeparatorVariant::Default)),
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_2()
+                                .child(
+                                    text("Secondary")
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(hero::separator().variant(SeparatorVariant::Secondary)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "separator-with-surface" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::separator().variant(SeparatorVariant::Secondary))"#,
+                r#"<Surface><Separator /></Surface>"#,
+                || {
+                    hero::surface()
+                        .w(px(340.0))
+                        .p_4()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(
+                            view()
+                                .flex_col()
+                                .gap_3()
+                                .child(text(move || tr("Profile", "个人资料")).text_size(px(13.5)))
+                                .child(hero::separator().variant(SeparatorVariant::Secondary))
+                                .child(text(move || tr("Security", "安全设置")).text_size(px(13.5))),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "separator-vertical" => Some(
             preview_section(
                 "",
                 r#"hero::separator().orientation(SeparatorOrientation::Vertical)"#,
@@ -2223,10 +2286,8 @@ fn separator_slot(demo: &str) -> Option<AnyElement> {
                 },
             )
             .into_element(),
-        );
-    }
-    if demo == "separator-with-content" {
-        return Some(
+        ),
+        "separator-with-content" => Some(
             preview_section(
                 "",
                 r#"view().flex_row().items_center().gap_3().child(hero::separator()).child(text("OR")).child(hero::separator())"#,
@@ -2238,110 +2299,300 @@ fn separator_slot(demo: &str) -> Option<AnyElement> {
                         .gap_3()
                         .w(px(340.0))
                         .child(view().flex_1().child(hero::separator()))
-                        .child(text(move || tr("OR", "或")).text_size(px(11.5)).text_color(move || active_theme().muted))
+                        .child(
+                            text(move || tr("OR", "或"))
+                                .text_size(px(11.5))
+                                .text_color(move || active_theme().muted),
+                        )
                         .child(view().flex_1().child(hero::separator()))
                 },
             )
             .into_element(),
-        );
+        ),
+        "separator-render-function" => Some(
+            preview_section(
+                "",
+                r#"// Custom accent separator"#,
+                r#"<Separator render={(props) => <hr {...props} />} />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .w(px(340.0))
+                        .child(text(move || tr("Above divider", "分隔线上方")).text_size(px(13.0)))
+                        .child(view().h(px(2.0)).rounded(px(999.0)).bg(move || active_theme().accent_soft))
+                        .child(text(move || tr("Below divider", "分隔线下方")).text_size(px(13.0)))
+                },
+            )
+            .into_element(),
+        ),
+        "separator-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Gradient hairline separator"#,
+                r#"<Separator className="h-px bg-gradient-to-r from-transparent via-accent to-transparent" />"#,
+                || {
+                    view()
+                        .w(px(340.0))
+                        .h(px(2.0))
+                        .rounded(px(999.0))
+                        .bg_linear_to_r()
+                        .gradient_from(move || {
+                            AdaptiveColor::from(hero::with_alpha(active_theme().accent, 0.0))
+                        })
+                        .gradient_to(move || AdaptiveColor::from(active_theme().accent))
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section(
-            "",
-            r#"hero::separator().variant(SeparatorVariant::Default)"#,
-            r#"<Separator />"#,
-            || {
-                view()
-                    .flex_col()
-                    .gap_3()
-                    .w(px(340.0))
-                    .child(hero::separator().variant(SeparatorVariant::Default))
-                    .child(hero::separator().variant(SeparatorVariant::Secondary))
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn surface_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "surface-basic"
-            | "surface-variants"
-            | "surface-with-form-components"
-            | "surface-custom-styles"
-    ) {
-        return None;
+    match demo {
+        "surface-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().variant(SurfaceVariant::Default)"#,
+                r#"<Surface>Surface content</Surface>"#,
+                || {
+                    hero::surface()
+                        .w(px(340.0))
+                        .p_5()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .variant(SurfaceVariant::Default)
+                        .child(
+                            text(move || {
+                                tr(
+                                    "Surfaces provide semantic elevation layers.",
+                                    "Surface 提供语义化的层级表面。",
+                                )
+                            })
+                            .text_size(px(13.5))
+                            .text_color(move || active_theme().foreground),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "surface-variants" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().variant(SurfaceVariant::Secondary)"#,
+                r#"<Surface variant="default|secondary|tertiary" />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .w(px(340.0))
+                        .child(
+                            hero::surface()
+                                .p_4()
+                                .rounded(move || px(active_theme().radius_2xl()))
+                                .variant(SurfaceVariant::Default)
+                                .child(text("Surface Default")),
+                        )
+                        .child(
+                            hero::surface()
+                                .p_4()
+                                .rounded(move || px(active_theme().radius_2xl()))
+                                .variant(SurfaceVariant::Secondary)
+                                .child(text("Surface Secondary")),
+                        )
+                        .child(
+                            hero::surface()
+                                .p_4()
+                                .rounded(move || px(active_theme().radius_2xl()))
+                                .variant(SurfaceVariant::Tertiary)
+                                .child(text("Surface Tertiary")),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "surface-with-form-components" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::text_field()...)"#,
+                r#"<Surface><TextField><Label /><Input /></TextField></Surface>"#,
+                || {
+                    hero::surface()
+                        .w(px(340.0))
+                        .p_5()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(
+                            view().flex_col().gap_3().child(
+                                hero::text_field()
+                                    .child(hero::label(move || tr("Display name", "显示名称")))
+                                    .child(hero::input_field().placeholder("Ada Lovelace")),
+                            ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "surface-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Surface with custom soft accent tint"#,
+                r#"<Surface className="rounded-3xl bg-accent-soft p-6" />"#,
+                || {
+                    view()
+                        .w(px(340.0))
+                        .p_5()
+                        .rounded(move || px(active_theme().radius_3xl()))
+                        .bg(move || active_theme().accent_soft)
+                        .child(
+                            text(move || tr("Custom tinted surface", "自定义色调表面"))
+                                .text_size(px(14.0))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(move || active_theme().accent_soft_foreground),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section(
-            "",
-            r#"hero::surface().variant(SurfaceVariant::Default)"#,
-            r#"<Surface variant="default">...</Surface>"#,
-            || {
-                view()
-                    .flex_col()
-                    .gap_3()
-                    .w(px(340.0))
-                    .child(
-                        hero::surface()
-                            .variant(SurfaceVariant::Default)
-                            .child(text("Surface Default")),
-                    )
-                    .child(
-                        hero::surface()
-                            .variant(SurfaceVariant::Secondary)
-                            .child(text("Surface Secondary")),
-                    )
-                    .child(
-                        hero::surface()
-                            .variant(SurfaceVariant::Tertiary)
-                            .child(text("Surface Tertiary")),
-                    )
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn toolbar_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "toolbar-basic"
-            | "toolbar-vertical"
-            | "toolbar-attached"
-            | "toolbar-with-button-group"
-            | "toolbar-custom-styles"
-    ) {
-        return None;
+    let basic_bar = || {
+        hero::toolbar()
+            .child(
+                hero::button(move || tr("Cut", "剪切"))
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::Sm),
+            )
+            .child(
+                hero::button(move || tr("Copy", "复制"))
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::Sm),
+            )
+            .child(hero::separator().orientation(SeparatorOrientation::Vertical))
+            .child(
+                hero::button(move || tr("Paste", "粘贴"))
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::Sm),
+            )
+    };
+    match demo {
+        "toolbar-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::toolbar().child(hero::button("Cut"))..."#,
+                r#"<Toolbar><Button>Cut</Button><Button>Copy</Button></Toolbar>"#,
+                basic_bar,
+            )
+            .into_element(),
+        ),
+        "toolbar-vertical" => Some(
+            preview_section(
+                "",
+                r#"// Vertical toolbar layout"#,
+                r#"<Toolbar orientation="vertical">...</Toolbar>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_1()
+                        .p_1()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .bg(move || active_theme().surface)
+                        .child(
+                            hero::button(move || tr("Cut", "剪切"))
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::Sm),
+                        )
+                        .child(
+                            hero::button(move || tr("Copy", "复制"))
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::Sm),
+                        )
+                        .child(hero::separator())
+                        .child(
+                            hero::button(move || tr("Paste", "粘贴"))
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::Sm),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "toolbar-attached" => Some(
+            preview_section(
+                "",
+                r#"// Attached floating toolbar surface"#,
+                r#"<Toolbar isAttached>...</Toolbar>"#,
+                move || hero::surface().p_1().rounded(px(999.0)).child(basic_bar()),
+            )
+            .into_element(),
+        ),
+        "toolbar-with-button-group" => Some(
+            preview_section(
+                "",
+                r#"hero::toolbar().child(hero::button_group()...)"#,
+                r#"<Toolbar><ButtonGroup>...</ButtonGroup></Toolbar>"#,
+                || {
+                    hero::toolbar()
+                        .child(
+                            hero::button_group()
+                                .child(
+                                    hero::button("B")
+                                        .variant(ButtonVariant::Secondary)
+                                        .size(ButtonSize::Sm),
+                                )
+                                .child(
+                                    hero::button("I")
+                                        .variant(ButtonVariant::Secondary)
+                                        .size(ButtonSize::Sm),
+                                )
+                                .child(
+                                    hero::button("U")
+                                        .variant(ButtonVariant::Secondary)
+                                        .size(ButtonSize::Sm),
+                                ),
+                        )
+                        .child(hero::separator().orientation(SeparatorOrientation::Vertical))
+                        .child(
+                            hero::button(move || tr("Align", "对齐"))
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::Sm),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "toolbar-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Custom pill toolbar with accent button"#,
+                r#"<Toolbar className="rounded-full bg-surface-secondary px-2 py-1" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_1()
+                        .px_2()
+                        .py_1()
+                        .rounded(px(999.0))
+                        .bg(move || active_theme().surface_secondary)
+                        .child(
+                            hero::button(move || tr("Draft", "草稿"))
+                                .variant(ButtonVariant::Ghost)
+                                .size(ButtonSize::Sm),
+                        )
+                        .child(
+                            hero::button(move || tr("Publish", "发布"))
+                                .variant(ButtonVariant::Primary)
+                                .size(ButtonSize::Sm),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section(
-            "",
-            r#"hero::toolbar().child(hero::button("Cut"))..."#,
-            r#"<Toolbar><Button>Cut</Button><Button>Copy</Button></Toolbar>"#,
-            || {
-                hero::toolbar()
-                    .child(
-                        hero::button(move || tr("Cut", "剪切"))
-                            .variant(ButtonVariant::Ghost)
-                            .size(ButtonSize::Sm),
-                    )
-                    .child(
-                        hero::button(move || tr("Copy", "复制"))
-                            .variant(ButtonVariant::Ghost)
-                            .size(ButtonSize::Sm),
-                    )
-                    .child(hero::separator().orientation(SeparatorOrientation::Vertical))
-                    .child(
-                        hero::button(move || tr("Paste", "粘贴"))
-                            .variant(ButtonVariant::Ghost)
-                            .size(ButtonSize::Sm),
-                    )
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn scroll_shadow_slot(demo: &str) -> Option<AnyElement> {
@@ -2387,70 +2638,248 @@ fn scroll_shadow_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn avatar_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "avatar-basic"
-            | "avatar-sizes"
-            | "avatar-colors"
-            | "avatar-variants"
-            | "avatar-fallback"
-            | "avatar-custom-image-component"
-            | "avatar-custom-styles"
-    ) {
-        return None;
+    match demo {
+        "avatar-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar("Ada Lovelace").color(HeroColor::Accent)"#,
+                r#"<Avatar name="Ada Lovelace" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(hero::avatar("Ada Lovelace"))
+                        .child(hero::avatar("Grace Hopper").color(HeroColor::Accent))
+                        .child(hero::avatar("Linus Torvalds").color(HeroColor::Success))
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-sizes" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar("AL").size(HeroSize::Sm) // Sm / Md / Lg"#,
+                r#"<Avatar size="sm" /> <Avatar size="md" /> <Avatar size="lg" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(hero::avatar("SM").size(HeroSize::Sm))
+                        .child(hero::avatar("MD").size(HeroSize::Md))
+                        .child(hero::avatar("LG").size(HeroSize::Lg))
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-colors" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar("AC").color(HeroColor::Accent)"#,
+                r#"<Avatar color="default|accent|success|warning|danger" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(hero::avatar("DF").color(HeroColor::Default))
+                        .child(hero::avatar("AC").color(HeroColor::Accent))
+                        .child(hero::avatar("OK").color(HeroColor::Success))
+                        .child(hero::avatar("WN").color(HeroColor::Warning))
+                        .child(hero::avatar("ER").color(HeroColor::Danger))
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-variants" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar("AL").variant(hero::AvatarVariant::Soft)"#,
+                r#"<Avatar variant="default" /> <Avatar variant="soft" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(
+                            hero::avatar("DF")
+                                .variant(hero::AvatarVariant::Default)
+                                .color(HeroColor::Accent),
+                        )
+                        .child(
+                            hero::avatar("SF")
+                                .variant(hero::AvatarVariant::Soft)
+                                .color(HeroColor::Accent),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-fallback" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar("Katherine Johnson").color(HeroColor::Warning)"#,
+                r#"<Avatar><Avatar.Fallback>KJ</Avatar.Fallback></Avatar>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(hero::avatar("Katherine Johnson").color(HeroColor::Warning))
+                        .child(hero::avatar("Alan Turing").color(HeroColor::Danger))
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-custom-image-component" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar("User").size(HeroSize::Lg).color(HeroColor::Accent)"#,
+                r#"<Avatar><Avatar.Image as={NextImage} /></Avatar>"#,
+                || {
+                    hero::avatar("NSH")
+                        .size(HeroSize::Lg)
+                        .color(HeroColor::Accent)
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Ring-outlined Avatar"#,
+                r#"<Avatar className="ring-2 ring-accent ring-offset-2" />"#,
+                || {
+                    view()
+                        .p(px(2.0))
+                        .rounded(px(999.0))
+                        .border(px(2.0))
+                        .border_color(move || active_theme().accent)
+                        .child(hero::avatar("Ada Lovelace").color(HeroColor::Accent))
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section(
-            "",
-            r#"hero::avatar("Ada Lovelace").color(HeroColor::Accent)"#,
-            r#"<Avatar name="Ada Lovelace" />"#,
-            || {
-                view()
-                    .flex_row()
-                    .items_center()
-                    .gap_3()
-                    .child(hero::avatar("Ada Lovelace").size(HeroSize::Sm))
-                    .child(hero::avatar("Grace Hopper").color(HeroColor::Accent))
-                    .child(
-                        hero::avatar("Linus Torvalds")
-                            .size(HeroSize::Lg)
-                            .color(HeroColor::Success),
-                    )
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn avatar_group_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "avatar-group-basic"
-            | "avatar-group-max"
-            | "avatar-group-count"
-            | "avatar-group-sizes"
-            | "avatar-group-grid"
-            | "avatar-group-overlap"
-            | "avatar-group-custom-styles"
-    ) {
-        return None;
+    let basic_grp = || {
+        hero::avatar_group()
+            .child(hero::avatar("AL").color(HeroColor::Accent))
+            .child(hero::avatar("GH").color(HeroColor::Success))
+            .child(hero::avatar("LT").color(HeroColor::Warning))
+    };
+    match demo {
+        "avatar-group-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar_group().child(hero::avatar("AL"))..."#,
+                r#"<AvatarGroup><Avatar />...</AvatarGroup>"#,
+                basic_grp,
+            )
+            .into_element(),
+        ),
+        "avatar-group-max" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar_group().max_count(3).total(6)..."#,
+                r#"<AvatarGroup max={3} total={6}>...</AvatarGroup>"#,
+                || {
+                    hero::avatar_group()
+                        .max_count(3)
+                        .total(6)
+                        .child(hero::avatar("AL").color(HeroColor::Accent))
+                        .child(hero::avatar("GH").color(HeroColor::Success))
+                        .child(hero::avatar("LT").color(HeroColor::Warning))
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-group-count" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar_group().max_count(2).total(12)..."#,
+                r#"<AvatarGroup total={12}>...</AvatarGroup>"#,
+                || {
+                    hero::avatar_group()
+                        .max_count(2)
+                        .total(12)
+                        .child(hero::avatar("KJ").color(HeroColor::Accent))
+                        .child(hero::avatar("AT").color(HeroColor::Danger))
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-group-sizes" => Some(
+            preview_section(
+                "",
+                r#"// Small, Medium, Large AvatarGroups"#,
+                r#"<AvatarGroup size="sm|md|lg">...</AvatarGroup>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .child(
+                            hero::avatar_group()
+                                .child(hero::avatar("A").size(HeroSize::Sm))
+                                .child(
+                                    hero::avatar("B")
+                                        .size(HeroSize::Sm)
+                                        .color(HeroColor::Accent),
+                                ),
+                        )
+                        .child(
+                            hero::avatar_group()
+                                .child(hero::avatar("A").size(HeroSize::Lg))
+                                .child(
+                                    hero::avatar("B")
+                                        .size(HeroSize::Lg)
+                                        .color(HeroColor::Success),
+                                ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-group-grid" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar_group().grid(true)..."#,
+                r#"<AvatarGroup isGrid>...</AvatarGroup>"#,
+                || {
+                    hero::avatar_group()
+                        .grid(true)
+                        .child(hero::avatar("AL").color(HeroColor::Accent))
+                        .child(hero::avatar("GH").color(HeroColor::Success))
+                        .child(hero::avatar("LT").color(HeroColor::Warning))
+                        .child(hero::avatar("KJ").color(HeroColor::Danger))
+                },
+            )
+            .into_element(),
+        ),
+        "avatar-group-overlap" => Some(
+            preview_section(
+                "",
+                r#"hero::avatar_group() // Default overlapping stack"#,
+                r#"<AvatarGroup>...</AvatarGroup>"#,
+                basic_grp,
+            )
+            .into_element(),
+        ),
+        "avatar-group-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Surface-wrapped AvatarGroup"#,
+                r#"<AvatarGroup className="rounded-full bg-surface p-2" />"#,
+                move || hero::surface().p_2().rounded(px(999.0)).child(basic_grp()),
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section(
-            "",
-            r#"hero::avatar_group().max_count(3).total(6)..."#,
-            r#"<AvatarGroup><Avatar />...</AvatarGroup>"#,
-            || {
-                hero::avatar_group()
-                    .max_count(3)
-                    .total(6)
-                    .child(hero::avatar("AL").color(HeroColor::Accent))
-                    .child(hero::avatar("GH").color(HeroColor::Success))
-                    .child(hero::avatar("LT").color(HeroColor::Warning))
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn badge_slot(demo: &str) -> Option<AnyElement> {
@@ -3606,36 +4035,96 @@ fn disclosure_group_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn link_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "link-basic"
-            | "link-icon-placement"
-            | "link-underline-and-offset"
-            | "link-custom-icon"
-            | "link-render-function"
-            | "link-custom-styles"
-    ) {
-        return None;
+    match demo {
+        "link-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::link("heroui-nsh").href("https://github.com/lxhtt/heroui-nsh")"#,
+                r#"<Link href="https://github.com/lxhtt/heroui-nsh">heroui-nsh</Link>"#,
+                || hero::link("heroui-nsh").href("https://github.com/lxhtt/heroui-nsh"),
+            )
+            .into_element(),
+        ),
+        "link-icon-placement" => Some(
+            preview_section(
+                "",
+                r#"hero::link("Open repository").href("https://github.com/lxhtt/heroui-nsh")"#,
+                r#"<Link>Open repository <Link.Icon /></Link>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_4()
+                        .child(hero::link("↗ Open repository").href("https://github.com/lxhtt/heroui-nsh"))
+                        .child(hero::link("View docs ↗").href("https://github.com/lxhtt/heroui-nsh"))
+                },
+            )
+            .into_element(),
+        ),
+        "link-underline-and-offset" => Some(
+            preview_section(
+                "",
+                r#"hero::link("Always").underline(LinkUnderline::Always)"#,
+                r#"<Link className="underline underline-offset-4">Always</Link>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .gap_4()
+                        .child(
+                            hero::link("Hover")
+                                .underline(LinkUnderline::Hover)
+                                .href("https://github.com/lxhtt/heroui-nsh"),
+                        )
+                        .child(
+                            hero::link("Always")
+                                .underline(LinkUnderline::Always)
+                                .href("https://github.com/lxhtt/heroui-nsh"),
+                        )
+                        .child(
+                            hero::link("None")
+                                .underline(LinkUnderline::None)
+                                .href("https://github.com/lxhtt/heroui-nsh"),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "link-custom-icon" => Some(
+            preview_section(
+                "",
+                r#"hero::link("Source code →").href("https://github.com/lxhtt/heroui-nsh")"#,
+                r#"<Link>Source code <ArrowRight /></Link>"#,
+                || hero::link("Source code →").href("https://github.com/lxhtt/heroui-nsh"),
+            )
+            .into_element(),
+        ),
+        "link-render-function" => Some(
+            preview_section(
+                "",
+                r#"hero::link("Custom render link").href("https://github.com/lxhtt/heroui-nsh")"#,
+                r#"<Link render={(props) => <a {...props} />} />"#,
+                || hero::link("Custom render link").href("https://github.com/lxhtt/heroui-nsh"),
+            )
+            .into_element(),
+        ),
+        "link-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Pill-styled accent link"#,
+                r#"<Link className="rounded-full bg-accent-soft px-3 py-1 text-accent-soft-foreground" />"#,
+                || {
+                    view()
+                        .px_3()
+                        .py_1()
+                        .rounded(px(999.0))
+                        .bg(move || active_theme().accent_soft)
+                        .child(hero::link("heroui-nsh").href("https://github.com/lxhtt/heroui-nsh"))
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section(
-            "",
-            r#"hero::link("heroui-nsh").href("https://github.com/lxhtt/heroui-nsh")"#,
-            r#"<Link href="https://github.com/lxhtt/heroui-nsh">heroui-nsh</Link>"#,
-            || {
-                view()
-                    .flex_row()
-                    .gap_4()
-                    .child(hero::link("heroui-nsh").href("https://github.com/lxhtt/heroui-nsh"))
-                    .child(
-                        hero::link("Always")
-                            .underline(LinkUnderline::Always)
-                            .href("https://github.com/lxhtt/heroui-nsh"),
-                    )
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn pagination_slot(demo: &str) -> Option<AnyElement> {

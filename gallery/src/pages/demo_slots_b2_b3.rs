@@ -4599,54 +4599,369 @@ fn alert_dialog_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "alert-dialog-placements"
-        | "alert-dialog-sizes"
-        | "alert-dialog-controlled"
-        | "alert-dialog-custom-icon"
-        | "alert-dialog-custom-trigger"
-        | "alert-dialog-custom-backdrop"
-        | "alert-dialog-dismiss-behavior"
-        | "alert-dialog-close-methods"
-        | "alert-dialog-custom-animations"
-        | "alert-dialog-custom-portal"
-        | "alert-dialog-custom-styles" => {
+        "alert-dialog-placements" => {
             let open = signal(false);
-            let btn_lbl = match demo {
-                "alert-dialog-sizes" => ("Open sized dialog", "打开尺寸对话框"),
-                "alert-dialog-placements" => ("Open dialog placement", "打开位置对话框"),
-                "alert-dialog-backdrop-variants" | "alert-dialog-custom-backdrop" => {
-                    ("Open with blur backdrop", "打开模糊遮罩")
-                }
-                "alert-dialog-dismiss-behavior" => ("Open non-dismissable", "打开禁用外部关闭"),
-                "alert-dialog-custom-icon" => ("Open custom icon", "打开自定义图标"),
-                _ => ("Open AlertDialog", "打开警告对话框"),
-            };
-            let title = match demo {
-                "alert-dialog-sizes" => ("Confirm workspace upgrade", "确认升级工作区"),
-                "alert-dialog-controlled" => ("Controlled AlertDialog", "受控警告对话框"),
-                "alert-dialog-custom-styles" => ("Styled AlertDialog", "自定义样式对话框"),
-                _ => ("Are you sure?", "确认继续操作吗？"),
-            };
+            let place = signal("center");
+            Some(preview_section("", r#"hero::alert_dialog().open(move || open.get()).title("Placement")"#, r#"<AlertDialog.Container placement="auto|top|center|bottom">...</AlertDialog.Container>"#, move || {
+                view().flex_row().flex_wrap().gap_2()
+                    .child(hero::button("Top").size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || { place.set("top"); open.set(true); }))
+                    .child(hero::button("Center").size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || { place.set("center"); open.set(true); }))
+                    .child(hero::button("Bottom").size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || { place.set("bottom"); open.set(true); }))
+                    .child(hero::alert_dialog().open(move || open.get()).title(move || format!("{} ({})", tr("AlertDialog placement", "对话框位置"), place.get())).description(move || tr("Demonstrates dialog placement confirmation.", "展示警告对话框位置确认交互。")).status(HeroColor::Accent).confirm_label(move || tr("OK", "确定")).cancel_label(move || tr("Cancel", "取消")).on_cancel(move || open.set(false)).on_confirm(move || open.set(false)))
+            }).into_element())
+        }
+        "alert-dialog-sizes" => {
+            let open = signal(false);
+            Some(preview_section("", r#"hero::alert_dialog().title("Confirm workspace upgrade").status(HeroColor::Accent)"#, r#"<AlertDialog.Container size="lg">...</AlertDialog.Container>"#, move || {
+                view()
+                    .child(hero::button(move || tr("Open sized dialog", "打开尺寸对话框")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true)))
+                    .child(hero::alert_dialog().open(move || open.get()).title(move || tr("Confirm workspace upgrade", "确认升级工作区")).description(move || tr("Upgrading unlocks unlimited seats and priority support.", "升级后将解锁无限席位与优先技术支持。")).status(HeroColor::Accent).confirm_label(move || tr("Upgrade", "立即升级")).cancel_label(move || tr("Cancel", "取消")).on_cancel(move || open.set(false)).on_confirm(move || open.set(false)))
+            }).into_element())
+        }
+        "alert-dialog-controlled" => {
+            let open = signal(false);
+            let result = signal("None");
             Some(
                 preview_section(
                     "",
-                    r#"hero::alert_dialog().open(move || open.get()).title("...").status(HeroColor::Warning)"#,
+                    r#"hero::alert_dialog().open(move || open.get()).on_confirm(...)"#,
                     r#"<AlertDialog isOpen={open} onOpenChange={setOpen}>...</AlertDialog>"#,
                     move || {
                         view()
+                            .flex_row()
+                            .items_center()
+                            .gap_3()
                             .child(
-                                hero::button(move || tr(btn_lbl.0, btn_lbl.1))
-                                    .variant(ButtonVariant::Secondary)
+                                hero::button(move || tr("Open Controlled", "打开受控对话框"))
                                     .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                text(move || {
+                                    format!("{} {}", tr("Last action:", "上次操作:"), result.get())
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .title(move || tr("Controlled AlertDialog", "受控警告对话框"))
+                                    .description(move || {
+                                        tr(
+                                            "Action state is tracked in a reactive signal.",
+                                            "操作结果通过响应式信号实时追踪。",
+                                        )
+                                    })
+                                    .status(HeroColor::Warning)
+                                    .confirm_label(move || tr("Approve", "批准"))
+                                    .cancel_label(move || tr("Cancel", "取消"))
+                                    .on_cancel(move || {
+                                        result.set("Cancelled");
+                                        open.set(false);
+                                    })
+                                    .on_confirm(move || {
+                                        result.set("Approved");
+                                        open.set(false);
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "alert-dialog-custom-icon" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::alert_dialog().status(HeroColor::Success).title("Backup complete")"#,
+                    r#"<AlertDialog.Icon className="bg-success-soft text-success" />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open custom icon", "打开自定义图标"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
                                     .on_press(move || open.set(true)),
                             )
                             .child(
                                 hero::alert_dialog()
                                     .open(move || open.get())
-                                    .title(move || tr(title.0, title.1))
-                                    .description(move || tr("Interactive overlay portal with Escape & backdrop close + exit animation.", "交互式浮层，支持 Escape / 遮罩关闭与平滑退出动画。"))
+                                    .title(move || tr("Backup complete", "备份已完成"))
+                                    .description(move || {
+                                        tr(
+                                            "All workspace assets were archived safely.",
+                                            "工作区全部资产已安全归档。",
+                                        )
+                                    })
+                                    .status(HeroColor::Success)
+                                    .confirm_label(move || tr("Done", "完成"))
+                                    .cancel_label(move || tr("Close", "关闭"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "alert-dialog-custom-trigger" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Chip trigger opening AlertDialog"#,
+                    r#"<AlertDialog.Trigger><Chip>Delete key</Chip></AlertDialog.Trigger>"#,
+                    move || {
+                        view()
+                            .child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .cursor_pointer()
+                                    .on_press(move || open.set(true))
+                                    .child(
+                                        hero::chip(move || tr("Revoke API key", "吊销 API 密钥"))
+                                            .color(hero::ChipColor::Danger)
+                                            .variant(hero::ChipVariant::Soft),
+                                    ),
+                            )
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .title(move || tr("Revoke API key?", "确认吊销 API 密钥？"))
+                                    .description(move || {
+                                        tr(
+                                            "Active requests using this key will fail immediately.",
+                                            "使用此密钥的请求将立即失效。",
+                                        )
+                                    })
+                                    .status(HeroColor::Danger)
+                                    .confirm_label(move || tr("Revoke", "吊销"))
+                                    .cancel_label(move || tr("Cancel", "取消"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "alert-dialog-custom-backdrop" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::alert_dialog().backdrop(BackdropVariant::Blur)"#,
+                    r#"<AlertDialog.Backdrop variant="blur" />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open blur backdrop", "打开模糊遮罩"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .backdrop(BackdropVariant::Blur)
+                                    .title(move || tr("Blur Backdrop", "模糊背景遮罩"))
+                                    .description(move || {
+                                        tr(
+                                            "Uses frosted blur-md backdrop over page content.",
+                                            "在页面内容上叠加 blur-md 毛玻璃遮罩。",
+                                        )
+                                    })
                                     .status(HeroColor::Warning)
-                                    .confirm_label(move || tr("Continue", "继续"))
+                                    .confirm_label(move || tr("Confirm", "确认"))
+                                    .cancel_label(move || tr("Cancel", "取消"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "alert-dialog-dismiss-behavior" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Non-dismissable AlertDialog (requires explicit button click)"#,
+                    r#"<AlertDialog.Backdrop isDismissable={false} />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || {
+                                    tr("Open non-dismissable", "打开禁用外部关闭")
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .title(move || tr("Terms updated", "服务条款已更新"))
+                                    .description(move || {
+                                        tr(
+                                            "Please confirm or cancel explicitly to close.",
+                                            "请点击确认或取消按钮以关闭对话框。",
+                                        )
+                                    })
+                                    .status(HeroColor::Warning)
+                                    .confirm_label(move || tr("Accept", "接受"))
+                                    .cancel_label(move || tr("Decline", "拒绝"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "alert-dialog-close-methods" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Close via Cancel, Confirm, or Escape"#,
+                    r#"<AlertDialog.CloseTrigger />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open close methods", "打开多种关闭方式"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .title(move || tr("Delete draft?", "删除草稿？"))
+                                    .description(move || {
+                                        tr(
+                                            "Press Escape, click outside, or use footer buttons.",
+                                            "支持按 Escape、点击遮罩或底部按钮关闭。",
+                                        )
+                                    })
+                                    .status(HeroColor::Danger)
+                                    .confirm_label(move || tr("Delete", "删除"))
+                                    .cancel_label(move || tr("Keep", "保留"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "alert-dialog-custom-animations" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Smooth reactive enter/exit animations"#,
+                    r#"<AlertDialog.Dialog className="data-[entering]:scale-95" />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open animated dialog", "打开动画对话框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .backdrop(BackdropVariant::Blur)
+                                    .title(move || tr("Smooth enter & exit", "平滑进出场动画"))
+                                    .description(move || {
+                                        tr(
+                                            "Respects system reduce-motion preferences.",
+                                            "自动遵循系统减弱动态效果偏好。",
+                                        )
+                                    })
+                                    .status(HeroColor::Accent)
+                                    .confirm_label(move || tr("Got it", "知道了"))
+                                    .cancel_label(move || tr("Close", "关闭"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "alert-dialog-custom-portal" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Native overlay() portal mounting"#,
+                    r#"<AlertDialog.Backdrop UNSTABLE_portalContainer={ref.current} />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open portal dialog", "打开传送门对话框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .title(move || tr("Portal-mounted dialog", "传送门挂载对话框"))
+                                    .description(move || {
+                                        tr(
+                                            "Rendered via NSH native overlay() above page flow.",
+                                            "通过 NSH 原生 overlay() 渲染于页面流之上。",
+                                        )
+                                    })
+                                    .status(HeroColor::Accent)
+                                    .confirm_label(move || tr("OK", "确定"))
+                                    .cancel_label(move || tr("Cancel", "取消"))
+                                    .on_cancel(move || open.set(false))
+                                    .on_confirm(move || open.set(false)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "alert-dialog-custom-styles" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::alert_dialog().status(HeroColor::Danger).title("Styled AlertDialog")"#,
+                    r#"<AlertDialog.Dialog className="rounded-3xl" />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || {
+                                    tr("Open styled dialog", "打开自定义样式对话框")
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::DangerSoft)
+                                .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::alert_dialog()
+                                    .open(move || open.get())
+                                    .backdrop(BackdropVariant::Blur)
+                                    .title(move || tr("Reset workspace?", "重置工作区？"))
+                                    .description(move || {
+                                        tr(
+                                            "This clears cached state and local drafts.",
+                                            "这将清除缓存状态与本地草稿。",
+                                        )
+                                    })
+                                    .status(HeroColor::Danger)
+                                    .confirm_label(move || tr("Reset", "重置"))
                                     .cancel_label(move || tr("Cancel", "取消"))
                                     .on_cancel(move || open.set(false))
                                     .on_confirm(move || open.set(false)),
@@ -4807,59 +5122,262 @@ fn drawer_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "drawer-non-dismissable"
-        | "drawer-scrollable-content"
-        | "drawer-controlled"
-        | "drawer-with-form"
-        | "drawer-navigation"
-        | "drawer-custom-styles" => {
+        "drawer-non-dismissable" => {
             let open = signal(false);
-            let is_form = demo == "drawer-with-form";
-            let is_scroll = demo == "drawer-scrollable-content";
-            let title = match demo {
-                "drawer-with-form" => ("Edit settings", "编辑设置"),
-                "drawer-navigation" => ("Navigation", "导航菜单"),
-                "drawer-scrollable-content" => ("Release notes", "更新日志"),
-                _ => ("Drawer", "抽屉面板"),
-            };
             Some(
                 preview_section(
                     "",
-                    r#"hero::drawer().open(move || open.get()).placement(DrawerPlacement::Right).title("...")"#,
-                    r#"<Drawer isOpen={open} onOpenChange={setOpen}>...</Drawer>"#,
+                    r#"hero::drawer().open(move || open.get()).title("Required review")"#,
+                    r#"<Drawer isDismissable={false}>...</Drawer>"#,
                     move || {
-                        let body = if is_form {
-                            view()
-                                .flex_col()
-                                .gap_3()
-                                .child(hero::label(move || tr("Project name", "项目名称")))
-                                .child(hero::input_field().placeholder("heroui-nsh"))
-                                .child(hero::button(move || tr("Save", "保存")).size(ButtonSize::Sm).on_press(move || open.set(false)))
-                                .into_element()
-                        } else if is_scroll {
-                            let mut col = view().flex_col().gap_2();
-                            for i in 1..=14 {
-                                col = col.child(text(format!("v3.2.{i} — Component polish and motion updates")).text_size(px(13.0)).text_color(move || active_theme().muted));
-                            }
-                            col.into_element()
-                        } else {
-                            text(move || tr("Interactive drawer panel with smooth slide transition.", "支持平滑滑动过渡动画的交互式抽屉面板。")).text_size(px(13.5)).into_element()
-                        };
                         view()
                             .child(
-                                hero::button(move || tr("Open Drawer", "打开抽屉"))
-                                    .variant(ButtonVariant::Secondary)
-                                    .size(ButtonSize::Sm)
-                                    .on_press(move || open.set(true)),
+                                hero::button(move || {
+                                    tr("Open Non-dismissable", "打开禁用遮罩关闭抽屉")
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || open.set(true)),
                             )
                             .child(
                                 hero::drawer()
                                     .open(move || open.get())
                                     .placement(DrawerPlacement::Right)
                                     .size(340.0)
-                                    .title(move || tr(title.0, title.1))
+                                    .title(move || tr("Required review", "必须确认"))
                                     .on_close(move || open.set(false))
-                                    .child(body),
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .gap_3()
+                                            .child(
+                                                text(move || {
+                                                    tr(
+                                                        "Click Acknowledge to complete this step.",
+                                                        "点击确认按钮完成此步骤。",
+                                                    )
+                                                })
+                                                .text_size(px(13.5)),
+                                            )
+                                            .child(
+                                                hero::button(move || tr("Acknowledge", "确认"))
+                                                    .size(ButtonSize::Sm)
+                                                    .on_press(move || open.set(false)),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "drawer-scrollable-content" => {
+            let open = signal(false);
+            Some(preview_section("", r#"hero::drawer().title("Release notes").child(scroll_list)"#, r#"<Drawer><Drawer.Body className="overflow-y-auto">...</Drawer.Body></Drawer>"#, move || {
+                view()
+                    .child(hero::button(move || tr("Open Scrollable Drawer", "打开可滚动抽屉")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true)))
+                    .child(hero::drawer().open(move || open.get()).placement(DrawerPlacement::Right).size(340.0).title(move || tr("Release notes", "更新日志")).on_close(move || open.set(false)).child({
+                        let mut col = view().flex_col().gap_2();
+                        for i in 1..=14 {
+                            col = col.child(text(format!("v3.2.{i} — Component polish and motion updates")).text_size(px(13.0)).text_color(move || active_theme().muted));
+                        }
+                        col
+                    }))
+            }).into_element())
+        }
+        "drawer-controlled" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::drawer().open(move || open.get())"#,
+                    r#"<Drawer isOpen={open} onOpenChange={setOpen}>...</Drawer>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::button(move || {
+                                    if open.get() {
+                                        tr("Close Drawer", "关闭抽屉")
+                                    } else {
+                                        tr("Open Drawer", "打开抽屉")
+                                    }
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || open.update(|v| *v = !*v)),
+                            )
+                            .child(
+                                text(move || {
+                                    if open.get() {
+                                        tr("State: open", "状态：已打开")
+                                    } else {
+                                        tr("State: closed", "状态：已关闭")
+                                    }
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                            .child(
+                                hero::drawer()
+                                    .open(move || open.get())
+                                    .placement(DrawerPlacement::Right)
+                                    .size(320.0)
+                                    .title(move || tr("Controlled Drawer", "受控抽屉"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        text(move || {
+                                            tr(
+                                                "Controlled via external signal.",
+                                                "通过外部响应式信号控制。",
+                                            )
+                                        })
+                                        .text_size(px(13.5)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "drawer-with-form" => {
+            let open = signal(false);
+            let name = signal("heroui-nsh".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::drawer().title("Edit settings").child(form)"#,
+                    r#"<Drawer><Drawer.Body><TextField /></Drawer.Body></Drawer>"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Edit Settings", "编辑设置"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::drawer()
+                                    .open(move || open.get())
+                                    .placement(DrawerPlacement::Right)
+                                    .size(360.0)
+                                    .title(move || tr("Edit settings", "编辑设置"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .gap_3()
+                                            .child(hero::label(move || {
+                                                tr("Project name", "项目名称")
+                                            }))
+                                            .child(
+                                                hero::input_field()
+                                                    .value(move || name.get())
+                                                    .on_change(move |ev: &InputEvent| {
+                                                        if let InputEvent::Change { value } = ev {
+                                                            name.set(value.to_string());
+                                                        }
+                                                    }),
+                                            )
+                                            .child(
+                                                hero::button(move || tr("Save", "保存"))
+                                                    .size(ButtonSize::Sm)
+                                                    .on_press(move || open.set(false)),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "drawer-navigation" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::drawer().placement(DrawerPlacement::Left).title("Navigation")"#,
+                    r#"<Drawer placement="left">...</Drawer>"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open Navigation", "打开导航抽屉"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::drawer()
+                                    .open(move || open.get())
+                                    .placement(DrawerPlacement::Left)
+                                    .size(280.0)
+                                    .title(move || tr("Navigation", "导航菜单"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .gap_2()
+                                            .child(
+                                                hero::button(move || tr("Overview", "概览"))
+                                                    .variant(ButtonVariant::Ghost)
+                                                    .size(ButtonSize::Sm)
+                                                    .on_press(move || open.set(false)),
+                                            )
+                                            .child(
+                                                hero::button(move || tr("Components", "组件"))
+                                                    .variant(ButtonVariant::Ghost)
+                                                    .size(ButtonSize::Sm)
+                                                    .on_press(move || open.set(false)),
+                                            )
+                                            .child(
+                                                hero::button(move || tr("Handbook", "手册"))
+                                                    .variant(ButtonVariant::Ghost)
+                                                    .size(ButtonSize::Sm)
+                                                    .on_press(move || open.set(false)),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "drawer-custom-styles" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::drawer().backdrop(BackdropVariant::Blur).title("Styled Drawer")"#,
+                    r#"<Drawer.Dialog className="rounded-l-3xl" />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || {
+                                    tr("Open Styled Drawer", "打开自定义样式抽屉")
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::drawer()
+                                    .open(move || open.get())
+                                    .backdrop(BackdropVariant::Blur)
+                                    .placement(DrawerPlacement::Right)
+                                    .size(340.0)
+                                    .title(move || tr("Styled Drawer", "自定义样式抽屉"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        text(move || {
+                                            tr(
+                                                "Uses frosted blur backdrop and slide transition.",
+                                                "启用毛玻璃模糊遮罩与平滑滑出过渡。",
+                                            )
+                                        })
+                                        .text_size(px(13.5)),
+                                    ),
                             )
                     },
                 )
@@ -5051,58 +5569,438 @@ fn modal_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "modal-placements"
-        | "modal-scroll-comparison"
-        | "modal-controlled"
-        | "modal-with-form"
-        | "modal-custom-trigger"
-        | "modal-custom-backdrop"
-        | "modal-dismiss-behavior"
-        | "modal-close-methods"
-        | "modal-custom-animations"
-        | "modal-custom-portal"
-        | "modal-custom-styles" => {
+        "modal-placements" => {
             let open = signal(false);
-            let is_form = demo == "modal-with-form";
-            let lbl = match demo {
-                "modal-sizes" => ("Open sized Modal", "打开尺寸模态框"),
-                "modal-with-form" => ("Open form Modal", "打开表单模态框"),
-                "modal-backdrop-variants" | "modal-custom-backdrop" => {
-                    ("Open blur Modal", "打开模糊背景模态框")
-                }
-                _ => ("Open Modal", "打开模态框"),
-            };
             Some(
                 preview_section(
                     "",
-                    r#"hero::modal().open(move || open.get()).title("Dialog Title")"#,
-                    r#"<Modal isOpen={open} onOpenChange={setOpen}>...</Modal>"#,
+                    r#"hero::modal().open(move || open.get()).title("Placement")"#,
+                    r#"<Modal.Container placement="auto|top|center|bottom" />"#,
                     move || {
-                        let body = if is_form {
-                            view()
-                                .flex_col()
-                                .gap_3()
-                                .child(hero::label(move || tr("Email", "邮箱")))
-                                .child(hero::input_field().placeholder("user@example.com"))
-                                .child(hero::button(move || tr("Submit", "提交")).size(ButtonSize::Sm).on_press(move || open.set(false)))
-                                .into_element()
-                        } else {
-                            view()
-                                .flex_col()
-                                .gap_3()
-                                .child(text(move || tr("Modal uses native overlay() portal with backdrop blur and enter/exit animation.", "模态框基于原生 overlay() 传送门实现，带背景模糊与进出动画。")).text_size(px(13.5)).text_color(move || active_theme().muted))
-                                .child(view().flex_row().justify_end().child(hero::button(move || tr("Close", "关闭")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(false))))
-                                .into_element()
-                        };
                         view()
-                            .child(hero::button(move || tr(lbl.0, lbl.1)).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true)))
+                            .child(
+                                hero::button(move || tr("Open placement Modal", "打开位置模态框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
                             .child(
                                 hero::modal()
                                     .open(move || open.get())
-                                    .title(move || tr("Modal Dialog", "模态对话框"))
-                                    .description(move || tr("Press Escape or click outside to dismiss.", "按 Escape 或点击外部区域关闭。"))
+                                    .title(move || tr("Modal placement", "模态框位置"))
+                                    .description(move || {
+                                        tr(
+                                            "Centered native overlay portal with backdrop dim.",
+                                            "居中原生 overlay 传送门与遮罩变暗。",
+                                        )
+                                    })
                                     .on_close(move || open.set(false))
-                                    .child(body),
+                                    .child(
+                                        hero::button(move || tr("Close", "关闭"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-scroll-comparison" => {
+            let open = signal(false);
+            Some(preview_section("", r#"hero::modal().title("Terms").child(scroll_content)"#, r#"<Modal.Container scroll="inside|outside" />"#, move || {
+                view().child(hero::button(move || tr("Open scrollable Modal", "打开滚动模态框")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true))).child(hero::modal().open(move || open.get()).title(move || tr("Scrollable content", "可滚动内容")).description(move || tr("Inside scroll comparison.", "内部滚动展示。")).on_close(move || open.set(false)).child({
+                    let mut col = view().flex_col().gap_2();
+                    for i in 1..=8 {
+                        col = col.child(text(format!("Section {i}: Accessible modal dialogs trap focus and close on Escape.")).text_size(px(13.0)).text_color(move || active_theme().muted));
+                    }
+                    col.child(hero::button(move || tr("Close", "关闭")).size(ButtonSize::Sm).on_press(move || open.set(false)))
+                }))
+            }).into_element())
+        }
+        "modal-controlled" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::modal().open(move || open.get())"#,
+                    r#"<Modal isOpen={open} onOpenChange={setOpen}>...</Modal>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::button(move || tr("Toggle Modal", "切换模态框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.update(|v| *v = !*v)),
+                            )
+                            .child(
+                                text(move || {
+                                    if open.get() {
+                                        tr("Open", "已打开")
+                                    } else {
+                                        tr("Closed", "已关闭")
+                                    }
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .title(move || tr("Controlled Modal", "受控模态框"))
+                                    .description(move || {
+                                        tr(
+                                            "State synced via reactive signal.",
+                                            "状态通过响应式信号同步。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Done", "完成"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-with-form" => {
+            let open = signal(false);
+            let email = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::modal().title("Subscribe").child(form)"#,
+                    r#"<Modal><Modal.Body><Form>...</Form></Modal.Body></Modal>"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open form Modal", "打开表单模态框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .title(move || tr("Invite teammate", "邀请成员"))
+                                    .description(move || {
+                                        tr(
+                                            "Send an invitation link via email.",
+                                            "通过邮箱发送邀请链接。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .gap_3()
+                                            .child(hero::label(move || tr("Email", "邮箱")))
+                                            .child(
+                                                hero::input_field()
+                                                    .placeholder("user@example.com")
+                                                    .value(move || email.get())
+                                                    .on_change(move |ev: &InputEvent| {
+                                                        if let InputEvent::Change { value } = ev {
+                                                            email.set(value.to_string());
+                                                        }
+                                                    }),
+                                            )
+                                            .child(
+                                                hero::button(move || tr("Send Invite", "发送邀请"))
+                                                    .size(ButtonSize::Sm)
+                                                    .on_press(move || open.set(false)),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-custom-trigger" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Chip trigger opening Modal"#,
+                    r#"<Modal.Trigger><Chip>View details</Chip></Modal.Trigger>"#,
+                    move || {
+                        view()
+                            .child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .cursor_pointer()
+                                    .on_press(move || open.set(true))
+                                    .child(
+                                        hero::chip(move || tr("View details", "查看详情"))
+                                            .color(hero::ChipColor::Accent)
+                                            .variant(hero::ChipVariant::Soft),
+                                    ),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .title(move || tr("Custom trigger", "自定义触发器"))
+                                    .description(move || {
+                                        tr(
+                                            "Opened by pressing a Chip element.",
+                                            "通过点击 Chip 组件打开。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Close", "关闭"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-custom-backdrop" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::modal().backdrop(BackdropVariant::Blur)"#,
+                    r#"<Modal.Backdrop variant="blur" />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open blur Modal", "打开模糊背景模态框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .backdrop(BackdropVariant::Blur)
+                                    .title(move || tr("Frosted backdrop", "毛玻璃模糊遮罩"))
+                                    .description(move || {
+                                        tr(
+                                            "backdrop_blur(12px) over page background.",
+                                            "在背景上叠加 12px 模糊遮罩。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Close", "关闭"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-dismiss-behavior" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Explicit dismiss behavior"#,
+                    r#"<Modal.Backdrop isDismissable={false} />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || {
+                                    tr("Open dismiss behavior", "打开关闭行为示例")
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .title(move || tr("Unsaved changes", "未保存的更改"))
+                                    .description(move || {
+                                        tr(
+                                            "Confirm before leaving this view.",
+                                            "离开当前视图前请确认操作。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_row()
+                                            .gap_2()
+                                            .justify_end()
+                                            .child(
+                                                hero::button(move || tr("Stay", "留在此页"))
+                                                    .size(ButtonSize::Sm)
+                                                    .variant(ButtonVariant::Secondary)
+                                                    .on_press(move || open.set(false)),
+                                            )
+                                            .child(
+                                                hero::button(move || tr("Discard", "放弃更改"))
+                                                    .size(ButtonSize::Sm)
+                                                    .variant(ButtonVariant::DangerSoft)
+                                                    .on_press(move || open.set(false)),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-close-methods" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Escape, backdrop click, or button close"#,
+                    r#"<Modal.CloseTrigger />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open close methods", "打开多种关闭方式"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .title(move || tr("Close methods", "关闭方式"))
+                                    .description(move || {
+                                        tr(
+                                            "Supports Escape, backdrop click, and footer button.",
+                                            "支持 Escape、遮罩点击与底部按钮关闭。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Close", "关闭"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-custom-animations" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Animated enter/exit modal"#,
+                    r#"<Modal.Dialog className="data-[entering]:scale-95" />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open animated Modal", "打开动画模态框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .backdrop(BackdropVariant::Blur)
+                                    .title(move || tr("Animated Modal", "动画模态框"))
+                                    .description(move || {
+                                        tr(
+                                            "Uses reactive pop/fade enter and exit transitions.",
+                                            "使用响应式缩放与淡入淡出进出场过渡。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Close", "关闭"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-custom-portal" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Native overlay() portal"#,
+                    r#"<Modal.Backdrop UNSTABLE_portalContainer={ref.current} />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open portal Modal", "打开传送门模态框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .title(move || tr("Portal Modal", "传送门模态框"))
+                                    .description(move || {
+                                        tr(
+                                            "Mounted outside scrolling ancestors via overlay().",
+                                            "通过 overlay() 挂载在滚动祖先容器之外。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Close", "关闭"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "modal-custom-styles" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::modal().backdrop(BackdropVariant::Blur).title("Styled Modal")"#,
+                    r#"<Modal.Dialog className="rounded-3xl" />"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || {
+                                    tr("Open styled Modal", "打开自定义样式模态框")
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Primary)
+                                .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::modal()
+                                    .open(move || open.get())
+                                    .backdrop(BackdropVariant::Blur)
+                                    .title(move || tr("Styled Modal", "自定义样式模态框"))
+                                    .description(move || {
+                                        tr(
+                                            "Matches overlay radius and shadow tokens.",
+                                            "严格匹配 overlay 圆角与阴影令牌。",
+                                        )
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Awesome", "太棒了"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
                             )
                     },
                 )
@@ -5143,35 +6041,129 @@ fn popover_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "popover-with-arrow"
-        | "popover-interactive"
-        | "popover-placement"
-        | "popover-render-function"
-        | "popover-custom-styles" => {
+        "popover-with-arrow" => {
             let open = signal(false);
-            let is_inter = demo == "popover-interactive";
+            Some(preview_section("", r#"hero::popover().open(move || open.get()).title("With Arrow")"#, r#"<Popover><Popover.Content><Popover.Arrow />...</Popover.Content></Popover>"#, move || {
+                view().flex_col().items_center().gap_2()
+                    .child(hero::button(move || tr("Toggle Arrow Popover", "切换带箭头弹出框")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.update(|v| *v = !*v)))
+                    .child(hero::popover().open(move || open.get()).title(move || tr("With Arrow", "带箭头提示")).child(text(move || tr("Contextual popover anchored cleanly to its trigger.", "清晰锚定于触发按钮的上下文弹出框。")).text_size(px(13.0))))
+            }).into_element())
+        }
+        "popover-interactive" => {
+            let open = signal(false);
+            let note = signal(String::new());
+            Some(preview_section("", r#"hero::popover().open(move || open.get()).child(form)"#, r#"<Popover><Popover.Dialog><Input /><Button>Save</Button></Popover.Dialog></Popover>"#, move || {
+                view().flex_col().items_center().gap_2()
+                    .child(hero::button(move || tr("Add Note", "添加备注")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.update(|v| *v = !*v)))
+                    .child(hero::popover().open(move || open.get()).title(move || tr("Quick Note", "快速备注")).child(view().flex_col().gap_2().child(hero::input_field().placeholder(move || tr("Quick note...", "快速备注...")).value(move || note.get()).on_change(move |ev: &InputEvent| { if let InputEvent::Change { value } = ev { note.set(value.to_string()); } })).child(hero::button(move || tr("Save", "保存")).size(ButtonSize::Sm).on_press(move || open.set(false)))))
+            }).into_element())
+        }
+        "popover-placement" => {
+            let open = signal(false);
             Some(
                 preview_section(
                     "",
-                    r#"hero::popover().open(move || open.get()).title("Popover")"#,
-                    r#"<Popover><Popover.Trigger>Open</Popover.Trigger><Popover.Content>...</Popover.Content></Popover>"#,
+                    r#"hero::popover().open(move || open.get()).title("Placement")"#,
+                    r#"<Popover.Content placement="top|bottom|left|right" />"#,
                     move || {
-                        let content = if is_inter {
-                            view()
-                                .flex_col()
-                                .gap_2()
-                                .child(hero::input_field().placeholder(move || tr("Quick note...", "快速备注...")))
-                                .child(hero::button(move || tr("Save", "保存")).size(ButtonSize::Sm).on_press(move || open.set(false)))
-                                .into_element()
-                        } else {
-                            text(move || tr("Anchored contextual panel.", "锚定于触发按钮的上下文面板。")).text_size(px(13.0)).into_element()
-                        };
                         view()
                             .flex_col()
                             .items_center()
                             .gap_2()
-                            .child(hero::button(move || tr("Toggle Popover", "切换弹出框")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.update(|v| *v = !*v)))
-                            .child(hero::popover().open(move || open.get()).title(move || tr("Popover", "弹出框")).child(content))
+                            .child(
+                                hero::button(move || tr("Show Placement", "显示定位弹出框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.update(|v| *v = !*v)),
+                            )
+                            .child(
+                                hero::popover()
+                                    .open(move || open.get())
+                                    .title(move || tr("Anchored Bottom", "底部锚定"))
+                                    .child(
+                                        text(move || {
+                                            tr(
+                                                "Positioned relative to the trigger button.",
+                                                "相对于触发按钮自动定位。",
+                                            )
+                                        })
+                                        .text_size(px(13.0)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "popover-render-function" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::popover().open(move || open.get()).title("Custom")"#,
+                    r#"<Popover render={(props) => <div {...props} />} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::button(move || tr("Open Popover", "打开弹出框"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.update(|v| *v = !*v)),
+                            )
+                            .child(
+                                hero::popover()
+                                    .open(move || open.get())
+                                    .title(move || tr("Render Function", "渲染函数"))
+                                    .child(
+                                        text(move || {
+                                            tr(
+                                                "Composable contextual overlay panel.",
+                                                "可组合的上下文浮层面板。",
+                                            )
+                                        })
+                                        .text_size(px(13.0)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "popover-custom-styles" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::popover().open(move || open.get()).title("Styled Popover")"#,
+                    r#"<Popover.Dialog className="rounded-2xl shadow-lg" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::button(move || tr("Open Styled", "打开自定义样式"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.update(|v| *v = !*v)),
+                            )
+                            .child(
+                                hero::popover()
+                                    .open(move || open.get())
+                                    .title(move || tr("Styled Popover", "自定义样式弹出框"))
+                                    .child(
+                                        text(move || {
+                                            tr(
+                                                "Matches overlay tokens and shadow elevation.",
+                                                "匹配浮层圆角与阴影令牌。",
+                                            )
+                                        })
+                                        .text_size(px(13.0)),
+                                    ),
+                            )
                     },
                 )
                 .into_element(),
@@ -5451,48 +6443,345 @@ fn sheet_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "sheet-snap-points"
-        | "sheet-snap-points-sequential"
-        | "sheet-snap-points-custom-fade"
-        | "sheet-non-dismissable"
-        | "sheet-scrollable-content"
-        | "sheet-controlled"
-        | "sheet-handle-only"
-        | "sheet-nested"
-        | "sheet-professions-picker" => {
+        "sheet-snap-points" => {
             let open = signal(false);
-            let title = match demo {
-                "sheet-professions-picker" => ("Choose profession", "选择职业"),
-                "sheet-non-dismissable" => ("Required action", "必须确认"),
-                "sheet-scrollable-content" => ("Scrollable sheet", "可滚动面板"),
-                "sheet-controlled" => ("Controlled sheet", "受控面板"),
-                "sheet-nested" => ("Primary sheet", "主面板"),
-                _ => ("Snap points sheet", "吸附档位面板"),
-            };
+            let snap = signal("50%");
             Some(
                 preview_section(
                     "",
-                    r#"hero::sheet().open(move || open.get()).title("Sheet Title")"#,
+                    r#"hero::sheet().open(move || open.get()).title("Snap points")"#,
+                    r#"<Sheet snapPoints={[0.3, 0.5, 0.9]}>...</Sheet>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .gap_2()
+                            .child(
+                                hero::button("30%")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        snap.set("30%");
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::button("50%")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        snap.set("50%");
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::button("90%")
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || {
+                                        snap.set("90%");
+                                        open.set(true);
+                                    }),
+                            )
+                            .child(
+                                hero::sheet()
+                                    .open(move || open.get())
+                                    .title(move || {
+                                        format!("{} ({})", tr("Snap point", "吸附档位"), snap.get())
+                                    })
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Done", "完成"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "sheet-snap-points-sequential" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::sheet().title("Sequential snap points")"#,
+                    r#"<Sheet snapPoints={[0.25, 0.5, 0.85]} sequential>...</Sheet>"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || {
+                                    tr("Open sequential Sheet", "打开顺序吸附面板")
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::sheet()
+                                    .open(move || open.get())
+                                    .title(move || tr("Sequential snap", "顺序吸附档位"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        text(move || {
+                                            tr(
+                                                "Steps smoothly across snap points.",
+                                                "在多个吸附高度之间平滑切换。",
+                                            )
+                                        })
+                                        .text_size(px(13.5))
+                                        .text_color(move || active_theme().muted),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "sheet-snap-points-custom-fade" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::sheet().backdrop(BackdropVariant::Blur).title("Custom fade")"#,
+                    r#"<Sheet fadeFromIndex={1}>...</Sheet>"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || {
+                                    tr("Open custom fade Sheet", "打开自定义渐隐面板")
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::sheet()
+                                    .open(move || open.get())
+                                    .backdrop(BackdropVariant::Blur)
+                                    .title(move || tr("Custom backdrop fade", "自定义遮罩渐隐"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Close", "关闭"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "sheet-non-dismissable" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::sheet().title("Required action")"#,
+                    r#"<Sheet isDismissable={false}>...</Sheet>"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open required Sheet", "打开必选面板"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::sheet()
+                                    .open(move || open.get())
+                                    .title(move || tr("Required action", "必须确认"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .gap_3()
+                                            .child(
+                                                text(move || {
+                                                    tr(
+                                                        "Confirm explicitly to dismiss.",
+                                                        "请点击按钮显式确认关闭。",
+                                                    )
+                                                })
+                                                .text_size(px(13.5)),
+                                            )
+                                            .child(
+                                                hero::button(move || tr("Confirm", "确认"))
+                                                    .size(ButtonSize::Sm)
+                                                    .on_press(move || open.set(false)),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "sheet-scrollable-content" => {
+            let open = signal(false);
+            Some(preview_section("", r#"hero::sheet().title("Scrollable sheet").child(list)"#, r#"<Sheet><Sheet.Content className="overflow-y-auto">...</Sheet.Content></Sheet>"#, move || {
+                view().child(hero::button(move || tr("Open scrollable Sheet", "打开可滚动面板")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true))).child(hero::sheet().open(move || open.get()).title(move || tr("Scrollable sheet", "可滚动面板")).on_close(move || open.set(false)).child({
+                    let mut col = view().flex_col().gap_2();
+                    for i in 1..=10 {
+                        col = col.child(text(format!("Item #{i} — Swipe or press Done to dismiss")).text_size(px(13.0)).text_color(move || active_theme().muted));
+                    }
+                    col.child(hero::button(move || tr("Done", "完成")).size(ButtonSize::Sm).on_press(move || open.set(false)))
+                }))
+            }).into_element())
+        }
+        "sheet-controlled" => {
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::sheet().open(move || open.get())"#,
                     r#"<Sheet isOpen={open} onOpenChange={setOpen}>...</Sheet>"#,
                     move || {
                         view()
                             .flex_row()
                             .items_center()
                             .gap_3()
-                            .child(hero::button(move || tr(title.0, title.1)).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true)))
-                            .child(text(move || if open.get() { tr("Open", "已打开") } else { tr("Closed", "已关闭") }).text_size(px(12.0)).text_color(move || active_theme().muted))
+                            .child(
+                                hero::button(move || {
+                                    if open.get() {
+                                        tr("Close Sheet", "关闭面板")
+                                    } else {
+                                        tr("Open Sheet", "打开面板")
+                                    }
+                                })
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Secondary)
+                                .on_press(move || open.update(|v| *v = !*v)),
+                            )
+                            .child(
+                                text(move || {
+                                    if open.get() {
+                                        tr("Open", "已打开")
+                                    } else {
+                                        tr("Closed", "已关闭")
+                                    }
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
                             .child(
                                 hero::sheet()
                                     .open(move || open.get())
-                                    .title(move || tr(title.0, title.1))
+                                    .title(move || tr("Controlled sheet", "受控面板"))
                                     .on_close(move || open.set(false))
                                     .child(
-                                        view()
-                                            .flex_col()
-                                            .gap_3()
-                                            .child(text(move || tr("Interactive bottom sheet with backdrop blur and slide exit animation.", "带背景模糊与滑出退出动画的交互式底部面板。")).text_size(px(13.5)).text_color(move || active_theme().muted))
-                                            .child(hero::button(move || tr("Done", "完成")).size(ButtonSize::Sm).on_press(move || open.set(false))),
+                                        hero::button(move || tr("Done", "完成"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || open.set(false)),
                                     ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "sheet-handle-only" => {
+            let open = signal(false);
+            Some(preview_section("", r#"hero::sheet().title("Handle-only drag")"#, r#"<Sheet handleOnly>...</Sheet>"#, move || {
+                view().child(hero::button(move || tr("Open handle-only Sheet", "打开仅手柄拖拽面板")).size(ButtonSize::Sm).variant(ButtonVariant::Secondary).on_press(move || open.set(true))).child(hero::sheet().open(move || open.get()).title(move || tr("Handle-only sheet", "仅手柄拖拽面板")).on_close(move || open.set(false)).child(text(move || tr("Includes grabber handle and clean bottom-sheet presentation.", "包含底部抓手指示条与流畅弹出效果。")).text_size(px(13.5)).text_color(move || active_theme().muted)))
+            }).into_element())
+        }
+        "sheet-nested" => {
+            let open = signal(false);
+            let inner = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Nested parent + child sheets"#,
+                    r#"<Sheet><Sheet>...</Sheet></Sheet>"#,
+                    move || {
+                        view()
+                            .child(
+                                hero::button(move || tr("Open nested Sheet", "打开嵌套面板"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                hero::sheet()
+                                    .open(move || open.get())
+                                    .title(move || tr("Primary sheet", "主面板"))
+                                    .on_close(move || open.set(false))
+                                    .child(
+                                        hero::button(move || tr("Open Inner Sheet", "打开子面板"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || inner.set(true)),
+                                    ),
+                            )
+                            .child(
+                                hero::sheet()
+                                    .open(move || inner.get())
+                                    .title(move || tr("Secondary sheet", "子面板"))
+                                    .on_close(move || inner.set(false))
+                                    .child(
+                                        hero::button(move || tr("Close Inner", "关闭子面板"))
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || inner.set(false)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "sheet-professions-picker" => {
+            let open = signal(false);
+            let picked = signal("Designer");
+            Some(
+                preview_section(
+                    "",
+                    r#"// Bottom sheet profession picker"#,
+                    r#"<Sheet><ListBox>...</ListBox></Sheet>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::button(move || tr("Choose profession", "选择职业"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_press(move || open.set(true)),
+                            )
+                            .child(
+                                text(move || {
+                                    format!("{} {}", tr("Selected:", "当前选中:"), picked.get())
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                            .child(
+                                hero::sheet()
+                                    .open(move || open.get())
+                                    .title(move || tr("Choose profession", "选择职业"))
+                                    .on_close(move || open.set(false))
+                                    .child({
+                                        let mut col = view().flex_col().gap_1p5();
+                                        for role in [
+                                            "Designer",
+                                            "Engineer",
+                                            "Product Manager",
+                                            "Researcher",
+                                            "Writer",
+                                        ] {
+                                            col = col.child(
+                                                hero::button(role)
+                                                    .size(ButtonSize::Sm)
+                                                    .variant(ButtonVariant::Ghost)
+                                                    .on_press(move || {
+                                                        picked.set(role);
+                                                        open.set(false);
+                                                    }),
+                                            );
+                                        }
+                                        col
+                                    }),
                             )
                     },
                 )

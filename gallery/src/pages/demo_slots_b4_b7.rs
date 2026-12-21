@@ -661,71 +661,133 @@ fn autocomplete_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn combo_box_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "combo-box-default"
-            | "combo-box-full-width"
-            | "combo-box-with-description"
-            | "combo-box-required"
-            | "combo-box-disabled"
-            | "combo-box-with-disabled-options"
-            | "combo-box-with-sections"
-            | "combo-box-controlled"
-            | "combo-box-controlled-input-value"
-            | "combo-box-asynchronous-loading"
-            | "combo-box-default-selected-key"
-            | "combo-box-allows-custom-value"
-            | "combo-box-custom-indicator"
-            | "combo-box-custom-value"
-            | "combo-box-custom-filtering"
-            | "combo-box-render-function"
-            | "combo-box-menu-trigger"
-            | "combo-box-form-value"
-            | "combo-box-validation-behavior"
-            | "combo-box-custom-validation"
-            | "combo-box-read-only"
-            | "combo-box-multiple-selection"
-            | "combo-box-on-surface"
-            | "combo-box-custom-styles"
-    ) {
-        return None;
-    }
     let q = signal(String::new());
-    let is_dis = demo == "combo-box-disabled";
-    let is_surf = demo == "combo-box-on-surface";
-    Some(
-        preview_section(
-            "",
-            r#"hero::combo_box().label("Region").options("US East,US West,EU Central,AP Northeast")"#,
-            r#"<ComboBox label="Region" />"#,
-            move || {
-                let inner = view().w(px(300.0)).child(
-                    hero::combo_box()
-                        .label(move || tr("Region", "区域"))
-                        .placeholder(move || tr("Select a region", "选择区域"))
-                        .query(move || q.get())
-                        .options("US East,US West,EU Central,AP Northeast,AP Southeast")
-                        .on_query_change(move |ev: &FilterPickerEvent| {
-                            if let FilterPickerEvent::QueryChange { query } = ev {
-                                q.set(query.to_string());
-                            }
-                        })
-                        .on_select(move |ev: &FilterPickerEvent| {
-                            if let FilterPickerEvent::Select { value } = ev {
-                                q.set(value.to_string());
-                            }
-                        }),
-                );
-                let wrap = if is_dis { view().opacity(0.55).child(inner) } else { inner };
-                if is_surf {
-                    view().p_4().rounded(px(14.0)).bg(move || active_theme().surface).child(wrap)
-                } else {
-                    wrap
-                }
-            },
-        )
-        .into_element(),
-    )
+    let build = move |dis: bool, desc: &'static str, surf: bool| {
+        let mut inner = view().w(px(300.0)).flex_col().gap_1().child(
+            hero::combo_box()
+                .label(move || tr("Region", "区域"))
+                .placeholder(move || tr("Select a region", "选择区域"))
+                .query(move || q.get())
+                .options("US East,US West,EU Central,AP Northeast,AP Southeast")
+                .on_query_change(move |ev: &FilterPickerEvent| {
+                    if let FilterPickerEvent::QueryChange { query } = ev {
+                        q.set(query.to_string());
+                    }
+                })
+                .on_select(move |ev: &FilterPickerEvent| {
+                    if let FilterPickerEvent::Select { value } = ev {
+                        q.set(value.to_string());
+                    }
+                }),
+        );
+        if !desc.is_empty() {
+            inner = inner.child(hero::description(desc));
+        }
+        let wrap = if dis {
+            view()
+                .opacity(0.55)
+                .pointer_events(PointerEvents::None)
+                .child(inner)
+        } else {
+            inner
+        };
+        if surf {
+            hero::surface()
+                .p_4()
+                .rounded(move || px(active_theme().radius_2xl()))
+                .child(wrap)
+                .into_element()
+        } else {
+            wrap.into_element()
+        }
+    };
+    match demo {
+        "combo-box-disabled" => Some(
+            preview_section(
+                "",
+                r#"// Disabled ComboBox"#,
+                r#"<ComboBox isDisabled label="Region" />"#,
+                move || build(true, "", false),
+            )
+            .into_element(),
+        ),
+        "combo-box-on-surface" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::combo_box()...)"#,
+                r#"<Surface><ComboBox label="Region" /></Surface>"#,
+                move || build(false, "", true),
+            )
+            .into_element(),
+        ),
+        "combo-box-with-description" => Some(
+            preview_section(
+                "",
+                r#"hero::combo_box() + hero::description("Choose closest region")"#,
+                r#"<ComboBox><Label /><Input /><Description /></ComboBox>"#,
+                move || build(false, "Choose your closest deployment region.", false),
+            )
+            .into_element(),
+        ),
+        "combo-box-controlled" => Some(
+            preview_section(
+                "",
+                r#"hero::combo_box().query(move || q.get())"#,
+                r#"<ComboBox inputValue={value} onInputChange={setValue} />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(build(false, "", false))
+                        .child(
+                            text(move || {
+                                format!(
+                                    "{}: {}",
+                                    tr("Value", "当前值"),
+                                    if q.get().is_empty() {
+                                        tr("None", "无").to_string()
+                                    } else {
+                                        q.get()
+                                    }
+                                )
+                            })
+                            .text_size(px(12.0))
+                            .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "combo-box-default"
+        | "combo-box-full-width"
+        | "combo-box-required"
+        | "combo-box-with-disabled-options"
+        | "combo-box-with-sections"
+        | "combo-box-controlled-input-value"
+        | "combo-box-asynchronous-loading"
+        | "combo-box-default-selected-key"
+        | "combo-box-allows-custom-value"
+        | "combo-box-custom-indicator"
+        | "combo-box-custom-value"
+        | "combo-box-custom-filtering"
+        | "combo-box-render-function"
+        | "combo-box-menu-trigger"
+        | "combo-box-form-value"
+        | "combo-box-validation-behavior"
+        | "combo-box-custom-validation"
+        | "combo-box-read-only"
+        | "combo-box-multiple-selection"
+        | "combo-box-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::combo_box().label("Region").options("US East,US West,EU Central,AP Northeast")"#,
+                r#"<ComboBox label="Region" />"#,
+                move || build(false, "", false),
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn select_slot(demo: &str) -> Option<AnyElement> {
@@ -1157,236 +1219,260 @@ fn range_calendar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn date_field_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "date-field-basic"
-            | "date-field-with-prefix-icon"
-            | "date-field-with-suffix-icon"
-            | "date-field-with-prefix-and-suffix"
-            | "date-field-variants"
-            | "date-field-on-surface"
-            | "date-field-with-description"
-            | "date-field-required"
-            | "date-field-disabled"
-            | "date-field-full-width"
-            | "date-field-invalid"
-            | "date-field-granularity"
-            | "date-field-controlled"
-            | "date-field-form-example"
-            | "date-field-with-validation"
-            | "date-field-render-function"
-            | "date-field-custom-styles"
-    ) {
-        return None;
-    }
     let v = signal("2026-04-15".to_string());
     let is_disabled = demo == "date-field-disabled";
     let is_invalid = demo == "date-field-invalid" || demo == "date-field-with-validation";
     let is_required = demo == "date-field-required" || demo == "date-field-with-validation";
     let is_full_width = demo == "date-field-full-width";
+    let is_surface = demo == "date-field-on-surface";
     let description = if is_invalid {
-        "Date must be today or in the future"
+        ""
     } else if is_required {
         "Enter a date from today onwards"
+    } else if demo == "date-field-with-description" {
+        "Format: YYYY-MM-DD"
     } else {
         ""
     };
-    Some(
-        preview_section(
-            "",
-            r#"hero::date_field().label("Birth date").value(move || v.get())"#,
-            r#"<DateField><Label>Birth date</Label><DateInput /></DateField>"#,
-            move || {
-                view().w(px(260.0)).child(
-                    hero::date_field()
+    let error_msg = if is_invalid {
+        "Date must be today or in the future"
+    } else {
+        ""
+    };
+    match demo {
+        "date-field-basic"
+        | "date-field-with-prefix-icon"
+        | "date-field-with-suffix-icon"
+        | "date-field-with-prefix-and-suffix"
+        | "date-field-variants"
+        | "date-field-on-surface"
+        | "date-field-with-description"
+        | "date-field-required"
+        | "date-field-disabled"
+        | "date-field-full-width"
+        | "date-field-invalid"
+        | "date-field-granularity"
+        | "date-field-controlled"
+        | "date-field-form-example"
+        | "date-field-with-validation"
+        | "date-field-render-function"
+        | "date-field-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::date_field().label("Birth date").value(move || v.get())"#,
+                r#"<DateField><Label>Birth date</Label><DateInput /></DateField>"#,
+                move || {
+                    let field = hero::date_field()
                         .value(move || v.get())
                         .disabled(is_disabled)
                         .invalid(is_invalid)
                         .required(is_required)
                         .full_width(is_full_width)
                         .description(description)
-                        .error_message(if is_invalid { description } else { "" })
+                        .error_message(error_msg)
                         .on_change(move |ev: &StringChangeEvent| {
                             let StringChangeEvent::Change { value } = ev;
                             v.set(value.to_string());
-                        }),
-                )
-            },
-        )
-        .into_element(),
-    )
+                        });
+                    let sized = if is_full_width {
+                        view()
+                            .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(field)
+                    } else {
+                        view().w(px(260.0)).child(field)
+                    };
+                    if is_surface {
+                        hero::surface()
+                            .p_5()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(sized)
+                            .into_element()
+                    } else {
+                        sized.into_element()
+                    }
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn date_picker_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "date-picker-basic"
-            | "date-picker-disabled"
-            | "date-picker-controlled"
-            | "date-picker-with-validation"
-            | "date-picker-format-options"
-            | "date-picker-form-example"
-            | "date-picker-with-custom-indicator"
-            | "date-picker-render-function"
-            | "date-picker-international-calendar"
-            | "date-picker-custom-styles"
-    ) {
-        return None;
-    }
     let open = signal(false);
     let v = signal("2026-04-15".to_string());
     let is_disabled = demo == "date-picker-disabled";
     let is_invalid = demo == "date-picker-with-validation";
     let is_required = is_invalid;
-    let picker_description = if is_invalid {
+    let error_msg = if is_invalid {
         "Date must be today or in the future."
     } else {
         ""
     };
-    Some(
-        preview_section(
-            "",
-            r#"hero::date_picker().label("Event date").open(move || open.get()).value(move || v.get())"#,
-            r#"<DatePicker label="Event date" />"#,
-            move || {
-                hero::date_picker()
-                    .label(move || tr("Event date", "活动日期"))
-                    .open(move || open.get())
-                    .value(move || v.get())
-                    .disabled(is_disabled)
-                    .invalid(is_invalid)
-                    .required(is_required)
-                    .min_value(if is_invalid { "2026-04-15" } else { "" })
-                    .description(picker_description)
-                    .error_message(if is_invalid { picker_description } else { "" })
-                    .on_toggle(move || open.update(|o| *o = !*o))
-                    .on_change(move |ev: &PickerToggleEvent| {
-                        if let PickerToggleEvent::Change { value } = ev {
-                            v.set(value.to_string());
-                            open.set(false);
-                        }
-                    })
-            },
-        )
-        .into_element(),
-    )
+    match demo {
+        "date-picker-basic"
+        | "date-picker-disabled"
+        | "date-picker-controlled"
+        | "date-picker-with-validation"
+        | "date-picker-format-options"
+        | "date-picker-form-example"
+        | "date-picker-with-custom-indicator"
+        | "date-picker-render-function"
+        | "date-picker-international-calendar"
+        | "date-picker-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::date_picker().label("Event date").open(move || open.get()).value(move || v.get())"#,
+                r#"<DatePicker label="Event date" />"#,
+                move || {
+                    hero::date_picker()
+                        .label(move || tr("Event date", "活动日期"))
+                        .open(move || open.get())
+                        .value(move || v.get())
+                        .disabled(is_disabled)
+                        .invalid(is_invalid)
+                        .required(is_required)
+                        .min_value(if is_invalid { "2026-04-15" } else { "" })
+                        .error_message(error_msg)
+                        .on_toggle(move || open.update(|o| *o = !*o))
+                        .on_change(move |ev: &PickerToggleEvent| {
+                            if let PickerToggleEvent::Change { value } = ev {
+                                v.set(value.to_string());
+                                open.set(false);
+                            }
+                        })
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn date_range_picker_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "date-range-picker-basic"
-            | "date-range-picker-disabled"
-            | "date-range-picker-controlled"
-            | "date-range-picker-with-validation"
-            | "date-range-picker-format-options"
-            | "date-range-picker-form-example"
-            | "date-range-picker-with-custom-indicator"
-            | "date-range-picker-render-function"
-            | "date-range-picker-international-calendar"
-            | "date-range-picker-custom-styles"
-    ) {
-        return None;
-    }
     let open = signal(false);
     let s = signal("2026-04-10".to_string());
     let e = signal("2026-04-18".to_string());
     let is_disabled = demo == "date-range-picker-disabled";
     let is_invalid = demo == "date-range-picker-with-validation";
     let is_required = is_invalid;
-    let range_description = if is_invalid {
+    let error_msg = if is_invalid {
         "Select a valid range starting today or later."
     } else {
         ""
     };
-    Some(
-        preview_section(
-            "",
-            r#"hero::date_range_picker().label("Trip").start(...).end(...)"#,
-            r#"<DateRangePicker label="Trip" />"#,
-            move || {
-                hero::date_range_picker()
-                    .label(move || tr("Trip dates", "行程日期"))
-                    .open(move || open.get())
-                    .start(move || s.get())
-                    .end(move || e.get())
-                    .disabled(is_disabled)
-                    .invalid(is_invalid)
-                    .required(is_required)
-                    .min_value(if is_invalid { "2026-04-15" } else { "" })
-                    .description(range_description)
-                    .error_message(if is_invalid { range_description } else { "" })
-                    .on_toggle(move || open.update(|o| *o = !*o))
-                    .on_change(move |ev: &RangePickerEvent| {
-                        if let RangePickerEvent::Change { start, end } = ev {
-                            s.set(start.to_string());
-                            e.set(end.to_string());
-                        }
-                    })
-            },
-        )
-        .into_element(),
-    )
+    match demo {
+        "date-range-picker-basic"
+        | "date-range-picker-disabled"
+        | "date-range-picker-controlled"
+        | "date-range-picker-with-validation"
+        | "date-range-picker-format-options"
+        | "date-range-picker-form-example"
+        | "date-range-picker-with-custom-indicator"
+        | "date-range-picker-render-function"
+        | "date-range-picker-international-calendar"
+        | "date-range-picker-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::date_range_picker().label("Trip").start(...).end(...)"#,
+                r#"<DateRangePicker label="Trip" />"#,
+                move || {
+                    hero::date_range_picker()
+                        .label(move || tr("Trip dates", "行程日期"))
+                        .open(move || open.get())
+                        .start(move || s.get())
+                        .end(move || e.get())
+                        .disabled(is_disabled)
+                        .invalid(is_invalid)
+                        .required(is_required)
+                        .min_value(if is_invalid { "2026-04-15" } else { "" })
+                        .error_message(error_msg)
+                        .on_toggle(move || open.update(|o| *o = !*o))
+                        .on_change(move |ev: &RangePickerEvent| {
+                            if let RangePickerEvent::Change { start, end } = ev {
+                                s.set(start.to_string());
+                                e.set(end.to_string());
+                            }
+                        })
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn time_field_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "time-field-basic"
-            | "time-field-with-prefix-icon"
-            | "time-field-with-suffix-icon"
-            | "time-field-with-prefix-and-suffix"
-            | "time-field-on-surface"
-            | "time-field-with-description"
-            | "time-field-required"
-            | "time-field-disabled"
-            | "time-field-full-width"
-            | "time-field-invalid"
-            | "time-field-controlled"
-            | "time-field-form-example"
-            | "time-field-with-validation"
-            | "time-field-render-function"
-            | "time-field-custom-styles"
-    ) {
-        return None;
-    }
     let v = signal("09:30".to_string());
     let is_disabled = demo == "time-field-disabled";
     let is_invalid = demo == "time-field-invalid" || demo == "time-field-with-validation";
     let is_required = demo == "time-field-required" || demo == "time-field-with-validation";
     let is_full_width = demo == "time-field-full-width";
-    let time_message = if is_invalid {
-        "Enter a valid time"
+    let is_surface = demo == "time-field-on-surface";
+    let description = if is_invalid {
+        ""
     } else if demo == "time-field-with-description" {
         "Enter the meeting time"
     } else {
         ""
     };
-    Some(
-        preview_section(
-            "",
-            r#"hero::time_field().label("Meeting time").value(move || v.get())"#,
-            r#"<TimeField><Label>Meeting time</Label><TimeField.Input /></TimeField>"#,
-            move || {
-                view().w(px(220.0)).child(
-                    hero::time_field()
+    let error_msg = if is_invalid { "Enter a valid time" } else { "" };
+    match demo {
+        "time-field-basic"
+        | "time-field-with-prefix-icon"
+        | "time-field-with-suffix-icon"
+        | "time-field-with-prefix-and-suffix"
+        | "time-field-on-surface"
+        | "time-field-with-description"
+        | "time-field-required"
+        | "time-field-disabled"
+        | "time-field-full-width"
+        | "time-field-invalid"
+        | "time-field-controlled"
+        | "time-field-form-example"
+        | "time-field-with-validation"
+        | "time-field-render-function"
+        | "time-field-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::time_field().label("Meeting time").value(move || v.get())"#,
+                r#"<TimeField><Label>Meeting time</Label><TimeField.Input /></TimeField>"#,
+                move || {
+                    let field = hero::time_field()
                         .label(move || tr("Meeting time", "会议时间"))
                         .value(move || v.get())
                         .disabled(is_disabled)
                         .invalid(is_invalid)
                         .required(is_required)
                         .full_width(is_full_width)
-                        .description(time_message)
-                        .error_message(if is_invalid { time_message } else { "" })
+                        .description(description)
+                        .error_message(error_msg)
                         .on_change(move |ev: &StringChangeEvent| {
                             let StringChangeEvent::Change { value } = ev;
                             v.set(value.to_string());
-                        }),
-                )
-            },
-        )
-        .into_element(),
-    )
+                        });
+                    let sized = if is_full_width {
+                        view()
+                            .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(field)
+                    } else {
+                        view().w(px(220.0)).child(field)
+                    };
+                    if is_surface {
+                        hero::surface()
+                            .p_5()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(sized)
+                            .into_element()
+                    } else {
+                        sized.into_element()
+                    }
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn color_area_slot(demo: &str) -> Option<AnyElement> {

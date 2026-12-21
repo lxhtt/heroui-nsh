@@ -1995,18 +1995,33 @@ fn progress_circle_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn spinner_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "spinner-basic"
-            | "spinner-colors"
-            | "spinner-sizes"
-            | "spinner-speed"
-            | "spinner-custom-styles"
-    ) {
-        return None;
-    }
-    if demo == "spinner-colors" {
-        return Some(
+    match demo {
+        "spinner-basic" => {
+            let sz = signal(HeroSize::Md);
+            Some(
+                preview_section_with_controls(
+                    "",
+                    move || format!("hero::spinner().size(HeroSize::{:?})", sz.get()),
+                    move || "<Spinner />".to_string(),
+                    move || sz.get() != HeroSize::Md,
+                    move || sz.set(HeroSize::Md),
+                    move || hero::spinner().size(move || sz.get()),
+                    move || {
+                        view().flex_col().gap_4().child(control_segmented(
+                            "size",
+                            sz,
+                            &[
+                                ("sm", HeroSize::Sm),
+                                ("md", HeroSize::Md),
+                                ("lg", HeroSize::Lg),
+                            ],
+                        ))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "spinner-colors" => Some(
             preview_section(
                 "",
                 r#"hero::spinner().color(HeroColor::Accent | Success | Warning | Danger)"#,
@@ -2023,10 +2038,8 @@ fn spinner_slot(demo: &str) -> Option<AnyElement> {
                 },
             )
             .into_element(),
-        );
-    }
-    if demo == "spinner-sizes" {
-        return Some(
+        ),
+        "spinner-sizes" => Some(
             preview_section(
                 "",
                 r#"hero::spinner().size(HeroSize::Sm | Md | Lg)"#,
@@ -2042,48 +2055,97 @@ fn spinner_slot(demo: &str) -> Option<AnyElement> {
                 },
             )
             .into_element(),
-        );
+        ),
+        "spinner-speed" => Some(
+            preview_section(
+                "",
+                r#"hero::spinner().size(HeroSize::Md).color(HeroColor::Accent)"#,
+                r#"<Spinner className="[animation-duration:600ms]" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_6()
+                        .child(
+                            view()
+                                .flex_col()
+                                .items_center()
+                                .gap_2()
+                                .child(hero::spinner().size(HeroSize::Sm))
+                                .child(text(move || tr("Default", "默认")).text_size(px(12.0)).text_color(move || active_theme().muted)),
+                        )
+                        .child(
+                            view()
+                                .flex_col()
+                                .items_center()
+                                .gap_2()
+                                .child(hero::spinner().size(HeroSize::Lg).color(HeroColor::Accent))
+                                .child(text(move || tr("Active", "活跃")).text_size(px(12.0)).text_color(move || active_theme().muted)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "spinner-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Spinner paired with loading label on Surface"#,
+                r#"<div className="flex items-center gap-2"><Spinner /><span>Loading...</span></div>"#,
+                || {
+                    hero::surface()
+                        .px_4()
+                        .py_3()
+                        .rounded(px(999.0))
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .gap_3()
+                                .child(hero::spinner().size(HeroSize::Sm).color(HeroColor::Accent))
+                                .child(
+                                    text(move || tr("Syncing tokens...", "正在同步令牌..."))
+                                        .text_size(px(13.0))
+                                        .text_color(move || active_theme().foreground),
+                                ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    let sz = signal(HeroSize::Md);
-    Some(
-        preview_section_with_controls(
-            "",
-            move || format!("hero::spinner().size(HeroSize::{:?})", sz.get()),
-            move || "<Spinner />".to_string(),
-            move || sz.get() != HeroSize::Md,
-            move || sz.set(HeroSize::Md),
-            move || hero::spinner().size(move || sz.get()),
-            move || {
-                view().flex_col().gap_4().child(control_segmented(
-                    "size",
-                    sz,
-                    &[
-                        ("sm", HeroSize::Sm),
-                        ("md", HeroSize::Md),
-                        ("lg", HeroSize::Lg),
-                    ],
-                ))
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn card_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "card-default"
-            | "card-variants"
-            | "card-horizontal"
-            | "card-with-avatar"
-            | "card-with-images"
-            | "card-with-form"
-            | "card-custom-styles"
-    ) {
-        return None;
-    }
-    if demo == "card-variants" {
-        return Some(
+    match demo {
+        "card-default" => Some(
+            preview_section(
+                "",
+                r#"hero::card().child(hero::card_header()...).child(hero::card_content()...)"#,
+                r#"<Card><Card.Header>...</Card.Header><Card.Content>...</Card.Content></Card>"#,
+                || {
+                    view().w(px(360.0)).child(
+                        hero::card()
+                            .variant(CardVariant::Default)
+                            .child(
+                                hero::card_header()
+                                    .child(hero::card_title(move || tr("Default Card", "默认卡片")))
+                                    .child(hero::card_description(move || {
+                                        tr(
+                                            "Use Card to group related information and actions.",
+                                            "使用 Card 组织相关信息与操作。",
+                                        )
+                                    })),
+                            )
+                            .child(hero::card_footer().child(
+                                hero::button(move || tr("Confirm", "确认")).size(ButtonSize::Sm),
+                            )),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "card-variants" => Some(
             preview_section(
                 "",
                 r#"hero::card().variant(CardVariant::Default | Secondary | Tertiary)"#,
@@ -2114,10 +2176,50 @@ fn card_slot(demo: &str) -> Option<AnyElement> {
                 },
             )
             .into_element(),
-        );
-    }
-    if demo == "card-with-avatar" {
-        return Some(
+        ),
+        "card-horizontal" => Some(
+            preview_section(
+                "",
+                r#"hero::card().child(view().flex_row().items_center().gap_4()...)"#,
+                r#"<Card className="flex-row items-center gap-4">...</Card>"#,
+                || {
+                    view().w(px(400.0)).child(
+                        hero::card().child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .gap_4()
+                                .child(
+                                    view()
+                                        .w(px(64.0))
+                                        .h(px(64.0))
+                                        .rounded(move || px(active_theme().radius_xl()))
+                                        .bg(move || active_theme().accent_soft)
+                                        .items_center()
+                                        .justify_center()
+                                        .child(
+                                            text("UI")
+                                                .font_weight(FontWeight::BOLD)
+                                                .text_color(move || active_theme().accent_soft_foreground),
+                                        ),
+                                )
+                                .child(
+                                    view()
+                                        .flex_1()
+                                        .flex_col()
+                                        .gap_1()
+                                        .child(hero::card_title(move || tr("Horizontal Card", "横向卡片")))
+                                        .child(hero::card_description(move || {
+                                            tr("Media thumbnail paired with compact copy.", "左侧媒体缩略图与右侧简洁说明。")
+                                        })),
+                                ),
+                        ),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "card-with-avatar" => Some(
             preview_section(
                 "",
                 r#"hero::card().child(view().flex_row().items_center().gap_3().child(hero::avatar("AL"))...)"#,
@@ -2141,10 +2243,37 @@ fn card_slot(demo: &str) -> Option<AnyElement> {
                 },
             )
             .into_element(),
-        );
-    }
-    if demo == "card-with-form" {
-        return Some(
+        ),
+        "card-with-images" => Some(
+            preview_section(
+                "",
+                r#"hero::card().child(gradient_banner).child(hero::card_header()...)"#,
+                r#"<Card><img /><Card.Header>...</Card.Header></Card>"#,
+                || {
+                    view().w(px(340.0)).child(
+                        hero::card()
+                            .child(
+                                view()
+                                    .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                                    .h(px(120.0))
+                                    .rounded(move || px(active_theme().radius_xl()))
+                                    .bg_linear_to_r()
+                                    .gradient_from(move || AdaptiveColor::from(active_theme().accent))
+                                    .gradient_to(move || AdaptiveColor::from(active_theme().success)),
+                            )
+                            .child(
+                                hero::card_header()
+                                    .child(hero::card_title(move || tr("Ambient Gradient", "氛围渐变")))
+                                    .child(hero::card_description(move || {
+                                        tr("Zero external network assets required.", "无需外部网络图片资源。")
+                                    })),
+                            ),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "card-with-form" => Some(
             preview_section(
                 "",
                 r#"hero::card().child(hero::card_header()...).child(hero::input_field()...).child(hero::card_footer()...)"#,
@@ -2159,35 +2288,39 @@ fn card_slot(demo: &str) -> Option<AnyElement> {
                 },
             )
             .into_element(),
-        );
-    }
-    Some(
-        preview_section(
-            "",
-            r#"hero::card().child(hero::card_header()...).child(hero::card_content()...)"#,
-            r#"<Card><Card.Header>...</Card.Header><Card.Content>...</Card.Content></Card>"#,
-            || {
-                view().w(px(360.0)).child(
-                    hero::card()
-                        .variant(CardVariant::Default)
+        ),
+        "card-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Soft accent-tinted Card"#,
+                r#"<Card className="rounded-3xl bg-accent-soft p-6" />"#,
+                || {
+                    view()
+                        .w(px(360.0))
+                        .p_6()
+                        .rounded(move || px(active_theme().radius_3xl()))
+                        .bg(move || active_theme().accent_soft)
+                        .flex_col()
+                        .gap_2()
                         .child(
-                            hero::card_header()
-                                .child(hero::card_title(move || tr("Default Card", "默认卡片")))
-                                .child(hero::card_description(move || {
-                                    tr(
-                                        "Use Card to group related information and actions.",
-                                        "使用 Card 组织相关信息与操作。",
-                                    )
-                                })),
+                            text(move || tr("Featured Collection", "精选集合"))
+                                .text_size(px(16.0))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(move || active_theme().accent_soft_foreground),
                         )
-                        .child(hero::card_footer().child(
-                            hero::button(move || tr("Confirm", "确认")).size(ButtonSize::Sm),
-                        )),
-                )
-            },
-        )
-        .into_element(),
-    )
+                        .child(
+                            text(move || {
+                                tr("Styled with semantic accent-soft tokens.", "使用语义 accent-soft 令牌定制样式。")
+                            })
+                            .text_size(px(13.5))
+                            .text_color(move || active_theme().accent_soft_foreground),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn separator_slot(demo: &str) -> Option<AnyElement> {
@@ -2596,45 +2729,154 @@ fn toolbar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn scroll_shadow_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "scroll-shadow-default"
-            | "scroll-shadow-orientation"
-            | "scroll-shadow-size"
-            | "scroll-shadow-with-card"
-            | "scroll-shadow-hide-scroll-bar"
-            | "scroll-shadow-visibility-change"
-            | "scroll-shadow-custom-styles"
-    ) {
-        return None;
+    let make_rows = |prefix: &'static str| {
+        let mut rows = view().flex_col().gap_2().p_3();
+        for i in 1..=10 {
+            rows = rows.child(text(format!("{prefix} #{i}")).text_size(px(13.5)));
+        }
+        rows
+    };
+    match demo {
+        "scroll-shadow-default" => Some(
+            preview_section(
+                "",
+                r#"hero::scroll_shadow().orientation("vertical").size(40.0).child(...)"#,
+                r#"<ScrollShadow className="max-h-[240px]">...</ScrollShadow>"#,
+                move || {
+                    view().w(px(320.0)).child(
+                        hero::scroll_shadow()
+                            .max_height(240.0)
+                            .orientation("vertical")
+                            .size(40.0)
+                            .child(make_rows("Scrollable item")),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "scroll-shadow-orientation" => Some(
+            preview_section(
+                "",
+                r#"hero::scroll_shadow().orientation("horizontal").size(40.0)"#,
+                r#"<ScrollShadow orientation="horizontal">...</ScrollShadow>"#,
+                || {
+                    let mut strip = view().flex_row().gap_3().p_2();
+                    for i in 1..=8 {
+                        strip = strip.child(
+                            hero::surface()
+                                .w(px(110.0))
+                                .h(px(72.0))
+                                .flex_shrink_0()
+                                .items_center()
+                                .justify_center()
+                                .rounded(move || px(active_theme().radius_xl()))
+                                .child(text(format!("Card {i}")).text_size(px(13.0))),
+                        );
+                    }
+                    view().w(px(360.0)).child(
+                        hero::scroll_shadow()
+                            .orientation("horizontal")
+                            .size(40.0)
+                            .child(strip),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "scroll-shadow-size" => Some(
+            preview_section(
+                "",
+                r#"hero::scroll_shadow().size(80.0)"#,
+                r#"<ScrollShadow size={80}>...</ScrollShadow>"#,
+                move || {
+                    view().w(px(320.0)).child(
+                        hero::scroll_shadow()
+                            .max_height(240.0)
+                            .size(80.0)
+                            .child(make_rows("Large fade row")),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "scroll-shadow-with-card" => Some(
+            preview_section(
+                "",
+                r#"hero::card().child(hero::scroll_shadow().max_height(180.0).size(80.0))"#,
+                r#"<Card><ScrollShadow className="max-h-[180px]" size={80}>...</ScrollShadow></Card>"#,
+                move || {
+                    view().w(px(340.0)).child(
+                        hero::card()
+                            .child(hero::card_header().child(hero::card_title(move || {
+                                tr("Terms and Conditions", "服务条款")
+                            })))
+                            .child(
+                                hero::scroll_shadow()
+                                    .max_height(180.0)
+                                    .size(80.0)
+                                    .child(make_rows("Clause")),
+                            ),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "scroll-shadow-hide-scroll-bar" => Some(
+            preview_section(
+                "",
+                r#"hero::scroll_shadow().hide_scroll_bar(true)"#,
+                r#"<ScrollShadow hideScrollBar>...</ScrollShadow>"#,
+                move || {
+                    view().w(px(320.0)).child(
+                        hero::scroll_shadow()
+                            .max_height(240.0)
+                            .size(48.0)
+                            .hide_scroll_bar(true)
+                            .child(make_rows("Hidden scrollbar item")),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "scroll-shadow-visibility-change" => Some(
+            preview_section(
+                "",
+                r#"hero::scroll_shadow().orientation("vertical").size(40.0)"#,
+                r#"<ScrollShadow onVisibilityChange={setVisibility}>...</ScrollShadow>"#,
+                move || {
+                    view().w(px(320.0)).child(
+                        hero::scroll_shadow()
+                            .max_height(240.0)
+                            .size(40.0)
+                            .child(make_rows("Visibility row")),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "scroll-shadow-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::scroll_shadow().hide_scroll_bar(true))"#,
+                r#"<ScrollShadow className="rounded-2xl bg-surface p-2" hideScrollBar />"#,
+                move || {
+                    hero::surface()
+                        .w(px(320.0))
+                        .p_2()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(
+                            hero::scroll_shadow()
+                                .max_height(220.0)
+                                .size(48.0)
+                                .hide_scroll_bar(true)
+                                .child(make_rows("Styled item")),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    let horizontal = demo == "scroll-shadow-orientation";
-    let custom_size = demo == "scroll-shadow-size" || demo == "scroll-shadow-with-card";
-    let hide_scrollbar =
-        demo == "scroll-shadow-hide-scroll-bar" || demo == "scroll-shadow-custom-styles";
-    let with_card = demo == "scroll-shadow-with-card";
-    let visibility = demo == "scroll-shadow-visibility-change";
-    Some(
-        preview_section(
-            "",
-            r#"hero::scroll_shadow().orientation(\"vertical\").size(40.0).child(...)"#,
-            r#"<ScrollShadow className=\"max-h-[240px]\" orientation=\"vertical\">...</ScrollShadow>"#,
-            move || {
-                let mut rows = view().flex_col().gap_2().p_3();
-                for i in 1..=10 {
-                    rows = rows.child(text(if visibility { format!("Scrollable item #{i} · visibility: auto") } else { format!("Scrollable item #{i}") }).text_size(px(13.5)));
-                }
-                let shadow = hero::scroll_shadow()
-                    .max_height(if with_card { 180.0 } else { 240.0 })
-                    .orientation(if horizontal { "horizontal" } else { "vertical" })
-                    .size(if custom_size { 80.0 } else if hide_scrollbar { 48.0 } else { 40.0 })
-                    .hide_scroll_bar(hide_scrollbar)
-                    .child(rows);
-                if with_card { hero::card().child(shadow).into_element() } else { view().w(px(320.0)).child(shadow).into_element() }
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn avatar_slot(demo: &str) -> Option<AnyElement> {

@@ -1305,61 +1305,465 @@ fn input_group_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "input-group-variants" | "input-group-on-surface" | "input-group-required" | "input-group-disabled" | "input-group-full-width" | "input-group-with-text-prefix" | "input-group-with-text-suffix" | "input-group-with-icon-prefix-and-text-suffix" | "input-group-with-keyboard-shortcut" | "input-group-with-badge-suffix" | "input-group-invalid" | "input-group-with-prefix-icon" | "input-group-with-suffix-icon" | "input-group-with-prefix-and-suffix" | "input-group-with-textarea" | "input-group-custom-styles" => {
-            let prefix = match demo {
-                "input-group-with-text-prefix" | "input-group-with-prefix-and-suffix" => "https://",
-                "input-group-with-icon-prefix-and-text-suffix" | "input-group-with-prefix-icon" | "input-group-with-icon-prefix-and-copy-suffix" => "Q",
-                "input-group-password-with-toggle" => "Key",
-                _ => "$",
-            };
-            let suffix = match demo {
-                "input-group-with-text-suffix" | "input-group-with-prefix-and-suffix" | "input-group-with-icon-prefix-and-text-suffix" => ".com",
-                "input-group-with-copy-suffix" => "Copy",
-                "input-group-with-keyboard-shortcut" => "⌘K",
-                "input-group-with-badge-suffix" => "NEW",
-                "input-group-with-loading-suffix" => "...",
-                "input-group-with-suffix-icon" => "OK",
-                _ => "USD",
-            };
-            let is_dis = demo == "input-group-disabled";
-            let is_inv = demo == "input-group-invalid";
-            let is_surf = demo == "input-group-on-surface";
-            let is_ta = demo == "input-group-with-textarea";
+        "input-group-variants" => Some(
+            preview_section(
+                "",
+                r#"hero::text_field().child(hero::label("Primary variant")).child(hero::input_group().placeholder("name@email.com"))"#,
+                r#"<InputGroup variant="primary" /> <InputGroup variant="secondary" />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_4()
+                        .w(px(280.0))
+                        .child(
+                            hero::text_field()
+                                .child(hero::label(move || tr("Primary variant", "主要变体")))
+                                .child(
+                                    hero::input_group()
+                                        .prefix("@")
+                                        .placeholder("name@email.com"),
+                                ),
+                        )
+                        .child(
+                            hero::text_field()
+                                .child(hero::label(move || tr("Secondary variant", "次要变体")))
+                                .child(
+                                    view()
+                                        .h(px(36.0))
+                                        .px_3()
+                                        .flex_row()
+                                        .items_center()
+                                        .gap_2()
+                                        .rounded(move || px(active_theme().field_radius))
+                                        .bg(move || active_theme().default)
+                                        .child(
+                                            text("@")
+                                                .text_size(px(13.0))
+                                                .text_color(move || active_theme().muted),
+                                        )
+                                        .child(
+                                            text("name@email.com")
+                                                .text_size(px(13.5))
+                                                .text_color(move || active_theme().muted),
+                                        ),
+                                ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-on-surface" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().p_6().child(hero::text_field().child(hero::label("Email address"))...)"#,
+                r#"<Surface className="rounded-2xl p-6"><TextField><Label>Email address</Label><InputGroup variant="secondary" />...</TextField></Surface>"#,
+                || {
+                    hero::surface()
+                        .p_6()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(
+                            view().w(px(280.0)).child(
+                                hero::text_field()
+                                    .child(hero::label(move || tr("Email address", "邮箱地址")))
+                                    .child(
+                                        hero::input_group()
+                                            .prefix("@")
+                                            .placeholder("name@email.com"),
+                                    )
+                                    .child(hero::description(move || {
+                                        tr(
+                                            "We'll never share this with anyone else",
+                                            "我们绝不会向他人泄露此信息",
+                                        )
+                                    })),
+                            ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-required" => Some(
+            preview_section(
+                "",
+                r#"hero::text_field().child(hero::label("Email").required(true)).child(hero::input_group().placeholder("you@example.com"))"#,
+                r#"<TextField isRequired><Label>Email</Label><InputGroup /></TextField>"#,
+                || {
+                    view().w(px(280.0)).child(
+                        hero::text_field()
+                            .child(hero::label(move || tr("Email", "邮箱")).required(true))
+                            .child(
+                                hero::input_group()
+                                    .prefix("@")
+                                    .placeholder("you@example.com"),
+                            ),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::input_group().prefix("https://").suffix(".com").disabled(true)"#,
+                r#"<TextField isDisabled><InputGroup /></TextField>"#,
+                || {
+                    view().w(px(280.0)).child(
+                        hero::text_field()
+                            .child(hero::label(move || tr("Website", "网站")).disabled(true))
+                            .child(
+                                hero::input_group()
+                                    .prefix("https://")
+                                    .suffix(".com")
+                                    .disabled(true)
+                                    .placeholder("heroui"),
+                            ),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-full-width" => Some(
+            preview_section(
+                "",
+                r#"hero::input_group().prefix("https://").suffix(".dev").placeholder("heroui")"#,
+                r#"<TextField fullWidth><InputGroup fullWidth /></TextField>"#,
+                || {
+                    view()
+                        .w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                        .max_w(px(480.0))
+                        .child(
+                            hero::input_group()
+                                .prefix("https://")
+                                .suffix(".dev")
+                                .placeholder("heroui"),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-with-text-prefix" => Some(
+            preview_section(
+                "",
+                r#"hero::input_group().prefix("https://").placeholder("heroui.dev")"#,
+                r#"<InputGroup><InputGroup.Prefix>https://</InputGroup.Prefix><InputGroup.Input /></InputGroup>"#,
+                || {
+                    view().w(px(280.0)).child(
+                        hero::input_group()
+                            .prefix("https://")
+                            .placeholder("example.com"),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-with-text-suffix" => Some(
+            preview_section(
+                "",
+                r#"hero::input_group().suffix(".com").placeholder("heroui")"#,
+                r#"<InputGroup><InputGroup.Input /><InputGroup.Suffix>.com</InputGroup.Suffix></InputGroup>"#,
+                || {
+                    view()
+                        .w(px(280.0))
+                        .child(hero::input_group().suffix(".com").placeholder("heroui"))
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-with-icon-prefix-and-text-suffix" => Some(
+            preview_section(
+                "",
+                r#"hero::input_group().suffix(".com").placeholder("example")"#,
+                r#"<InputGroup><InputGroup.Prefix><Globe /></InputGroup.Prefix><InputGroup.Input /><InputGroup.Suffix>.com</InputGroup.Suffix></InputGroup>"#,
+                || {
+                    view()
+                        .w(px(280.0))
+                        .h(px(36.0))
+                        .px_3()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .rounded(move || px(active_theme().field_radius))
+                        .bg(move || active_theme().field_background)
+                        .shadow_xs()
+                        .child(dynamic(move || {
+                            icon_magnifier(active_theme().muted, 14.0).into_element()
+                        }))
+                        .child(
+                            text("example")
+                                .flex_1()
+                                .text_size(px(13.5))
+                                .text_color(move || active_theme().muted),
+                        )
+                        .child(
+                            text(".com")
+                                .text_size(px(13.0))
+                                .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-with-keyboard-shortcut" => Some(
+            preview_section(
+                "",
+                r#"// InputGroup with Kbd suffix (⌘K)"#,
+                r#"<InputGroup><InputGroup.Input placeholder="Command" /><InputGroup.Suffix><Kbd>⌘K</Kbd></InputGroup.Suffix></InputGroup>"#,
+                || {
+                    view()
+                        .w(px(280.0))
+                        .h(px(36.0))
+                        .pl_3()
+                        .pr_2()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .rounded(move || px(active_theme().field_radius))
+                        .bg(move || active_theme().field_background)
+                        .shadow_xs()
+                        .child(
+                            text(move || tr("Command", "命令"))
+                                .flex_1()
+                                .text_size(px(13.5))
+                                .text_color(move || active_theme().muted),
+                        )
+                        .child(hero::kbd("⌘K"))
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-with-badge-suffix" => Some(
+            preview_section(
+                "",
+                r#"// InputGroup with soft accent Chip suffix"#,
+                r#"<InputGroup><InputGroup.Input placeholder="Email address" /><InputGroup.Suffix><Chip color="accent" variant="soft">Pro</Chip></InputGroup.Suffix></InputGroup>"#,
+                || {
+                    view()
+                        .w(px(280.0))
+                        .h(px(36.0))
+                        .pl_3()
+                        .pr_2()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .rounded(move || px(active_theme().field_radius))
+                        .bg(move || active_theme().field_background)
+                        .shadow_xs()
+                        .child(
+                            text(move || tr("Email address", "邮箱地址"))
+                                .flex_1()
+                                .text_size(px(13.5))
+                                .text_color(move || active_theme().muted),
+                        )
+                        .child(
+                            hero::chip("Pro")
+                                .color(hero::ChipColor::Accent)
+                                .variant(hero::ChipVariant::Soft),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-invalid" => Some(
+            preview_section(
+                "",
+                r#"hero::text_field().child(hero::input_group().prefix("$").suffix("USD")).child(hero::field_error("Please enter a valid amount."))"#,
+                r#"<TextField isInvalid><InputGroup /><FieldError /></TextField>"#,
+                || {
+                    view().w(px(280.0)).flex_col().gap_1().child(
+                        hero::text_field()
+                            .child(hero::label(move || tr("Price", "价格")))
+                            .child(
+                                hero::input_group()
+                                    .prefix("$")
+                                    .suffix("USD")
+                                    .placeholder("0.00"),
+                            )
+                            .child(hero::field_error(move || {
+                                tr("Please enter a valid amount.", "请输入有效金额。")
+                            })),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-with-prefix-icon" => Some(
+            preview_section(
+                "",
+                r#"// InputGroup with search icon prefix"#,
+                r#"<InputGroup><InputGroup.Prefix><Magnifier /></InputGroup.Prefix><InputGroup.Input /></InputGroup>"#,
+                || {
+                    view()
+                        .w(px(280.0))
+                        .h(px(36.0))
+                        .px_3()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .rounded(move || px(active_theme().field_radius))
+                        .bg(move || active_theme().field_background)
+                        .shadow_xs()
+                        .child(dynamic(move || {
+                            icon_magnifier(active_theme().muted, 14.0).into_element()
+                        }))
+                        .child(
+                            text(move || tr("Search components...", "搜索组件..."))
+                                .flex_1()
+                                .text_size(px(13.5))
+                                .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-with-suffix-icon" => Some(
+            preview_section(
+                "",
+                r#"// InputGroup with check icon suffix"#,
+                r#"<InputGroup><InputGroup.Input /><InputGroup.Suffix><Check /></InputGroup.Suffix></InputGroup>"#,
+                || {
+                    view()
+                        .w(px(280.0))
+                        .h(px(36.0))
+                        .px_3()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .rounded(move || px(active_theme().field_radius))
+                        .bg(move || active_theme().field_background)
+                        .shadow_xs()
+                        .child(
+                            text("heroui-nsh")
+                                .flex_1()
+                                .text_size(px(13.5))
+                                .text_color(move || active_theme().field_foreground),
+                        )
+                        .child(dynamic(move || {
+                            icon_check(active_theme().success, 14.0).into_element()
+                        }))
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-with-prefix-and-suffix" => Some(
+            preview_section(
+                "",
+                r#"hero::input_group().prefix("https://").suffix(".com").placeholder("example")"#,
+                r#"<InputGroup><InputGroup.Prefix>https://</InputGroup.Prefix><InputGroup.Input /><InputGroup.Suffix>.com</InputGroup.Suffix></InputGroup>"#,
+                || {
+                    view().w(px(320.0)).child(
+                        hero::input_group()
+                            .prefix("https://")
+                            .suffix(".com")
+                            .placeholder("example"),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "input-group-with-textarea" => {
+            let prompt = signal(String::new());
+            let sending = signal(false);
             Some(
                 preview_section(
                     "",
-                    r#"hero::input_group().prefix("https://").suffix(".com").placeholder("heroui")"#,
-                    r#"<InputGroup><InputGroup.Prefix>...</InputGroup.Prefix><InputGroup.Input /></InputGroup>"#,
+                    r#"// Prompt composer InputGroup with TextArea and submit button"#,
+                    r#"<InputGroup className="flex flex-col gap-2 rounded-3xl py-2">...</InputGroup>"#,
                     move || {
-                        let w = view().w(px(320.0));
-                        let el = if is_ta {
-                            w.child(hero::text_area().placeholder(move || tr("Write a message...", "请输入内容...")))
-                                .into_element()
-                        } else {
-                            let mut ig = w.flex_col().gap_1().child(
-                                hero::input_group()
-                                    .prefix(prefix)
-                                    .suffix(suffix)
-                                    .disabled(is_dis)
-                                    .placeholder(move || tr("heroui", "heroui")),
-                            );
-                            if is_inv {
-                                ig = ig.child(hero::field_error(move || {
-                                    tr("Please enter a valid value.", "请输入有效的值。")
-                                }));
-                            }
-                            ig.into_element()
-                        };
-                        if is_surf {
-                            view().p_4().rounded(px(14.0)).bg(move || active_theme().surface).child(el)
-                        } else {
-                            view().child(el)
-                        }
+                        view()
+                            .w(px(380.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .p_3()
+                            .flex_col()
+                            .gap_2()
+                            .rounded(move || px(active_theme().radius_3xl()))
+                            .bg(move || active_theme().field_background)
+                            .shadow_xs()
+                            .child(
+                                hero::button(move || tr("Add Context", "添加上下文"))
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Outline),
+                            )
+                            .child(
+                                hero::text_area()
+                                    .value(move || prompt.get())
+                                    .placeholder(move || {
+                                        tr("Ask anything...", "输入任何问题...")
+                                    })
+                                    .on_change(move |ev: &InputEvent| {
+                                        if let InputEvent::Change { value } = ev {
+                                            prompt.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                view().flex_row().justify_end().child(
+                                    hero::button(move || {
+                                        if sending.get() {
+                                            tr("Sending...", "发送中...")
+                                        } else {
+                                            tr("Send", "发送")
+                                        }
+                                    })
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Primary)
+                                    .pending(move || sending.get())
+                                    .on_press(move || {
+                                        if !prompt.get_untracked().trim().is_empty() {
+                                            sending.set(true);
+                                            prompt.set(String::new());
+                                            spawn(async move {
+                                                nsh_core::element::timer(
+                                                    std::time::Duration::from_millis(600),
+                                                )
+                                                .await;
+                                                sending.set(false);
+                                            });
+                                        }
+                                    }),
+                                ),
+                            )
                     },
                 )
                 .into_element(),
             )
         }
+        "input-group-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Custom rounded-xl InputGroup with border and bg-default"#,
+                r#"<InputGroup className="rounded-xl border border-border/80 bg-default shadow-sm">...</InputGroup>"#,
+                || {
+                    view().w(px(300.0)).child(
+                        hero::text_field()
+                            .child(hero::label(move || tr("Work email", "工作邮箱")))
+                            .child(
+                                view()
+                                    .h(px(36.0))
+                                    .px_3()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .rounded(move || px(active_theme().radius_xl()))
+                                    .bg(move || active_theme().default)
+                                    .border(px(1.0))
+                                    .border_color(move || active_theme().border)
+                                    .shadow_xs()
+                                    .child(
+                                        text("@")
+                                            .text_size(px(13.0))
+                                            .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        text("you@company.com")
+                                            .text_size(px(13.5))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            ),
+                    )
+                },
+            )
+            .into_element(),
+        ),
         _ => None,
     }
 }

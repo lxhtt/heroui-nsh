@@ -1748,7 +1748,7 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
                                 .child(hero::table_cell(email)),
                         );
                     }
-                    view().w(px(540.0)).max_w(pct(1.0)).child(table)
+                    view().w(px(600.0)).max_w(pct(1.0)).child(table)
                 },
             )
             .into_element(),
@@ -1776,7 +1776,7 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
                                 .child(hero::table_cell(email)),
                         );
                     }
-                    view().w(px(540.0)).max_w(pct(1.0)).child(
+                    view().w(px(600.0)).max_w(pct(1.0)).child(
                         hero::surface()
                             .p_2()
                             .rounded(move || px(active_theme().radius_2xl()))
@@ -1816,7 +1816,7 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
                     r#"hero::table_cell("Name ↑↓").sortable(true).on_press(...)"#,
                     r#"<Table.Content sortDescriptor={sort} onSortChange={setSort}>...</Table.Content>"#,
                     move || {
-                        view().w(px(540.0)).max_w(pct(1.0)).child(dynamic(move || {
+                        view().w(px(600.0)).max_w(pct(1.0)).child(dynamic(move || {
                             let descending = sort_desc.get();
                             let mut names = vec![
                                 ("Kate Moore", "CEO", "Active", "kate@acme.com"),
@@ -2385,7 +2385,7 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
                                 ),
                         );
                     }
-                    view().w(px(540.0)).max_w(pct(1.0)).child(table)
+                    view().w(px(600.0)).max_w(pct(1.0)).child(table)
                 },
             )
             .into_element(),

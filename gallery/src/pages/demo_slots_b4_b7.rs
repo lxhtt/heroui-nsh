@@ -2018,20 +2018,41 @@ fn alert_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn meter_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "meter-basic"
-            | "meter-sizes"
-            | "meter-colors"
-            | "meter-without-label"
-            | "meter-custom-value"
-            | "meter-custom-styles"
-    ) {
-        return None;
-    }
-    let v = signal(64.0_f32);
-    if demo == "meter-colors" {
-        return Some(
+    match demo {
+        "meter-basic" => {
+            let v = signal(64.0_f32);
+            Some(
+                preview_section_with_controls(
+                    "",
+                    move || format!("hero::meter().label(\"Storage\").value({:.0})", v.get()),
+                    move || format!("<Meter label=\"Storage\" value={{{:.0}}} />", v.get()),
+                    move || (v.get() - 64.0).abs() > 0.5,
+                    move || v.set(64.0),
+                    move || {
+                        view().w(px(320.0)).child(
+                            hero::meter()
+                                .label(move || tr("Storage used", "已用存储"))
+                                .value(move || v.get()),
+                        )
+                    },
+                    move || {
+                        view().flex_col().gap_4().child(
+                            hero::slider()
+                                .label("value")
+                                .value(move || v.get())
+                                .min(0.0)
+                                .max(100.0)
+                                .on_change(move |ev: &SliderEvent| {
+                                    let SliderEvent::Change { value, .. } = ev;
+                                    v.set(*value);
+                                }),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "meter-colors" => Some(
             preview_section(
                 "",
                 r#"hero::meter().color(HeroColor::Success | Warning | Danger)"#,
@@ -2068,16 +2089,11 @@ fn meter_slot(demo: &str) -> Option<AnyElement> {
                 },
             )
             .into_element(),
-        );
-    }
-    if demo == "meter-sizes" {
-        return Some(
+        ),
+        "meter-sizes" => Some(
             preview_section(
                 "",
-                r#"// Compact, standard, and wide Meter bars
-hero::meter().label("Compact").value(55.0)
-hero::meter().label("Standard").value(64.0)
-hero::meter().label("Wide").value(78.0)"#,
+                r#"// Compact, standard, and wide Meter bars"#,
                 r#"<Meter size="sm|md|lg" value={64} />"#,
                 || {
                     view()
@@ -2101,55 +2117,115 @@ hero::meter().label("Wide").value(78.0)"#,
                 },
             )
             .into_element(),
-        );
+        ),
+        "meter-without-label" => Some(
+            preview_section(
+                "",
+                r#"hero::meter().value(72.0)"#,
+                r#"<Meter aria-label="Disk usage" value={72} />"#,
+                || view().w(px(320.0)).child(hero::meter().value(72.0)),
+            )
+            .into_element(),
+        ),
+        "meter-custom-value" => Some(
+            preview_section(
+                "",
+                r#"hero::meter().label("Storage").value(64.0).value_label("64 / 100 GB")"#,
+                r#"<Meter value={64} valueLabel="64 / 100 GB" />"#,
+                || {
+                    view().w(px(320.0)).child(
+                        hero::meter()
+                            .label(move || tr("Storage", "存储空间"))
+                            .value(64.0)
+                            .value_label("64 / 100 GB"),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "meter-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::meter().color(HeroColor::Success).value(85.0))"#,
+                r#"<Meter className="rounded-xl bg-surface p-4" value={85} />"#,
+                || {
+                    hero::surface()
+                        .w(px(340.0))
+                        .p_4()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(
+                            hero::meter()
+                                .label(move || tr("Quota", "配额"))
+                                .value(85.0)
+                                .value_label("85 GB / 100 GB")
+                                .color(HeroColor::Success),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section_with_controls(
-            "",
-            move || format!("hero::meter().label(\"Storage\").value({:.0})", v.get()),
-            move || format!("<Meter label=\"Storage\" value={{{:.0}}} />", v.get()),
-            move || (v.get() - 64.0).abs() > 0.5,
-            move || v.set(64.0),
-            move || {
-                view().w(px(320.0)).child(
-                    hero::meter()
-                        .label(move || tr("Storage used", "已用存储"))
-                        .value(move || v.get()),
-                )
-            },
-            move || {
-                view().flex_col().gap_4().child(
-                    hero::slider()
-                        .label("value")
-                        .value(move || v.get())
-                        .min(0.0)
-                        .max(100.0)
-                        .on_change(move |ev: &SliderEvent| {
-                            let SliderEvent::Change { value, .. } = ev;
-                            v.set(*value);
-                        }),
-                )
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn progress_bar_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "progress-bar-basic"
-            | "progress-bar-sizes"
-            | "progress-bar-colors"
-            | "progress-bar-without-label"
-            | "progress-bar-indeterminate"
-            | "progress-bar-custom-value"
-            | "progress-bar-custom-styles"
-    ) {
-        return None;
-    }
-    if demo == "progress-bar-colors" {
-        return Some(
+    match demo {
+        "progress-bar-basic" => {
+            let ind = signal(false);
+            Some(
+                preview_section_with_controls(
+                    "",
+                    move || {
+                        format!(
+                            "hero::progress_bar().label(\"Downloading\").value(45.0).indeterminate({})",
+                            ind.get()
+                        )
+                    },
+                    move || {
+                        format!(
+                            "<ProgressBar label=\"Downloading\" value={{45}} isIndeterminate={{{}}} />",
+                            ind.get()
+                        )
+                    },
+                    move || ind.get(),
+                    move || ind.set(false),
+                    move || {
+                        view().w(px(320.0)).child(
+                            hero::progress_bar()
+                                .label(move || tr("Downloading", "下载中"))
+                                .value(45.0)
+                                .show_value(move || !ind.get())
+                                .indeterminate(move || ind.get()),
+                        )
+                    },
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_4()
+                            .child(control_switch("isIndeterminate", ind))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "progress-bar-sizes" => Some(
+            preview_section(
+                "",
+                r#"hero::progress_bar().size(HeroSize::Sm | Md | Lg)"#,
+                r#"<ProgressBar size="sm|md|lg" value={60} />"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .w(px(320.0))
+                        .child(hero::progress_bar().label("Small").value(40.0).size(HeroSize::Sm))
+                        .child(hero::progress_bar().label("Medium").value(60.0).size(HeroSize::Md))
+                        .child(hero::progress_bar().label("Large").value(80.0).size(HeroSize::Lg))
+                },
+            )
+            .into_element(),
+        ),
+        "progress-bar-colors" => Some(
             preview_section(
                 "",
                 r#"hero::progress_bar().color(HeroColor::Success | Warning | Danger)"#,
@@ -2159,87 +2235,145 @@ fn progress_bar_slot(demo: &str) -> Option<AnyElement> {
                         .flex_col()
                         .gap_3()
                         .w(px(320.0))
+                        .child(hero::progress_bar().label("Accent").value(60.0).color(HeroColor::Accent))
+                        .child(hero::progress_bar().label("Success").value(80.0).color(HeroColor::Success))
+                        .child(hero::progress_bar().label("Warning").value(45.0).color(HeroColor::Warning))
+                        .child(hero::progress_bar().label("Danger").value(90.0).color(HeroColor::Danger))
+                },
+            )
+            .into_element(),
+        ),
+        "progress-bar-without-label" => Some(
+            preview_section(
+                "",
+                r#"hero::progress_bar().value(68.0)"#,
+                r#"<ProgressBar aria-label="Loading" value={68} />"#,
+                || view().w(px(320.0)).child(hero::progress_bar().value(68.0)),
+            )
+            .into_element(),
+        ),
+        "progress-bar-indeterminate" => Some(
+            preview_section(
+                "",
+                r#"hero::progress_bar().label("Loading...").indeterminate(true)"#,
+                r#"<ProgressBar isIndeterminate label="Loading..." />"#,
+                || {
+                    view().w(px(320.0)).child(
+                        hero::progress_bar()
+                            .label(move || tr("Loading...", "加载中..."))
+                            .indeterminate(true),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "progress-bar-custom-value" => Some(
+            preview_section(
+                "",
+                r#"hero::progress_bar().label("Upload").value(64.0).show_value(true)"#,
+                r#"<ProgressBar value={64} showValueLabel />"#,
+                || {
+                    view().w(px(320.0)).child(
+                        hero::progress_bar()
+                            .label(move || tr("Upload", "上传"))
+                            .value(64.0)
+                            .show_value(true),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "progress-bar-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::progress_bar().color(HeroColor::Success).value(75.0))"#,
+                r#"<ProgressBar className="rounded-xl bg-surface p-4" value={75} />"#,
+                || {
+                    hero::surface()
+                        .w(px(340.0))
+                        .p_4()
+                        .rounded(move || px(active_theme().radius_2xl()))
                         .child(
                             hero::progress_bar()
-                                .label("Accent")
-                                .value(60.0)
-                                .color(HeroColor::Accent),
-                        )
-                        .child(
-                            hero::progress_bar()
-                                .label("Success")
-                                .value(80.0)
+                                .label(move || tr("Build progress", "构建进度"))
+                                .value(75.0)
+                                .show_value(true)
                                 .color(HeroColor::Success),
-                        )
-                        .child(
-                            hero::progress_bar()
-                                .label("Warning")
-                                .value(45.0)
-                                .color(HeroColor::Warning),
-                        )
-                        .child(
-                            hero::progress_bar()
-                                .label("Danger")
-                                .value(90.0)
-                                .color(HeroColor::Danger),
                         )
                 },
             )
             .into_element(),
-        );
+        ),
+        _ => None,
     }
-    let ind = signal(demo == "progress-bar-indeterminate");
-    Some(
-        preview_section_with_controls(
-            "",
-            move || {
-                format!(
-                    "hero::progress_bar().label(\"Downloading\").value(45.0).indeterminate({})",
-                    ind.get()
-                )
-            },
-            move || {
-                format!(
-                    "<ProgressBar label=\"Downloading\" value={{45}} isIndeterminate={{{}}} />",
-                    ind.get()
-                )
-            },
-            move || ind.get(),
-            move || ind.set(false),
-            move || {
-                view().w(px(320.0)).child(
-                    hero::progress_bar()
-                        .label(move || tr("Downloading", "下载中"))
-                        .value(45.0)
-                        .indeterminate(move || ind.get()),
-                )
-            },
-            move || {
-                view()
-                    .flex_col()
-                    .gap_4()
-                    .child(control_switch("isIndeterminate", ind))
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn progress_circle_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "progress-circle-basic"
-            | "progress-circle-sizes"
-            | "progress-circle-colors"
-            | "progress-circle-indeterminate"
-            | "progress-circle-with-label"
-            | "progress-circle-custom-svg"
-            | "progress-circle-custom-styles"
-    ) {
-        return None;
-    }
-    if demo == "progress-circle-colors" {
-        return Some(
+    match demo {
+        "progress-circle-basic" => {
+            let ind = signal(false);
+            Some(
+                preview_section_with_controls(
+                    "",
+                    move || {
+                        format!(
+                            "hero::progress_circle().value(68.0).indeterminate({})",
+                            ind.get()
+                        )
+                    },
+                    move || {
+                        format!(
+                            "<ProgressCircle value={{68}} isIndeterminate={{{}}} />",
+                            ind.get()
+                        )
+                    },
+                    move || ind.get(),
+                    move || ind.set(false),
+                    move || {
+                        hero::progress_circle()
+                            .value(68.0)
+                            .size(HeroSize::Lg)
+                            .show_value(move || !ind.get())
+                            .indeterminate(move || ind.get())
+                    },
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_4()
+                            .child(control_switch("isIndeterminate", ind))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "progress-circle-sizes" => Some(
+            preview_section(
+                "",
+                r#"hero::progress_circle().size(HeroSize::Sm | Md | Lg)"#,
+                r#"<ProgressCircle size="sm|md|lg" value={68} />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_4()
+                        .child(hero::progress_circle().value(68.0).size(HeroSize::Sm))
+                        .child(
+                            hero::progress_circle()
+                                .value(68.0)
+                                .size(HeroSize::Md)
+                                .show_value(true),
+                        )
+                        .child(
+                            hero::progress_circle()
+                                .value(68.0)
+                                .size(HeroSize::Lg)
+                                .show_value(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "progress-circle-colors" => Some(
             preview_section(
                 "",
                 r#"hero::progress_circle().color(HeroColor::Accent | Success | Warning | Danger)"#,
@@ -2277,42 +2411,66 @@ fn progress_circle_slot(demo: &str) -> Option<AnyElement> {
                 },
             )
             .into_element(),
-        );
+        ),
+        "progress-circle-indeterminate" => Some(
+            preview_section(
+                "",
+                r#"hero::progress_circle().indeterminate(true)"#,
+                r#"<ProgressCircle isIndeterminate />"#,
+                || {
+                    hero::progress_circle()
+                        .size(HeroSize::Lg)
+                        .indeterminate(true)
+                },
+            )
+            .into_element(),
+        ),
+        "progress-circle-with-label" => Some(
+            preview_section(
+                "",
+                r#"hero::progress_circle().value(72.0).show_value(true)"#,
+                r#"<ProgressCircle value={72}><Label>Loading</Label></ProgressCircle>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_3()
+                        .child(
+                            hero::progress_circle()
+                                .value(72.0)
+                                .size(HeroSize::Md)
+                                .show_value(true),
+                        )
+                        .child(
+                            text(move || tr("Syncing files...", "正在同步文件..."))
+                                .text_size(px(14.0)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "progress-circle-custom-svg" | "progress-circle-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::progress_circle().value(88.0).color(HeroColor::Success).show_value(true)"#,
+                r#"<ProgressCircle value={88} color="success" />"#,
+                || {
+                    hero::surface()
+                        .p_4()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(
+                            hero::progress_circle()
+                                .value(88.0)
+                                .size(HeroSize::Lg)
+                                .color(HeroColor::Success)
+                                .show_value(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    let ind = signal(demo == "progress-circle-indeterminate");
-    Some(
-        preview_section_with_controls(
-            "",
-            move || {
-                format!(
-                    "hero::progress_circle().value(68.0).indeterminate({})",
-                    ind.get()
-                )
-            },
-            move || {
-                format!(
-                    "<ProgressCircle value={{68}} isIndeterminate={{{}}} />",
-                    ind.get()
-                )
-            },
-            move || ind.get(),
-            move || ind.set(false),
-            move || {
-                hero::progress_circle()
-                    .value(68.0)
-                    .size(HeroSize::Lg)
-                    .show_value(move || !ind.get())
-                    .indeterminate(move || ind.get())
-            },
-            move || {
-                view()
-                    .flex_col()
-                    .gap_4()
-                    .child(control_switch("isIndeterminate", ind))
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn spinner_slot(demo: &str) -> Option<AnyElement> {

@@ -2678,62 +2678,313 @@ fn badge_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn chip_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "chip-basic" | "chip-variants" | "chip-statuses" | "chip-with-icon" | "chip-custom-styles"
-    ) {
-        return None;
+    match demo {
+        "chip-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::chip("Accent").color(ChipColor::Accent)"#,
+                r#"<Chip>Default</Chip> <Chip color="accent">Accent</Chip> ..."#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .gap_3()
+                        .child(hero::chip("Default"))
+                        .child(hero::chip("Accent").color(ChipColor::Accent))
+                        .child(hero::chip("Success").color(ChipColor::Success))
+                        .child(hero::chip("Warning").color(ChipColor::Warning))
+                        .child(hero::chip("Danger").color(ChipColor::Danger))
+                },
+            )
+            .into_element(),
+        ),
+        "chip-variants" => Some(
+            preview_section(
+                "",
+                r#"hero::chip("Accent").color(ChipColor::Accent).variant(ChipVariant::Primary)"#,
+                r#"<Chip variant="primary|secondary|tertiary|soft" color="accent|default|success|warning|danger" />"#,
+                || {
+                    let mut col = view().flex_col().gap_3();
+                    for (label, var) in [
+                        ("Primary", ChipVariant::Primary),
+                        ("Secondary", ChipVariant::Secondary),
+                        ("Tertiary", ChipVariant::Tertiary),
+                        ("Soft", ChipVariant::Soft),
+                    ] {
+                        col = col.child(
+                            view()
+                                .flex_row()
+                                .flex_wrap()
+                                .items_center()
+                                .gap_2()
+                                .child(
+                                    view().w(px(76.0)).child(
+                                        text(label)
+                                            .text_size(px(12.0))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                                )
+                                .child(hero::chip("Default").variant(var))
+                                .child(hero::chip("Accent").color(ChipColor::Accent).variant(var))
+                                .child(hero::chip("Success").color(ChipColor::Success).variant(var))
+                                .child(hero::chip("Warning").color(ChipColor::Warning).variant(var))
+                                .child(hero::chip("Danger").color(ChipColor::Danger).variant(var)),
+                        );
+                    }
+                    col
+                },
+            )
+            .into_element(),
+        ),
+        "chip-statuses" => Some(
+            preview_section(
+                "",
+                r#"hero::chip("Active").color(ChipColor::Success).variant(ChipVariant::Primary)"#,
+                r#"<Chip color="success" variant="primary"><CircleFill />Active</Chip>"#,
+                || {
+                    let dot_chip = |lbl: &'static str, c: ChipColor, v: ChipVariant| {
+                        hero::chip(lbl).color(c).variant(v)
+                    };
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .child(
+                            view()
+                                .flex_row()
+                                .flex_wrap()
+                                .gap_2()
+                                .child(dot_chip("Default", ChipColor::Default, ChipVariant::Primary))
+                                .child(dot_chip("Active", ChipColor::Success, ChipVariant::Primary))
+                                .child(dot_chip("Pending", ChipColor::Warning, ChipVariant::Primary))
+                                .child(dot_chip("Inactive", ChipColor::Danger, ChipVariant::Primary)),
+                        )
+                        .child(
+                            view()
+                                .flex_row()
+                                .flex_wrap()
+                                .gap_2()
+                                .child(dot_chip("New Feature", ChipColor::Accent, ChipVariant::Soft))
+                                .child(dot_chip("Available", ChipColor::Success, ChipVariant::Soft))
+                                .child(dot_chip("Beta", ChipColor::Warning, ChipVariant::Soft))
+                                .child(dot_chip("Deprecated", ChipColor::Danger, ChipVariant::Soft)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "chip-with-icon" => Some(
+            preview_section(
+                "",
+                r#"hero::chip("Completed").color(ChipColor::Success)"#,
+                r#"<Chip color="success"><CircleCheckFill />Completed</Chip>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .gap_2()
+                        .child(hero::chip("• Information"))
+                        .child(hero::chip("✓ Completed").color(ChipColor::Success))
+                        .child(hero::chip("⏱ Pending").color(ChipColor::Warning))
+                        .child(hero::chip("× Failed").color(ChipColor::Danger))
+                        .child(hero::chip("Label ▾").color(ChipColor::Accent))
+                },
+            )
+            .into_element(),
+        ),
+        "chip-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Pill Chips with custom soft colors"#,
+                r#"<Chip className="rounded-full bg-default-soft px-3">Draft</Chip>"#,
+                || {
+                    let pill = |lbl: &'static str, bg: fn(hero::HeroTheme) -> Rgba, fg: fn(hero::HeroTheme) -> Rgba| {
+                        view()
+                            .px_3()
+                            .py_1()
+                            .rounded(px(999.0))
+                            .bg(move || bg(active_theme()))
+                            .child(
+                                text(lbl)
+                                    .text_size(px(12.0))
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .text_color(move || fg(active_theme())),
+                            )
+                    };
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .gap_2()
+                        .child(pill("Draft", |t| t.default_soft, |t| t.default_foreground))
+                        .child(pill("In review", |t| t.warning_soft, |t| t.warning_soft_foreground))
+                        .child(pill("Published", |t| t.success_soft, |t| t.success_soft_foreground))
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    let var = if demo == "chip-variants" {
-        ChipVariant::Primary
-    } else {
-        ChipVariant::Soft
-    };
-    Some(
-        preview_section(
-            "",
-            r#"hero::chip("Accent").color(ChipColor::Accent).variant(ChipVariant::Soft)"#,
-            r#"<Chip color="accent" variant="soft">Accent</Chip>"#,
-            move || {
-                view()
-                    .flex_row()
-                    .flex_wrap()
-                    .gap_2()
-                    .child(hero::chip("Default").variant(var))
-                    .child(hero::chip("Accent").color(ChipColor::Accent).variant(var))
-                    .child(hero::chip("Success").color(ChipColor::Success).variant(var))
-                    .child(hero::chip("Warning").color(ChipColor::Warning).variant(var))
-                    .child(hero::chip("Danger").color(ChipColor::Danger).variant(var))
-            },
-        )
-        .into_element(),
-    )
 }
 
 fn kbd_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "kbd-basic"
-            | "kbd-variants"
-            | "kbd-navigation-keys"
-            | "kbd-inline-usage"
-            | "kbd-instructional-text"
-            | "kbd-special-keys"
-            | "kbd-custom-styles"
-    ) {
-        return None;
+    match demo {
+        "kbd-basic" => Some(
+            preview_section("", r#"hero::kbd("⌘ K")"#, r#"<Kbd>⌘ K</Kbd>"#, || {
+                view()
+                    .flex_row()
+                    .gap_3()
+                    .child(hero::kbd("⌘ K"))
+                    .child(hero::kbd("⇧ ⌘ P"))
+                    .child(hero::kbd("Enter"))
+            })
+            .into_element(),
+        ),
+        "kbd-variants" => Some(
+            preview_section(
+                "",
+                r#"hero::kbd("⌘ K") // Default vs Light"#,
+                r#"<Kbd variant="default" /> <Kbd variant="light" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_4()
+                        .child(hero::kbd("⌘ K"))
+                        .child(
+                            view()
+                                .px_2()
+                                .h(px(24.0))
+                                .items_center()
+                                .justify_center()
+                                .child(
+                                    text("⌘ K")
+                                        .text_size(px(13.0))
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_color(move || active_theme().muted),
+                                ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "kbd-navigation-keys" => Some(
+            preview_section(
+                "",
+                r#"hero::kbd("↑") hero::kbd("↓") hero::kbd("←") hero::kbd("→")"#,
+                r#"<Kbd>↑</Kbd> <Kbd>↓</Kbd> <Kbd>←</Kbd> <Kbd>→</Kbd>"#,
+                || {
+                    view()
+                        .flex_row()
+                        .gap_2()
+                        .child(hero::kbd("↑"))
+                        .child(hero::kbd("↓"))
+                        .child(hero::kbd("←"))
+                        .child(hero::kbd("→"))
+                        .child(hero::kbd("Tab"))
+                },
+            )
+            .into_element(),
+        ),
+        "kbd-inline-usage" => Some(
+            preview_section(
+                "",
+                r#"// Inline Kbd inside prose"#,
+                r#"Press <Kbd>⌘ K</Kbd> to open command search."#,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            text(move || tr("Press", "按"))
+                                .text_size(px(14.0))
+                                .text_color(move || active_theme().foreground),
+                        )
+                        .child(hero::kbd("⌘ K"))
+                        .child(
+                            text(move || tr("to open command search.", "打开命令搜索。"))
+                                .text_size(px(14.0))
+                                .text_color(move || active_theme().foreground),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "kbd-instructional-text" => Some(
+            preview_section(
+                "",
+                r#"// Shortcut list with Kbd"#,
+                r#"Save: <Kbd>⌘ S</Kbd> · Undo: <Kbd>⌘ Z</Kbd>"#,
+                || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
+                                .w(px(220.0))
+                                .child(text(move || tr("Save", "保存")).text_size(px(13.5)))
+                                .child(hero::kbd("⌘ S")),
+                        )
+                        .child(
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
+                                .w(px(220.0))
+                                .child(text(move || tr("Undo", "撤销")).text_size(px(13.5)))
+                                .child(hero::kbd("⌘ Z")),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "kbd-special-keys" => Some(
+            preview_section(
+                "",
+                r#"hero::kbd("⌘") hero::kbd("⇧") hero::kbd("⌥") hero::kbd("⌃")"#,
+                r#"<Kbd.Abbr keyValue="command" /> ..."#,
+                || {
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .gap_2()
+                        .child(hero::kbd("⌘"))
+                        .child(hero::kbd("⇧"))
+                        .child(hero::kbd("⌥"))
+                        .child(hero::kbd("⌃"))
+                        .child(hero::kbd("Esc"))
+                        .child(hero::kbd("⌫"))
+                },
+            )
+            .into_element(),
+        ),
+        "kbd-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Accent-tinted custom Kbd"#,
+                r#"<Kbd className="bg-accent-soft text-accent-soft-foreground">⌘ K</Kbd>"#,
+                || {
+                    view()
+                        .px_2()
+                        .h(px(24.0))
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(8.0))
+                        .bg(move || active_theme().accent_soft)
+                        .child(
+                            text("⌘ K")
+                                .text_size(px(13.0))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(move || active_theme().accent_soft_foreground),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
     }
-    Some(
-        preview_section("", r#"hero::kbd("⌘ K")"#, r#"<Kbd>⌘ K</Kbd>"#, || {
-            view()
-                .flex_row()
-                .gap_3()
-                .child(hero::kbd("⌘ K"))
-                .child(hero::kbd("⇧ ⌘ P"))
-                .child(hero::kbd("Enter"))
-        })
-        .into_element(),
-    )
 }
 
 fn typography_slot(demo: &str) -> Option<AnyElement> {

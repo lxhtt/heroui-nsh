@@ -5292,40 +5292,90 @@ fn color_area_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "color-area-with-dots"
-        | "color-area-space-and-channels"
-        | "color-area-render-function"
-        | "color-area-custom-styles" => {
-            let hue = match demo {
-                "color-area-with-dots" => 155.0_f32,
-                "color-area-space-and-channels" => 35.0_f32,
-                "color-area-render-function" => 330.0_f32,
-                _ => 220.0_f32,
-            };
-            let hex = signal("#0485f7".to_string());
-            let custom = demo == "color-area-custom-styles";
+        "color-area-with-dots" => {
+            let hex = signal("#10b981".to_string());
             Some(
                 preview_section(
                     "",
-                    r#"hero::color_area().hue(220.0)"#,
-                    r#"<ColorArea />"#,
+                    r#"hero::color_area().hue(155.0)"#,
+                    r#"<ColorArea><ColorArea.Thumb /></ColorArea>"#,
                     move || {
-                        let area =
-                            hero::color_area()
-                                .hue(hue)
-                                .on_change(move |ev: &StringChangeEvent| {
+                        hero::color_area()
+                            .hue(155.0)
+                            .on_change(move |ev: &StringChangeEvent| {
+                                let StringChangeEvent::Change { value } = ev;
+                                hex.set(value.to_string());
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "color-area-space-and-channels" => {
+            let hex = signal("#f59e0b".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::color_area().hue(35.0)"#,
+                    r#"<ColorArea colorSpace="hsb" xChannel="saturation" yChannel="brightness" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(hero::color_area().hue(35.0).on_change(
+                                move |ev: &StringChangeEvent| {
                                     let StringChangeEvent::Change { value } = ev;
                                     hex.set(value.to_string());
-                                });
-                        if custom {
-                            view()
-                                .p_2()
-                                .rounded(move || px(active_theme().radius_3xl()))
-                                .bg(move || active_theme().surface)
-                                .child(area)
-                        } else {
-                            view().child(area)
-                        }
+                                },
+                            ))
+                            .child(
+                                text(move || format!("HSB · {}", hex.get()))
+                                    .font_family(crate::highlight::MONO_FONT)
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "color-area-render-function" => {
+            let hex = signal("#e11d48".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::color_area().hue(330.0)"#,
+                    r#"<ColorArea render={(props) => <div {...props} data-custom="foo" />} />"#,
+                    move || {
+                        hero::color_area()
+                            .hue(330.0)
+                            .on_change(move |ev: &StringChangeEvent| {
+                                let StringChangeEvent::Change { value } = ev;
+                                hex.set(value.to_string());
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "color-area-custom-styles" => {
+            let hex = signal("#0485f7".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::surface().p_2().child(hero::color_area().hue(220.0))"#,
+                    r#"<ColorArea className="rounded-3xl p-2 bg-surface" />"#,
+                    move || {
+                        hero::surface()
+                            .p_2()
+                            .rounded(move || px(active_theme().radius_3xl()))
+                            .child(hero::color_area().hue(220.0).on_change(
+                                move |ev: &StringChangeEvent| {
+                                    let StringChangeEvent::Change { value } = ev;
+                                    hex.set(value.to_string());
+                                },
+                            ))
                     },
                 )
                 .into_element(),
@@ -5337,34 +5387,70 @@ fn color_area_slot(demo: &str) -> Option<AnyElement> {
 
 fn color_field_slot(demo: &str) -> Option<AnyElement> {
     let hex = signal("#0485f7".to_string());
-    match demo {
-        "color-field-basic" | "color-field-variants" | "color-field-full-width" => {
-            let is_full = demo == "color-field-full-width";
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::color_field().label("Brand color").value(move || hex.get())"#,
-                    r#"<ColorField label="Brand color" />"#,
-                    move || {
-                        let w = if is_full {
-                            view().w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
-                        } else {
-                            view().w(px(260.0))
-                        };
-                        w.child(
-                            hero::color_field()
-                                .label(move || tr("Brand color", "品牌色"))
-                                .value(move || hex.get())
-                                .on_change(move |ev: &StringChangeEvent| {
-                                    let StringChangeEvent::Change { value } = ev;
-                                    hex.set(value.to_string());
-                                }),
-                        )
-                    },
-                )
-                .into_element(),
+    let make = move |lbl_en: &'static str, lbl_zh: &'static str, full: bool, show_hex: bool| {
+        let cf = hero::color_field()
+            .label(move || tr(lbl_en, lbl_zh))
+            .value(move || hex.get())
+            .on_change(move |ev: &StringChangeEvent| {
+                let StringChangeEvent::Change { value } = ev;
+                hex.set(value.to_string());
+            });
+        let w = if full {
+            view().w(pct(1.0))
+        } else {
+            view().w(px(260.0))
+        };
+        let col = w.flex_col().gap_1p5().child(cf);
+        if show_hex {
+            col.child(
+                text(move || format!("HEX: {}", hex.get()))
+                    .font_family(crate::highlight::MONO_FONT)
+                    .text_size(px(12.0))
+                    .text_color(move || active_theme().muted),
             )
+        } else {
+            col
         }
+    };
+    match demo {
+        "color-field-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::color_field().label("Brand color").value(move || hex.get())"#,
+                r#"<ColorField label="Brand color" />"#,
+                move || make("Brand color", "品牌色", false, false),
+            )
+            .into_element(),
+        ),
+        "color-field-variants" => Some(
+            preview_section(
+                "",
+                r#"// Primary & Secondary ColorField"#,
+                r#"<ColorField variant="primary" /> <ColorField variant="secondary" />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .child(make("Primary", "主样式", false, false))
+                        .child(
+                            hero::surface()
+                                .p_3()
+                                .rounded(move || px(active_theme().radius_xl()))
+                                .child(make("Secondary", "次样式", false, false)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "color-field-full-width" => Some(
+            preview_section(
+                "",
+                r#"// Full width ColorField"#,
+                r#"<ColorField fullWidth label="Brand color" />"#,
+                move || make("Brand color", "品牌色", true, false),
+            )
+            .into_element(),
+        ),
         "color-field-on-surface" => Some(
             preview_section(
                 "",
@@ -5375,15 +5461,7 @@ fn color_field_slot(demo: &str) -> Option<AnyElement> {
                         .w(px(300.0))
                         .p_5()
                         .rounded(move || px(active_theme().radius_2xl()))
-                        .child(
-                            hero::color_field()
-                                .label(move || tr("Surface color", "表面颜色"))
-                                .value(move || hex.get())
-                                .on_change(move |ev: &StringChangeEvent| {
-                                    let StringChangeEvent::Change { value } = ev;
-                                    hex.set(value.to_string());
-                                }),
-                        )
+                        .child(make("Surface color", "表面颜色", false, false))
                 },
             )
             .into_element(),
@@ -5395,18 +5473,9 @@ fn color_field_slot(demo: &str) -> Option<AnyElement> {
                 r#"<ColorField><Label /><Input /><Description /></ColorField>"#,
                 move || {
                     view()
-                        .w(px(260.0))
                         .flex_col()
                         .gap_1()
-                        .child(
-                            hero::color_field()
-                                .label(move || tr("Accent", "强调色"))
-                                .value(move || hex.get())
-                                .on_change(move |ev: &StringChangeEvent| {
-                                    let StringChangeEvent::Change { value } = ev;
-                                    hex.set(value.to_string());
-                                }),
-                        )
+                        .child(make("Accent", "强调色", false, false))
                         .child(hero::description(move || {
                             tr(
                                 "Enter a 6-digit hex color code.",
@@ -5422,7 +5491,7 @@ fn color_field_slot(demo: &str) -> Option<AnyElement> {
                 "",
                 r#"hero::color_field() + hero::field_error(...)"#,
                 r#"<ColorField isInvalid><FieldError /></ColorField>"#,
-                move || {
+                || {
                     view()
                         .w(px(260.0))
                         .flex_col()
@@ -5450,7 +5519,7 @@ fn color_field_slot(demo: &str) -> Option<AnyElement> {
                 || {
                     view()
                         .w(px(260.0))
-                        .opacity(0.5)
+                        .opacity(move || active_theme().disabled_opacity)
                         .pointer_events(PointerEvents::None)
                         .child(
                             hero::color_field()
@@ -5461,36 +5530,90 @@ fn color_field_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
-        "color-field-required"
-        | "color-field-channel-editing"
-        | "color-field-controlled"
-        | "color-field-form-example"
-        | "color-field-render-function"
-        | "color-field-custom-styles" => Some(
+        "color-field-required" => Some(
             preview_section(
                 "",
-                r#"hero::color_field().label("Color").value(move || hex.get())"#,
+                r#"hero::color_field().label("Color *")"#,
+                r#"<ColorField isRequired />"#,
+                move || make("Color *", "颜色 *", false, true),
+            )
+            .into_element(),
+        ),
+        "color-field-channel-editing" => Some(
+            preview_section(
+                "",
+                r#"// Channel editing hex ColorField"#,
+                r#"<ColorField channel="red|green|blue" />"#,
+                move || make("Hex channel", "Hex 通道", false, true),
+            )
+            .into_element(),
+        ),
+        "color-field-controlled" => Some(
+            preview_section(
+                "",
+                r#"hero::color_field().value(move || hex.get())"#,
                 r#"<ColorField value={color} onChange={setColor} />"#,
+                move || make("Color", "颜色", false, true),
+            )
+            .into_element(),
+        ),
+        "color-field-form-example" => {
+            let msg = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// ColorField inside submit form"#,
+                    r#"<Form><ColorField /><Button type="submit">Apply</Button></Form>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2()
+                            .child(make("Theme accent", "主题强调色", false, false))
+                            .child(
+                                hero::button(move || tr("Apply", "应用"))
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || {
+                                        msg.set(format!(
+                                            "{} {}",
+                                            tr("Saved:", "已保存:"),
+                                            hex.get()
+                                        ))
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                (!msg.get().is_empty()).then(|| {
+                                    text(move || msg.get())
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().success)
+                                        .into_element()
+                                })
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "color-field-render-function" => Some(
+            preview_section(
+                "",
+                r#"hero::color_field().label("Color")"#,
+                r#"<ColorField render={(props) => <div {...props} />} />"#,
+                move || make("Color", "颜色", false, true),
+            )
+            .into_element(),
+        ),
+        "color-field-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Custom styled ColorField wrapper"#,
+                r#"<ColorField className="rounded-xl bg-default p-3" />"#,
                 move || {
                     view()
-                        .w(px(260.0))
-                        .flex_col()
-                        .gap_2()
-                        .child(
-                            hero::color_field()
-                                .label(move || tr("Color", "颜色"))
-                                .value(move || hex.get())
-                                .on_change(move |ev: &StringChangeEvent| {
-                                    let StringChangeEvent::Change { value } = ev;
-                                    hex.set(value.to_string());
-                                }),
-                        )
-                        .child(
-                            text(move || format!("HEX: {}", hex.get()))
-                                .font_family(crate::highlight::MONO_FONT)
-                                .text_size(px(12.0))
-                                .text_color(move || active_theme().muted),
-                        )
+                        .p_3()
+                        .rounded(move || px(active_theme().radius_xl()))
+                        .bg(move || active_theme().default)
+                        .child(make("Custom Color", "自定义颜色", false, true))
                 },
             )
             .into_element(),
@@ -5502,101 +5625,238 @@ fn color_field_slot(demo: &str) -> Option<AnyElement> {
 fn color_picker_slot(demo: &str) -> Option<AnyElement> {
     let open = signal(false);
     let hex = signal("#0485f7".to_string());
+    let picker = move || {
+        hero::color_picker()
+            .value(move || hex.get())
+            .open(move || open.get())
+            .on_toggle(move || open.update(|o| *o = !*o))
+            .on_change(move |ev: &PickerToggleEvent| {
+                if let PickerToggleEvent::Change { value } = ev {
+                    hex.set(value.to_string());
+                }
+            })
+    };
     match demo {
-        "color-picker-basic"
-        | "color-picker-controlled"
-        | "color-picker-with-swatches"
-        | "color-picker-with-fields"
-        | "color-picker-with-sliders"
-        | "color-picker-custom-styles" => {
-            let show_swatches = demo == "color-picker-with-swatches";
-            let show_value =
-                demo == "color-picker-controlled" || demo == "color-picker-with-fields";
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::color_picker().value(move || hex.get()).open(move || open.get())"#,
-                    r#"<ColorPicker />"#,
-                    move || {
-                        let mut col = view().flex_col().items_center().gap_3().child(
-                            hero::color_picker()
+        "color-picker-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::color_picker().value(move || hex.get()).open(move || open.get())"#,
+                r#"<ColorPicker />"#,
+                picker,
+            )
+            .into_element(),
+        ),
+        "color-picker-controlled" => Some(
+            preview_section(
+                "",
+                r#"hero::color_picker().value(move || hex.get())"#,
+                r#"<ColorPicker value={color} onChange={setColor} />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .items_center()
+                        .gap_2()
+                        .child(picker())
+                        .child(
+                            text(move || format!("{}: {}", tr("Value", "当前值"), hex.get()))
+                                .font_family(crate::highlight::MONO_FONT)
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "color-picker-with-swatches" => Some(
+            preview_section(
+                "",
+                r#"// ColorPicker paired with quick swatches"#,
+                r#"<ColorPicker><ColorSwatchPicker /></ColorPicker>"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .items_center()
+                        .gap_3()
+                        .child(picker())
+                        .child(
+                            hero::color_swatch_picker()
+                                .colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48")
                                 .value(move || hex.get())
-                                .open(move || open.get())
-                                .on_toggle(move || open.update(|o| *o = !*o))
-                                .on_change(move |ev: &PickerToggleEvent| {
-                                    if let PickerToggleEvent::Change { value } = ev {
-                                        hex.set(value.to_string());
-                                    }
+                                .on_change(move |ev: &StringChangeEvent| {
+                                    let StringChangeEvent::Change { value } = ev;
+                                    hex.set(value.to_string());
                                 }),
-                        );
-                        if show_swatches {
-                            col = col.child(
-                                hero::color_swatch_picker()
-                                    .colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48")
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "color-picker-with-fields" => Some(
+            preview_section(
+                "",
+                r#"// ColorPicker paired with ColorField readout"#,
+                r#"<ColorPicker><ColorField /></ColorPicker>"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .items_center()
+                        .gap_3()
+                        .child(picker())
+                        .child(
+                            view().w(px(220.0)).child(
+                                hero::color_field()
+                                    .label("HEX")
                                     .value(move || hex.get())
                                     .on_change(move |ev: &StringChangeEvent| {
                                         let StringChangeEvent::Change { value } = ev;
                                         hex.set(value.to_string());
                                     }),
-                            );
-                        }
-                        if show_value {
-                            col = col.child(
-                                text(move || format!("{}: {}", tr("Value", "当前值"), hex.get()))
-                                    .font_family(crate::highlight::MONO_FONT)
-                                    .text_size(px(12.5))
-                                    .text_color(move || active_theme().muted),
-                            );
-                        }
-                        col
-                    },
-                )
-                .into_element(),
+                            ),
+                        )
+                },
             )
-        }
+            .into_element(),
+        ),
+        "color-picker-with-sliders" => Some(
+            preview_section(
+                "",
+                r#"// ColorPicker paired with ColorSlider"#,
+                r#"<ColorPicker><ColorSlider channel="hue" /></ColorPicker>"#,
+                move || {
+                    let hue = signal(208.0_f32);
+                    view()
+                        .flex_col()
+                        .items_center()
+                        .gap_3()
+                        .child(picker())
+                        .child(
+                            view().w(px(260.0)).child(
+                                hero::color_slider()
+                                    .label("Hue")
+                                    .hue(move || hue.get())
+                                    .on_change(move |ev: &HueChangeEvent| {
+                                        let HueChangeEvent::Change { hue: h } = ev;
+                                        hue.set(*h);
+                                    }),
+                            ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "color-picker-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().p_4().child(hero::color_picker())"#,
+                r#"<ColorPicker className="rounded-2xl bg-surface p-4" />"#,
+                move || {
+                    hero::surface()
+                        .p_4()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(picker())
+                },
+            )
+            .into_element(),
+        ),
         _ => None,
     }
 }
 
 fn color_slider_slot(demo: &str) -> Option<AnyElement> {
     let hue = signal(208.0_f32);
-    match demo {
-        "color-slider-basic"
-        | "color-slider-controlled"
-        | "color-slider-channels"
-        | "color-slider-alpha-channel"
-        | "color-slider-rgb-channels"
-        | "color-slider-render-function"
-        | "color-slider-custom-styles" => {
-            let show_val = demo == "color-slider-controlled";
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::color_slider().label("Hue").hue(move || hue.get())"#,
-                    r#"<ColorSlider label="Hue" />"#,
-                    move || {
-                        let mut col = view().w(px(320.0)).flex_col().gap_2().child(
-                            hero::color_slider()
-                                .label("Hue")
-                                .hue(move || hue.get())
-                                .on_change(move |ev: &HueChangeEvent| {
-                                    let HueChangeEvent::Change { hue: h } = ev;
-                                    hue.set(*h);
-                                }),
-                        );
-                        if show_val {
-                            col = col.child(
-                                text(move || format!("Hue: {:.0}°", hue.get()))
-                                    .text_size(px(12.0))
-                                    .text_color(move || active_theme().muted),
-                            );
-                        }
-                        col
-                    },
-                )
-                .into_element(),
+    let make = move |lbl: &'static str, show_val: bool| {
+        let s = hero::color_slider()
+            .label(lbl)
+            .hue(move || hue.get())
+            .on_change(move |ev: &HueChangeEvent| {
+                let HueChangeEvent::Change { hue: h } = ev;
+                hue.set(*h);
+            });
+        let col = view()
+            .w(px(320.0))
+            .max_w(pct(1.0))
+            .flex_col()
+            .gap_2()
+            .child(s);
+        if show_val {
+            col.child(
+                text(move || format!("{}: {:.0}°", lbl, hue.get()))
+                    .text_size(px(12.0))
+                    .text_color(move || active_theme().muted),
             )
+        } else {
+            col
         }
+    };
+    match demo {
+        "color-slider-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::color_slider().label("Hue").hue(move || hue.get())"#,
+                r#"<ColorSlider label="Hue" />"#,
+                move || make("Hue", false),
+            )
+            .into_element(),
+        ),
+        "color-slider-controlled" => Some(
+            preview_section(
+                "",
+                r#"hero::color_slider().hue(move || hue.get())"#,
+                r#"<ColorSlider value={color} onChange={setColor} />"#,
+                move || make("Hue", true),
+            )
+            .into_element(),
+        ),
+        "color-slider-channels" => Some(
+            preview_section(
+                "",
+                r#"hero::color_slider().label("Saturation")"#,
+                r#"<ColorSlider channel="saturation" />"#,
+                move || make("Saturation", true),
+            )
+            .into_element(),
+        ),
+        "color-slider-alpha-channel" => Some(
+            preview_section(
+                "",
+                r#"hero::color_slider().label("Alpha")"#,
+                r#"<ColorSlider channel="alpha" />"#,
+                move || make("Alpha", true),
+            )
+            .into_element(),
+        ),
+        "color-slider-rgb-channels" => Some(
+            preview_section(
+                "",
+                r#"// RGB channel ColorSliders"#,
+                r#"<ColorSlider channel="red" /> <ColorSlider channel="green" />"#,
+                move || make("RGB Hue", true),
+            )
+            .into_element(),
+        ),
+        "color-slider-render-function" => Some(
+            preview_section(
+                "",
+                r#"hero::color_slider().label("Hue")"#,
+                r#"<ColorSlider render={(props) => <div {...props} />} />"#,
+                move || make("Hue", false),
+            )
+            .into_element(),
+        ),
+        "color-slider-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().p_4().child(hero::color_slider())"#,
+                r#"<ColorSlider className="rounded-2xl bg-surface p-4" />"#,
+                move || {
+                    hero::surface()
+                        .p_4()
+                        .rounded(move || px(active_theme().radius_2xl()))
+                        .child(make("Hue", false))
+                },
+            )
+            .into_element(),
+        ),
         "color-slider-disabled" => Some(
             preview_section(
                 "",
@@ -5605,7 +5865,8 @@ fn color_slider_slot(demo: &str) -> Option<AnyElement> {
                 || {
                     view()
                         .w(px(320.0))
-                        .opacity(0.5)
+                        .max_w(pct(1.0))
+                        .opacity(move || active_theme().disabled_opacity)
                         .pointer_events(PointerEvents::None)
                         .child(hero::color_slider().label("Hue").hue(208.0))
                 },
@@ -5618,7 +5879,7 @@ fn color_slider_slot(demo: &str) -> Option<AnyElement> {
                 r#"hero::color_slider().label("Hue").hue(180.0)"#,
                 r#"<ColorSlider orientation="vertical" />"#,
                 move || {
-                    view().w(px(320.0)).child(
+                    view().w(px(320.0)).max_w(pct(1.0)).child(
                         hero::color_slider()
                             .label("Hue")
                             .hue(move || hue.get())
@@ -5687,15 +5948,27 @@ fn color_swatch_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
-        "color-swatch-shapes"
-        | "color-swatch-transparency"
-        | "color-swatch-render-function"
-        | "color-swatch-accessibility"
-        | "color-swatch-custom-styles" => Some(
+        "color-swatch-shapes" => Some(
             preview_section(
                 "",
-                r##"hero::color_swatch().color("#0485f7").size(36.0)"##,
-                r##"<ColorSwatch color="#0485f7" />"##,
+                r#"// Square and circular color swatches"#,
+                r#"<ColorSwatch shape="square|circle" />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .gap_3()
+                        .child(hero::color_swatch().color("#0485f7").size(36.0))
+                        .child(hero::color_swatch().color("#7c3aed").size(36.0))
+                        .child(hero::color_swatch().color("#10b981").size(36.0))
+                },
+            )
+            .into_element(),
+        ),
+        "color-swatch-transparency" => Some(
+            preview_section(
+                "",
+                r#"// Semi-transparent color swatches"#,
+                r#"<ColorSwatch color="rgba(4,133,247,0.5)" />"#,
                 || {
                     view()
                         .flex_row()
@@ -5707,70 +5980,102 @@ fn color_swatch_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
+        "color-swatch-render-function" => Some(
+            preview_section(
+                "",
+                r##"hero::color_swatch().color("#0485f7")"##,
+                r#"<ColorSwatch render={(props) => <div {...props} />} />"#,
+                || {
+                    view()
+                        .flex_row()
+                        .gap_3()
+                        .child(hero::color_swatch().color("#0485f7").size(36.0))
+                        .child(hero::color_swatch().color("#10b981").size(36.0))
+                },
+            )
+            .into_element(),
+        ),
+        "color-swatch-accessibility" => Some(
+            preview_section(
+                "",
+                r##"hero::color_swatch().color("#0485f7")"##,
+                r##"<ColorSwatch color="#0485f7" colorName="Brand Blue" />"##,
+                || {
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .child(hero::color_swatch().color("#0485f7").size(28.0))
+                        .child(
+                            text("Brand Blue")
+                                .text_size(px(13.0))
+                                .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "color-swatch-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().p_3().child(hero::color_swatch()...)"#,
+                r#"<ColorSwatch className="ring-2 ring-accent" />"#,
+                || {
+                    hero::surface()
+                        .p_3()
+                        .rounded(move || px(active_theme().radius_xl()))
+                        .child(
+                            view()
+                                .flex_row()
+                                .gap_3()
+                                .child(hero::color_swatch().color("#0485f7").size(36.0))
+                                .child(hero::color_swatch().color("#f59e0b").size(36.0)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
         _ => None,
     }
 }
 
 fn color_swatch_picker_slot(demo: &str) -> Option<AnyElement> {
     let v = signal("#0485f7".to_string());
-    match demo {
-        "color-swatch-picker-disabled" => Some(
-            preview_section(
-                "",
-                r#"// Disabled ColorSwatchPicker"#,
-                r#"<ColorSwatchPicker isDisabled />"#,
-                || {
-                    view()
-                        .opacity(0.5)
-                        .pointer_events(PointerEvents::None)
-                        .child(
-                            hero::color_swatch_picker()
-                                .colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48")
-                                .value("#0485f7"),
-                        )
-                },
+    let make = move |show_val: bool| {
+        let p = hero::color_swatch_picker()
+            .colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48")
+            .value(move || v.get())
+            .on_change(move |ev: &StringChangeEvent| {
+                let StringChangeEvent::Change { value } = ev;
+                v.set(value.to_string());
+            });
+        let col = view().flex_col().items_center().gap_2().child(p);
+        if show_val {
+            col.child(
+                text(move || format!("{}: {}", tr("Selected", "已选"), v.get()))
+                    .font_family(crate::highlight::MONO_FONT)
+                    .text_size(px(12.0))
+                    .text_color(move || active_theme().muted),
             )
-            .into_element(),
-        ),
-        "color-swatch-picker-basic"
-        | "color-swatch-picker-variants"
-        | "color-swatch-picker-sizes"
-        | "color-swatch-picker-stack-layout"
-        | "color-swatch-picker-default-value"
-        | "color-swatch-picker-controlled"
-        | "color-swatch-picker-custom-indicator"
-        | "color-swatch-picker-render-function"
-        | "color-swatch-picker-custom-styles" => {
-            let show_val = demo == "color-swatch-picker-controlled";
-            Some(
-                preview_section(
-                    "",
-                    r##"hero::color_swatch_picker().colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48")"##,
-                    r#"<ColorSwatchPicker />"#,
-                    move || {
-                        let mut col = view().flex_col().items_center().gap_2().child(
-                            hero::color_swatch_picker()
-                                .colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48")
-                                .value(move || v.get())
-                                .on_change(move |ev: &StringChangeEvent| {
-                                    let StringChangeEvent::Change { value } = ev;
-                                    v.set(value.to_string());
-                                }),
-                        );
-                        if show_val {
-                            col = col.child(
-                                text(move || format!("{}: {}", tr("Selected", "已选"), v.get()))
-                                    .font_family(crate::highlight::MONO_FONT)
-                                    .text_size(px(12.0))
-                                    .text_color(move || active_theme().muted),
-                            );
-                        }
-                        col
-                    },
-                )
-                .into_element(),
-            )
+        } else {
+            col
         }
+    };
+    match demo {
+        "color-swatch-picker-disabled" => Some(preview_section("", r#"// Disabled ColorSwatchPicker"#, r#"<ColorSwatchPicker isDisabled />"#, || {
+            view().opacity(move || active_theme().disabled_opacity).pointer_events(PointerEvents::None).child(hero::color_swatch_picker().colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48").value("#0485f7"))
+        }).into_element()),
+        "color-swatch-picker-basic" => Some(preview_section("", r##"hero::color_swatch_picker().colors("#0485f7,#7c3aed,#10b981,#f59e0b,#e11d48")"##, r#"<ColorSwatchPicker />"#, move || make(false)).into_element()),
+        "color-swatch-picker-variants" => Some(preview_section("", r#"// Default & Surface ColorSwatchPicker"#, r#"<ColorSwatchPicker variant="circle|square" />"#, move || make(false)).into_element()),
+        "color-swatch-picker-sizes" => Some(preview_section("", r#"hero::color_swatch_picker().colors(...)"#, r#"<ColorSwatchPicker size="sm|md|lg" />"#, move || make(false)).into_element()),
+        "color-swatch-picker-stack-layout" => Some(preview_section("", r#"hero::color_swatch_picker().colors(...)"#, r#"<ColorSwatchPicker layout="stack" />"#, move || make(false)).into_element()),
+        "color-swatch-picker-default-value" => Some(preview_section("", r##"hero::color_swatch_picker().value("#7c3aed")"##, r##"<ColorSwatchPicker defaultValue="#7c3aed" />"##, move || make(true)).into_element()),
+        "color-swatch-picker-controlled" => Some(preview_section("", r#"hero::color_swatch_picker().value(move || v.get())"#, r#"<ColorSwatchPicker value={color} onChange={setColor} />"#, move || make(true)).into_element()),
+        "color-swatch-picker-custom-indicator" => Some(preview_section("", r#"hero::color_swatch_picker().colors(...)"#, r#"<ColorSwatchPicker><ColorSwatchPicker.Indicator /></ColorSwatchPicker>"#, move || make(false)).into_element()),
+        "color-swatch-picker-render-function" => Some(preview_section("", r#"hero::color_swatch_picker().colors(...)"#, r#"<ColorSwatchPicker render={(props) => <div {...props} />} />"#, move || make(false)).into_element()),
+        "color-swatch-picker-custom-styles" => Some(preview_section("", r#"hero::surface().p_3().child(hero::color_swatch_picker())"#, r#"<ColorSwatchPicker className="rounded-2xl bg-surface p-3" />"#, move || {
+            hero::surface().p_3().rounded(move || px(active_theme().radius_2xl())).child(make(true))
+        }).into_element()),
         _ => None,
     }
 }

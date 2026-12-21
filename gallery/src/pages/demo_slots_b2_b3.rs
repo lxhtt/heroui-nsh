@@ -1821,68 +1821,395 @@ fn input_otp_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "input-otp-variants"
-        | "input-otp-on-surface"
-        | "input-otp-disabled"
-        | "input-otp-controlled"
-        | "input-otp-on-complete"
-        | "input-otp-form-example"
-        | "input-otp-with-pattern"
-        | "input-otp-with-validation"
-        | "input-otp-custom-styles" => {
-            let code = signal(if demo == "input-otp-on-complete" {
-                "123456".to_string()
-            } else {
-                "24".to_string()
-            });
-            let is_dis = demo == "input-otp-disabled";
-            let is_inv = demo == "input-otp-with-validation";
-            let is_surf = demo == "input-otp-on-surface";
+        "input-otp-variants" => {
+            let v1 = signal(String::new());
+            let v2 = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Primary & Secondary InputOTP variants"#,
+                    r#"<InputOTP maxLength={6} variant="primary" /> <InputOTP maxLength={6} variant="secondary" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_5()
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_2()
+                                    .child(hero::label(move || tr("Primary variant", "主样式")))
+                                    .child(
+                                        hero::input_otp()
+                                            .length(6)
+                                            .value(move || v1.get())
+                                            .on_change(move |ev: &ValueStringEvent| {
+                                                let ValueStringEvent::Change { value } = ev;
+                                                v1.set(value.to_string());
+                                            }),
+                                    ),
+                            )
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_2()
+                                    .child(hero::label(move || tr("Secondary variant", "次样式")))
+                                    .child(
+                                        hero::surface()
+                                            .p_3()
+                                            .rounded(move || px(active_theme().radius_xl()))
+                                            .child(
+                                                hero::input_otp()
+                                                    .length(6)
+                                                    .value(move || v2.get())
+                                                    .on_change(move |ev: &ValueStringEvent| {
+                                                        let ValueStringEvent::Change { value } = ev;
+                                                        v2.set(value.to_string());
+                                                    }),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "input-otp-on-surface" => {
+            let code = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::surface().p_4().child(hero::input_otp().length(6))"#,
+                    r#"<Surface><InputOTP maxLength={6} variant="secondary" /></Surface>"#,
+                    move || {
+                        hero::surface()
+                            .p_5()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_2()
+                                    .child(hero::label(move || tr("Verify account", "验证账户")))
+                                    .child(
+                                        hero::input_otp()
+                                            .length(6)
+                                            .value(move || code.get())
+                                            .on_change(move |ev: &ValueStringEvent| {
+                                                let ValueStringEvent::Change { value } = ev;
+                                                code.set(value.to_string());
+                                            }),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "input-otp-disabled" => Some(
+            preview_section(
+                "",
+                r#"// Disabled InputOTP"#,
+                r#"<InputOTP isDisabled maxLength={6} value="123456" />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(hero::label(move || tr("Verification code", "验证码")))
+                        .child(hero::input_otp().length(6).value("123456"))
+                },
+            )
+            .into_element(),
+        ),
+        "input-otp-controlled" => {
+            let code = signal("24".to_string());
             Some(
                 preview_section(
                     "",
                     r#"hero::input_otp().length(6).value(move || code.get())"#,
                     r#"<InputOTP maxLength={6} value={code} onChange={setCode} />"#,
                     move || {
-                        let otp = hero::input_otp()
-                            .length(6)
-                            .value(move || code.get())
-                            .on_change(move |ev: &ValueStringEvent| {
-                                let ValueStringEvent::Change { value } = ev;
-                                code.set(value.to_string());
-                            });
-                        let mut inner = view().flex_col().items_center().gap_2().child(if is_dis {
-                            view().opacity(0.55).child(otp)
-                        } else {
-                            view().child(otp)
-                        });
-                        if is_inv {
-                            inner = inner.child(hero::field_error(move || {
-                                tr("Verification code is invalid.", "验证码无效。")
-                            }));
-                        }
-                        inner = inner.child(
-                            text(move || {
-                                let v = code.get();
-                                if v.len() == 6 {
-                                    format!("{} ({v})", tr("Complete!", "已填完！"))
-                                } else {
-                                    format!("{}: {v}", tr("Value", "当前值"))
-                                }
-                            })
-                            .text_size(px(12.0))
-                            .text_color(move || active_theme().muted),
-                        );
-                        if is_surf {
-                            view().child(
-                                hero::surface()
-                                    .p_4()
-                                    .rounded(move || px(active_theme().radius_2xl()))
-                                    .child(inner),
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2p5()
+                            .child(
+                                hero::input_otp()
+                                    .length(6)
+                                    .value(move || code.get())
+                                    .on_change(move |ev: &ValueStringEvent| {
+                                        let ValueStringEvent::Change { value } = ev;
+                                        code.set(value.to_string());
+                                    }),
                             )
-                        } else {
-                            inner
-                        }
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(
+                                        text(move || {
+                                            format!("{}: {}", tr("Value", "当前值"), code.get())
+                                        })
+                                        .text_size(px(12.5))
+                                        .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("Fill 123456", "填入 123456"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || code.set("123456".to_string())),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("Clear", "清空"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || code.set(String::new())),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "input-otp-on-complete" => {
+            let code = signal("123456".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Triggers complete status when all 6 digits are entered"#,
+                    r#"<InputOTP maxLength={6} onComplete={handleComplete} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::input_otp()
+                                    .length(6)
+                                    .value(move || code.get())
+                                    .on_change(move |ev: &ValueStringEvent| {
+                                        let ValueStringEvent::Change { value } = ev;
+                                        code.set(value.to_string());
+                                    }),
+                            )
+                            .child(
+                                text(move || {
+                                    let v = code.get();
+                                    if v.len() == 6 {
+                                        format!("{} ({v})", tr("Complete!", "已填完！"))
+                                    } else {
+                                        format!(
+                                            "{} {}/6",
+                                            tr("Digits entered:", "已输入位数:"),
+                                            v.len()
+                                        )
+                                    }
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || {
+                                    if code.get().len() == 6 {
+                                        active_theme().success
+                                    } else {
+                                        active_theme().muted
+                                    }
+                                }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "input-otp-form-example" => {
+            let code = signal(String::new());
+            let status = signal(String::new());
+            let is_err = signal(false);
+            let busy = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// OTP verification form (try 123456)"#,
+                    r#"<Form onSubmit={handleSubmit}><InputOTP maxLength={6} /><Button type="submit">Verify</Button></Form>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_3()
+                            .child(hero::label(move || {
+                                tr("Two-factor code (use 123456)", "双因素验证码（输入 123456）")
+                            }))
+                            .child(
+                                hero::input_otp()
+                                    .length(6)
+                                    .value(move || code.get())
+                                    .on_change(move |ev: &ValueStringEvent| {
+                                        let ValueStringEvent::Change { value } = ev;
+                                        code.set(value.to_string());
+                                        status.set(String::new());
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                let msg = status.get();
+                                (!msg.is_empty()).then(|| {
+                                    text(msg)
+                                        .text_size(px(12.5))
+                                        .text_color(move || {
+                                            if is_err.get() {
+                                                active_theme().danger
+                                            } else {
+                                                active_theme().success
+                                            }
+                                        })
+                                        .into_element()
+                                })
+                            }))
+                            .child(
+                                hero::button(move || {
+                                    if busy.get() {
+                                        tr("Verifying...", "验证中...")
+                                    } else {
+                                        tr("Verify Code", "验证代码")
+                                    }
+                                })
+                                .variant(ButtonVariant::Primary)
+                                .size(ButtonSize::Sm)
+                                .on_press(move || {
+                                    let v = code.get();
+                                    if v.len() != 6 {
+                                        is_err.set(true);
+                                        status.set(
+                                            tr("Please enter all 6 digits.", "请输入完整 6 位数字。")
+                                                .to_string(),
+                                        );
+                                        return;
+                                    }
+                                    busy.set(true);
+                                    let t = nsh_core::element::timer(
+                                        std::time::Duration::from_millis(450),
+                                    );
+                                    spawn(async move {
+                                        t.await;
+                                        busy.set(false);
+                                        if code.get() == "123456" {
+                                            is_err.set(false);
+                                            status.set(
+                                                tr("Code verified!", "验证成功！").to_string(),
+                                            );
+                                        } else {
+                                            is_err.set(true);
+                                            status.set(
+                                                tr("Invalid code. Try 123456.", "验证码错误，请尝试 123456。")
+                                                    .to_string(),
+                                            );
+                                        }
+                                    });
+                                }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "input-otp-with-pattern" => {
+            let code = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Alphabetic-only OTP input"#,
+                    r#"<InputOTP maxLength={6} pattern={REGEXP_ONLY_CHARS} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .child(hero::label(move || {
+                                tr("Enter code (letters only)", "输入验证码（仅限字母）")
+                            }))
+                            .child(hero::description(move || {
+                                tr(
+                                    "Only alphabetic characters are allowed",
+                                    "仅允许输入英文字母",
+                                )
+                            }))
+                            .child(
+                                hero::input_otp()
+                                    .length(6)
+                                    .value(move || code.get())
+                                    .on_change(move |ev: &ValueStringEvent| {
+                                        let ValueStringEvent::Change { value } = ev;
+                                        let filtered: String = value
+                                            .chars()
+                                            .filter(|c| c.is_ascii_alphabetic())
+                                            .collect();
+                                        code.set(filtered);
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "input-otp-with-validation" => {
+            let code = signal("12".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// OTP validation error state"#,
+                    r#"<InputOTP isInvalid maxLength={6} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::input_otp()
+                                    .length(6)
+                                    .value(move || code.get())
+                                    .on_change(move |ev: &ValueStringEvent| {
+                                        let ValueStringEvent::Change { value } = ev;
+                                        code.set(value.to_string());
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                (code.get().len() < 6).then(|| {
+                                    hero::field_error(move || {
+                                        tr("Verification code is invalid.", "验证码无效。")
+                                    })
+                                    .into_element()
+                                })
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "input-otp-custom-styles" => {
+            let code = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Custom styled OTP container with resend link"#,
+                    r#"<InputOTP maxLength={6}><InputOTP.Slot className="..." /></InputOTP><Link>Resend code</Link>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2p5()
+                            .p_4()
+                            .rounded(move || px(active_theme().radius_xl()))
+                            .bg(move || active_theme().default)
+                            .child(hero::label(move || tr("Verify account", "验证账户")))
+                            .child(
+                                hero::input_otp()
+                                    .length(6)
+                                    .value(move || code.get())
+                                    .on_change(move |ev: &ValueStringEvent| {
+                                        let ValueStringEvent::Change { value } = ev;
+                                        code.set(value.to_string());
+                                    }),
+                            )
+                            .child(
+                                hero::link(move || tr("Resend code", "重新发送验证码"))
+                                    .on_press(move || code.set(String::new())),
+                            )
                     },
                 )
                 .into_element(),
@@ -2014,68 +2341,472 @@ fn number_field_slot(demo: &str) -> Option<AnyElement> {
                         .on_change(move |ev: &ValueNumberEvent| { let ValueNumberEvent::Change { value } = ev; guests.set(*value); })),
             ).into_element())
         }
-        "number-field-variants"
-        | "number-field-on-surface"
-        | "number-field-with-description"
-        | "number-field-required"
-        | "number-field-disabled"
-        | "number-field-full-width"
-        | "number-field-controlled"
-        | "number-field-with-step"
-        | "number-field-with-format-options"
-        | "number-field-form-example"
-        | "number-field-custom-icons"
-        | "number-field-with-chevrons"
-        | "number-field-render-function" => {
-            let val = signal(10_f32);
-            let step = if demo == "number-field-with-step" {
-                5_f32
-            } else {
-                1_f32
-            };
-            let is_dis = demo == "number-field-disabled";
-            let is_surf = demo == "number-field-on-surface";
-            let is_desc = demo == "number-field-with-description";
+        "number-field-variants" => {
+            let v1 = signal(10_f32);
+            let v2 = signal(20_f32);
             Some(
                 preview_section(
                     "",
-                    r#"hero::number_field().label("Quantity").value(move || val.get()).step(1.0)"#,
-                    r#"<NumberField value={val} onChange={setVal} step={1} />"#,
+                    r#"// Primary & Secondary NumberField variants"#,
+                    r#"<NumberField variant="primary" /> <NumberField variant="secondary" />"#,
                     move || {
-                        let nf = hero::number_field()
-                            .label(move || tr("Quantity", "数量"))
-                            .value(move || val.get())
-                            .min(0.0)
-                            .max(100.0)
-                            .step(step)
-                            .disabled(is_dis)
-                            .on_change(move |ev: &ValueNumberEvent| {
-                                let ValueNumberEvent::Change { value } = ev;
-                                val.set(*value);
-                            });
-                        let mut col = view().flex_col().gap_1().w(px(280.0)).child(if is_dis {
-                            view().opacity(0.55).child(nf)
-                        } else {
-                            view().child(nf)
-                        });
-                        if is_desc {
-                            col = col.child(hero::description(move || {
-                                tr(
-                                    "Enter a value between 0 and 100.",
-                                    "请输入 0 到 100 之间的数值。",
-                                )
-                            }));
-                        }
-                        if is_surf {
-                            view().child(
-                                hero::surface()
-                                    .p_4()
-                                    .rounded(move || px(active_theme().radius_2xl()))
-                                    .child(col),
+                        view()
+                            .flex_col()
+                            .gap_4()
+                            .w(px(260.0))
+                            .child(
+                                hero::number_field()
+                                    .label(move || tr("Primary", "主样式"))
+                                    .value(move || v1.get())
+                                    .on_change(move |ev: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = ev;
+                                        v1.set(*value);
+                                    }),
                             )
-                        } else {
-                            col
-                        }
+                            .child(
+                                hero::surface()
+                                    .p_3()
+                                    .rounded(move || px(active_theme().radius_xl()))
+                                    .child(
+                                        hero::number_field()
+                                            .label(move || tr("Secondary", "次样式"))
+                                            .value(move || v2.get())
+                                            .on_change(move |ev: &ValueNumberEvent| {
+                                                let ValueNumberEvent::Change { value } = ev;
+                                                v2.set(*value);
+                                            }),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-on-surface" => {
+            let val = signal(10_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::surface().p_4().child(hero::number_field().label("Quantity"))"#,
+                    r#"<Surface><NumberField variant="secondary" /></Surface>"#,
+                    move || {
+                        hero::surface()
+                            .p_4()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(
+                                view().w(px(260.0)).child(
+                                    hero::number_field()
+                                        .label(move || tr("Quantity", "数量"))
+                                        .value(move || val.get())
+                                        .min(0.0)
+                                        .max(100.0)
+                                        .on_change(move |ev: &ValueNumberEvent| {
+                                            let ValueNumberEvent::Change { value } = ev;
+                                            val.set(*value);
+                                        }),
+                                ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-with-description" => {
+            let val = signal(10_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"view().child(hero::number_field()...).child(hero::description(...))"#,
+                    r#"<NumberField><Label>Quantity</Label>...<Description /></NumberField>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .w(px(260.0))
+                            .child(
+                                hero::number_field()
+                                    .label(move || tr("Quantity", "数量"))
+                                    .value(move || val.get())
+                                    .min(0.0)
+                                    .max(100.0)
+                                    .on_change(move |ev: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = ev;
+                                        val.set(*value);
+                                    }),
+                            )
+                            .child(hero::description(move || {
+                                tr("Enter a value between 0 and 100.", "请输入 0 到 100 之间的数值。")
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-required" => {
+            let val = signal(0_f32);
+            let submitted = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Required NumberField with minimum validation"#,
+                    r#"<NumberField isRequired minValue={1} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2()
+                            .w(px(260.0))
+                            .child(
+                                hero::number_field()
+                                    .label(move || tr("Seats *", "席位数量 *"))
+                                    .value(move || val.get())
+                                    .min(0.0)
+                                    .max(50.0)
+                                    .on_change(move |ev: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = ev;
+                                        val.set(*value);
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                (submitted.get() && val.get() < 1.0).then(|| {
+                                    hero::field_error(move || {
+                                        tr("Please select at least 1 seat.", "请至少选择 1 个席位。")
+                                    })
+                                    .into_element()
+                                })
+                            }))
+                            .child(
+                                hero::button(move || tr("Submit", "提交"))
+                                    .variant(ButtonVariant::Primary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || submitted.set(true)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::number_field().label("Quantity").disabled(true).value(42.0)"#,
+                r#"<NumberField isDisabled defaultValue={42} />"#,
+                move || {
+                    view()
+                        .w(px(260.0))
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(
+                            hero::number_field()
+                                .label(move || tr("Quantity", "数量"))
+                                .value(42.0)
+                                .disabled(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "number-field-full-width" => {
+            let val = signal(12_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Full width NumberField"#,
+                    r#"<NumberField fullWidth defaultValue={12} />"#,
+                    move || {
+                        view().w(px(360.0)).max_w(pct_full()).child(
+                            hero::number_field()
+                                .label(move || tr("Budget", "预算"))
+                                .value(move || val.get())
+                                .min(0.0)
+                                .max(1000.0)
+                                .on_change(move |ev: &ValueNumberEvent| {
+                                    let ValueNumberEvent::Change { value } = ev;
+                                    val.set(*value);
+                                }),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-controlled" => {
+            let val = signal(10_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::number_field().value(move || val.get())"#,
+                    r#"<NumberField value={val} onChange={setVal} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2p5()
+                            .w(px(260.0))
+                            .child(
+                                hero::number_field()
+                                    .label(move || tr("Quantity", "数量"))
+                                    .value(move || val.get())
+                                    .min(0.0)
+                                    .max(100.0)
+                                    .on_change(move |ev: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = ev;
+                                        val.set(*value);
+                                    }),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(
+                                        text(move || {
+                                            format!("{}: {}", tr("Current", "当前"), val.get())
+                                        })
+                                        .text_size(px(12.5))
+                                        .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        hero::button("50")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || val.set(50.0)),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("Reset", "重置"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || val.set(10.0)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-with-step" => {
+            let val = signal(15_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::number_field().step(5.0).value(move || val.get())"#,
+                    r#"<NumberField step={5} defaultValue={15} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .w(px(260.0))
+                            .child(
+                                hero::number_field()
+                                    .label(move || tr("Step by 5", "步长 5"))
+                                    .value(move || val.get())
+                                    .min(0.0)
+                                    .max(100.0)
+                                    .step(5.0)
+                                    .on_change(move |ev: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = ev;
+                                        val.set(*value);
+                                    }),
+                            )
+                            .child(hero::description(move || {
+                                tr("Increments and decrements by 5.", "每次增减 5。")
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-with-format-options" => {
+            let eur = signal(99_f32);
+            let usd = signal(49_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Formatted currency readout (EUR / USD)"#,
+                    r#"<NumberField formatOptions={{ style: "currency", currency: "EUR" }} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_4()
+                            .w(px(260.0))
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_1()
+                                    .child(
+                                        hero::number_field()
+                                            .label(move || tr("Currency (EUR)", "货币（欧元）"))
+                                            .value(move || eur.get())
+                                            .min(0.0)
+                                            .on_change(move |ev: &ValueNumberEvent| {
+                                                let ValueNumberEvent::Change { value } = ev;
+                                                eur.set(*value);
+                                            }),
+                                    )
+                                    .child(
+                                        text(move || format!("€{:.2}", eur.get()))
+                                            .text_size(px(12.0))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            )
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_1()
+                                    .child(
+                                        hero::number_field()
+                                            .label(move || tr("Currency (USD)", "货币（美元）"))
+                                            .value(move || usd.get())
+                                            .min(0.0)
+                                            .on_change(move |ev: &ValueNumberEvent| {
+                                                let ValueNumberEvent::Change { value } = ev;
+                                                usd.set(*value);
+                                            }),
+                                    )
+                                    .child(
+                                        text(move || format!("${:.2}", usd.get()))
+                                            .text_size(px(12.0))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-form-example" => {
+            let qty = signal(2_f32);
+            let msg = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Stock-checked order quantity form"#,
+                    r#"<Form onSubmit={handleSubmit}><NumberField minValue={1} maxValue={10} />...</Form>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2p5()
+                            .w(px(260.0))
+                            .child(
+                                hero::number_field()
+                                    .label(move || tr("Order quantity (1–10)", "订购数量（1–10）"))
+                                    .value(move || qty.get())
+                                    .min(1.0)
+                                    .max(10.0)
+                                    .on_change(move |ev: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = ev;
+                                        qty.set(*value);
+                                    }),
+                            )
+                            .child(
+                                hero::button(move || tr("Place Order", "提交订单"))
+                                    .variant(ButtonVariant::Primary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || {
+                                        msg.set(format!(
+                                            "{} {}",
+                                            tr("Order submitted for qty:", "已提交订单，数量:"),
+                                            qty.get()
+                                        ))
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                let m = msg.get();
+                                (!m.is_empty()).then(|| {
+                                    text(m)
+                                        .text_size(px(12.5))
+                                        .text_color(move || active_theme().success)
+                                        .into_element()
+                                })
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-custom-icons" => {
+            let val = signal(1024_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::number_field().label("Width (Custom Icons)").value(move || val.get()).step(64.0)"#,
+                    r#"<NumberField defaultValue={1024}><NumberField.DecrementButton>...</NumberField.DecrementButton>...</NumberField>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .w(px(260.0))
+                            .child(
+                                hero::number_field()
+                                    .label(move || tr("Width (px)", "宽度（像素）"))
+                                    .value(move || val.get())
+                                    .min(128.0)
+                                    .max(4096.0)
+                                    .step(64.0)
+                                    .on_change(move |ev: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = ev;
+                                        val.set(*value);
+                                    }),
+                            )
+                            .child(hero::description(move || {
+                                tr("Steps by 64px increments.", "按 64px 步长调整。")
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-with-chevrons" => {
+            let val = signal(99_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::number_field().label("Amount").value(move || val.get())"#,
+                    r#"<NumberField defaultValue={99}><NumberField.DecrementButton><ChevronDown /></NumberField.DecrementButton>...</NumberField>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .w(px(260.0))
+                            .child(
+                                hero::number_field()
+                                    .label(move || tr("Amount (EUR)", "金额（欧元）"))
+                                    .value(move || val.get())
+                                    .min(0.0)
+                                    .on_change(move |ev: &ValueNumberEvent| {
+                                        let ValueNumberEvent::Change { value } = ev;
+                                        val.set(*value);
+                                    }),
+                            )
+                            .child(
+                                text(move || format!("€{:.2}", val.get()))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "number-field-render-function" => {
+            let val = signal(10_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::number_field().label("Quantity").value(move || val.get())"#,
+                    r#"<NumberField render={(props) => <div {...props} data-custom="foo" />}>...</NumberField>"#,
+                    move || {
+                        view().w(px(260.0)).child(
+                            hero::number_field()
+                                .label(move || tr("Quantity", "数量"))
+                                .value(move || val.get())
+                                .min(0.0)
+                                .max(100.0)
+                                .on_change(move |ev: &ValueNumberEvent| {
+                                    let ValueNumberEvent::Change { value } = ev;
+                                    val.set(*value);
+                                }),
+                        )
                     },
                 )
                 .into_element(),
@@ -2140,80 +2871,497 @@ fn radio_group_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "radio-group-horizontal"
-        | "radio-group-variants"
-        | "radio-group-on-surface"
-        | "radio-group-disabled"
-        | "radio-group-controlled"
-        | "radio-group-uncontrolled"
-        | "radio-group-validation"
-        | "radio-group-delivery-and-payment"
-        | "radio-group-custom-indicator"
-        | "radio-group-render-function"
-        | "radio-group-custom-styles" => {
+        "radio-group-horizontal" => {
             let plan = signal("pro".to_string());
-            let is_dis = demo == "radio-group-disabled";
-            let is_surf = demo == "radio-group-on-surface";
-            let is_deliv = demo == "radio-group-delivery-and-payment";
-            let is_horiz = demo == "radio-group-horizontal";
             Some(
                 preview_section(
                     "",
-                    r#"hero::radio_group().label("Plan").child(hero::radio("Pro")...)"#,
-                    r#"<RadioGroup value={plan} onChange={setPlan}>...</RadioGroup>"#,
+                    r#"hero::radio_group().orientation("horizontal").label("Subscription plan")..."#,
+                    r#"<RadioGroup orientation="horizontal" defaultValue="pro">...</RadioGroup>"#,
                     move || {
-                        let a = if is_deliv {
-                            ("Standard", "标准配送")
-                        } else {
-                            ("Starter", "入门版")
-                        };
-                        let b = if is_deliv {
-                            ("Express", "加急配送")
-                        } else {
-                            ("Pro", "专业版")
-                        };
-                        let c = if is_deliv {
-                            ("Pickup", "门店自提")
-                        } else {
-                            ("Enterprise", "企业版")
-                        };
-                        let grp = hero::radio_group()
-                            .orientation(if is_horiz { "horizontal" } else { "vertical" })
-                            .label(move || {
-                                if is_deliv {
-                                    tr("Delivery method", "配送方式")
-                                } else {
-                                    tr("Plan", "方案")
-                                }
-                            })
+                        hero::radio_group()
+                            .orientation("horizontal")
+                            .label(move || tr("Subscription plan", "订阅方案"))
                             .child(
-                                hero::radio(move || tr(a.0, a.1))
-                                    .disabled(is_dis)
+                                hero::radio(move || tr("Starter", "入门版"))
                                     .selected(move || plan.get() == "starter")
                                     .on_select(move || plan.set("starter".to_string())),
                             )
                             .child(
-                                hero::radio(move || tr(b.0, b.1))
-                                    .disabled(is_dis)
+                                hero::radio(move || tr("Pro", "专业版"))
                                     .selected(move || plan.get() == "pro")
                                     .on_select(move || plan.set("pro".to_string())),
                             )
                             .child(
-                                hero::radio(move || tr(c.0, c.1))
-                                    .disabled(is_dis)
-                                    .selected(move || plan.get() == "enterprise")
-                                    .on_select(move || plan.set("enterprise".to_string())),
-                            );
-                        if is_surf {
-                            view().child(
+                                hero::radio(move || tr("Teams", "团队版"))
+                                    .selected(move || plan.get() == "teams")
+                                    .on_select(move || plan.set("teams".to_string())),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "radio-group-variants" => {
+            let v1 = signal("a".to_string());
+            let v2 = signal("a".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Primary & Secondary RadioGroup variants"#,
+                    r#"<RadioGroup variant="primary" /> <RadioGroup variant="secondary" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_5()
+                            .child(
+                                hero::radio_group()
+                                    .label(move || tr("Primary variant", "主样式"))
+                                    .child(
+                                        hero::radio(move || tr("Option 1", "选项 1"))
+                                            .selected(move || v1.get() == "a")
+                                            .on_select(move || v1.set("a".to_string())),
+                                    )
+                                    .child(
+                                        hero::radio(move || tr("Option 2", "选项 2"))
+                                            .selected(move || v1.get() == "b")
+                                            .on_select(move || v1.set("b".to_string())),
+                                    ),
+                            )
+                            .child(
                                 hero::surface()
                                     .p_4()
                                     .rounded(move || px(active_theme().radius_2xl()))
-                                    .child(grp),
+                                    .child(
+                                        hero::radio_group()
+                                            .label(move || tr("Secondary variant", "次样式"))
+                                            .child(
+                                                hero::radio(move || tr("Option A", "选项 A"))
+                                                    .selected(move || v2.get() == "a")
+                                                    .on_select(move || v2.set("a".to_string())),
+                                            )
+                                            .child(
+                                                hero::radio(move || tr("Option B", "选项 B"))
+                                                    .selected(move || v2.get() == "b")
+                                                    .on_select(move || v2.set("b".to_string())),
+                                            ),
+                                    ),
                             )
-                        } else {
-                            view().child(grp)
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "radio-group-on-surface" => {
+            let plan = signal("pro".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::surface().p_4().child(hero::radio_group()...)"#,
+                    r#"<Surface><RadioGroup variant="secondary">...</RadioGroup></Surface>"#,
+                    move || {
+                        hero::surface()
+                            .p_4()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(
+                                hero::radio_group()
+                                    .label(move || tr("Plan", "方案"))
+                                    .child(
+                                        hero::radio(move || tr("Starter", "入门版"))
+                                            .selected(move || plan.get() == "starter")
+                                            .on_select(move || plan.set("starter".to_string())),
+                                    )
+                                    .child(
+                                        hero::radio(move || tr("Pro", "专业版"))
+                                            .selected(move || plan.get() == "pro")
+                                            .on_select(move || plan.set("pro".to_string())),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "radio-group-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::radio_group().child(hero::radio("Pro").disabled(true))"#,
+                r#"<RadioGroup isDisabled>...</RadioGroup>"#,
+                move || {
+                    view()
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(
+                            hero::radio_group()
+                                .label(move || tr("Plan", "方案"))
+                                .child(hero::radio(move || tr("Starter", "入门版")).disabled(true))
+                                .child(
+                                    hero::radio(move || tr("Pro", "专业版"))
+                                        .selected(true)
+                                        .disabled(true),
+                                ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "radio-group-controlled" => {
+            let plan = signal("pro".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Controlled RadioGroup with readout"#,
+                    r#"<RadioGroup value={plan} onChange={setPlan}>...</RadioGroup>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2p5()
+                            .child(
+                                hero::radio_group()
+                                    .label(move || tr("Plan", "方案"))
+                                    .child(
+                                        hero::radio(move || tr("Starter", "入门版"))
+                                            .selected(move || plan.get() == "starter")
+                                            .on_select(move || plan.set("starter".to_string())),
+                                    )
+                                    .child(
+                                        hero::radio(move || tr("Pro", "专业版"))
+                                            .selected(move || plan.get() == "pro")
+                                            .on_select(move || plan.set("pro".to_string())),
+                                    )
+                                    .child(
+                                        hero::radio(move || tr("Enterprise", "企业版"))
+                                            .selected(move || plan.get() == "enterprise")
+                                            .on_select(move || plan.set("enterprise".to_string())),
+                                    ),
+                            )
+                            .child(
+                                text(move || {
+                                    format!("{} {}", tr("Selected:", "当前选中:"), plan.get())
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "radio-group-uncontrolled" => {
+            let plan = signal("starter".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Default initial selection"#,
+                    r#"<RadioGroup defaultValue="starter">...</RadioGroup>"#,
+                    move || {
+                        hero::radio_group()
+                            .label(move || tr("Notification frequency", "通知频率"))
+                            .child(
+                                hero::radio(move || tr("Instant", "实时"))
+                                    .selected(move || plan.get() == "starter")
+                                    .on_select(move || plan.set("starter".to_string())),
+                            )
+                            .child(
+                                hero::radio(move || tr("Daily digest", "每日摘要"))
+                                    .selected(move || plan.get() == "daily")
+                                    .on_select(move || plan.set("daily".to_string())),
+                            )
+                            .child(
+                                hero::radio(move || tr("Weekly", "每周汇总"))
+                                    .selected(move || plan.get() == "weekly")
+                                    .on_select(move || plan.set("weekly".to_string())),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "radio-group-validation" => {
+            let choice = signal(String::new());
+            let submitted = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Required RadioGroup validation"#,
+                    r#"<RadioGroup isRequired><FieldError /></RadioGroup>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2p5()
+                            .child(
+                                hero::radio_group()
+                                    .label(move || tr("Select a region *", "选择区域 *"))
+                                    .child(
+                                        hero::radio(move || tr("US East", "美东"))
+                                            .selected(move || choice.get() == "us-east")
+                                            .on_select(move || choice.set("us-east".to_string())),
+                                    )
+                                    .child(
+                                        hero::radio(move || tr("EU West", "欧西"))
+                                            .selected(move || choice.get() == "eu-west")
+                                            .on_select(move || choice.set("eu-west".to_string())),
+                                    ),
+                            )
+                            .child(dynamic(move || {
+                                (submitted.get() && choice.get().is_empty()).then(|| {
+                                    hero::field_error(move || {
+                                        tr("Please select a region.", "请选择一个区域。")
+                                    })
+                                    .into_element()
+                                })
+                            }))
+                            .child(
+                                hero::button(move || tr("Submit", "提交"))
+                                    .variant(ButtonVariant::Primary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || submitted.set(true)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "radio-group-delivery-and-payment" => {
+            let delivery = signal("standard".to_string());
+            let items = [
+                (
+                    "standard",
+                    "Standard",
+                    "标准配送",
+                    "4–10 business days",
+                    "4–10 个工作日",
+                    "$5.00",
+                ),
+                (
+                    "express",
+                    "Express",
+                    "加急配送",
+                    "2–5 business days",
+                    "2–5 个工作日",
+                    "$16.00",
+                ),
+                (
+                    "super-fast",
+                    "Super Fast",
+                    "次日达",
+                    "1 business day",
+                    "1 个工作日",
+                    "$25.00",
+                ),
+            ];
+            Some(
+                preview_section(
+                    "",
+                    r#"// Rich card-style delivery method selector"#,
+                    r#"<RadioGroup><Radio value="standard">...</Radio>...</RadioGroup>"#,
+                    move || {
+                        let mut col = view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(340.0))
+                            .max_w(pct_full())
+                            .child(hero::label(move || tr("Delivery method", "配送方式")));
+                        for (id, en, zh, d_en, d_zh, price) in items {
+                            col = col.child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .flex_row()
+                                    .items_center()
+                                    .justify_between()
+                                    .px_3p5()
+                                    .py_3()
+                                    .rounded(move || px(active_theme().radius_xl()))
+                                    .border(px(1.5))
+                                    .border_color(move || {
+                                        if delivery.get() == id {
+                                            active_theme().accent
+                                        } else {
+                                            active_theme().border
+                                        }
+                                    })
+                                    .bg(move || {
+                                        if delivery.get() == id {
+                                            heroui_nsh::theme::with_alpha(
+                                                active_theme().accent_soft,
+                                                0.45,
+                                            )
+                                        } else {
+                                            active_theme().surface
+                                        }
+                                    })
+                                    .cursor_pointer()
+                                    .on_press(move || delivery.set(id.to_string()))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .child(
+                                                text(move || tr(en, zh))
+                                                    .text_size(px(13.5))
+                                                    .font_weight(FontWeight::MEDIUM)
+                                                    .text_color(move || active_theme().foreground),
+                                            )
+                                            .child(
+                                                text(move || tr(d_en, d_zh))
+                                                    .text_size(px(12.0))
+                                                    .text_color(move || active_theme().muted),
+                                            ),
+                                    )
+                                    .child(
+                                        text(price)
+                                            .text_size(px(13.5))
+                                            .font_weight(FontWeight::SEMIBOLD)
+                                            .text_color(move || active_theme().foreground),
+                                    ),
+                            );
                         }
+                        col
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "radio-group-custom-indicator" => {
+            let plan = signal("premium".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// RadioGroup with checkmark indicator"#,
+                    r#"<Radio><Radio.Indicator>{({isSelected}) => isSelected ? "✓" : null}</Radio.Indicator></Radio>"#,
+                    move || {
+                        let mut col = view().flex_col().gap_2().child(hero::label(move || {
+                            tr("Plan selection", "选择方案")
+                        }));
+                        for (id, en, zh) in [
+                            ("basic", "Basic Plan", "基础版"),
+                            ("premium", "Premium Plan", "高级版"),
+                        ] {
+                            col = col.child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2p5()
+                                    .cursor_pointer()
+                                    .on_press(move || plan.set(id.to_string()))
+                                    .child(
+                                        view()
+                                            .w(px(18.0))
+                                            .h(px(18.0))
+                                            .rounded(px(999.0))
+                                            .items_center()
+                                            .justify_center()
+                                            .bg(move || {
+                                                if plan.get() == id {
+                                                    active_theme().accent
+                                                } else {
+                                                    active_theme().default
+                                                }
+                                            })
+                                            .child(dynamic(move || {
+                                                (plan.get() == id).then(|| {
+                                                    icon_check(
+                                                        active_theme().accent_foreground,
+                                                        11.0,
+                                                    )
+                                                    .into_element()
+                                                })
+                                            })),
+                                    )
+                                    .child(
+                                        text(move || tr(en, zh))
+                                            .text_size(px(14.0))
+                                            .text_color(move || active_theme().foreground),
+                                    ),
+                            );
+                        }
+                        col
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "radio-group-render-function" => {
+            let plan = signal("pro".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::radio_group().label("Plan")..."#,
+                    r#"<RadioGroup render={(props) => <div {...props} data-custom="foo" />}>...</RadioGroup>"#,
+                    move || {
+                        hero::radio_group()
+                            .label(move || tr("Plan", "方案"))
+                            .child(
+                                hero::radio(move || tr("Starter", "入门版"))
+                                    .selected(move || plan.get() == "starter")
+                                    .on_select(move || plan.set("starter".to_string())),
+                            )
+                            .child(
+                                hero::radio(move || tr("Pro", "专业版"))
+                                    .selected(move || plan.get() == "pro")
+                                    .on_select(move || plan.set("pro".to_string())),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "radio-group-custom-styles" => {
+            let cycle = signal("yearly".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Success-tinted billing cycle radio cards"#,
+                    r#"<RadioGroup defaultValue="yearly"><Radio className="bg-success-soft/30" /></RadioGroup>"#,
+                    move || {
+                        let mut col = view().flex_col().gap_2p5().w(px(320.0)).max_w(pct_full()).child(
+                            hero::label(move || tr("Billing cycle", "计费周期")),
+                        );
+                        for (id, en, zh, d_en, d_zh) in [
+                            ("monthly", "Monthly", "按月", "$12 billed every month", "每月扣费 $12"),
+                            ("yearly", "Yearly", "按年", "$120 billed once a year", "每年扣费 $120"),
+                        ] {
+                            col = col.child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .flex_col()
+                                    .px_4()
+                                    .py_3()
+                                    .rounded(move || px(active_theme().radius_xl()))
+                                    .border(px(1.5))
+                                    .border_color(move || {
+                                        if cycle.get() == id {
+                                            active_theme().success
+                                        } else {
+                                            active_theme().success_soft
+                                        }
+                                    })
+                                    .bg(move || {
+                                        if cycle.get() == id {
+                                            active_theme().success_soft
+                                        } else {
+                                            heroui_nsh::theme::with_alpha(
+                                                active_theme().success_soft,
+                                                0.3,
+                                            )
+                                        }
+                                    })
+                                    .cursor_pointer()
+                                    .on_press(move || cycle.set(id.to_string()))
+                                    .child(
+                                        text(move || tr(en, zh))
+                                            .text_size(px(14.0))
+                                            .font_weight(FontWeight::MEDIUM)
+                                            .text_color(move || active_theme().foreground),
+                                    )
+                                    .child(
+                                        text(move || tr(d_en, d_zh))
+                                            .text_size(px(12.5))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            );
+                        }
+                        col
                     },
                 )
                 .into_element(),

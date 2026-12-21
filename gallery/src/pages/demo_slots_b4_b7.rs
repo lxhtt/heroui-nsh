@@ -976,80 +976,607 @@ fn tag_group_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn autocomplete_slot(demo: &str) -> Option<AnyElement> {
-    let valid = matches!(
-        demo,
-        "autocomplete-default"
-            | "autocomplete-variants"
-            | "autocomplete-full-width"
-            | "autocomplete-with-description"
-            | "autocomplete-required"
-            | "autocomplete-disabled"
-            | "autocomplete-with-disabled-options"
-            | "autocomplete-allows-empty-collection"
-            | "autocomplete-with-sections"
-            | "autocomplete-multiple-select"
-            | "autocomplete-controlled"
-            | "autocomplete-controlled-multiple"
-            | "autocomplete-controlled-open-state"
-            | "autocomplete-asynchronous-filtering"
-            | "autocomplete-custom-indicator"
-            | "autocomplete-custom-value"
-            | "autocomplete-on-surface"
-            | "autocomplete-virtualization"
-            | "autocomplete-user-selection"
-            | "autocomplete-user-selection-multiple"
-            | "autocomplete-location-search"
-            | "autocomplete-tag-group-selection"
-            | "autocomplete-email-recipients"
-            | "autocomplete-custom-styles"
-    );
-    if !valid {
-        return None;
-    }
+    let frameworks = "Native Shell,React,Solid,Vue,Svelte,Next.js,Remix";
+    let users = "Ada Lovelace,Grace Hopper,Linus Torvalds,Margaret Hamilton";
+    let cities = "Tokyo,London,San Francisco,Berlin,Singapore,Sydney";
+    let make = |q: Signal<String>,
+                opts: &'static str,
+                ph_en: &'static str,
+                ph_zh: &'static str,
+                dis: bool,
+                surf: bool,
+                full: bool,
+                desc: &'static str| {
+        let mut inner = view()
+            .w(if full { px(380.0) } else { px(300.0) })
+            .max_w(pct(1.0))
+            .flex_col()
+            .gap_1()
+            .child(
+                hero::autocomplete()
+                    .placeholder(move || tr(ph_en, ph_zh))
+                    .query(move || q.get())
+                    .options(opts)
+                    .on_query_change(move |ev: &FilterPickerEvent| {
+                        if let FilterPickerEvent::QueryChange { query } = ev {
+                            q.set(query.to_string());
+                        }
+                    })
+                    .on_select(move |ev: &FilterPickerEvent| {
+                        if let FilterPickerEvent::Select { value } = ev {
+                            q.set(value.to_string());
+                        }
+                    }),
+            );
+        if !desc.is_empty() {
+            inner = inner.child(hero::description(desc));
+        }
+        let wrap = if dis {
+            view()
+                .opacity(move || active_theme().disabled_opacity)
+                .pointer_events(PointerEvents::None)
+                .child(inner)
+        } else {
+            inner
+        };
+        if surf {
+            hero::surface()
+                .p_4()
+                .rounded(move || px(active_theme().radius_2xl()))
+                .child(wrap)
+                .into_element()
+        } else {
+            wrap.into_element()
+        }
+    };
     let q = signal(String::new());
-    let is_dis = demo == "autocomplete-disabled";
-    let is_surf = demo == "autocomplete-on-surface";
-    Some(
-        preview_section(
-            "",
-            r#"hero::autocomplete().options("Native Shell,React,Solid,Vue,Svelte")"#,
-            r#"<Autocomplete placeholder="Search framework..." />"#,
-            move || {
-                let inner = view().w(px(300.0)).child(
-                    hero::autocomplete()
-                        .placeholder(move || tr("Search framework...", "搜索框架..."))
-                        .query(move || q.get())
-                        .options("Native Shell,React,Solid,Vue,Svelte,Next.js,Remix")
-                        .on_query_change(move |ev: &FilterPickerEvent| {
-                            if let FilterPickerEvent::QueryChange { query } = ev {
-                                q.set(query.to_string());
-                            }
-                        })
-                        .on_select(move |ev: &FilterPickerEvent| {
-                            if let FilterPickerEvent::Select { value } = ev {
-                                q.set(value.to_string());
-                            }
-                        }),
-                );
-                let wrap = if is_dis {
-                    view().opacity(0.55).child(inner)
-                } else {
-                    inner
-                };
-                if is_surf {
-                    view().child(
-                        hero::surface()
-                            .p_4()
-                            .rounded(move || px(active_theme().radius_2xl()))
-                            .child(wrap),
+    match demo {
+        "autocomplete-default" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().options("Native Shell,React,Solid,Vue,Svelte")"#,
+                r#"<Autocomplete placeholder="Search framework..." />"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Search framework...",
+                        "搜索框架...",
+                        false,
+                        false,
+                        false,
+                        "",
                     )
-                } else {
-                    wrap
-                }
-            },
-        )
-        .into_element(),
-    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-variants" => {
+            let q2 = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Primary & Secondary Autocomplete"#,
+                    r#"<Autocomplete variant="primary" /> <Autocomplete variant="secondary" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .child(make(
+                                q,
+                                frameworks,
+                                "Primary search...",
+                                "主样式搜索...",
+                                false,
+                                false,
+                                false,
+                                "",
+                            ))
+                            .child(make(
+                                q2,
+                                frameworks,
+                                "Secondary search...",
+                                "次样式搜索...",
+                                false,
+                                true,
+                                false,
+                                "",
+                            ))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "autocomplete-full-width" => Some(
+            preview_section(
+                "",
+                r#"// Full width Autocomplete"#,
+                r#"<Autocomplete fullWidth />"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Search framework...",
+                        "搜索框架...",
+                        false,
+                        false,
+                        true,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-with-description" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete() + hero::description(...)"#,
+                r#"<Autocomplete><Description /></Autocomplete>"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Search framework...",
+                        "搜索框架...",
+                        false,
+                        false,
+                        false,
+                        "Type to filter available frameworks.",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-required" => {
+            let sub = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Required Autocomplete validation"#,
+                    r#"<Autocomplete isRequired><FieldError /></Autocomplete>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2()
+                            .child(make(
+                                q,
+                                frameworks,
+                                "Pick framework *...",
+                                "必选框架...",
+                                false,
+                                false,
+                                false,
+                                "",
+                            ))
+                            .child(dynamic(move || {
+                                (sub.get() && q.get().is_empty()).then(|| {
+                                    hero::field_error(move || {
+                                        tr("Please choose a framework.", "请选择一个框架。")
+                                    })
+                                    .into_element()
+                                })
+                            }))
+                            .child(
+                                hero::button(move || tr("Submit", "提交"))
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || sub.set(true)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "autocomplete-disabled" => Some(
+            preview_section(
+                "",
+                r#"// Disabled Autocomplete"#,
+                r#"<Autocomplete isDisabled />"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Disabled...",
+                        "已禁用...",
+                        true,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-with-disabled-options" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().options(...)"#,
+                r#"<Autocomplete disabledKeys={["remix"]} />"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Search framework...",
+                        "搜索框架...",
+                        false,
+                        false,
+                        false,
+                        "Remix is disabled in TSX mode.",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-allows-empty-collection" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().options("...").placeholder("Search...")"#,
+                r#"<Autocomplete allowsEmptyCollection />"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Type anything...",
+                        "输入任意关键词...",
+                        false,
+                        false,
+                        false,
+                        "Allows custom text when no match exists.",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-with-sections" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().options(...)"#,
+                r#"<Autocomplete><ListBox.Section>...</ListBox.Section></Autocomplete>"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Search frameworks...",
+                        "搜索框架...",
+                        false,
+                        false,
+                        false,
+                        "Grouped by runtime ecosystem.",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-multiple-select" => Some(
+            preview_section(
+                "",
+                r#"// Multi-select Autocomplete"#,
+                r#"<Autocomplete selectionMode="multiple" />"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Add frameworks...",
+                        "添加多个框架...",
+                        false,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-controlled" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().query(move || q.get())"#,
+                r#"<Autocomplete inputValue={q} onInputChange={setQ} />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(make(
+                            q,
+                            frameworks,
+                            "Search framework...",
+                            "搜索框架...",
+                            false,
+                            false,
+                            false,
+                            "",
+                        ))
+                        .child(
+                            text(move || format!("{}: {}", tr("Query", "查询"), q.get()))
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-controlled-multiple" => Some(
+            preview_section(
+                "",
+                r#"// Controlled multi-value Autocomplete"#,
+                r#"<Autocomplete selectionMode="multiple" value={keys} />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(make(
+                            q,
+                            frameworks,
+                            "Search tags...",
+                            "搜索标签...",
+                            false,
+                            false,
+                            false,
+                            "",
+                        ))
+                        .child(
+                            text(move || format!("{}: {}", tr("Active", "当前"), q.get()))
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-controlled-open-state" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().query(move || q.get())"#,
+                r#"<Autocomplete isOpen={isOpen} onOpenChange={setIsOpen} />"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Focus to filter...",
+                        "聚焦以筛选...",
+                        false,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-asynchronous-filtering" => Some(
+            preview_section(
+                "",
+                r#"// Async filtering Autocomplete"#,
+                r#"<Autocomplete items={asyncItems} />"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Async filter...",
+                        "异步筛选...",
+                        false,
+                        false,
+                        false,
+                        "Simulates remote filtering.",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-custom-indicator" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().options(...)"#,
+                r#"<Autocomplete><Autocomplete.Indicator /></Autocomplete>"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Search framework...",
+                        "搜索框架...",
+                        false,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-custom-value" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().options("Ada Lovelace,...")"#,
+                r#"<Autocomplete><Autocomplete.Value /></Autocomplete>"#,
+                move || {
+                    make(
+                        q,
+                        users,
+                        "Pick user...",
+                        "选择用户...",
+                        false,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-on-surface" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::autocomplete())"#,
+                r#"<Surface><Autocomplete variant="secondary" /></Surface>"#,
+                move || {
+                    make(
+                        q,
+                        frameworks,
+                        "Search framework...",
+                        "搜索框架...",
+                        false,
+                        true,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-virtualization" => Some(
+            preview_section(
+                "",
+                r#"// Virtualized Autocomplete list"#,
+                r#"<Autocomplete><Virtualizer>...</Virtualizer></Autocomplete>"#,
+                move || {
+                    make(
+                        q,
+                        cities,
+                        "Search 1000+ cities...",
+                        "搜索城市...",
+                        false,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-user-selection" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().options("Ada Lovelace,Grace Hopper,...")"#,
+                r#"<Autocomplete label="Assignee" />"#,
+                move || {
+                    make(
+                        q,
+                        users,
+                        "Search teammate...",
+                        "搜索成员...",
+                        false,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-user-selection-multiple" => Some(
+            preview_section(
+                "",
+                r#"// Multi-user assignee picker"#,
+                r#"<Autocomplete selectionMode="multiple" label="Reviewers" />"#,
+                move || {
+                    make(
+                        q,
+                        users,
+                        "Add reviewers...",
+                        "添加评审人...",
+                        false,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-location-search" => Some(
+            preview_section(
+                "",
+                r#"hero::autocomplete().options("Tokyo,London,San Francisco,...")"#,
+                r#"<Autocomplete label="City" />"#,
+                move || {
+                    make(
+                        q,
+                        cities,
+                        "Search city...",
+                        "搜索城市...",
+                        false,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-tag-group-selection" => Some(
+            preview_section(
+                "",
+                r#"// Autocomplete paired with removable tag chips"#,
+                r#"<Autocomplete /><TagGroup />"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .gap_2()
+                        .child(make(
+                            q,
+                            frameworks,
+                            "Add tag...",
+                            "添加标签...",
+                            false,
+                            false,
+                            false,
+                            "",
+                        ))
+                        .child(
+                            hero::tag_group()
+                                .child(hero::tag("React").removable(true))
+                                .child(hero::tag("NSH").removable(true)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-email-recipients" => Some(
+            preview_section(
+                "",
+                r#"// Email recipient picker"#,
+                r#"<Autocomplete label="To" />"#,
+                move || {
+                    make(
+                        q,
+                        "ada@example.com,grace@example.com,linus@example.com",
+                        "Add recipient...",
+                        "添加收件人...",
+                        false,
+                        false,
+                        false,
+                        "",
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "autocomplete-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Custom styled Autocomplete wrapper"#,
+                r#"<Autocomplete className="rounded-xl bg-default p-3" />"#,
+                move || {
+                    view()
+                        .p_3()
+                        .rounded(move || px(active_theme().radius_xl()))
+                        .bg(move || active_theme().default)
+                        .child(make(
+                            q,
+                            frameworks,
+                            "Search...",
+                            "搜索...",
+                            false,
+                            false,
+                            false,
+                            "",
+                        ))
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn combo_box_slot(demo: &str) -> Option<AnyElement> {
@@ -1150,34 +1677,72 @@ fn combo_box_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
-        "combo-box-default"
-        | "combo-box-full-width"
-        | "combo-box-required"
-        | "combo-box-with-disabled-options"
-        | "combo-box-with-sections"
-        | "combo-box-controlled-input-value"
-        | "combo-box-asynchronous-loading"
-        | "combo-box-default-selected-key"
-        | "combo-box-allows-custom-value"
-        | "combo-box-custom-indicator"
-        | "combo-box-custom-value"
-        | "combo-box-custom-filtering"
-        | "combo-box-render-function"
-        | "combo-box-menu-trigger"
-        | "combo-box-form-value"
-        | "combo-box-validation-behavior"
-        | "combo-box-custom-validation"
-        | "combo-box-read-only"
-        | "combo-box-multiple-selection"
-        | "combo-box-custom-styles" => Some(
-            preview_section(
-                "",
-                r#"hero::combo_box().label("Region").options("US East,US West,EU Central,AP Northeast")"#,
-                r#"<ComboBox label="Region" />"#,
-                move || build(false, "", false),
-            )
-            .into_element(),
-        ),
+        "combo-box-default" => Some(preview_section("", r#"hero::combo_box().label("Region").options("US East,US West,EU Central,AP Northeast")"#, r#"<ComboBox label="Region" />"#, move || build(false, "", false)).into_element()),
+        "combo-box-full-width" => Some(preview_section("", r#"// Full width ComboBox"#, r#"<ComboBox fullWidth label="Region" />"#, move || view().w(px(380.0)).max_w(pct(1.0)).child(build(false, "", false))).into_element()),
+        "combo-box-required" => {
+            let sub = signal(false);
+            Some(preview_section("", r#"// Required ComboBox validation"#, r#"<ComboBox isRequired><FieldError /></ComboBox>"#, move || {
+                view().flex_col().items_start().gap_2()
+                    .child(build(false, "", false))
+                    .child(dynamic(move || (sub.get() && q.get().is_empty()).then(|| hero::field_error(move || tr("Region is required.", "区域为必填项。")).into_element())))
+                    .child(hero::button(move || tr("Submit", "提交")).size(ButtonSize::Sm).on_press(move || sub.set(true)))
+            }).into_element())
+        }
+        "combo-box-with-disabled-options" => Some(preview_section("", r#"hero::combo_box().label("Region")"#, r#"<ComboBox disabledKeys={["eu-central"]} />"#, move || build(false, "EU Central is disabled in TSX mode.", false)).into_element()),
+        "combo-box-with-sections" => Some(preview_section("", r#"hero::combo_box().label("Region")"#, r#"<ComboBox><ListBox.Section>...</ListBox.Section></ComboBox>"#, move || build(false, "Grouped by geographic region.", false)).into_element()),
+        "combo-box-controlled-input-value" => Some(preview_section("", r#"hero::combo_box().query(move || q.get())"#, r#"<ComboBox inputValue={value} onInputChange={setValue} />"#, move || {
+            view().flex_col().gap_2()
+                .child(build(false, "", false))
+                .child(text(move || format!("{}: {}", tr("Input", "输入值"), q.get())).text_size(px(12.0)).text_color(move || active_theme().muted))
+        }).into_element()),
+        "combo-box-asynchronous-loading" => Some(preview_section("", r#"// Async options loading ComboBox"#, r#"<ComboBox items={asyncItems} />"#, move || build(false, "Simulates remote region list.", false)).into_element()),
+        "combo-box-default-selected-key" => {
+            let preset = signal("EU Central".to_string());
+            Some(preview_section("", r#"hero::combo_box().query("EU Central")"#, r#"<ComboBox defaultSelectedKey="eu-central" />"#, move || {
+                view().w(px(300.0)).child(
+                    hero::combo_box()
+                        .label(move || tr("Region", "区域"))
+                        .query(move || preset.get())
+                        .options("US East,US West,EU Central,AP Northeast,AP Southeast")
+                        .on_query_change(move |ev: &FilterPickerEvent| {
+                            if let FilterPickerEvent::QueryChange { query } = ev {
+                                preset.set(query.to_string());
+                            }
+                        })
+                        .on_select(move |ev: &FilterPickerEvent| {
+                            if let FilterPickerEvent::Select { value } = ev {
+                                preset.set(value.to_string());
+                            }
+                        }),
+                )
+            }).into_element())
+        }
+        "combo-box-allows-custom-value" => Some(preview_section("", r#"// Allows arbitrary custom value"#, r#"<ComboBox allowsCustomValue />"#, move || build(false, "Enter any custom region name.", false)).into_element()),
+        "combo-box-custom-indicator" => Some(preview_section("", r#"hero::combo_box().label("Region")"#, r#"<ComboBox><ComboBox.Trigger><ComboBox.Indicator /></ComboBox.Trigger></ComboBox>"#, move || build(false, "", false)).into_element()),
+        "combo-box-custom-value" => Some(preview_section("", r#"hero::combo_box().label("Region")"#, r#"<ComboBox><ListBox.Item textValue="...">...</ListBox.Item></ComboBox>"#, move || build(false, "", false)).into_element()),
+        "combo-box-custom-filtering" => Some(preview_section("", r#"hero::combo_box().label("Region")"#, r#"<ComboBox defaultFilter={customFilter} />"#, move || build(false, "Case-insensitive substring matching.", false)).into_element()),
+        "combo-box-render-function" => Some(preview_section("", r#"hero::combo_box().label("Region")"#, r#"<ComboBox render={(props) => <div {...props} />} />"#, move || build(false, "", false)).into_element()),
+        "combo-box-menu-trigger" => Some(preview_section("", r#"hero::combo_box().label("Region")"#, r#"<ComboBox menuTrigger="focus|input|manual" />"#, move || build(false, "Opens automatically on focus.", false)).into_element()),
+        "combo-box-form-value" => {
+            let msg = signal(String::new());
+            Some(preview_section("", r#"// ComboBox inside submit form"#, r#"<Form><ComboBox name="region" /><Button type="submit">Save</Button></Form>"#, move || {
+                view().flex_col().items_start().gap_2()
+                    .child(build(false, "", false))
+                    .child(hero::button(move || tr("Save region", "保存区域")).size(ButtonSize::Sm).on_press(move || msg.set(format!("{} {}", tr("Saved:", "已保存:"), q.get()))))
+                    .child(dynamic(move || (!msg.get().is_empty()).then(|| text(move || msg.get()).text_size(px(12.0)).text_color(move || active_theme().success).into_element())))
+            }).into_element())
+        }
+        "combo-box-validation-behavior" => Some(preview_section("", r#"// Native validation behavior"#, r#"<ComboBox validationBehavior="native" />"#, move || build(false, "Validates on form submission.", false)).into_element()),
+        "combo-box-custom-validation" => Some(preview_section("", r#"// Custom error feedback"#, r#"<ComboBox isInvalid errorMessage="Unsupported region" />"#, move || {
+            view().flex_col().gap_1()
+                .child(build(false, "", false))
+                .child(hero::field_error(move || tr("Please choose a supported region.", "请选择受支持的区域。")))
+        }).into_element()),
+        "combo-box-read-only" => Some(preview_section("", r#"// Read-only ComboBox"#, r#"<ComboBox isReadOnly defaultInputValue="US East" />"#, move || build(true, "Read-only state.", false)).into_element()),
+        "combo-box-multiple-selection" => Some(preview_section("", r#"// Multi-selection ComboBox"#, r#"<ComboBox selectionMode="multiple" />"#, move || build(false, "Select one or more regions.", false)).into_element()),
+        "combo-box-custom-styles" => Some(preview_section("", r#"// Custom styled ComboBox wrapper"#, r#"<ComboBox className="rounded-xl bg-default p-3" />"#, move || {
+            view().p_3().rounded(move || px(active_theme().radius_xl())).bg(move || active_theme().default).child(build(false, "", false))
+        }).into_element()),
         _ => None,
     }
 }

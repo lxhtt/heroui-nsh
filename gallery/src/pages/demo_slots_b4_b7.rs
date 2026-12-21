@@ -807,125 +807,872 @@ fn combo_box_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn select_slot(demo: &str) -> Option<AnyElement> {
+    let states = "Florida,Delaware,California,Texas,New York,Washington";
+    let countries = "Argentina,Venezuela,Japan,France,Italy,Spain,Thailand";
     match demo {
-        "select-default"
-        | "select-variants"
-        | "select-full-width"
-        | "select-with-description"
-        | "select-required"
-        | "select-disabled"
-        | "select-with-disabled-options"
-        | "select-multiple-select"
-        | "select-with-sections"
-        | "select-controlled"
-        | "select-controlled-multiple"
-        | "select-controlled-open-state"
-        | "select-asynchronous-loading"
-        | "select-custom-indicator"
-        | "select-with-clear-button"
-        | "select-custom-value"
-        | "select-render-function"
-        | "select-on-surface"
-        | "select-custom-styles" => {}
-        _ => return None,
-    }
-    let val = signal(if demo == "select-controlled-multiple" {
-        "Florida,Texas".to_string()
-    } else {
-        "Florida".to_string()
-    });
-    let open = signal(false);
-    let is_dis = demo == "select-disabled";
-    let is_surf = demo == "select-on-surface";
-    let is_multiple = matches!(
-        demo,
-        "select-multiple-select" | "select-controlled-multiple"
-    );
-    let is_full = demo == "select-full-width";
-    let is_secondary = demo == "select-on-surface";
-    let is_clear = demo == "select-with-clear-button";
-    let is_disabled_options = demo == "select-with-disabled-options";
-    let is_loading = demo == "select-asynchronous-loading";
-    let is_variants = demo == "select-variants";
-    Some(
-        preview_section(
-            "",
-            r#"hero::select()
-    .label("State")
-    .options("Florida,Delaware,California,Texas,New York,Washington")"#,
-            r#"<Select className="w-[256px]" placeholder="Select one">...</Select>"#,
-            move || {
-                let render_select = |variant: hero::SelectVariant| {
-                    hero::select()
-                        .label(move || tr("State", "州 / 地区"))
-                        .value(move || val.get())
-                        .open(move || open.get())
-                        .variant(variant)
-                        .full_width(is_full)
-                        .multiple(is_multiple)
-                        .disabled(is_dis)
-                        .disabled_options(if is_disabled_options {
-                            "Texas,New York"
-                        } else {
-                            ""
-                        })
-                        .clearable(is_clear)
-                        .options(if is_loading {
-                            ""
-                        } else {
-                            "Florida,Delaware,California,Texas,New York,Washington"
-                        })
-                        .placeholder(if is_loading {
-                            "Loading options..."
-                        } else {
-                            "Select one"
-                        })
-                        .on_toggle(move || {
-                            if !is_dis && !is_loading {
-                                open.update(|o| *o = !*o);
-                            }
-                        })
-                        .on_select(move |ev: &PickerEvent| {
-                            if let PickerEvent::Select { value } = ev {
-                                val.set(value.to_string());
-                                if !is_multiple {
+        "select-default" => {
+            let val = signal(String::new());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::select().label("State").options("Florida,Delaware,California,Texas,New York,Washington")"#,
+                    r#"<Select className="w-[256px]" placeholder="Select one">...</Select>"#,
+                    move || {
+                        hero::select()
+                            .label(move || tr("State", "州 / 地区"))
+                            .placeholder(move || tr("Select one", "请选择"))
+                            .value(move || val.get())
+                            .open(move || open.get())
+                            .options(states)
+                            .on_toggle(move || open.update(|o| *o = !*o))
+                            .on_select(move |ev: &PickerEvent| {
+                                if let PickerEvent::Select { value } = ev {
+                                    val.set(value.to_string());
                                     open.set(false);
                                 }
-                            }
-                        })
-                };
-                let inner = if is_variants {
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-variants" => {
+            let v1 = signal("Florida".to_string());
+            let o1 = signal(false);
+            let v2 = signal("California".to_string());
+            let o2 = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Primary & Secondary select variants"#,
+                    r#"<Select variant="primary" /> <Select variant="secondary" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_4()
+                            .child(
+                                hero::select()
+                                    .label(move || tr("Primary", "主样式"))
+                                    .value(move || v1.get())
+                                    .open(move || o1.get())
+                                    .variant(hero::SelectVariant::Primary)
+                                    .options(states)
+                                    .on_toggle(move || o1.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            v1.set(value.to_string());
+                                            o1.set(false);
+                                        }
+                                    }),
+                            )
+                            .child(
+                                hero::select()
+                                    .label(move || tr("Secondary", "次样式"))
+                                    .value(move || v2.get())
+                                    .open(move || o2.get())
+                                    .variant(hero::SelectVariant::Secondary)
+                                    .options(states)
+                                    .on_toggle(move || o2.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            v2.set(value.to_string());
+                                            o2.set(false);
+                                        }
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-full-width" => {
+            let val = signal("Florida".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::select().full_width(true).label("State").options(...)"#,
+                    r#"<Select fullWidth placeholder="Select one">...</Select>"#,
+                    move || {
+                        view().w(px(360.0)).max_w(pct(1.0)).child(
+                            hero::select()
+                                .label(move || tr("State", "州 / 地区"))
+                                .value(move || val.get())
+                                .open(move || open.get())
+                                .full_width(true)
+                                .options(states)
+                                .on_toggle(move || open.update(|o| *o = !*o))
+                                .on_select(move |ev: &PickerEvent| {
+                                    if let PickerEvent::Select { value } = ev {
+                                        val.set(value.to_string());
+                                        open.set(false);
+                                    }
+                                }),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-with-description" => {
+            let val = signal(String::new());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"view().child(hero::select()...).child(hero::description("Select your state of residence"))"#,
+                    r#"<Select><Label>State</Label>...<Description>Select your state of residence</Description></Select>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .child(
+                                hero::select()
+                                    .label(move || tr("State", "州 / 地区"))
+                                    .placeholder(move || tr("Select one", "请选择"))
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .options(states)
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                            open.set(false);
+                                        }
+                                    }),
+                            )
+                            .child(hero::description(move || {
+                                tr("Select your state of residence", "请选择您的居住州/地区")
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-required" => {
+            let val = signal(String::new());
+            let open = signal(false);
+            let submitted = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Required Select with submit validation"#,
+                    r#"<Select isRequired><Label>State *</Label>...<FieldError /></Select>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2()
+                            .child(
+                                hero::select()
+                                    .label(move || tr("State *", "州 / 地区 *"))
+                                    .placeholder(move || tr("Select one", "请选择"))
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .options(states)
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                            open.set(false);
+                                        }
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                (submitted.get() && val.get().is_empty()).then(|| {
+                                    hero::field_error(move || {
+                                        tr("Please select a state.", "请选择一个州/地区。")
+                                    })
+                                    .into_element()
+                                })
+                            }))
+                            .child(
+                                hero::button(move || tr("Submit", "提交"))
+                                    .variant(ButtonVariant::Primary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || submitted.set(true)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::select().disabled(true).value("Florida")"#,
+                r#"<Select isDisabled value="florida">...</Select>"#,
+                move || {
                     view()
-                        .flex_col()
-                        .gap_3()
-                        .child(render_select(hero::SelectVariant::Primary))
-                        .child(render_select(hero::SelectVariant::Secondary))
-                } else {
-                    view().child(render_select(if is_secondary {
-                        hero::SelectVariant::Secondary
-                    } else {
-                        hero::SelectVariant::Primary
-                    }))
-                };
-                let wrap = if is_dis {
-                    view().opacity(0.55).child(inner)
-                } else {
-                    inner
-                };
-                if is_surf {
-                    view().child(
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(
+                            hero::select()
+                                .label(move || tr("State", "州 / 地区"))
+                                .value("Florida")
+                                .disabled(true)
+                                .options(states),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "select-with-disabled-options" => {
+            let val = signal("Florida".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::select().disabled_options("Texas,New York")"#,
+                    r#"<Select disabledKeys={["texas", "new-york"]}>...</Select>"#,
+                    move || {
+                        hero::select()
+                            .label(move || tr("State", "州 / 地区"))
+                            .value(move || val.get())
+                            .open(move || open.get())
+                            .disabled_options("Texas,New York")
+                            .options(states)
+                            .on_toggle(move || open.update(|o| *o = !*o))
+                            .on_select(move |ev: &PickerEvent| {
+                                if let PickerEvent::Select { value } = ev {
+                                    val.set(value.to_string());
+                                    open.set(false);
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-multiple-select" => {
+            let val = signal(String::new());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::select().multiple(true).options("Argentina,Venezuela,Japan,France,Italy,Spain,Thailand")"#,
+                    r#"<Select selectionMode="multiple" placeholder="Select countries">...</Select>"#,
+                    move || {
+                        hero::select()
+                            .label(move || tr("Countries to Visit", "计划前往的国家"))
+                            .placeholder(move || tr("Select countries", "选择国家"))
+                            .value(move || val.get())
+                            .open(move || open.get())
+                            .multiple(true)
+                            .options(countries)
+                            .on_toggle(move || open.update(|o| *o = !*o))
+                            .on_select(move |ev: &PickerEvent| {
+                                if let PickerEvent::Select { value } = ev {
+                                    val.set(value.to_string());
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-with-sections" => {
+            let val = signal(String::new());
+            let open = signal(false);
+            let na = ["United States", "Canada", "Mexico"];
+            let eu = ["United Kingdom", "France", "Germany", "Spain"];
+            Some(
+                preview_section(
+                    "",
+                    r#"// Grouped options with North America & Europe section headers"#,
+                    r#"<Select><ListBox><ListBox.Section><Header>North America</Header>...</ListBox.Section><Separator /><ListBox.Section><Header>Europe</Header>...</ListBox.Section></ListBox></Select>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .w(px(256.0))
+                            .child(hero::label(move || tr("Country", "国家 / 地区")))
+                            .child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .h(px(40.0))
+                                    .px_3()
+                                    .flex_row()
+                                    .items_center()
+                                    .justify_between()
+                                    .rounded(move || px(active_theme().field_radius))
+                                    .border(move || px(active_theme().field_border_width))
+                                    .border_color(move || active_theme().border)
+                                    .bg(move || active_theme().surface)
+                                    .cursor_pointer()
+                                    .on_press(move || open.update(|o| *o = !*o))
+                                    .child(
+                                        text(move || {
+                                            let cur = val.get();
+                                            if cur.is_empty() {
+                                                tr("Select a country", "选择一个国家").to_string()
+                                            } else {
+                                                cur
+                                            }
+                                        })
+                                        .text_size(px(14.0))
+                                        .text_color(move || {
+                                            if val.get().is_empty() {
+                                                active_theme().muted
+                                            } else {
+                                                active_theme().foreground
+                                            }
+                                        }),
+                                    )
+                                    .child(dynamic(move || {
+                                        Some(
+                                            icon_chevron_down(active_theme().muted, 14.0)
+                                                .into_element(),
+                                        )
+                                    })),
+                            )
+                            .child(dynamic(move || {
+                                open.get().then(|| {
+                                    let mut menu = view()
+                                        .flex_col()
+                                        .p_1p5()
+                                        .rounded(move || px(active_theme().radius_xl()))
+                                        .bg(move || active_theme().overlay)
+                                        .border(px(1.0))
+                                        .border_color(move || active_theme().border)
+                                        .child(
+                                            text(move || tr("North America", "北美洲"))
+                                                .px_2()
+                                                .py_1()
+                                                .text_size(px(11.5))
+                                                .font_weight(FontWeight::SEMIBOLD)
+                                                .text_color(move || active_theme().muted),
+                                        );
+                                    for item in na {
+                                        menu = menu.child(
+                                            view()
+                                                .role(AccessibilityRole::Button)
+                                                .px_2()
+                                                .py_1p5()
+                                                .rounded(move || px(active_theme().radius_lg()))
+                                                .hover(move |s| {
+                                                    s.bg(move || active_theme().default_hover)
+                                                })
+                                                .cursor_pointer()
+                                                .on_press(move || {
+                                                    val.set(item.to_string());
+                                                    open.set(false);
+                                                })
+                                                .child(
+                                                    text(item)
+                                                        .text_size(px(13.5))
+                                                        .text_color(move || {
+                                                            active_theme().foreground
+                                                        }),
+                                                ),
+                                        );
+                                    }
+                                    menu = menu
+                                        .child(view().py_1().child(hero::separator()))
+                                        .child(
+                                            text(move || tr("Europe", "欧洲"))
+                                                .px_2()
+                                                .py_1()
+                                                .text_size(px(11.5))
+                                                .font_weight(FontWeight::SEMIBOLD)
+                                                .text_color(move || active_theme().muted),
+                                        );
+                                    for item in eu {
+                                        menu = menu.child(
+                                            view()
+                                                .role(AccessibilityRole::Button)
+                                                .px_2()
+                                                .py_1p5()
+                                                .rounded(move || px(active_theme().radius_lg()))
+                                                .hover(move |s| {
+                                                    s.bg(move || active_theme().default_hover)
+                                                })
+                                                .cursor_pointer()
+                                                .on_press(move || {
+                                                    val.set(item.to_string());
+                                                    open.set(false);
+                                                })
+                                                .child(
+                                                    text(item)
+                                                        .text_size(px(13.5))
+                                                        .text_color(move || {
+                                                            active_theme().foreground
+                                                        }),
+                                                ),
+                                        );
+                                    }
+                                    menu.into_element()
+                                })
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-controlled" => {
+            let val = signal("Florida".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Controlled Select with external value controls"#,
+                    r#"<Select value={value} onChange={setValue}>...</Select>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2p5()
+                            .child(
+                                hero::select()
+                                    .label(move || tr("State", "州 / 地区"))
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .options(states)
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                            open.set(false);
+                                        }
+                                    }),
+                            )
+                            .child(
+                                text(move || {
+                                    format!("{} {}", tr("Selected:", "当前选中:"), val.get())
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .gap_2()
+                                    .child(
+                                        hero::button("California")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || val.set("California".to_string())),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("Reset", "重置"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || val.set("Florida".to_string())),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-controlled-multiple" => {
+            let val = signal("Florida,Texas".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::select().multiple(true).value(move || val.get())"#,
+                    r#"<Select selectionMode="multiple" value={keys} onChange={setKeys}>...</Select>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2()
+                            .child(
+                                hero::select()
+                                    .label(move || tr("States", "多个州 / 地区"))
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .multiple(true)
+                                    .options(states)
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                text(move || {
+                                    format!(
+                                        "{} {}",
+                                        tr("Selected keys:", "已选项:"),
+                                        if val.get().is_empty() {
+                                            tr("None", "无").to_string()
+                                        } else {
+                                            val.get()
+                                        }
+                                    )
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-controlled-open-state" => {
+            let val = signal("Florida".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Controlled open state driven by external button"#,
+                    r#"<Select isOpen={isOpen} onOpenChange={setIsOpen}>...</Select>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2p5()
+                            .child(
+                                hero::button(move || {
+                                    if open.get() {
+                                        tr("Close Select", "关闭选择器")
+                                    } else {
+                                        tr("Open Select", "打开选择器")
+                                    }
+                                })
+                                .variant(ButtonVariant::Secondary)
+                                .size(ButtonSize::Sm)
+                                .on_press(move || open.update(|o| *o = !*o)),
+                            )
+                            .child(
+                                hero::select()
+                                    .label(move || tr("State", "州 / 地区"))
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .options(states)
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                            open.set(false);
+                                        }
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-asynchronous-loading" => {
+            let loading = signal(false);
+            let loaded = signal(false);
+            let val = signal(String::new());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Async options loading with Spinner"#,
+                    r#"<Select placeholder="Select a Pokemon"><ListBox><ListBoxLoadMoreItem isLoading={...} /></ListBox></Select>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2p5()
+                            .child(
+                                hero::select()
+                                    .label(move || tr("Pick a Pokemon", "选择宝可梦"))
+                                    .placeholder(move || {
+                                        if loading.get() {
+                                            tr("Loading options...", "正在加载...")
+                                        } else {
+                                            tr("Select a Pokemon", "选择宝可梦")
+                                        }
+                                    })
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .options(move || {
+                                        if loaded.get() {
+                                            "Bulbasaur,Charmander,Squirtle,Pikachu,Eevee"
+                                        } else {
+                                            ""
+                                        }
+                                    })
+                                    .on_toggle(move || {
+                                        if loaded.get() {
+                                            open.update(|o| *o = !*o);
+                                        }
+                                    })
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                            open.set(false);
+                                        }
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                if loading.get() {
+                                    Some(
+                                        view()
+                                            .flex_row()
+                                            .items_center()
+                                            .gap_2()
+                                            .child(hero::spinner().size(HeroSize::Sm))
+                                            .child(
+                                                text(move || {
+                                                    tr("Fetching options...", "加载选项中...")
+                                                })
+                                                .text_size(px(12.5))
+                                                .text_color(move || active_theme().muted),
+                                            )
+                                            .into_element(),
+                                    )
+                                } else if !loaded.get() {
+                                    Some(
+                                        hero::button(move || tr("Load Options", "加载选项"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || {
+                                                loading.set(true);
+                                                let timer = nsh_core::element::timer(
+                                                    std::time::Duration::from_millis(550),
+                                                );
+                                                spawn(async move {
+                                                    timer.await;
+                                                    loaded.set(true);
+                                                    loading.set(false);
+                                                });
+                                            })
+                                            .into_element(),
+                                    )
+                                } else {
+                                    None
+                                }
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-custom-indicator" => {
+            let val = signal("Florida".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Select with custom indicator description"#,
+                    r#"<Select><Select.Trigger><Select.Value /><Select.Indicator><ChevronsExpandVertical /></Select.Indicator></Select.Trigger></Select>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .child(
+                                hero::select()
+                                    .label(move || tr("State", "州 / 地区"))
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .options(states)
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                            open.set(false);
+                                        }
+                                    }),
+                            )
+                            .child(
+                                text(move || {
+                                    tr(
+                                        "Uses custom ChevronsExpandVertical slot in TSX.",
+                                        "TSX 端支持自定义 ChevronsExpandVertical 指示图标。",
+                                    )
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-with-clear-button" => {
+            let val = signal("California".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::select().clearable(true).value(move || val.get())"#,
+                    r#"<Select defaultValue="california"><Select.Trigger><Select.Value /><Select.ClearButton /><Select.Indicator /></Select.Trigger></Select>"#,
+                    move || {
+                        hero::select()
+                            .label(move || tr("State", "州 / 地区"))
+                            .value(move || val.get())
+                            .open(move || open.get())
+                            .clearable(true)
+                            .options(states)
+                            .on_toggle(move || open.update(|o| *o = !*o))
+                            .on_select(move |ev: &PickerEvent| {
+                                if let PickerEvent::Select { value } = ev {
+                                    val.set(value.to_string());
+                                    open.set(false);
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-custom-value" => {
+            let val = signal("Bob".to_string());
+            let open = signal(false);
+            let email_of = |name: &str| match name {
+                "Fred" => "fred@example.com",
+                "Martha" => "martha@example.com",
+                "John" => "john@example.com",
+                _ => "bob@example.com",
+            };
+            Some(
+                preview_section(
+                    "",
+                    r#"// Select displaying custom avatar + email summary"#,
+                    r#"<Select><Select.Trigger><Select.Value>{(state) => <User ... />}</Select.Value></Select.Trigger></Select>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(
+                                hero::select()
+                                    .label(move || tr("Assignee", "负责人"))
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .options("Bob,Fred,Martha,John")
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                            open.set(false);
+                                        }
+                                    }),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(hero::avatar(move || {
+                                        val.get()
+                                            .chars()
+                                            .next()
+                                            .unwrap_or('B')
+                                            .to_string()
+                                    }))
+                                    .child(
+                                        view()
+                                            .flex_col()
+                                            .child(
+                                                text(move || val.get())
+                                                    .text_size(px(13.0))
+                                                    .font_weight(FontWeight::MEDIUM)
+                                                    .text_color(move || active_theme().foreground),
+                                            )
+                                            .child(
+                                                text(move || email_of(val.get().as_str()))
+                                                    .text_size(px(12.0))
+                                                    .text_color(move || active_theme().muted),
+                                            ),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-render-function" => {
+            let val = signal("Florida".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::select().label("State").options(...)"#,
+                    r#"<Select render={(props) => <div {...props} data-custom="foo" />}>...</Select>"#,
+                    move || {
+                        hero::select()
+                            .label(move || tr("State", "州 / 地区"))
+                            .value(move || val.get())
+                            .open(move || open.get())
+                            .options(states)
+                            .on_toggle(move || open.update(|o| *o = !*o))
+                            .on_select(move |ev: &PickerEvent| {
+                                if let PickerEvent::Select { value } = ev {
+                                    val.set(value.to_string());
+                                    open.set(false);
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-on-surface" => {
+            let val = signal("Florida".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::surface().p_4().child(hero::select().variant(SelectVariant::Secondary))"#,
+                    r#"<Surface><Select variant="secondary">...</Select></Surface>"#,
+                    move || {
                         hero::surface()
                             .p_4()
                             .rounded(move || px(active_theme().radius_2xl()))
-                            .child(wrap),
-                    )
-                } else {
-                    wrap
-                }
-            },
-        )
-        .into_element(),
-    )
+                            .child(
+                                hero::select()
+                                    .label(move || tr("State", "州 / 地区"))
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .variant(hero::SelectVariant::Secondary)
+                                    .options(states)
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                            open.set(false);
+                                        }
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "select-custom-styles" => {
+            let val = signal("Pro".to_string());
+            let open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::select().label("Plan").variant(SelectVariant::Secondary).options("Free,Pro")"#,
+                    r#"<Select className="w-56" placeholder="Pick a plan" variant="secondary">...</Select>"#,
+                    move || {
+                        view()
+                            .p_3()
+                            .rounded(move || px(active_theme().radius_xl()))
+                            .bg(move || active_theme().default)
+                            .child(
+                                hero::select()
+                                    .label(move || tr("Plan", "订阅方案"))
+                                    .placeholder(move || tr("Pick a plan", "选择方案"))
+                                    .value(move || val.get())
+                                    .open(move || open.get())
+                                    .variant(hero::SelectVariant::Secondary)
+                                    .options("Free,Pro")
+                                    .on_toggle(move || open.update(|o| *o = !*o))
+                                    .on_select(move |ev: &PickerEvent| {
+                                        if let PickerEvent::Select { value } = ev {
+                                            val.set(value.to_string());
+                                            open.set(false);
+                                        }
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        _ => None,
+    }
 }
 
 fn table_slot(demo: &str) -> Option<AnyElement> {

@@ -4358,12 +4358,12 @@ fn accordion_slot(demo: &str) -> Option<AnyElement> {
                 }
                 let wrap = view().w(px(440.0)).max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))));
                 let inner = if is_surf {
-                    wrap.p_2()
-                        .rounded(px(16.0))
-                        .bg(move || active_theme().surface)
-                        .border(px(1.0))
-                        .border_color(move || active_theme().border)
-                        .child(acc)
+                    view().w(px(440.0)).max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0)))).child(
+                        hero::surface()
+                            .p_2()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(acc),
+                    )
                 } else {
                     wrap.child(acc)
                 };
@@ -4881,40 +4881,45 @@ fn pagination_slot(demo: &str) -> Option<AnyElement> {
         "pagination-sizes" => hero::HeroSize::Sm,
         _ => hero::HeroSize::Md,
     };
+    let (rust_snip, tsx_snip) = match total {
+        3 => (
+            r#"hero::pagination().page(move || page.get()).total(3)"#,
+            r#"<Pagination total={3} page={page} onChange={setPage} />"#,
+        ),
+        _ => (
+            r#"hero::pagination().page(move || page.get()).total(12)"#,
+            r#"<Pagination total={12} page={page} onChange={setPage} />"#,
+        ),
+    };
     Some(
-        preview_section(
-            "",
-            r#"hero::pagination().page(move || page.get()).total(8)"#,
-            r#"<Pagination total={8} page={page} onChange={setPage} />"#,
-            move || {
-                let p = hero::pagination()
-                    .page(move || page.get())
-                    .total(total)
-                    .disabled(is_dis)
-                    .show_ellipsis(show_ellipsis)
-                    .show_pages(show_pages)
-                    .size(size)
-                    .on_change(move |ev: &PageChangeEvent| {
-                        if !is_dis {
-                            let PageChangeEvent::Change { page: next } = ev;
-                            page.set(*next);
-                        }
-                    });
-                let mut col = view().flex_col().items_center().gap_2().child(if is_dis {
-                    view().opacity(0.5).child(p)
-                } else {
-                    view().child(p)
+        preview_section("", rust_snip, tsx_snip, move || {
+            let p = hero::pagination()
+                .page(move || page.get())
+                .total(total)
+                .disabled(is_dis)
+                .show_ellipsis(show_ellipsis)
+                .show_pages(show_pages)
+                .size(size)
+                .on_change(move |ev: &PageChangeEvent| {
+                    if !is_dis {
+                        let PageChangeEvent::Change { page: next } = ev;
+                        page.set(*next);
+                    }
                 });
-                if show_sum {
-                    col = col.child(
-                        text(move || format!("{} {} / 8", tr("Page", "第"), page.get()))
-                            .text_size(px(12.0))
-                            .text_color(move || active_theme().muted),
-                    );
-                }
-                col
-            },
-        )
+            let mut col = view().flex_col().items_center().gap_2().child(if is_dis {
+                view().opacity(0.5).child(p)
+            } else {
+                view().child(p)
+            });
+            if show_sum {
+                col = col.child(
+                    text(move || format!("{} {} / {}", tr("Page", "第"), page.get(), total))
+                        .text_size(px(12.0))
+                        .text_color(move || active_theme().muted),
+                );
+            }
+            col
+        })
         .into_element(),
     )
 }

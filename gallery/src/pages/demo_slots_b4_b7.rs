@@ -2478,167 +2478,961 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn calendar_slot(demo: &str) -> Option<AnyElement> {
+    let weekend_unavailable =
+        "2026-04-04,2026-04-05,2026-04-11,2026-04-12,2026-04-18,2026-04-19,2026-04-25,2026-04-26";
     match demo {
-        "calendar-basic"
-        | "calendar-disabled"
-        | "calendar-read-only"
-        | "calendar-default-value"
-        | "calendar-year-picker"
-        | "calendar-controlled"
-        | "calendar-min-max-dates"
-        | "calendar-unavailable-dates"
-        | "calendar-weeks-in-month"
-        | "calendar-week-view"
-        | "calendar-day-view"
-        | "calendar-multiple-selection"
-        | "calendar-focused-value"
-        | "calendar-with-indicators"
-        | "calendar-custom-icons"
-        | "calendar-multiple-months"
-        | "calendar-booking-calendar"
-        | "calendar-international-calendar"
-        | "calendar-custom-styles" => {}
-        _ => return None,
-    }
-    let selected = signal("2026-04-15".to_string());
-    let month = signal(4_u32);
-    let is_disabled = demo == "calendar-disabled";
-    let is_read_only = demo == "calendar-read-only";
-    let is_week_view = demo == "calendar-week-view";
-    let is_day_view = demo == "calendar-day-view";
-    let is_unavailable =
-        demo == "calendar-unavailable-dates" || demo == "calendar-booking-calendar";
-    let is_bounded = demo == "calendar-min-max-dates";
-    let is_multiple_months = demo == "calendar-multiple-months";
-    Some(
-        preview_section_with_controls(
-            "",
-            move || {
-                format!(
-                    "hero::calendar().year(2026).month({}).value(\"{}\")",
-                    month.get(),
-                    selected.get()
+        "calendar-basic" => {
+            let selected = signal("2026-04-15".to_string());
+            let month = signal(4_u32);
+            Some(
+                preview_section_with_controls(
+                    "",
+                    move || {
+                        format!(
+                            "hero::calendar().year(2026).month({}).value(\"{}\")",
+                            month.get(),
+                            selected.get()
+                        )
+                    },
+                    move || format!("<Calendar value=\"{}\" />", selected.get()),
+                    move || month.get() != 4 || selected.get() != "2026-04-15",
+                    move || {
+                        month.set(4);
+                        selected.set("2026-04-15".to_string());
+                    },
+                    move || {
+                        hero::calendar()
+                            .year(2026)
+                            .month(move || month.get())
+                            .value(move || selected.get())
+                            .on_change(move |ev: &DateEvent| {
+                                if let DateEvent::Change { value } = ev {
+                                    selected.set(value.to_string());
+                                }
+                            })
+                    },
+                    move || {
+                        view().flex_col().gap_4().child(control_segmented(
+                            "month",
+                            month,
+                            &[("Apr", 4), ("Jul", 7), ("Dec", 12)],
+                        ))
+                    },
                 )
-            },
-            move || format!("<Calendar value=\"{}\" />", selected.get()),
-            move || month.get() != 4 || selected.get() != "2026-04-15",
-            move || {
-                month.set(4);
-                selected.set("2026-04-15".to_string());
-            },
-            move || {
-                let make_calendar = |m: u32| {
+                .into_element(),
+            )
+        }
+        "calendar-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::calendar().year(2026).month(4).disabled(true)"#,
+                r#"<Calendar isDisabled />"#,
+                || {
+                    view()
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(
+                            hero::calendar()
+                                .year(2026)
+                                .month(4)
+                                .value("2026-04-15")
+                                .disabled(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "calendar-read-only" => Some(
+            preview_section(
+                "",
+                r#"hero::calendar().year(2026).month(4).value("2026-04-15").read_only(true)"#,
+                r#"<Calendar isReadOnly defaultValue="2026-04-15" />"#,
+                || {
                     hero::calendar()
                         .year(2026)
-                        .month(m)
-                        .value(move || selected.get())
-                        .visible_weeks(if is_week_view { 1 } else { 6 })
-                        .disabled(is_disabled)
-                        .read_only(is_read_only || is_day_view)
-                        .min_value(if is_bounded { "2026-04-05" } else { "" })
-                        .max_value(if is_bounded { "2026-04-25" } else { "" })
-                        .unavailable_dates(if is_unavailable {
-                            "2026-04-04,2026-04-05,2026-04-11,2026-04-12,2026-04-18,2026-04-19,2026-04-25,2026-04-26"
-                        } else {
-                            ""
-                        })
-                        .on_change(move |ev: &DateEvent| {
-                            if let DateEvent::Change { value } = ev {
-                                selected.set(value.to_string());
-                            }
-                        })
-                };
-                if is_multiple_months {
-                    view().flex_row().gap_4().child(make_calendar(4)).child(make_calendar(5)).into_element()
-                } else {
-                    make_calendar(month.get()).into_element()
-                }
-            },
-            move || {
-                view().flex_col().gap_4().child(control_segmented(
-                    "month",
-                    month,
-                    &[("Apr", 4), ("Jul", 7), ("Dec", 12)],
-                ))
-            },
-        )
-        .into_element(),
-    )
+                        .month(4)
+                        .value("2026-04-15")
+                        .read_only(true)
+                },
+            )
+            .into_element(),
+        ),
+        "calendar-default-value" => {
+            let selected = signal("2026-04-20".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::calendar().year(2026).month(4).value("2026-04-20")"#,
+                    r#"<Calendar defaultValue="2026-04-20" />"#,
+                    move || {
+                        hero::calendar()
+                            .year(2026)
+                            .month(4)
+                            .value(move || selected.get())
+                            .on_change(move |ev: &DateEvent| {
+                                if let DateEvent::Change { value } = ev {
+                                    selected.set(value.to_string());
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-year-picker" => {
+            let year = signal(2026_i32);
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Calendar with external year selector"#,
+                    r#"<Calendar><Calendar.Heading><Calendar.YearPickerTrigger /></Calendar.Heading></Calendar>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2p5()
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .gap_2()
+                                    .child(
+                                        hero::button("2025")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || year.set(2025)),
+                                    )
+                                    .child(
+                                        hero::button("2026")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || year.set(2026)),
+                                    )
+                                    .child(
+                                        hero::button("2027")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || year.set(2027)),
+                                    ),
+                            )
+                            .child(
+                                hero::calendar()
+                                    .year(move || year.get())
+                                    .month(4)
+                                    .value(move || selected.get())
+                                    .on_change(move |ev: &DateEvent| {
+                                        if let DateEvent::Change { value } = ev {
+                                            selected.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-controlled" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::calendar().value(move || selected.get()).on_change(...)"#,
+                    r#"<Calendar value={value} onChange={setValue} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2p5()
+                            .child(
+                                hero::calendar()
+                                    .year(2026)
+                                    .month(4)
+                                    .value(move || selected.get())
+                                    .on_change(move |ev: &DateEvent| {
+                                        if let DateEvent::Change { value } = ev {
+                                            selected.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                text(move || {
+                                    format!(
+                                        "{} {}",
+                                        tr("Selected date:", "已选日期:"),
+                                        selected.get()
+                                    )
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-min-max-dates" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::calendar().min_value("2026-04-05").max_value("2026-04-25")"#,
+                    r#"<Calendar minValue="2026-04-05" maxValue="2026-04-25" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::calendar()
+                                    .year(2026)
+                                    .month(4)
+                                    .value(move || selected.get())
+                                    .min_value("2026-04-05")
+                                    .max_value("2026-04-25")
+                                    .on_change(move |ev: &DateEvent| {
+                                        if let DateEvent::Change { value } = ev {
+                                            selected.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                text(move || {
+                                    tr("Selectable: Apr 5 – Apr 25", "可选范围：4月5日 – 4月25日")
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-unavailable-dates" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::calendar().unavailable_dates("2026-04-04,2026-04-05,...")"#,
+                    r#"<Calendar isDateUnavailable={isWeekend} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::calendar()
+                                    .year(2026)
+                                    .month(4)
+                                    .value(move || selected.get())
+                                    .unavailable_dates(weekend_unavailable)
+                                    .on_change(move |ev: &DateEvent| {
+                                        if let DateEvent::Change { value } = ev {
+                                            selected.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                text(move || tr("Weekends unavailable", "周末不可选"))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-weeks-in-month" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::calendar().year(2026).month(4).visible_weeks(5)"#,
+                    r#"<Calendar visibleWeeks={5} />"#,
+                    move || {
+                        hero::calendar()
+                            .year(2026)
+                            .month(4)
+                            .visible_weeks(5)
+                            .value(move || selected.get())
+                            .on_change(move |ev: &DateEvent| {
+                                if let DateEvent::Change { value } = ev {
+                                    selected.set(value.to_string());
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-week-view" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::calendar().year(2026).month(4).visible_weeks(1)"#,
+                    r#"<Calendar visibleDuration={{ weeks: 1 }} />"#,
+                    move || {
+                        hero::calendar()
+                            .year(2026)
+                            .month(4)
+                            .visible_weeks(1)
+                            .value(move || selected.get())
+                            .on_change(move |ev: &DateEvent| {
+                                if let DateEvent::Change { value } = ev {
+                                    selected.set(value.to_string());
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-day-view" => Some(
+            preview_section(
+                "",
+                r#"hero::calendar().year(2026).month(4).visible_weeks(1).read_only(true)"#,
+                r#"<Calendar visibleDuration={{ days: 1 }} />"#,
+                || {
+                    hero::calendar()
+                        .year(2026)
+                        .month(4)
+                        .visible_weeks(1)
+                        .value("2026-04-15")
+                        .read_only(true)
+                },
+            )
+            .into_element(),
+        ),
+        "calendar-multiple-selection" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::calendar().year(2026).month(4).value(move || selected.get())"#,
+                    r#"<Calendar selectionMode="multiple" />"#,
+                    move || {
+                        hero::calendar()
+                            .year(2026)
+                            .month(4)
+                            .value(move || selected.get())
+                            .on_change(move |ev: &DateEvent| {
+                                if let DateEvent::Change { value } = ev {
+                                    selected.set(value.to_string());
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-focused-value" => {
+            let selected = signal("2026-07-04".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::calendar().year(2026).month(7).value("2026-07-04")"#,
+                    r#"<Calendar focusedValue={focused} />"#,
+                    move || {
+                        hero::calendar()
+                            .year(2026)
+                            .month(7)
+                            .value(move || selected.get())
+                            .on_change(move |ev: &DateEvent| {
+                                if let DateEvent::Change { value } = ev {
+                                    selected.set(value.to_string());
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-with-indicators" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Calendar paired with event dot legend"#,
+                    r#"<Calendar><Calendar.Cell>{({date}) => ...}</Calendar.Cell></Calendar>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::calendar()
+                                    .year(2026)
+                                    .month(4)
+                                    .value(move || selected.get())
+                                    .on_change(move |ev: &DateEvent| {
+                                        if let DateEvent::Change { value } = ev {
+                                            selected.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(
+                                        view()
+                                            .w(px(6.0))
+                                            .h(px(6.0))
+                                            .rounded(px(999.0))
+                                            .bg(move || active_theme().accent),
+                                    )
+                                    .child(
+                                        text(move || {
+                                            tr("Events scheduled on selected day", "当日有日程安排")
+                                        })
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-custom-icons" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::calendar().year(2026).month(4)"#,
+                    r#"<Calendar><Calendar.NavButton slot="previous"><ArrowLeft /></Calendar.NavButton></Calendar>"#,
+                    move || {
+                        hero::calendar()
+                            .year(2026)
+                            .month(4)
+                            .value(move || selected.get())
+                            .on_change(move |ev: &DateEvent| {
+                                if let DateEvent::Change { value } = ev {
+                                    selected.set(value.to_string());
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-multiple-months" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"view().flex_row().gap_4().child(calendar(4)).child(calendar(5))"#,
+                    r#"<Calendar visibleDuration={{ months: 2 }} />"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .justify_center()
+                            .gap_4()
+                            .child(
+                                hero::calendar()
+                                    .year(2026)
+                                    .month(4)
+                                    .value(move || selected.get())
+                                    .on_change(move |ev: &DateEvent| {
+                                        if let DateEvent::Change { value } = ev {
+                                            selected.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                hero::calendar()
+                                    .year(2026)
+                                    .month(5)
+                                    .value(move || selected.get())
+                                    .on_change(move |ev: &DateEvent| {
+                                        if let DateEvent::Change { value } = ev {
+                                            selected.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-booking-calendar" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Booking calendar with unavailable weekends"#,
+                    r#"<Calendar isDateUnavailable={isBooked} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::calendar()
+                                    .year(2026)
+                                    .month(4)
+                                    .value(move || selected.get())
+                                    .unavailable_dates(weekend_unavailable)
+                                    .on_change(move |ev: &DateEvent| {
+                                        if let DateEvent::Change { value } = ev {
+                                            selected.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                text(move || {
+                                    format!(
+                                        "{} {}",
+                                        tr("Booked check-in:", "已选入住日:"),
+                                        selected.get()
+                                    )
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-international-calendar" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// International calendar locale demo"#,
+                    r#"<I18nProvider locale="zh-CN"><Calendar /></I18nProvider>"#,
+                    move || {
+                        hero::calendar()
+                            .year(2026)
+                            .month(4)
+                            .value(move || selected.get())
+                            .on_change(move |ev: &DateEvent| {
+                                if let DateEvent::Change { value } = ev {
+                                    selected.set(value.to_string());
+                                }
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "calendar-custom-styles" => {
+            let selected = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::surface().p_3().child(hero::calendar()...)"#,
+                    r#"<Calendar className="rounded-2xl bg-surface p-3 shadow-sm" />"#,
+                    move || {
+                        hero::surface()
+                            .p_3()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(
+                                hero::calendar()
+                                    .year(2026)
+                                    .month(4)
+                                    .value(move || selected.get())
+                                    .on_change(move |ev: &DateEvent| {
+                                        if let DateEvent::Change { value } = ev {
+                                            selected.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        _ => None,
+    }
 }
 
 fn range_calendar_slot(demo: &str) -> Option<AnyElement> {
-    match demo {
-        "range-calendar-basic"
-        | "range-calendar-disabled"
-        | "range-calendar-year-picker"
-        | "range-calendar-default-value"
-        | "range-calendar-controlled"
-        | "range-calendar-min-max-dates"
-        | "range-calendar-unavailable-dates"
-        | "range-calendar-anchor-unavailable-dates"
-        | "range-calendar-weeks-in-month"
-        | "range-calendar-week-view"
-        | "range-calendar-day-view"
-        | "range-calendar-allows-non-contiguous-ranges"
-        | "range-calendar-read-only"
-        | "range-calendar-invalid"
-        | "range-calendar-focused-value"
-        | "range-calendar-with-indicators"
-        | "range-calendar-booking-calendar"
-        | "range-calendar-multiple-months"
-        | "range-calendar-international-calendar"
-        | "range-calendar-custom-styles" => {}
-        _ => return None,
-    }
-    let s = signal("2026-04-10".to_string());
-    let e = signal("2026-04-18".to_string());
-    let is_disabled = demo == "range-calendar-disabled";
-    let is_read_only = demo == "range-calendar-read-only";
-    let is_week_view = demo == "range-calendar-week-view";
-    let is_day_view = demo == "range-calendar-day-view";
-    let is_unavailable = demo == "range-calendar-unavailable-dates"
-        || demo == "range-calendar-anchor-unavailable-dates"
-        || demo == "range-calendar-booking-calendar";
-    let is_bounded = demo == "range-calendar-min-max-dates";
-    let is_multiple_months = demo == "range-calendar-multiple-months";
-    Some(
-        preview_section(
-            "",
-            r#"hero::range_calendar().year(2026).month(4).start(...).end(...)"#,
-            r#"<RangeCalendar />"#,
-            move || {
-                let make_calendar = |m: u32| {
-                    hero::range_calendar()
-                        .year(2026)
-                        .month(m)
-                        .start(move || s.get())
-                        .end(move || e.get())
-                        .visible_weeks(if is_week_view { 1 } else { 6 })
-                        .disabled(is_disabled)
-                        .read_only(is_read_only || is_day_view)
-                        .min_value(if is_bounded { "2026-04-05" } else { "" })
-                        .max_value(if is_bounded { "2026-04-25" } else { "" })
-                        .unavailable_dates(if is_unavailable {
-                            "2026-04-04,2026-04-05,2026-04-11,2026-04-12,2026-04-18,2026-04-19,2026-04-25,2026-04-26"
-                        } else {
-                            ""
-                        })
-                        .on_select(move |ev: &RangeDateEvent| {
-                            if let RangeDateEvent::Select { start, end } = ev {
-                                s.set(start.to_string());
-                                e.set(end.to_string());
-                            }
-                        })
-                };
-                if is_multiple_months {
-                    view().flex_row().gap_4().child(make_calendar(4)).child(make_calendar(5)).into_element()
-                } else {
-                    make_calendar(4).into_element()
+    let weekend_unavailable =
+        "2026-04-04,2026-04-05,2026-04-11,2026-04-12,2026-04-18,2026-04-19,2026-04-25,2026-04-26";
+    let make_rc = |month: u32,
+                   s: Signal<String>,
+                   e: Signal<String>,
+                   weeks: u32,
+                   dis: bool,
+                   ro: bool,
+                   min_v: &'static str,
+                   max_v: &'static str,
+                   unavail: &'static str| {
+        hero::range_calendar()
+            .year(2026)
+            .month(month)
+            .start(move || s.get())
+            .end(move || e.get())
+            .visible_weeks(weeks)
+            .disabled(dis)
+            .read_only(ro)
+            .min_value(min_v)
+            .max_value(max_v)
+            .unavailable_dates(unavail)
+            .on_select(move |ev: &RangeDateEvent| {
+                if let RangeDateEvent::Select { start, end } = ev {
+                    s.set(start.to_string());
+                    e.set(end.to_string());
                 }
-            },
-        )
-        .into_element(),
-    )
+            })
+    };
+    match demo {
+        "range-calendar-basic" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().year(2026).month(4).start(...).end(...)"#,
+                    r#"<RangeCalendar />"#,
+                    move || make_rc(4, s, e, 6, false, false, "", "", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-disabled" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().disabled(true)"#,
+                    r#"<RangeCalendar isDisabled />"#,
+                    move || {
+                        view()
+                            .opacity(move || active_theme().disabled_opacity)
+                            .child(make_rc(4, s, e, 6, true, false, "", "", ""))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-year-picker" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().year(2026).month(4)"#,
+                    r#"<RangeCalendar><RangeCalendar.YearPicker /></RangeCalendar>"#,
+                    move || make_rc(4, s, e, 6, false, false, "", "", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-default-value" => {
+            let s = signal("2026-04-06".to_string());
+            let e = signal("2026-04-14".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().start("2026-04-06").end("2026-04-14")"#,
+                    r#"<RangeCalendar defaultValue={{ start, end }} />"#,
+                    move || make_rc(4, s, e, 6, false, false, "", "", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-controlled" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().start(move || s.get()).end(move || e.get())"#,
+                    r#"<RangeCalendar value={range} onChange={setRange} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(make_rc(4, s, e, 6, false, false, "", "", ""))
+                            .child(
+                                text(move || {
+                                    format!(
+                                        "{} {} → {}",
+                                        tr("Range:", "已选范围:"),
+                                        s.get(),
+                                        e.get()
+                                    )
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-min-max-dates" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().min_value("2026-04-05").max_value("2026-04-25")"#,
+                    r#"<RangeCalendar minValue="2026-04-05" maxValue="2026-04-25" />"#,
+                    move || make_rc(4, s, e, 6, false, false, "2026-04-05", "2026-04-25", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-unavailable-dates" => {
+            let s = signal("2026-04-08".to_string());
+            let e = signal("2026-04-10".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().unavailable_dates(...)"#,
+                    r#"<RangeCalendar isDateUnavailable={isWeekend} />"#,
+                    move || make_rc(4, s, e, 6, false, false, "", "", weekend_unavailable),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-anchor-unavailable-dates" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-16".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().unavailable_dates(...)"#,
+                    r#"<RangeCalendar isDateUnavailable={...} />"#,
+                    move || make_rc(4, s, e, 6, false, false, "", "", weekend_unavailable),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-weeks-in-month" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().visible_weeks(5)"#,
+                    r#"<RangeCalendar visibleWeeks={5} />"#,
+                    move || make_rc(4, s, e, 5, false, false, "", "", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-week-view" => {
+            let s = signal("2026-04-13".to_string());
+            let e = signal("2026-04-16".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().visible_weeks(1)"#,
+                    r#"<RangeCalendar visibleDuration={{ weeks: 1 }} />"#,
+                    move || make_rc(4, s, e, 1, false, false, "", "", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-day-view" => {
+            let s = signal("2026-04-15".to_string());
+            let e = signal("2026-04-15".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().visible_weeks(1).read_only(true)"#,
+                    r#"<RangeCalendar visibleDuration={{ days: 1 }} />"#,
+                    move || make_rc(4, s, e, 1, false, true, "", "", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-allows-non-contiguous-ranges" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-20".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().unavailable_dates(...)"#,
+                    r#"<RangeCalendar allowsNonContiguousRanges />"#,
+                    move || make_rc(4, s, e, 6, false, false, "", "", weekend_unavailable),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-read-only" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().read_only(true)"#,
+                    r#"<RangeCalendar isReadOnly />"#,
+                    move || make_rc(4, s, e, 6, false, true, "", "", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-invalid" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// RangeCalendar with validation error"#,
+                    r#"<RangeCalendar isInvalid errorMessage="Range exceeds limit" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(make_rc(4, s, e, 6, false, false, "", "", ""))
+                            .child(hero::field_error(move || {
+                                tr(
+                                    "Selected range exceeds 5-day limit.",
+                                    "所选日期范围超过 5 天上限。",
+                                )
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-focused-value" => {
+            let s = signal("2026-07-08".to_string());
+            let e = signal("2026-07-16".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::range_calendar().year(2026).month(7)"#,
+                    r#"<RangeCalendar focusedValue={focused} />"#,
+                    move || make_rc(7, s, e, 6, false, false, "", "", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-with-indicators" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// RangeCalendar with availability legend"#,
+                    r#"<RangeCalendar>...</RangeCalendar>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(make_rc(4, s, e, 6, false, false, "", "", ""))
+                            .child(
+                                text(move || {
+                                    tr(
+                                        "Highlighted span indicates booked dates",
+                                        "高亮区间表示已预订日期",
+                                    )
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-booking-calendar" => {
+            let s = signal("2026-04-14".to_string());
+            let e = signal("2026-04-17".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Booking range calendar"#,
+                    r#"<RangeCalendar isDateUnavailable={isBooked} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(make_rc(
+                                4,
+                                s,
+                                e,
+                                6,
+                                false,
+                                false,
+                                "",
+                                "",
+                                weekend_unavailable,
+                            ))
+                            .child(
+                                text(move || {
+                                    format!(
+                                        "{} {} – {}",
+                                        tr("Stay:", "入住区间:"),
+                                        s.get(),
+                                        e.get()
+                                    )
+                                })
+                                .text_size(px(12.5))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-multiple-months" => {
+            let s = signal("2026-04-20".to_string());
+            let e = signal("2026-05-05".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"view().flex_row().gap_4().child(rc(4)).child(rc(5))"#,
+                    r#"<RangeCalendar visibleDuration={{ months: 2 }} />"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .flex_wrap()
+                            .justify_center()
+                            .gap_4()
+                            .child(make_rc(4, s, e, 6, false, false, "", "", ""))
+                            .child(make_rc(5, s, e, 6, false, false, "", "", ""))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-international-calendar" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// International range calendar"#,
+                    r#"<I18nProvider locale="zh-CN"><RangeCalendar /></I18nProvider>"#,
+                    move || make_rc(4, s, e, 6, false, false, "", "", ""),
+                )
+                .into_element(),
+            )
+        }
+        "range-calendar-custom-styles" => {
+            let s = signal("2026-04-10".to_string());
+            let e = signal("2026-04-18".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::surface().p_3().child(hero::range_calendar()...)"#,
+                    r#"<RangeCalendar className="rounded-2xl bg-surface p-3 shadow-sm" />"#,
+                    move || {
+                        hero::surface()
+                            .p_3()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(make_rc(4, s, e, 6, false, false, "", "", ""))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        _ => None,
+    }
 }
 
 fn date_field_slot(demo: &str) -> Option<AnyElement> {

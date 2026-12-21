@@ -3411,55 +3411,473 @@ fn search_field_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "search-field-variants"
-        | "search-field-on-surface"
-        | "search-field-with-description"
-        | "search-field-required"
-        | "search-field-disabled"
-        | "search-field-full-width"
-        | "search-field-validation"
-        | "search-field-controlled"
-        | "search-field-form-example"
-        | "search-field-with-validation"
-        | "search-field-custom-icons"
-        | "search-field-with-keyboard-shortcut"
-        | "search-field-render-function"
-        | "search-field-custom-styles" => {
-            let q = signal(String::new());
-            let is_dis = demo == "search-field-disabled";
-            let is_surf = demo == "search-field-on-surface";
-            let is_desc = demo == "search-field-with-description";
+        "search-field-variants" => {
+            let q1 = signal(String::new());
+            let q2 = signal(String::new());
             Some(
                 preview_section(
                     "",
-                    r#"hero::search_field().placeholder("Search...").value(move || q.get())"#,
-                    r#"<SearchField value={q} onChange={setQ} />"#,
+                    r#"// Primary & Secondary SearchField variants"#,
+                    r#"<SearchField variant="primary" /> <SearchField variant="secondary" />"#,
                     move || {
-                        let mut col = view().flex_col().gap_1().w(px(320.0)).child(
+                        view()
+                            .flex_col()
+                            .gap_4()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::search_field()
+                                    .placeholder(move || tr("Primary search...", "主样式搜索..."))
+                                    .value(move || q1.get())
+                                    .on_change(move |ev: &SearchFieldEvent| {
+                                        if let SearchFieldEvent::Change { value } = ev {
+                                            q1.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                hero::surface()
+                                    .p_3()
+                                    .rounded(move || px(active_theme().radius_xl()))
+                                    .child(
+                                        hero::search_field()
+                                            .placeholder(move || {
+                                                tr("Secondary search...", "次样式搜索...")
+                                            })
+                                            .value(move || q2.get())
+                                            .on_change(move |ev: &SearchFieldEvent| {
+                                                if let SearchFieldEvent::Change { value } = ev {
+                                                    q2.set(value.to_string());
+                                                }
+                                            }),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-on-surface" => {
+            let q = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::surface().p_4().child(hero::search_field())"#,
+                    r#"<Surface><SearchField variant="secondary" /></Surface>"#,
+                    move || {
+                        hero::surface()
+                            .p_4()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(
+                                view().w(px(300.0)).max_w(pct_full()).child(
+                                    hero::search_field()
+                                        .placeholder(move || tr("Search...", "搜索..."))
+                                        .value(move || q.get())
+                                        .on_change(move |ev: &SearchFieldEvent| {
+                                            if let SearchFieldEvent::Change { value } = ev {
+                                                q.set(value.to_string());
+                                            }
+                                        }),
+                                ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-with-description" => {
+            let q = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"view().child(hero::search_field()).child(hero::description("Press Escape to clear."))"#,
+                    r#"<SearchField><Description>Press Escape to clear.</Description></SearchField>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::search_field()
+                                    .placeholder(move || tr("Search components...", "搜索组件..."))
+                                    .value(move || q.get())
+                                    .on_change(move |ev: &SearchFieldEvent| {
+                                        if let SearchFieldEvent::Change { value } = ev {
+                                            q.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(hero::description(move || {
+                                tr("Press Escape to clear.", "按 Escape 清空。")
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-required" => {
+            let q = signal(String::new());
+            let submitted = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Required SearchField with submit validation"#,
+                    r#"<SearchField isRequired><FieldError /></SearchField>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(hero::label(move || tr("Search query *", "搜索关键词 *")))
+                            .child(
+                                hero::search_field()
+                                    .placeholder(move || tr("Enter keyword...", "输入关键词..."))
+                                    .value(move || q.get())
+                                    .on_change(move |ev: &SearchFieldEvent| {
+                                        if let SearchFieldEvent::Change { value } = ev {
+                                            q.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                (submitted.get() && q.get().trim().is_empty()).then(|| {
+                                    hero::field_error(move || {
+                                        tr("Please enter a search query.", "请输入搜索关键词。")
+                                    })
+                                    .into_element()
+                                })
+                            }))
+                            .child(
+                                hero::button(move || tr("Search", "搜索"))
+                                    .variant(ButtonVariant::Primary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || submitted.set(true)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::search_field().disabled(true).placeholder("Disabled search")"#,
+                r#"<SearchField isDisabled placeholder="Disabled search" />"#,
+                move || {
+                    view()
+                        .w(px(320.0))
+                        .max_w(pct_full())
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(
                             hero::search_field()
-                                .placeholder(move || tr("Search components...", "搜索组件..."))
+                                .placeholder(move || tr("Disabled search...", "已禁用搜索..."))
+                                .disabled(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "search-field-full-width" => {
+            let q = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Full width SearchField"#,
+                    r#"<SearchField fullWidth placeholder="Search everything..." />"#,
+                    move || {
+                        view().w(px(400.0)).max_w(pct_full()).child(
+                            hero::search_field()
+                                .placeholder(move || tr("Search everything...", "搜索全部内容..."))
                                 .value(move || q.get())
-                                .disabled(is_dis)
                                 .on_change(move |ev: &SearchFieldEvent| {
                                     if let SearchFieldEvent::Change { value } = ev {
                                         q.set(value.to_string());
                                     }
                                 }),
-                        );
-                        if is_desc {
-                            col = col.child(hero::description(move || {
-                                tr("Press Escape to clear.", "按 Escape 清空。")
-                            }));
-                        }
-                        if is_surf {
-                            view()
-                                .p_4()
-                                .rounded(px(14.0))
-                                .bg(move || active_theme().surface)
-                                .child(col)
-                        } else {
-                            col
-                        }
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-validation" | "search-field-with-validation" => {
+            let q = signal("ab".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Live min-length validation"#,
+                    r#"<SearchField isInvalid={q.length < 3}><FieldError /></SearchField>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::search_field()
+                                    .placeholder(move || {
+                                        tr("Min 3 characters...", "至少 3 个字符...")
+                                    })
+                                    .value(move || q.get())
+                                    .on_change(move |ev: &SearchFieldEvent| {
+                                        if let SearchFieldEvent::Change { value } = ev {
+                                            q.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                (!q.get().is_empty() && q.get().len() < 3).then(|| {
+                                    hero::field_error(move || {
+                                        tr("Enter at least 3 characters.", "请至少输入 3 个字符。")
+                                    })
+                                    .into_element()
+                                })
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-controlled" => {
+            let q = signal("HeroUI".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::search_field().value(move || q.get())"#,
+                    r#"<SearchField value={q} onChange={setQ} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(hero::search_field().value(move || q.get()).on_change(
+                                move |ev: &SearchFieldEvent| {
+                                    if let SearchFieldEvent::Change { value } = ev {
+                                        q.set(value.to_string());
+                                    }
+                                },
+                            ))
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(
+                                        text(move || {
+                                            format!("{}: {}", tr("Query", "查询"), q.get())
+                                        })
+                                        .text_size(px(12.5))
+                                        .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("Clear", "清空"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || q.set(String::new())),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-form-example" => {
+            let q = signal(String::new());
+            let result = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Search form with submit readout"#,
+                    r#"<Form onSubmit={handleSubmit}><SearchField /><Button type="submit">Go</Button></Form>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .w(pct_full())
+                                    .child(
+                                        view().flex_1().child(
+                                            hero::search_field()
+                                                .placeholder(move || {
+                                                    tr("Search docs...", "搜索文档...")
+                                                })
+                                                .value(move || q.get())
+                                                .on_change(move |ev: &SearchFieldEvent| {
+                                                    if let SearchFieldEvent::Change { value } = ev {
+                                                        q.set(value.to_string());
+                                                    }
+                                                }),
+                                        ),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("Go", "前往"))
+                                            .variant(ButtonVariant::Primary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || {
+                                                let v = q.get();
+                                                result.set(format!(
+                                                    "{} \"{}\"",
+                                                    tr("Searched for", "已搜索"),
+                                                    v
+                                                ));
+                                            }),
+                                    ),
+                            )
+                            .child(dynamic(move || {
+                                let r = result.get();
+                                (!r.is_empty()).then(|| {
+                                    text(r)
+                                        .text_size(px(12.5))
+                                        .text_color(move || active_theme().muted)
+                                        .into_element()
+                                })
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-custom-icons" => {
+            let q = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// SearchField with custom icon caption"#,
+                    r#"<SearchField><SearchField.SearchIcon>...</SearchField.SearchIcon></SearchField>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_1p5()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::search_field()
+                                    .placeholder(move || tr("Search files...", "搜索文件..."))
+                                    .value(move || q.get())
+                                    .on_change(move |ev: &SearchFieldEvent| {
+                                        if let SearchFieldEvent::Change { value } = ev {
+                                            q.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_1p5()
+                                    .child(dynamic(move || {
+                                        Some(
+                                            icon_magnifier(active_theme().muted, 13.0)
+                                                .into_element(),
+                                        )
+                                    }))
+                                    .child(
+                                        text(move || {
+                                            tr(
+                                                "Uses Gravity Magnifier SVG glyph.",
+                                                "使用 Gravity Magnifier 矢量图标。",
+                                            )
+                                        })
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-with-keyboard-shortcut" => {
+            let q = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// SearchField paired with Kbd shortcut hint"#,
+                    r#"<SearchField><Kbd>⌘K</Kbd></SearchField>"#,
+                    move || {
+                        view()
+                            .flex_row()
+                            .items_center()
+                            .gap_2()
+                            .w(px(340.0))
+                            .max_w(pct_full())
+                            .child(
+                                view().flex_1().child(
+                                    hero::search_field()
+                                        .placeholder(move || tr("Quick search...", "快速搜索..."))
+                                        .value(move || q.get())
+                                        .on_change(move |ev: &SearchFieldEvent| {
+                                            if let SearchFieldEvent::Change { value } = ev {
+                                                q.set(value.to_string());
+                                            }
+                                        }),
+                                ),
+                            )
+                            .child(hero::kbd("⌘K"))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-render-function" => {
+            let q = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::search_field().placeholder("Search...")"#,
+                    r#"<SearchField render={(props) => <div {...props} data-custom="foo" />} />"#,
+                    move || {
+                        view().w(px(320.0)).max_w(pct_full()).child(
+                            hero::search_field()
+                                .placeholder(move || tr("Search...", "搜索..."))
+                                .value(move || q.get())
+                                .on_change(move |ev: &SearchFieldEvent| {
+                                    if let SearchFieldEvent::Change { value } = ev {
+                                        q.set(value.to_string());
+                                    }
+                                }),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "search-field-custom-styles" => {
+            let q = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Rounded soft-styled search wrapper"#,
+                    r#"<SearchField className="rounded-xl bg-default p-2" />"#,
+                    move || {
+                        view()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .p_2()
+                            .rounded(move || px(active_theme().radius_xl()))
+                            .bg(move || active_theme().default)
+                            .child(
+                                hero::search_field()
+                                    .placeholder(move || tr("Filter items...", "筛选项目..."))
+                                    .value(move || q.get())
+                                    .on_change(move |ev: &SearchFieldEvent| {
+                                        if let SearchFieldEvent::Change { value } = ev {
+                                            q.set(value.to_string());
+                                        }
+                                    }),
+                            )
                     },
                 )
                 .into_element(),
@@ -3626,74 +4044,364 @@ fn textfield_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "textfield-on-surface"
-        | "textfield-with-description"
-        | "textfield-required"
-        | "textfield-disabled"
-        | "textfield-full-width"
-        | "textfield-validation"
-        | "textfield-controlled"
-        | "textfield-with-error"
-        | "textfield-textarea"
-        | "textfield-input-types"
-        | "textfield-render-function"
-        | "textfield-custom-styles"
-        | "text-field-custom-styles" => {
+        "textfield-on-surface" => {
             let val = signal(String::new());
-            let is_dis = demo == "textfield-disabled";
-            let is_req = demo == "textfield-required";
-            let is_err = matches!(demo, "textfield-validation" | "textfield-with-error");
-            let is_surf = demo == "textfield-on-surface";
-            let is_ta = demo == "textfield-textarea";
             Some(
                 preview_section(
                     "",
-                    r#"hero::text_field().child(hero::label("Name")).child(hero::input_field())"#,
-                    r#"<TextField><Label>Name</Label><Input /></TextField>"#,
+                    r#"hero::surface().p_4().child(hero::text_field()...)"#,
+                    r#"<Surface><TextField><Label>Username</Label><Input /></TextField></Surface>"#,
                     move || {
-                        let mut tf = hero::text_field().child(
-                            hero::label(move || tr("Username", "用户名"))
-                                .required(is_req)
-                                .disabled(is_dis),
-                        );
-                        tf = if is_ta {
-                            tf.child(
-                                hero::text_area()
-                                    .placeholder(move || tr("Short bio...", "个人简介...")),
+                        hero::surface()
+                            .p_4()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(
+                                view().w(px(320.0)).max_w(pct_full()).child(
+                                    hero::text_field()
+                                        .child(hero::label(move || tr("Username", "用户名")))
+                                        .child(
+                                            hero::input_field()
+                                                .placeholder("octocat")
+                                                .value(move || val.get())
+                                                .on_change(move |ev: &InputEvent| {
+                                                    if let InputEvent::Change { value } = ev {
+                                                        val.set(value.to_string());
+                                                    }
+                                                }),
+                                        ),
+                                ),
                             )
-                        } else {
-                            tf.child(
-                                hero::input_field()
-                                    .placeholder("octocat")
-                                    .value(move || val.get())
-                                    .disabled(is_dis)
-                                    .invalid(is_err)
-                                    .on_change(move |ev: &InputEvent| {
-                                        if let InputEvent::Change { value } = ev {
-                                            val.set(value.to_string());
-                                        }
-                                    }),
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "textfield-with-description" => {
+            let val = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::text_field().child(label).child(input).child(description)"#,
+                    r#"<TextField><Label /><Input /><Description /></TextField>"#,
+                    move || {
+                        view().w(px(320.0)).max_w(pct_full()).child(
+                            hero::text_field()
+                                .child(hero::label(move || tr("Username", "用户名")))
+                                .child(
+                                    hero::input_field()
+                                        .placeholder("octocat")
+                                        .value(move || val.get())
+                                        .on_change(move |ev: &InputEvent| {
+                                            if let InputEvent::Change { value } = ev {
+                                                val.set(value.to_string());
+                                            }
+                                        }),
+                                )
+                                .child(hero::description(move || {
+                                    tr("Visible on your public profile.", "会显示在你的公开主页。")
+                                })),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "textfield-required" => {
+            let val = signal(String::new());
+            let submitted = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::text_field().child(hero::label("Email").required(true))..."#,
+                    r#"<TextField isRequired><Label>Email</Label><Input /><FieldError /></TextField>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_start()
+                            .gap_2()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::text_field()
+                                    .child(hero::label(move || tr("Email", "邮箱")).required(true))
+                                    .child(
+                                        hero::input_field()
+                                            .placeholder("you@example.com")
+                                            .value(move || val.get())
+                                            .on_change(move |ev: &InputEvent| {
+                                                if let InputEvent::Change { value } = ev {
+                                                    val.set(value.to_string());
+                                                }
+                                            }),
+                                    )
+                                    .child(dynamic(move || {
+                                        (submitted.get() && val.get().trim().is_empty()).then(
+                                            || {
+                                                hero::field_error(move || {
+                                                    tr("Email is required.", "邮箱为必填项。")
+                                                })
+                                                .into_element()
+                                            },
+                                        )
+                                    })),
                             )
-                        };
-                        if is_err {
-                            tf = tf.child(hero::field_error(move || {
-                                tr("This username is already taken.", "该用户名已被占用。")
-                            }));
-                        } else {
-                            tf = tf.child(hero::description(move || {
-                                tr("Visible on your public profile.", "会显示在你的公开主页。")
-                            }));
-                        }
-                        let inner = view().w(px(340.0)).child(tf);
-                        if is_surf {
-                            view()
-                                .p_4()
-                                .rounded(px(14.0))
-                                .bg(move || active_theme().surface)
-                                .child(inner)
-                        } else {
-                            inner
-                        }
+                            .child(
+                                hero::button(move || tr("Submit", "提交"))
+                                    .variant(ButtonVariant::Primary)
+                                    .size(ButtonSize::Sm)
+                                    .on_press(move || submitted.set(true)),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "textfield-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::text_field().child(label.disabled(true)).child(input.disabled(true))"#,
+                r#"<TextField isDisabled><Label>Username</Label><Input /></TextField>"#,
+                move || {
+                    view()
+                        .w(px(320.0))
+                        .max_w(pct_full())
+                        .opacity(move || active_theme().disabled_opacity)
+                        .child(
+                            hero::text_field()
+                                .child(hero::label(move || tr("Username", "用户名")).disabled(true))
+                                .child(hero::input_field().value("octocat").disabled(true)),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "textfield-full-width" => {
+            let val = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Full width TextField"#,
+                    r#"<TextField fullWidth><Label>Display name</Label><Input /></TextField>"#,
+                    move || {
+                        view().w(px(400.0)).max_w(pct_full()).child(
+                            hero::text_field()
+                                .child(hero::label(move || tr("Display name", "显示名称")))
+                                .child(
+                                    hero::input_field()
+                                        .full_width(true)
+                                        .placeholder("Ada Lovelace")
+                                        .value(move || val.get())
+                                        .on_change(move |ev: &InputEvent| {
+                                            if let InputEvent::Change { value } = ev {
+                                                val.set(value.to_string());
+                                            }
+                                        }),
+                                ),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "textfield-validation" | "textfield-with-error" => {
+            let val = signal("octocat".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::text_field()...child(hero::field_error("This username is already taken."))"#,
+                    r#"<TextField isInvalid><Label>Username</Label><Input /><FieldError /></TextField>"#,
+                    move || {
+                        view().w(px(320.0)).max_w(pct_full()).child(
+                            hero::text_field()
+                                .child(hero::label(move || tr("Username", "用户名")))
+                                .child(
+                                    hero::input_field()
+                                        .value(move || val.get())
+                                        .invalid(true)
+                                        .on_change(move |ev: &InputEvent| {
+                                            if let InputEvent::Change { value } = ev {
+                                                val.set(value.to_string());
+                                            }
+                                        }),
+                                )
+                                .child(hero::field_error(move || {
+                                    tr(
+                                        "This username is already taken.",
+                                        "该用户名已被占用。",
+                                    )
+                                })),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "textfield-controlled" => {
+            let val = signal("Ada".to_string());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Controlled TextField with live readout"#,
+                    r#"<TextField value={name} onChange={setName} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::text_field()
+                                    .child(hero::label(move || tr("First name", "名字")))
+                                    .child(hero::input_field().value(move || val.get()).on_change(
+                                        move |ev: &InputEvent| {
+                                            if let InputEvent::Change { value } = ev {
+                                                val.set(value.to_string());
+                                            }
+                                        },
+                                    )),
+                            )
+                            .child(
+                                text(move || format!("{}: {}", tr("Value", "当前值"), val.get()))
+                                    .text_size(px(12.5))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "textfield-textarea" => {
+            let bio = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::text_field().child(label).child(hero::text_area())"#,
+                    r#"<TextField><Label>Bio</Label><TextArea /></TextField>"#,
+                    move || {
+                        view().w(px(340.0)).max_w(pct_full()).child(
+                            hero::text_field()
+                                .child(hero::label(move || tr("Bio", "个人简介")))
+                                .child(
+                                    hero::text_area()
+                                        .height(100.0)
+                                        .placeholder(move || {
+                                            tr("Tell us about yourself...", "介绍一下你自己...")
+                                        })
+                                        .value(move || bio.get())
+                                        .on_change(move |ev: &InputEvent| {
+                                            if let InputEvent::Change { value } = ev {
+                                                bio.set(value.to_string());
+                                            }
+                                        }),
+                                ),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "textfield-input-types" => {
+            let email = signal(String::new());
+            let pwd = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Email and password TextFields"#,
+                    r#"<TextField type="email" /> <TextField type="password" />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .child(
+                                hero::text_field()
+                                    .child(hero::label(move || tr("Email", "邮箱")))
+                                    .child(
+                                        hero::input_field()
+                                            .placeholder("name@example.com")
+                                            .value(move || email.get())
+                                            .on_change(move |ev: &InputEvent| {
+                                                if let InputEvent::Change { value } = ev {
+                                                    email.set(value.to_string());
+                                                }
+                                            }),
+                                    ),
+                            )
+                            .child(
+                                hero::text_field()
+                                    .child(hero::label(move || tr("Password", "密码")))
+                                    .child(
+                                        hero::input_field()
+                                            .placeholder("••••••••")
+                                            .value(move || pwd.get())
+                                            .on_change(move |ev: &InputEvent| {
+                                                if let InputEvent::Change { value } = ev {
+                                                    pwd.set(value.to_string());
+                                                }
+                                            }),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "textfield-render-function" => {
+            let val = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::text_field().child(label).child(input)"#,
+                    r#"<TextField render={(props) => <div {...props} data-custom="foo" />} />"#,
+                    move || {
+                        view().w(px(320.0)).max_w(pct_full()).child(
+                            hero::text_field()
+                                .child(hero::label(move || tr("Name", "姓名")))
+                                .child(
+                                    hero::input_field()
+                                        .placeholder("Grace Hopper")
+                                        .value(move || val.get())
+                                        .on_change(move |ev: &InputEvent| {
+                                            if let InputEvent::Change { value } = ev {
+                                                val.set(value.to_string());
+                                            }
+                                        }),
+                                ),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "textfield-custom-styles" | "text-field-custom-styles" => {
+            let val = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Custom tinted TextField wrapper"#,
+                    r#"<TextField className="rounded-xl bg-default p-3" />"#,
+                    move || {
+                        view()
+                            .w(px(320.0))
+                            .max_w(pct_full())
+                            .p_3()
+                            .rounded(move || px(active_theme().radius_xl()))
+                            .bg(move || active_theme().default)
+                            .child(
+                                hero::text_field()
+                                    .child(hero::label(move || tr("Project name", "项目名称")))
+                                    .child(
+                                        hero::input_field()
+                                            .placeholder("heroui-nsh")
+                                            .value(move || val.get())
+                                            .on_change(move |ev: &InputEvent| {
+                                                if let InputEvent::Change { value } = ev {
+                                                    val.set(value.to_string());
+                                                }
+                                            }),
+                                    ),
+                            )
                     },
                 )
                 .into_element(),

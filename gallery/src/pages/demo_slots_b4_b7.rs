@@ -15,8 +15,23 @@ use heroui_nsh as hero;
 use nsh_core::prelude::*;
 
 use crate::components::{
-    control_segmented, control_switch, preview_section, preview_section_with_controls,
+    control_segmented, control_switch, icon_bell, icon_chevron_down, icon_chevron_left,
+    icon_chevron_up, icon_gear, icon_gravity_chevron_right, icon_star_fill, preview_section,
+    preview_section_with_controls,
 };
+
+fn clear() -> Rgba {
+    Rgba {
+        r: 0.0,
+        g: 0.0,
+        b: 0.0,
+        a: 0.0,
+    }
+}
+
+fn pct(f: f32) -> Length {
+    Length::Definite(DefiniteLength::Fraction(Percentage(f)))
+}
 use crate::i18n::tr;
 
 pub fn demo_slot_b4_b7(slug: &str, demo: &str) -> Option<AnyElement> {
@@ -646,11 +661,12 @@ fn autocomplete_slot(demo: &str) -> Option<AnyElement> {
                     inner
                 };
                 if is_surf {
-                    view()
-                        .p_4()
-                        .rounded(px(14.0))
-                        .bg(move || active_theme().surface)
-                        .child(wrap)
+                    view().child(
+                        hero::surface()
+                            .p_4()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(wrap),
+                    )
                 } else {
                     wrap
                 }
@@ -791,29 +807,27 @@ fn combo_box_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn select_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
+    match demo {
         "select-default"
-            | "select-variants"
-            | "select-full-width"
-            | "select-with-description"
-            | "select-required"
-            | "select-disabled"
-            | "select-with-disabled-options"
-            | "select-multiple-select"
-            | "select-with-sections"
-            | "select-controlled"
-            | "select-controlled-multiple"
-            | "select-controlled-open-state"
-            | "select-asynchronous-loading"
-            | "select-custom-indicator"
-            | "select-with-clear-button"
-            | "select-custom-value"
-            | "select-render-function"
-            | "select-on-surface"
-            | "select-custom-styles"
-    ) {
-        return None;
+        | "select-variants"
+        | "select-full-width"
+        | "select-with-description"
+        | "select-required"
+        | "select-disabled"
+        | "select-with-disabled-options"
+        | "select-multiple-select"
+        | "select-with-sections"
+        | "select-controlled"
+        | "select-controlled-multiple"
+        | "select-controlled-open-state"
+        | "select-asynchronous-loading"
+        | "select-custom-indicator"
+        | "select-with-clear-button"
+        | "select-custom-value"
+        | "select-render-function"
+        | "select-on-surface"
+        | "select-custom-styles" => {}
+        _ => return None,
     }
     let val = signal(if demo == "select-controlled-multiple" {
         "Florida,Texas".to_string()
@@ -899,11 +913,12 @@ fn select_slot(demo: &str) -> Option<AnyElement> {
                     inner
                 };
                 if is_surf {
-                    view()
-                        .p_4()
-                        .rounded(px(14.0))
-                        .bg(move || active_theme().surface)
-                        .child(wrap)
+                    view().child(
+                        hero::surface()
+                            .p_4()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(wrap),
+                    )
                 } else {
                     wrap
                 }
@@ -914,23 +929,21 @@ fn select_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn table_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
+    match demo {
         "table-basic"
-            | "table-secondary-variant"
-            | "table-async-loading"
-            | "table-sorting"
-            | "table-selection"
-            | "table-expandable-rows"
-            | "table-pagination"
-            | "table-column-resizing"
-            | "table-empty-state"
-            | "table-virtualization"
-            | "table-tanstack-table"
-            | "table-custom-cells"
-            | "table-custom-styles"
-    ) {
-        return None;
+        | "table-secondary-variant"
+        | "table-async-loading"
+        | "table-sorting"
+        | "table-selection"
+        | "table-expandable-rows"
+        | "table-pagination"
+        | "table-column-resizing"
+        | "table-empty-state"
+        | "table-virtualization"
+        | "table-tanstack-table"
+        | "table-custom-cells"
+        | "table-custom-styles" => {}
+        _ => return None,
     }
     let is_empty = demo == "table-empty-state";
     let is_sorting = demo == "table-sorting";
@@ -942,19 +955,18 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
             r#"<Table><Table.Header>...</Table.Header><Table.Body>...</Table.Body></Table>"#,
             move || {
                 if is_empty {
-                    view()
-                        .w(px(460.0))
-                        .p_8()
-                        .rounded(px(14.0))
-                        .border(px(1.0))
-                        .border_color(move || active_theme().border)
-                        .items_center()
-                        .justify_center()
-                        .child(
-                            text(move || tr("No rows to display.", "暂无数据记录。"))
-                                .text_size(px(13.5))
-                                .text_color(move || active_theme().muted),
-                        )
+                    view().w(px(460.0)).child(
+                        hero::surface()
+                            .p_8()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .items_center()
+                            .justify_center()
+                            .child(
+                                text(move || tr("No rows to display.", "暂无数据记录。"))
+                                    .text_size(px(13.5))
+                                    .text_color(move || active_theme().muted),
+                            ),
+                    )
                 } else if is_sorting {
                     view()
                         .w(px(540.0))
@@ -1051,29 +1063,27 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn calendar_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
+    match demo {
         "calendar-basic"
-            | "calendar-disabled"
-            | "calendar-read-only"
-            | "calendar-default-value"
-            | "calendar-year-picker"
-            | "calendar-controlled"
-            | "calendar-min-max-dates"
-            | "calendar-unavailable-dates"
-            | "calendar-weeks-in-month"
-            | "calendar-week-view"
-            | "calendar-day-view"
-            | "calendar-multiple-selection"
-            | "calendar-focused-value"
-            | "calendar-with-indicators"
-            | "calendar-custom-icons"
-            | "calendar-multiple-months"
-            | "calendar-booking-calendar"
-            | "calendar-international-calendar"
-            | "calendar-custom-styles"
-    ) {
-        return None;
+        | "calendar-disabled"
+        | "calendar-read-only"
+        | "calendar-default-value"
+        | "calendar-year-picker"
+        | "calendar-controlled"
+        | "calendar-min-max-dates"
+        | "calendar-unavailable-dates"
+        | "calendar-weeks-in-month"
+        | "calendar-week-view"
+        | "calendar-day-view"
+        | "calendar-multiple-selection"
+        | "calendar-focused-value"
+        | "calendar-with-indicators"
+        | "calendar-custom-icons"
+        | "calendar-multiple-months"
+        | "calendar-booking-calendar"
+        | "calendar-international-calendar"
+        | "calendar-custom-styles" => {}
+        _ => return None,
     }
     let selected = signal("2026-04-15".to_string());
     let month = signal(4_u32);
@@ -1142,30 +1152,28 @@ fn calendar_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn range_calendar_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
+    match demo {
         "range-calendar-basic"
-            | "range-calendar-disabled"
-            | "range-calendar-year-picker"
-            | "range-calendar-default-value"
-            | "range-calendar-controlled"
-            | "range-calendar-min-max-dates"
-            | "range-calendar-unavailable-dates"
-            | "range-calendar-anchor-unavailable-dates"
-            | "range-calendar-weeks-in-month"
-            | "range-calendar-week-view"
-            | "range-calendar-day-view"
-            | "range-calendar-allows-non-contiguous-ranges"
-            | "range-calendar-read-only"
-            | "range-calendar-invalid"
-            | "range-calendar-focused-value"
-            | "range-calendar-with-indicators"
-            | "range-calendar-booking-calendar"
-            | "range-calendar-multiple-months"
-            | "range-calendar-international-calendar"
-            | "range-calendar-custom-styles"
-    ) {
-        return None;
+        | "range-calendar-disabled"
+        | "range-calendar-year-picker"
+        | "range-calendar-default-value"
+        | "range-calendar-controlled"
+        | "range-calendar-min-max-dates"
+        | "range-calendar-unavailable-dates"
+        | "range-calendar-anchor-unavailable-dates"
+        | "range-calendar-weeks-in-month"
+        | "range-calendar-week-view"
+        | "range-calendar-day-view"
+        | "range-calendar-allows-non-contiguous-ranges"
+        | "range-calendar-read-only"
+        | "range-calendar-invalid"
+        | "range-calendar-focused-value"
+        | "range-calendar-with-indicators"
+        | "range-calendar-booking-calendar"
+        | "range-calendar-multiple-months"
+        | "range-calendar-international-calendar"
+        | "range-calendar-custom-styles" => {}
+        _ => return None,
     }
     let s = signal("2026-04-10".to_string());
     let e = signal("2026-04-18".to_string());
@@ -4342,228 +4350,977 @@ fn typography_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn accordion_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "accordion-basic"
-            | "accordion-surface"
-            | "accordion-without-separator"
-            | "accordion-multiple"
-            | "accordion-disabled"
-            | "accordion-controlled"
-            | "accordion-custom-indicator"
-            | "accordion-render-function"
-            | "accordion-faq"
-            | "accordion-custom-styles"
-    ) {
-        return None;
-    }
-    let e0 = signal(true);
-    let e1 = signal(false);
-    let e2 = signal(false);
-    let e3 = signal(false);
-    let e4 = signal(false);
-    let e5 = signal(false);
-    let is_dis = demo == "accordion-disabled";
-    let is_surf = demo == "accordion-surface";
-    Some(
-        preview_section(
-            "",
-            r#"hero::accordion()
+    let items = [
+        (
+            ("How do I place an order?", "如何下单？"),
+            (
+                "Browse our products, add items to your cart, and proceed to checkout. You'll need to provide shipping and payment information to complete your purchase.",
+                "浏览商品、加入购物车并前往结账，填写收货和支付信息即可完成购买。",
+            ),
+        ),
+        (
+            ("Can I modify or cancel my order?", "可以修改或取消订单吗？"),
+            (
+                "Yes, you can modify or cancel your order before it's shipped. Once your order is processed, you can't make changes.",
+                "可以，在发货前可以修改或取消订单；订单开始处理后将无法修改。",
+            ),
+        ),
+        (
+            ("What payment methods do you accept?", "支持哪些支付方式？"),
+            (
+                "We accept all major credit cards, including Visa, Mastercard, and American Express.",
+                "我们支持 Visa、Mastercard 和 American Express 等主流信用卡。",
+            ),
+        ),
+        (
+            ("How much does shipping cost?", "运费是多少？"),
+            (
+                "Shipping costs vary based on your location and the size of your order. We offer free shipping for orders over $50.",
+                "运费根据地区和订单体积计算，满 $50 免运费。",
+            ),
+        ),
+        (
+            ("Do you ship internationally?", "支持国际配送吗？"),
+            (
+                "Yes, we ship to most countries. Please check our shipping rates and policies for more information.",
+                "支持配送至大多数国家/地区，详情请查看运费与配送政策。",
+            ),
+        ),
+        (
+            ("How do I request a refund?", "如何申请退款？"),
+            (
+                "If you're not satisfied with your purchase, you can request a refund within 30 days of purchase. Please contact our customer support team for assistance.",
+                "如对商品不满意，可在购买后 30 天内申请退款，请联系客服协助处理。",
+            ),
+        ),
+    ];
+
+    match demo {
+        "accordion-basic" => {
+            let expanded = signal(0_isize);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::accordion()
     .child(hero::accordion_item("How do I place an order?")...)
     .child(hero::accordion_item("Can I modify or cancel my order?")...)"#,
-            r#"<Accordion className="w-full max-w-md">...</Accordion>"#,
-            move || {
-                let items = [
-                    (
-                        e0,
-                        ("How do I place an order?", "如何下单？"),
-                        (
-                            "Browse our products, add items to your cart, and proceed to checkout. You'll need to provide shipping and payment information to complete your purchase.",
-                            "浏览商品、加入购物车并前往结账，填写收货和支付信息即可完成购买。",
-                        ),
-                    ),
-                    (
-                        e1,
-                        ("Can I modify or cancel my order?", "可以修改或取消订单吗？"),
-                        (
-                            "Yes, you can modify or cancel your order before it's shipped. Once your order is processed, you can't make changes.",
-                            "可以，在发货前可以修改或取消订单；订单开始处理后将无法修改。",
-                        ),
-                    ),
-                    (
-                        e2,
-                        ("What payment methods do you accept?", "支持哪些支付方式？"),
-                        (
-                            "We accept all major credit cards, including Visa, Mastercard, and American Express.",
-                            "我们支持 Visa、Mastercard 和 American Express 等主流信用卡。",
-                        ),
-                    ),
-                    (
-                        e3,
-                        ("How much does shipping cost?", "运费是多少？"),
-                        (
-                            "Shipping costs vary based on your location and the size of your order. We offer free shipping for orders over $50.",
-                            "运费根据地区和订单体积计算，满 $50 免运费。",
-                        ),
-                    ),
-                    (
-                        e4,
-                        ("Do you ship internationally?", "支持国际配送吗？"),
-                        (
-                            "Yes, we ship to most countries. Please check our shipping rates and policies for more information.",
-                            "支持配送至大多数国家/地区，详情请查看运费与配送政策。",
-                        ),
-                    ),
-                    (
-                        e5,
-                        ("How do I request a refund?", "如何申请退款？"),
-                        (
-                            "If you're not satisfied with your purchase, you can request a refund within 30 days of purchase. Please contact our customer support team for assistance.",
-                            "如对商品不满意，可在购买后 30 天内申请退款，请联系客服协助处理。",
-                        ),
-                    ),
-                ];
-                let mut acc = hero::accordion();
-                for (sig, title, body) in items {
-                    acc = acc.child(
-                        hero::accordion_item(move || tr(title.0, title.1))
-                            .disabled(is_dis)
-                            .expanded(move || sig.get())
-                            .on_change(move |ev: &ExpandedEvent| {
-                                if !is_dis {
-                                    let ExpandedEvent::Change { expanded } = ev;
-                                    sig.set(*expanded);
-                                }
-                            })
+                    r#"<Accordion className="w-full max-w-md">...</Accordion>"#,
+                    move || {
+                        let mut acc = hero::accordion();
+                        for (idx, (title, body)) in items.into_iter().enumerate() {
+                            let i = idx as isize;
+                            acc = acc.child(
+                                hero::accordion_item(move || tr(title.0, title.1))
+                                    .expanded(move || expanded.get() == i)
+                                    .on_change(move |ev: &ExpandedEvent| {
+                                        let ExpandedEvent::Change { expanded: next } = ev;
+                                        expanded.set(if *next { i } else { -1 });
+                                    })
+                                    .child(
+                                        text(move || tr(body.0, body.1))
+                                            .text_size(px(13.0))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            );
+                        }
+                        view()
+                            .w(px(440.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(acc)
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "accordion-surface" => {
+            let e0 = signal(true);
+            let e1 = signal(false);
+            let e2 = signal(false);
+            let e3 = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::surface().p_2().child(hero::accordion()...)"#,
+                    r#"<Accordion className="w-full max-w-md" variant="surface">...</Accordion>"#,
+                    move || {
+                        let sigs = [e0, e1, e2, e3];
+                        let mut acc = hero::accordion();
+                        for (sig, (title, body)) in sigs.into_iter().zip(items.into_iter().take(4))
+                        {
+                            acc = acc.child(
+                                hero::accordion_item(move || tr(title.0, title.1))
+                                    .expanded(move || sig.get())
+                                    .on_change(move |ev: &ExpandedEvent| {
+                                        let ExpandedEvent::Change { expanded } = ev;
+                                        sig.set(*expanded);
+                                    })
+                                    .child(
+                                        text(move || tr(body.0, body.1))
+                                            .text_size(px(13.0))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            );
+                        }
+                        view()
+                            .w(px(440.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
                             .child(
-                                text(move || tr(body.0, body.1))
-                                    .text_size(px(13.0))
+                                hero::surface()
+                                    .p_2()
+                                    .rounded(move || px(active_theme().radius_2xl()))
+                                    .child(acc),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "accordion-without-separator" => {
+            let sigs = [signal(false), signal(false), signal(false)];
+            Some(
+                preview_section(
+                    "",
+                    r#"// Borderless accordion items with leading icons"#,
+                    r#"<Accordion hideSeparator className="w-full max-w-md">...</Accordion>"#,
+                    move || {
+                        let mut col = view()
+                            .flex_col()
+                            .w(px(440.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))));
+                        for (sig, (title, body)) in sigs.into_iter().zip(items.into_iter().take(3))
+                        {
+                            col = col
+                                .child(
+                                    view()
+                                        .role(AccessibilityRole::Button)
+                                        .flex_row()
+                                        .items_center()
+                                        .justify_between()
+                                        .px_4()
+                                        .py_3()
+                                        .rounded(move || px(active_theme().radius_lg()))
+                                        .hover(move |s| {
+                                            s.bg(move || {
+                                                heroui_nsh::theme::with_alpha(
+                                                    active_theme().foreground,
+                                                    0.03,
+                                                )
+                                            })
+                                        })
+                                        .cursor_pointer()
+                                        .on_press(move || sig.update(|v| *v = !*v))
+                                        .child(
+                                            text(move || tr(title.0, title.1))
+                                                .text_size(px(14.0))
+                                                .font_weight(FontWeight::MEDIUM)
+                                                .text_color(move || active_theme().foreground),
+                                        )
+                                        .child(dynamic(move || {
+                                            let t = active_theme();
+                                            Some(if sig.get() {
+                                                icon_chevron_up(t.muted, 15.0).into_element()
+                                            } else {
+                                                icon_chevron_down(t.muted, 15.0).into_element()
+                                            })
+                                        })),
+                                )
+                                .child(dynamic(move || {
+                                    sig.get().then(|| {
+                                        view()
+                                            .px_4()
+                                            .pb_3()
+                                            .child(
+                                                text(move || tr(body.0, body.1))
+                                                    .text_size(px(13.0))
+                                                    .text_color(move || active_theme().muted),
+                                            )
+                                            .into_element()
+                                    })
+                                }));
+                        }
+                        col
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "accordion-multiple" => {
+            let e0 = signal(true);
+            let e1 = signal(true);
+            let e2 = signal(false);
+            let e3 = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Independent expanded signals allow multiple open items"#,
+                    r#"<Accordion allowsMultipleExpanded className="w-full max-w-md">...</Accordion>"#,
+                    move || {
+                        let sigs = [e0, e1, e2, e3];
+                        let mut acc = hero::accordion();
+                        for (sig, (title, body)) in sigs.into_iter().zip(items.into_iter().take(4)) {
+                            acc = acc.child(
+                                hero::accordion_item(move || tr(title.0, title.1))
+                                    .expanded(move || sig.get())
+                                    .on_change(move |ev: &ExpandedEvent| {
+                                        let ExpandedEvent::Change { expanded } = ev;
+                                        sig.set(*expanded);
+                                    })
+                                    .child(
+                                        text(move || tr(body.0, body.1))
+                                            .text_size(px(13.0))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            );
+                        }
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(440.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(acc)
+                            .child(
+                                text(move || {
+                                    let count = [e0, e1, e2, e3]
+                                        .into_iter()
+                                        .filter(|s| s.get())
+                                        .count();
+                                    format!("{} {}", tr("Open items:", "已展开项:"), count)
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "accordion-disabled" => Some(
+            preview_section(
+                "",
+                r#"hero::accordion_item("How do I place an order?").disabled(true)"#,
+                r#"<Accordion isDisabled className="w-full max-w-md">...</Accordion>"#,
+                move || {
+                    let mut acc = hero::accordion();
+                    for (title, body) in items.into_iter().take(3) {
+                        acc = acc.child(
+                            hero::accordion_item(move || tr(title.0, title.1))
+                                .disabled(true)
+                                .expanded(false)
+                                .child(text(move || tr(body.0, body.1)).text_size(px(13.0))),
+                        );
+                    }
+                    view()
+                        .opacity(move || active_theme().disabled_opacity)
+                        .w(px(440.0))
+                        .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                        .child(acc)
+                },
+            )
+            .into_element(),
+        ),
+        "accordion-controlled" => {
+            let e0 = signal(true);
+            let e1 = signal(false);
+            let e2 = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Controlled expanded state with external triggers"#,
+                    r#"<Accordion expandedKeys={expandedKeys} onExpandedChange={setExpandedKeys}>...</Accordion>"#,
+                    move || {
+                        let sigs = [e0, e1, e2];
+                        let mut acc = hero::accordion();
+                        for (sig, (title, body)) in sigs.into_iter().zip(items.into_iter().take(3)) {
+                            acc = acc.child(
+                                hero::accordion_item(move || tr(title.0, title.1))
+                                    .expanded(move || sig.get())
+                                    .on_change(move |ev: &ExpandedEvent| {
+                                        let ExpandedEvent::Change { expanded } = ev;
+                                        sig.set(*expanded);
+                                    })
+                                    .child(
+                                        text(move || tr(body.0, body.1))
+                                            .text_size(px(13.0))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            );
+                        }
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .w(px(440.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .gap_2()
+                                    .child(
+                                        hero::button(move || tr("Expand All", "全部展开"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || {
+                                                e0.set(true);
+                                                e1.set(true);
+                                                e2.set(true);
+                                            }),
+                                    )
+                                    .child(
+                                        hero::button(move || tr("Collapse All", "全部收起"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || {
+                                                e0.set(false);
+                                                e1.set(false);
+                                                e2.set(false);
+                                            }),
+                                    ),
+                            )
+                            .child(acc)
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "accordion-custom-indicator" => {
+            let e0 = signal(false);
+            let e1 = signal(false);
+            let e2 = signal(false);
+            let custom = [
+                (
+                    e0,
+                    ("Using Plus/Minus Icon", "使用加号/减号图标"),
+                    (
+                        "This accordion uses a plus icon that switches to minus when expanded.",
+                        "此手风琴在展开时将加号图标切换为减号。",
+                    ),
+                ),
+                (
+                    e1,
+                    ("Using Caret Icon", "使用三角形指示图标"),
+                    (
+                        "This item uses a caret icon for the indicator.",
+                        "此项使用箭头指示图标。",
+                    ),
+                ),
+                (
+                    e2,
+                    ("Using Arrow Icon", "使用双箭头图标"),
+                    (
+                        "This item uses an arrow icon for the indicator.",
+                        "此项使用方向图标。",
+                    ),
+                ),
+            ];
+            Some(
+                preview_section(
+                    "",
+                    r#"// Surface accordion with custom expand/collapse indicators"#,
+                    r#"<Accordion variant="surface"><Accordion.Item><Accordion.Indicator>{isExpanded ? <Minus /> : <Plus />}</Accordion.Indicator></Accordion.Item></Accordion>"#,
+                    move || {
+                        let mut col = view().flex_col();
+                        for (idx, (sig, title, body)) in custom.into_iter().enumerate() {
+                            let mut row = view()
+                                .role(AccessibilityRole::Button)
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
+                                .px_4()
+                                .py_3()
+                                .cursor_pointer()
+                                .on_press(move || sig.update(|v| *v = !*v))
+                                .child(
+                                    text(move || tr(title.0, title.1))
+                                        .text_size(px(14.0))
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_color(move || active_theme().foreground),
+                                )
+                                .child(
+                                    text(move || {
+                                        let open = sig.get();
+                                        match idx {
+                                            0 => if open { "−" } else { "+" },
+                                            1 => if open { "▲" } else { "▼" },
+                                            _ => if open { "↑" } else { "↓" },
+                                        }
+                                    })
+                                    .text_size(px(14.0))
                                     .text_color(move || active_theme().muted),
+                                );
+                            if idx < 2 {
+                                row = row
+                                    .border_b(px(1.0))
+                                    .border_color(move || active_theme().separator);
+                            }
+                            col = col.child(row).child(dynamic(move || {
+                                sig.get().then(|| {
+                                    view()
+                                        .px_4()
+                                        .pb_3()
+                                        .pt_1()
+                                        .child(
+                                            text(move || tr(body.0, body.1))
+                                                .text_size(px(13.0))
+                                                .text_color(move || active_theme().muted),
+                                        )
+                                        .into_element()
+                                })
+                            }));
+                        }
+                        view()
+                            .w(px(440.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(
+                                hero::surface()
+                                    .p_2()
+                                    .rounded(move || px(active_theme().radius_2xl()))
+                                    .child(col),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "accordion-render-function" => {
+            let e0 = signal(false);
+            let e1 = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::accordion().child(hero::accordion_item("How do I place an order?")...)"#,
+                    r#"<Accordion render={(props) => <div {...props} data-custom="foo" />}>...</Accordion>"#,
+                    move || {
+                        let sigs = [e0, e1];
+                        let mut acc = hero::accordion();
+                        for (sig, (title, body)) in sigs.into_iter().zip(items.into_iter().take(2)) {
+                            acc = acc.child(
+                                hero::accordion_item(move || tr(title.0, title.1))
+                                    .expanded(move || sig.get())
+                                    .on_change(move |ev: &ExpandedEvent| {
+                                        let ExpandedEvent::Change { expanded } = ev;
+                                        sig.set(*expanded);
+                                    })
+                                    .child(
+                                        text(move || tr(body.0, body.1))
+                                            .text_size(px(13.0))
+                                            .text_color(move || active_theme().muted),
+                                    ),
+                            );
+                        }
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(440.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(acc)
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "accordion-faq" => {
+            let s0 = signal(false);
+            let s1 = signal(false);
+            let s2 = signal(false);
+            let s3 = signal(false);
+            let s4 = signal(false);
+            let groups = [
+                (
+                    ("General", "常规"),
+                    vec![(s0, items[0].0, items[0].1), (s1, items[1].0, items[1].1)],
+                ),
+                (
+                    ("Licensing", "授权"),
+                    vec![
+                        (
+                            s2,
+                            ("How do I purchase a license?", "如何购买授权？"),
+                            (
+                                "You can purchase a license directly from our website. Select the license type that fits your needs and proceed to checkout.",
+                                "可直接从网站选择适合的授权类型并完成结账。",
                             ),
-                    );
-                }
-                let wrap = view().w(px(440.0)).max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))));
-                let inner = if is_surf {
-                    view().w(px(440.0)).max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0)))).child(
-                        hero::surface()
-                            .p_2()
-                            .rounded(move || px(active_theme().radius_2xl()))
-                            .child(acc),
-                    )
-                } else {
-                    wrap.child(acc)
-                };
-                if is_dis {
-                    view().opacity(0.55).child(inner)
-                } else {
-                    inner
-                }
-            },
-        )
-        .into_element(),
-    )
+                        ),
+                        (
+                            s3,
+                            (
+                                "What is the difference between a standard and a pro license?",
+                                "标准版和专业版授权有什么区别？",
+                            ),
+                            (
+                                "A standard license is for personal use or small projects, while a pro license includes commercial use rights and priority support.",
+                                "标准版适合个人或小型项目，专业版包含商业授权与优先支持。",
+                            ),
+                        ),
+                    ],
+                ),
+                (
+                    ("Support", "支持"),
+                    vec![(
+                        s4,
+                        ("How do I get support?", "如何获取技术支持？"),
+                        (
+                            "You can reach our support team through the contact form on our website, or email us directly at support@example.com.",
+                            "可以通过联系表单或发送邮件至 support@example.com 联系支持团队。",
+                        ),
+                    )],
+                ),
+            ];
+            Some(
+                preview_section(
+                    "",
+                    r#"// Categorized FAQ accordions inside hero::surface()"#,
+                    r#"<div className="flex flex-col gap-6">...<Accordion variant="surface">...</Accordion></div>"#,
+                    move || {
+                        let mut col = view()
+                            .flex_col()
+                            .gap_4()
+                            .w(px(460.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_1()
+                                    .child(
+                                        text(move || tr("Frequently Asked Questions", "常见问题"))
+                                            .text_size(px(20.0))
+                                            .font_weight(FontWeight::BOLD)
+                                            .text_color(move || active_theme().foreground),
+                                    )
+                                    .child(
+                                        text(move || {
+                                            tr(
+                                                "Everything you need to know about licensing and usage.",
+                                                "关于授权与使用的全部常见问题。",
+                                            )
+                                        })
+                                        .text_size(px(13.5))
+                                        .text_color(move || active_theme().muted),
+                                    ),
+                            );
+                        for (cat, entries) in &groups {
+                            let cat = *cat;
+                            let mut acc = hero::accordion();
+                            for (sig, title, body) in entries.iter().copied() {
+                                acc = acc.child(
+                                    hero::accordion_item(move || tr(title.0, title.1))
+                                        .expanded(move || sig.get())
+                                        .on_change(move |ev: &ExpandedEvent| {
+                                            let ExpandedEvent::Change { expanded } = ev;
+                                            sig.set(*expanded);
+                                        })
+                                        .child(
+                                            text(move || tr(body.0, body.1))
+                                                .text_size(px(13.0))
+                                                .text_color(move || active_theme().muted),
+                                        ),
+                                );
+                            }
+                            col = col
+                                .child(
+                                    view()
+                                        .flex_col()
+                                        .gap_1p5()
+                                        .child(
+                                            text(move || tr(cat.0, cat.1))
+                                                .text_size(px(13.0))
+                                                .font_weight(FontWeight::MEDIUM)
+                                                .text_color(move || active_theme().muted),
+                                        )
+                                        .child(
+                                            hero::surface()
+                                                .p_1()
+                                                .rounded(move || px(active_theme().radius_2xl()))
+                                                .child(acc),
+                                        ),
+                                );
+                        }
+                        col
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "accordion-custom-styles" => {
+            let e0 = signal(false);
+            let e1 = signal(false);
+            let e2 = signal(false);
+            let rows = [
+                (
+                    e0,
+                    ("Set Up Notifications", "设置通知"),
+                    ("Receive account activity updates", "接收账户动态更新"),
+                    (
+                        "Stay informed about your account activity with real-time notifications.",
+                        "通过实时通知随时了解账户动态。",
+                    ),
+                ),
+                (
+                    e1,
+                    ("Set up Browser Extension", "设置浏览器扩展"),
+                    (
+                        "Connect your browser to your account",
+                        "将浏览器连接至你的账户",
+                    ),
+                    (
+                        "Enhance your browsing experience by installing our official browser extension.",
+                        "安装官方浏览器扩展以增强浏览体验。",
+                    ),
+                ),
+                (
+                    e2,
+                    ("Mint Collectible", "铸造藏品"),
+                    ("Create your first collectible", "创建你的首个藏品"),
+                    (
+                        "Begin your journey into digital collectibles by creating your first item.",
+                        "创建你的第一个数字藏品开启体验。",
+                    ),
+                ),
+            ];
+            Some(
+                preview_section(
+                    "",
+                    r#"// Custom styled onboarding accordion inside surface"#,
+                    r#"<Accordion variant="surface" className="w-full max-w-md rounded-2xl">...</Accordion>"#,
+                    move || {
+                        let mut col = view().flex_col();
+                        for (idx, (sig, title, sub, body)) in rows.into_iter().enumerate() {
+                            let mut trigger = view()
+                                .role(AccessibilityRole::Button)
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
+                                .px_4()
+                                .py_3()
+                                .hover(move |s| {
+                                    s.bg(move || active_theme().surface)
+                                })
+                                .cursor_pointer()
+                                .on_press(move || sig.update(|v| *v = !*v))
+                                .child(
+                                    view()
+                                        .flex_row()
+                                        .items_center()
+                                        .gap_3()
+                                        .child(
+                                            view()
+                                                .w(px(36.0))
+                                                .h(px(36.0))
+                                                .rounded(move || px(active_theme().radius_xl()))
+                                                .bg(move || active_theme().accent_soft)
+                                                .items_center()
+                                                .justify_center()
+                                                .child(dynamic(move || {
+                                                    Some(
+                                                        if idx == 0 {
+                                                            icon_bell(
+                                                                active_theme()
+                                                                    .accent_soft_foreground,
+                                                                16.0,
+                                                            )
+                                                        } else if idx == 1 {
+                                                            icon_gear(
+                                                                active_theme()
+                                                                    .accent_soft_foreground,
+                                                                16.0,
+                                                            )
+                                                        } else {
+                                                            icon_star_fill(
+                                                                active_theme()
+                                                                    .accent_soft_foreground,
+                                                                16.0,
+                                                            )
+                                                        }
+                                                        .into_element(),
+                                                    )
+                                                })),
+                                        )
+                                        .child(
+                                            view()
+                                                .flex_col()
+                                                .gap_0p5()
+                                                .child(
+                                                    text(move || tr(title.0, title.1))
+                                                        .text_size(px(14.0))
+                                                        .font_weight(FontWeight::MEDIUM)
+                                                        .text_color(move || {
+                                                            active_theme().foreground
+                                                        }),
+                                                )
+                                                .child(
+                                                    text(move || tr(sub.0, sub.1))
+                                                        .text_size(px(12.5))
+                                                        .text_color(move || active_theme().muted),
+                                                ),
+                                        ),
+                                )
+                                .child(dynamic(move || {
+                                    let t = active_theme();
+                                    Some(if sig.get() {
+                                        icon_chevron_up(t.muted, 15.0).into_element()
+                                    } else {
+                                        icon_chevron_down(t.muted, 15.0).into_element()
+                                    })
+                                }));
+                            if idx < 2 {
+                                trigger = trigger
+                                    .border_b(px(1.0))
+                                    .border_color(move || active_theme().separator);
+                            }
+                            col = col.child(trigger).child(dynamic(move || {
+                                sig.get().then(|| {
+                                    view()
+                                        .px_4()
+                                        .pb_3()
+                                        .child(
+                                            text(move || tr(body.0, body.1))
+                                                .text_size(px(13.0))
+                                                .text_color(move || active_theme().muted),
+                                        )
+                                        .into_element()
+                                })
+                            }));
+                        }
+                        view()
+                            .w(px(440.0))
+                            .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                            .child(
+                                hero::surface()
+                                    .p_1()
+                                    .rounded(move || px(active_theme().radius_2xl()))
+                                    .child(col),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        _ => None,
+    }
 }
 
 fn breadcrumbs_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "breadcrumbs-basic"
-            | "breadcrumbs-level-2"
-            | "breadcrumbs-level-3"
-            | "breadcrumbs-disabled"
-            | "breadcrumbs-custom-separator"
-            | "breadcrumbs-render-function"
-            | "breadcrumbs-custom-styles"
-    ) {
-        return None;
-    }
-    let is_l2 = demo == "breadcrumbs-level-2";
-    let is_l3 = demo == "breadcrumbs-level-3";
-    let is_disabled = demo == "breadcrumbs-disabled";
-    let is_custom_separator = demo == "breadcrumbs-custom-separator";
-    Some(
-        preview_section(
-            "",
-            r##"hero::breadcrumbs()
+    match demo {
+        "breadcrumbs-basic" => Some(
+            preview_section(
+                "",
+                r##"hero::breadcrumbs()
     .child(hero::breadcrumb_item("Home").href("#").show_separator(true))
     .child(hero::breadcrumb_item("Products").href("#").show_separator(true))
     .child(hero::breadcrumb_item("Electronics").href("#").show_separator(true))
     .child(hero::breadcrumb_item("Laptop").current(true))"##,
-            r##"<Breadcrumbs>
+                r##"<Breadcrumbs>
   <Breadcrumbs.Item href="#">Home</Breadcrumbs.Item>
   <Breadcrumbs.Item href="#">Products</Breadcrumbs.Item>
   <Breadcrumbs.Item href="#">Electronics</Breadcrumbs.Item>
   <Breadcrumbs.Item>Laptop</Breadcrumbs.Item>
 </Breadcrumbs>"##,
-            move || {
-                if is_l2 {
+                move || {
                     hero::breadcrumbs()
-                        .disabled(is_disabled)
-                        .separator(if is_custom_separator { ">" } else { "" })
                         .child(
                             hero::breadcrumb_item(move || tr("Home", "首页"))
                                 .href("#")
-                                .show_separator(true)
-                                .disabled(is_disabled),
-                        )
-                        .child(
-                            hero::breadcrumb_item(move || tr("Products", "产品"))
-                                .current(true)
-                                .disabled(is_disabled),
-                        )
-                } else if is_l3 {
-                    hero::breadcrumbs()
-                        .disabled(is_disabled)
-                        .separator(if is_custom_separator { ">" } else { "" })
-                        .child(
-                            hero::breadcrumb_item(move || tr("Home", "首页"))
-                                .href("#")
-                                .show_separator(true)
-                                .disabled(is_disabled),
+                                .show_separator(true),
                         )
                         .child(
                             hero::breadcrumb_item(move || tr("Products", "产品"))
                                 .href("#")
-                                .show_separator(true)
-                                .disabled(is_disabled),
-                        )
-                        .child(
-                            hero::breadcrumb_item(move || tr("Electronics", "电子产品"))
-                                .current(true)
-                                .disabled(is_disabled),
-                        )
-                } else {
-                    hero::breadcrumbs()
-                        .disabled(is_disabled)
-                        .separator(if is_custom_separator { ">" } else { "" })
-                        .child(
-                            hero::breadcrumb_item(move || tr("Home", "首页"))
-                                .href("#")
-                                .show_separator(true)
-                                .disabled(is_disabled),
-                        )
-                        .child(
-                            hero::breadcrumb_item(move || tr("Products", "产品"))
-                                .href("#")
-                                .show_separator(true)
-                                .disabled(is_disabled),
+                                .show_separator(true),
                         )
                         .child(
                             hero::breadcrumb_item(move || tr("Electronics", "电子产品"))
                                 .href("#")
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Laptop", "笔记本电脑"))
+                                .current(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "breadcrumbs-level-2" => Some(
+            preview_section(
+                "",
+                r##"hero::breadcrumbs()
+    .child(hero::breadcrumb_item("Home").href("#").show_separator(true))
+    .child(hero::breadcrumb_item("Products").current(true))"##,
+                r##"<Breadcrumbs>
+  <Breadcrumbs.Item href="#">Home</Breadcrumbs.Item>
+  <Breadcrumbs.Item>Products</Breadcrumbs.Item>
+</Breadcrumbs>"##,
+                move || {
+                    hero::breadcrumbs()
+                        .child(
+                            hero::breadcrumb_item(move || tr("Home", "首页"))
+                                .href("#")
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Products", "产品")).current(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "breadcrumbs-level-3" => Some(
+            preview_section(
+                "",
+                r##"hero::breadcrumbs()
+    .child(hero::breadcrumb_item("Home").href("#").show_separator(true))
+    .child(hero::breadcrumb_item("Products").href("#").show_separator(true))
+    .child(hero::breadcrumb_item("Electronics").current(true))"##,
+                r##"<Breadcrumbs>
+  <Breadcrumbs.Item href="#">Home</Breadcrumbs.Item>
+  <Breadcrumbs.Item href="#">Products</Breadcrumbs.Item>
+  <Breadcrumbs.Item>Electronics</Breadcrumbs.Item>
+</Breadcrumbs>"##,
+                move || {
+                    hero::breadcrumbs()
+                        .child(
+                            hero::breadcrumb_item(move || tr("Home", "首页"))
+                                .href("#")
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Products", "产品"))
+                                .href("#")
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Electronics", "电子产品"))
+                                .current(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "breadcrumbs-disabled" => Some(
+            preview_section(
+                "",
+                r##"hero::breadcrumbs().disabled(true)..."##,
+                r##"<Breadcrumbs isDisabled>...</Breadcrumbs>"##,
+                move || {
+                    hero::breadcrumbs()
+                        .disabled(true)
+                        .child(
+                            hero::breadcrumb_item(move || tr("Home", "首页"))
+                                .href("#")
                                 .show_separator(true)
-                                .disabled(is_disabled),
+                                .disabled(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Products", "产品"))
+                                .href("#")
+                                .show_separator(true)
+                                .disabled(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Electronics", "电子产品"))
+                                .href("#")
+                                .show_separator(true)
+                                .disabled(true),
                         )
                         .child(
                             hero::breadcrumb_item(move || tr("Laptop", "笔记本电脑"))
                                 .current(true)
-                                .disabled(is_disabled),
+                                .disabled(true),
                         )
-                }
-            },
-        )
-        .into_element(),
-    )
+                },
+            )
+            .into_element(),
+        ),
+        "breadcrumbs-custom-separator" => Some(
+            preview_section(
+                "",
+                r##"hero::breadcrumbs().separator(">")..."##,
+                r##"<Breadcrumbs separator=">">...</Breadcrumbs>"##,
+                move || {
+                    hero::breadcrumbs()
+                        .separator(">")
+                        .child(
+                            hero::breadcrumb_item(move || tr("Home", "首页"))
+                                .href("#")
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Products", "产品"))
+                                .href("#")
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Electronics", "电子产品"))
+                                .href("#")
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Laptop", "笔记本电脑"))
+                                .current(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "breadcrumbs-render-function" => Some(
+            preview_section(
+                "",
+                r#"hero::breadcrumbs().child(hero::breadcrumb_item("Home").show_separator(true))..."#,
+                r#"<Breadcrumbs render={(props) => <ol {...props} data-custom="foo" />}>...</Breadcrumbs>"#,
+                move || {
+                    hero::breadcrumbs()
+                        .child(
+                            hero::breadcrumb_item(move || tr("Home", "首页"))
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Products", "产品"))
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Electronics", "电子产品"))
+                                .show_separator(true),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Laptop", "笔记本电脑"))
+                                .current(true),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        "breadcrumbs-custom-styles" => Some(
+            preview_section(
+                "",
+                r##"view().rounded(radius_lg).bg(default_soft).px_3().py_2().child(hero::breadcrumbs()...)"##,
+                r##"<Breadcrumbs className="rounded-lg bg-default-soft px-3 py-2">...</Breadcrumbs>"##,
+                move || {
+                    view()
+                        .px_3()
+                        .py_2()
+                        .rounded(move || px(active_theme().radius_lg()))
+                        .bg(move || active_theme().default)
+                        .child(
+                            hero::breadcrumbs()
+                                .child(
+                                    hero::breadcrumb_item(move || tr("Home", "首页"))
+                                        .href("#")
+                                        .show_separator(true),
+                                )
+                                .child(
+                                    hero::breadcrumb_item(move || tr("Products", "产品"))
+                                        .href("#")
+                                        .show_separator(true),
+                                )
+                                .child(
+                                    hero::breadcrumb_item(move || tr("Laptop", "笔记本电脑"))
+                                        .current(true),
+                                ),
+                        )
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn disclosure_slot(demo: &str) -> Option<AnyElement> {
@@ -4935,96 +5692,715 @@ fn link_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn pagination_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
-        "pagination-basic"
-            | "pagination-sizes"
-            | "pagination-disabled"
-            | "pagination-simple-prev-next"
-            | "pagination-controlled"
-            | "pagination-with-ellipsis"
-            | "pagination-with-summary"
-            | "pagination-custom-icons"
-            | "pagination-custom-styles"
-    ) {
-        return None;
+    match demo {
+        "pagination-basic" => {
+            let page = signal(1_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::pagination().page(move || page.get()).total(3)"#,
+                    r#"<Pagination total={3} page={page} onChange={setPage} />"#,
+                    move || {
+                        hero::pagination()
+                            .page(move || page.get())
+                            .total(3)
+                            .on_change(move |ev: &PageChangeEvent| {
+                                let PageChangeEvent::Change { page: next } = ev;
+                                page.set(*next);
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "pagination-sizes" => {
+            let p_sm = signal(1_u32);
+            let p_md = signal(1_u32);
+            let p_lg = signal(1_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Stacked sm, md, lg pagination sizes"#,
+                    r#"<div className="flex flex-col gap-6">{["sm", "md", "lg"].map(...)}</div>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_5()
+                            .items_center()
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_1p5()
+                                    .items_center()
+                                    .child(
+                                        text("Sm")
+                                            .text_size(px(12.0))
+                                            .font_weight(FontWeight::MEDIUM)
+                                            .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        hero::pagination()
+                                            .page(move || p_sm.get())
+                                            .total(3)
+                                            .size(hero::HeroSize::Sm)
+                                            .on_change(move |ev: &PageChangeEvent| {
+                                                let PageChangeEvent::Change { page: next } = ev;
+                                                p_sm.set(*next);
+                                            }),
+                                    ),
+                            )
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_1p5()
+                                    .items_center()
+                                    .child(
+                                        text("Md")
+                                            .text_size(px(12.0))
+                                            .font_weight(FontWeight::MEDIUM)
+                                            .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        hero::pagination()
+                                            .page(move || p_md.get())
+                                            .total(3)
+                                            .size(hero::HeroSize::Md)
+                                            .on_change(move |ev: &PageChangeEvent| {
+                                                let PageChangeEvent::Change { page: next } = ev;
+                                                p_md.set(*next);
+                                            }),
+                                    ),
+                            )
+                            .child(
+                                view()
+                                    .flex_col()
+                                    .gap_1p5()
+                                    .items_center()
+                                    .child(
+                                        text("Lg")
+                                            .text_size(px(12.0))
+                                            .font_weight(FontWeight::MEDIUM)
+                                            .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        hero::pagination()
+                                            .page(move || p_lg.get())
+                                            .total(3)
+                                            .size(hero::HeroSize::Lg)
+                                            .on_change(move |ev: &PageChangeEvent| {
+                                                let PageChangeEvent::Change { page: next } = ev;
+                                                p_lg.set(*next);
+                                            }),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "pagination-disabled" => {
+            let page = signal(2_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::pagination().page(move || page.get()).total(3).disabled(true)"#,
+                    r#"<Pagination isDisabled total={3} page={page} />"#,
+                    move || {
+                        view()
+                            .opacity(move || active_theme().disabled_opacity)
+                            .child(
+                                hero::pagination()
+                                    .page(move || page.get())
+                                    .total(3)
+                                    .disabled(true),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "pagination-simple-prev-next" => {
+            let page = signal(2_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::pagination().page(move || page.get()).total(12).show_pages(false)"#,
+                    r#"<Pagination><Pagination.Previous /><Pagination.Next /></Pagination>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::pagination()
+                                    .page(move || page.get())
+                                    .total(12)
+                                    .show_pages(false)
+                                    .on_change(move |ev: &PageChangeEvent| {
+                                        let PageChangeEvent::Change { page: next } = ev;
+                                        page.set(*next);
+                                    }),
+                            )
+                            .child(
+                                text(move || format!("{} {} / 12", tr("Page", "第"), page.get()))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "pagination-controlled" => {
+            let page = signal(2_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::pagination().page(move || page.get()).total(12).show_ellipsis(true)"#,
+                    r#"<Pagination total={12} page={page} onChange={setPage} />"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                hero::pagination()
+                                    .page(move || page.get())
+                                    .total(12)
+                                    .show_ellipsis(true)
+                                    .on_change(move |ev: &PageChangeEvent| {
+                                        let PageChangeEvent::Change { page: next } = ev;
+                                        page.set(*next);
+                                    }),
+                            )
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(
+                                        text(move || {
+                                            format!(
+                                                "{} {}",
+                                                tr("Current page:", "当前页:"),
+                                                page.get()
+                                            )
+                                        })
+                                        .text_size(px(12.5))
+                                        .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        hero::button("1")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || page.set(1)),
+                                    )
+                                    .child(
+                                        hero::button("6")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || page.set(6)),
+                                    )
+                                    .child(
+                                        hero::button("12")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || page.set(12)),
+                                    ),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "pagination-with-ellipsis" => {
+            let page = signal(2_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::pagination().page(move || page.get()).total(12).show_ellipsis(true)"#,
+                    r#"<Pagination total={12} page={page} onChange={setPage}><Pagination.Ellipsis /></Pagination>"#,
+                    move || {
+                        hero::pagination()
+                            .page(move || page.get())
+                            .total(12)
+                            .show_ellipsis(true)
+                            .on_change(move |ev: &PageChangeEvent| {
+                                let PageChangeEvent::Change { page: next } = ev;
+                                page.set(*next);
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "pagination-with-summary" => {
+            let page = signal(2_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Pagination with summary readout"#,
+                    r#"<Pagination><Pagination.Summary>Page {page} / 12</Pagination.Summary></Pagination>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_2()
+                            .child(
+                                hero::pagination()
+                                    .page(move || page.get())
+                                    .total(12)
+                                    .on_change(move |ev: &PageChangeEvent| {
+                                        let PageChangeEvent::Change { page: next } = ev;
+                                        page.set(*next);
+                                    }),
+                            )
+                            .child(
+                                text(move || format!("{} {} / 12", tr("Page", "第"), page.get()))
+                                    .text_size(px(12.0))
+                                    .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "pagination-custom-icons" => {
+            let page = signal(1_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Custom Back / Forward controls with icons"#,
+                    r#"<Pagination><Pagination.Previous>← Back</Pagination.Previous>...<Pagination.Next>Forward →</Pagination.Next></Pagination>"#,
+                    move || {
+                        let mut row = view().flex_row().items_center().gap_1().child(
+                            view()
+                                .role(AccessibilityRole::Button)
+                                .h(px(32.0))
+                                .px_3()
+                                .flex_row()
+                                .items_center()
+                                .gap_1p5()
+                                .rounded(move || px(active_theme().radius_xl()))
+                                .bg(move || active_theme().default)
+                                .opacity(move || {
+                                    if page.get() <= 1 {
+                                        active_theme().disabled_opacity
+                                    } else {
+                                        1.0
+                                    }
+                                })
+                                .cursor_pointer()
+                                .on_press(move || {
+                                    if page.get() > 1 {
+                                        page.update(|p| *p -= 1);
+                                    }
+                                })
+                                .child(dynamic(move || {
+                                    Some(icon_chevron_left(active_theme().foreground, 14.0).into_element())
+                                }))
+                                .child(
+                                    text(move || tr("Back", "上一步"))
+                                        .text_size(px(13.0))
+                                        .text_color(move || active_theme().foreground),
+                                ),
+                        );
+                        for p in 1..=3_u32 {
+                            row = row.child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .w(px(32.0))
+                                    .h(px(32.0))
+                                    .items_center()
+                                    .justify_center()
+                                    .rounded(move || px(active_theme().radius_xl()))
+                                    .bg(move || {
+                                        if page.get() == p {
+                                            active_theme().default_hover
+                                        } else {
+                                            clear()
+                                        }
+                                    })
+                                    .cursor_pointer()
+                                    .on_press(move || page.set(p))
+                                    .child(
+                                        text(p.to_string())
+                                            .text_size(px(13.0))
+                                            .font_weight(FontWeight::MEDIUM)
+                                            .text_color(move || active_theme().foreground),
+                                    ),
+                            );
+                        }
+                        row.child(
+                            view()
+                                .role(AccessibilityRole::Button)
+                                .h(px(32.0))
+                                .px_3()
+                                .flex_row()
+                                .items_center()
+                                .gap_1p5()
+                                .rounded(move || px(active_theme().radius_xl()))
+                                .bg(move || active_theme().default)
+                                .opacity(move || {
+                                    if page.get() >= 3 {
+                                        active_theme().disabled_opacity
+                                    } else {
+                                        1.0
+                                    }
+                                })
+                                .cursor_pointer()
+                                .on_press(move || {
+                                    if page.get() < 3 {
+                                        page.update(|p| *p += 1);
+                                    }
+                                })
+                                .child(
+                                    text(move || tr("Forward", "下一步"))
+                                        .text_size(px(13.0))
+                                        .text_color(move || active_theme().foreground),
+                                )
+                                .child(dynamic(move || {
+                                    Some(
+                                        icon_gravity_chevron_right(active_theme().foreground, 14.0)
+                                            .into_element(),
+                                    )
+                                })),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "pagination-custom-styles" => {
+            let page = signal(2_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Rounded pill bar with accent active item"#,
+                    r#"<Pagination.Content className="gap-1 rounded-xl bg-default p-1">...</Pagination.Content>"#,
+                    move || {
+                        let mut bar = view()
+                            .flex_row()
+                            .items_center()
+                            .gap_1()
+                            .p_1()
+                            .rounded(move || px(active_theme().radius_xl()))
+                            .bg(move || active_theme().default)
+                            .child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .w(px(30.0))
+                                    .h(px(30.0))
+                                    .items_center()
+                                    .justify_center()
+                                    .rounded(move || px(active_theme().radius_lg()))
+                                    .cursor_pointer()
+                                    .on_press(move || {
+                                        if page.get() > 1 {
+                                            page.update(|p| *p -= 1);
+                                        }
+                                    })
+                                    .child(dynamic(move || {
+                                        Some(
+                                            icon_chevron_left(active_theme().muted, 14.0)
+                                                .into_element(),
+                                        )
+                                    })),
+                            );
+                        for p in 1..=3_u32 {
+                            bar = bar.child(
+                                view()
+                                    .role(AccessibilityRole::Button)
+                                    .w(px(30.0))
+                                    .h(px(30.0))
+                                    .items_center()
+                                    .justify_center()
+                                    .rounded(move || px(active_theme().radius_lg()))
+                                    .bg(move || {
+                                        if page.get() == p {
+                                            active_theme().accent
+                                        } else {
+                                            clear()
+                                        }
+                                    })
+                                    .cursor_pointer()
+                                    .on_press(move || page.set(p))
+                                    .child(
+                                        text(p.to_string())
+                                            .text_size(px(13.0))
+                                            .font_weight(FontWeight::MEDIUM)
+                                            .text_color(move || {
+                                                if page.get() == p {
+                                                    active_theme().accent_foreground
+                                                } else {
+                                                    active_theme().muted
+                                                }
+                                            }),
+                                    ),
+                            );
+                        }
+                        bar.child(
+                            view()
+                                .role(AccessibilityRole::Button)
+                                .w(px(30.0))
+                                .h(px(30.0))
+                                .items_center()
+                                .justify_center()
+                                .rounded(move || px(active_theme().radius_lg()))
+                                .cursor_pointer()
+                                .on_press(move || {
+                                    if page.get() < 3 {
+                                        page.update(|p| *p += 1);
+                                    }
+                                })
+                                .child(dynamic(move || {
+                                    Some(
+                                        icon_gravity_chevron_right(active_theme().muted, 14.0)
+                                            .into_element(),
+                                    )
+                                })),
+                        )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        _ => None,
     }
-    let page = signal(if demo == "pagination-basic" {
-        1_u32
-    } else {
-        2_u32
-    });
-    let total = if matches!(demo, "pagination-basic") {
-        3
-    } else {
-        12
-    };
-    let is_dis = demo == "pagination-disabled";
-    let show_sum = demo == "pagination-with-summary";
-    let show_ellipsis = demo == "pagination-with-ellipsis" || demo == "pagination-controlled";
-    let show_pages = demo != "pagination-simple-prev-next";
-    let size = match demo {
-        "pagination-sizes" => hero::HeroSize::Sm,
-        _ => hero::HeroSize::Md,
-    };
-    let (rust_snip, tsx_snip) = match total {
-        3 => (
-            r#"hero::pagination().page(move || page.get()).total(3)"#,
-            r#"<Pagination total={3} page={page} onChange={setPage} />"#,
-        ),
-        _ => (
-            r#"hero::pagination().page(move || page.get()).total(12)"#,
-            r#"<Pagination total={12} page={page} onChange={setPage} />"#,
-        ),
-    };
-    Some(
-        preview_section("", rust_snip, tsx_snip, move || {
-            let p = hero::pagination()
-                .page(move || page.get())
-                .total(total)
-                .disabled(is_dis)
-                .show_ellipsis(show_ellipsis)
-                .show_pages(show_pages)
-                .size(size)
-                .on_change(move |ev: &PageChangeEvent| {
-                    if !is_dis {
-                        let PageChangeEvent::Change { page: next } = ev;
-                        page.set(*next);
-                    }
-                });
-            let mut col = view().flex_col().items_center().gap_2().child(if is_dis {
-                view().opacity(0.5).child(p)
-            } else {
-                view().child(p)
-            });
-            if show_sum {
-                col = col.child(
-                    text(move || format!("{} {} / {}", tr("Page", "第"), page.get(), total))
-                        .text_size(px(12.0))
-                        .text_color(move || active_theme().muted),
-                );
-            }
-            col
-        })
-        .into_element(),
-    )
 }
 
 fn tabs_slot(demo: &str) -> Option<AnyElement> {
-    if !matches!(
-        demo,
+    if demo == "tabs-overflow" {
+        let active = signal("overview".to_string());
+        let overflow_items = [
+            ("overview", "Overview", "概览"),
+            ("analytics", "Analytics", "分析"),
+            ("reports", "Reports", "报告"),
+            ("performance", "Performance", "性能"),
+            ("engagement", "Engagement", "互动"),
+            ("audience", "Audience", "受众"),
+            ("acquisition", "Acquisition", "获客"),
+            ("retention", "Retention", "留存"),
+            ("settings", "Settings", "设置"),
+        ];
+        return Some(
+            preview_section(
+                "",
+                r#"// Scrollable tab list with 9 overflowing items"#,
+                r#"<div className="w-[400px]"><Tabs><Tabs.ListContainer>...</Tabs.ListContainer></Tabs></div>"#,
+                move || {
+                    let mut list = hero::tab_list().orientation(hero::TabsOrientation::Horizontal);
+                    for (id, en, zh) in overflow_items {
+                        list = list.child(
+                            hero::tab(move || tr(en, zh))
+                                .selected(move || active.get() == id)
+                                .on_press(move || active.set(id.to_string())),
+                        );
+                    }
+                    view()
+                        .flex_col()
+                        .items_start()
+                        .gap_4()
+                        .w(px(400.0))
+                        .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                        .child(
+                            scroll()
+                                .w(pct(1.0))
+                                .horizontal()
+                                .child(hero::tabs().child(list)),
+                        )
+                        .child(
+                            text(move || {
+                                let cur = active.get();
+                                let label = overflow_items
+                                    .iter()
+                                    .find(|(id, _, _)| *id == cur)
+                                    .map(|(_, en, zh)| tr(en, zh))
+                                    .unwrap_or("Overview");
+                                format!("{} {}", label, tr("panel content.", "面板内容。"))
+                            })
+                            .text_size(px(14.0))
+                            .text_color(move || active_theme().foreground),
+                        )
+                },
+            )
+            .into_element(),
+        );
+    }
+
+    if demo == "tabs-render-function" {
+        let active = signal("getting-started".to_string());
+        return Some(
+            preview_section(
+                "",
+                r#"hero::tabs().child(hero::tab_list().child(hero::tab("Getting Started"))...)"#,
+                r#"<Tabs render={(props) => <div {...props} data-custom="foo" />}>...</Tabs>"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .items_start()
+                        .gap_4()
+                        .w(px(420.0))
+                        .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                        .child(
+                            hero::tabs().child(
+                                hero::tab_list()
+                                    .child(
+                                        hero::tab(move || tr("Getting Started", "快速开始"))
+                                            .selected(move || active.get() == "getting-started")
+                                            .on_press(move || {
+                                                active.set("getting-started".to_string())
+                                            }),
+                                    )
+                                    .child(
+                                        hero::tab(move || tr("Components", "组件"))
+                                            .selected(move || active.get() == "components")
+                                            .on_press(move || active.set("components".to_string())),
+                                    )
+                                    .child(
+                                        hero::tab(move || tr("Releases", "发布日志"))
+                                            .selected(move || active.get() == "releases")
+                                            .on_press(move || active.set("releases".to_string())),
+                                    ),
+                            ),
+                        )
+                        .child(
+                            text(move || match active.get().as_str() {
+                                "components" => tr(
+                                    "Browse the component library documentation.",
+                                    "浏览组件库文档。",
+                                ),
+                                "releases" => tr(
+                                    "Review release notes and upgrade guides.",
+                                    "查看版本说明与升级指南。",
+                                ),
+                                _ => tr(
+                                    "Start building with HeroUI in minutes.",
+                                    "几分钟内开始使用 HeroUI 构建。",
+                                ),
+                            })
+                            .text_size(px(14.0))
+                            .text_color(move || active_theme().foreground),
+                        )
+                },
+            )
+            .into_element(),
+        );
+    }
+
+    if demo == "tabs-custom-styles" {
+        let cycle = signal("monthly".to_string());
+        return Some(
+            preview_section(
+                "",
+                r#"// Billing cycle segmented tabs with solid accent indicator"#,
+                r#"<Tabs className="w-full max-w-sm"><Tabs.List aria-label="Billing cycle">...</Tabs.List></Tabs>"#,
+                move || {
+                    view()
+                        .flex_col()
+                        .items_start()
+                        .gap_3()
+                        .w(px(320.0))
+                        .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                        .child(
+                            view()
+                                .flex_row()
+                                .p_1()
+                                .gap_1()
+                                .w(pct(1.0))
+                                .rounded(move || px(active_theme().radius_xl()))
+                                .border(px(1.0))
+                                .border_color(move || active_theme().accent_soft)
+                                .bg(move || {
+                                    heroui_nsh::theme::with_alpha(active_theme().accent_soft, 0.35)
+                                })
+                                .child(
+                                    view()
+                                        .role(AccessibilityRole::Tab)
+                                        .flex_1()
+                                        .h(px(32.0))
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(move || px(active_theme().radius_lg()))
+                                        .bg(move || {
+                                            if cycle.get() == "monthly" {
+                                                active_theme().accent
+                                            } else {
+                                                clear()
+                                            }
+                                        })
+                                        .cursor_pointer()
+                                        .on_press(move || cycle.set("monthly".to_string()))
+                                        .child(
+                                            text(move || tr("Monthly", "按月"))
+                                                .text_size(px(13.5))
+                                                .font_weight(FontWeight::MEDIUM)
+                                                .text_color(move || {
+                                                    if cycle.get() == "monthly" {
+                                                        active_theme().accent_foreground
+                                                    } else {
+                                                        active_theme().muted
+                                                    }
+                                                }),
+                                        ),
+                                )
+                                .child(
+                                    view()
+                                        .role(AccessibilityRole::Tab)
+                                        .flex_1()
+                                        .h(px(32.0))
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded(move || px(active_theme().radius_lg()))
+                                        .bg(move || {
+                                            if cycle.get() == "yearly" {
+                                                active_theme().accent
+                                            } else {
+                                                clear()
+                                            }
+                                        })
+                                        .cursor_pointer()
+                                        .on_press(move || cycle.set("yearly".to_string()))
+                                        .child(
+                                            text(move || tr("Yearly", "按年"))
+                                                .text_size(px(13.5))
+                                                .font_weight(FontWeight::MEDIUM)
+                                                .text_color(move || {
+                                                    if cycle.get() == "yearly" {
+                                                        active_theme().accent_foreground
+                                                    } else {
+                                                        active_theme().muted
+                                                    }
+                                                }),
+                                        ),
+                                ),
+                        )
+                        .child(
+                            text(move || {
+                                if cycle.get() == "yearly" {
+                                    tr("Save 20% with annual billing.", "按年计费立省 20%。")
+                                } else {
+                                    tr("Billed monthly, cancel anytime.", "按月计费，随时取消。")
+                                }
+                            })
+                            .text_size(px(13.5))
+                            .text_color(move || active_theme().muted),
+                        )
+                },
+            )
+            .into_element(),
+        );
+    }
+
+    match demo {
         "tabs-basic"
-            | "tabs-vertical"
-            | "tabs-overflow"
-            | "tabs-disabled"
-            | "tabs-with-separator"
-            | "tabs-secondary"
-            | "tabs-secondary-vertical"
-            | "tabs-vertical-alignment"
-            | "tabs-render-function"
-            | "tabs-custom-styles"
-    ) {
-        return None;
+        | "tabs-vertical"
+        | "tabs-disabled"
+        | "tabs-with-separator"
+        | "tabs-secondary"
+        | "tabs-secondary-vertical"
+        | "tabs-vertical-alignment" => {}
+        _ => return None,
     }
 
     let active = signal("overview".to_string());
@@ -5039,7 +6415,6 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
     );
     let is_alignment = demo == "tabs-vertical-alignment";
     let with_sep = demo == "tabs-with-separator";
-    let is_custom = demo == "tabs-custom-styles";
     let orientation = if is_vertical {
         hero::TabsOrientation::Vertical
     } else {
@@ -5117,17 +6492,7 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
                     .orientation(orientation)
                     .variant(variant)
                     .align(align)
-                    .child(if is_custom {
-                        view()
-                            .p_1()
-                            .rounded(px(12.0))
-                            .border(px(1.0))
-                            .border_color(move || active_theme().accent_soft)
-                            .bg(move || active_theme().accent_soft)
-                            .child(list)
-                    } else {
-                        view().child(list)
-                    });
+                    .child(view().child(list));
                 let body = move || match active.get().as_str() {
                     "analytics" => tr(
                         "Track your metrics and analyze performance data.",

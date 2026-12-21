@@ -943,6 +943,93 @@ pub fn inline_code(label: &'static str) -> impl IntoElement {
         )
 }
 
+/// Renders bilingual prose with inline `` `code` `` and `**bold**` spans instead of raw markers.
+fn rich_prose(en: &'static str, cn: &'static str, size: f32, line_h: f32) -> impl IntoElement {
+    dynamic(move || {
+        let s = tr(en, cn);
+        let mut root = text("")
+            .text_size(px(size))
+            .line_height(px(line_h))
+            .text_color(move || docs_tokens().fg);
+        let mut rest = s;
+        while !rest.is_empty() {
+            let next_code = rest.find('`');
+            let next_bold = rest.find("**");
+            match (next_code, next_bold) {
+                (Some(ci), bi) if bi.is_none_or(|b| ci < b) => {
+                    if ci > 0 {
+                        root = root.child(
+                            text(rest[..ci].to_owned())
+                                .text_size(px(size))
+                                .line_height(px(line_h))
+                                .text_color(move || docs_tokens().fg),
+                        );
+                    }
+                    let after = &rest[ci + 1..];
+                    if let Some(end) = after.find('`') {
+                        root = root.child(
+                            text(after[..end].to_owned())
+                                .font_family(crate::highlight::MONO_FONT)
+                                .text_size(px(size * 0.88))
+                                .line_height(px(line_h))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(move || active_theme().foreground),
+                        );
+                        rest = &after[end + 1..];
+                    } else {
+                        root = root.child(
+                            text(rest.to_owned())
+                                .text_size(px(size))
+                                .line_height(px(line_h))
+                                .text_color(move || docs_tokens().fg),
+                        );
+                        break;
+                    }
+                }
+                (_, Some(bi)) => {
+                    if bi > 0 {
+                        root = root.child(
+                            text(rest[..bi].to_owned())
+                                .text_size(px(size))
+                                .line_height(px(line_h))
+                                .text_color(move || docs_tokens().fg),
+                        );
+                    }
+                    let after = &rest[bi + 2..];
+                    if let Some(end) = after.find("**") {
+                        root = root.child(
+                            text(after[..end].to_owned())
+                                .text_size(px(size))
+                                .line_height(px(line_h))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(move || active_theme().foreground),
+                        );
+                        rest = &after[end + 2..];
+                    } else {
+                        root = root.child(
+                            text(rest.to_owned())
+                                .text_size(px(size))
+                                .line_height(px(line_h))
+                                .text_color(move || docs_tokens().fg),
+                        );
+                        break;
+                    }
+                }
+                _ => {
+                    root = root.child(
+                        text(rest.to_owned())
+                            .text_size(px(size))
+                            .line_height(px(line_h))
+                            .text_color(move || docs_tokens().fg),
+                    );
+                    break;
+                }
+            }
+        }
+        Some(root.into_element())
+    })
+}
+
 /// Renders an exact 1:1 official HeroUI v3 MDX component documentation page
 /// (`Usage`, `Examples`, `Customization`, `Styling Reference`, `API Reference`, `Related Components`)
 /// strictly following `.ref/heroui/apps/docs/content/docs/{en,cn}/react/components/**/*.mdx`.
@@ -1062,12 +1149,7 @@ where
             }
             crate::docs_ref::DocBlock::Prose { en, cn } => {
                 let is_phone = nsh_core::element::window().width.0 < 640.0;
-                root = root.child(
-                    text(move || tr(en, cn))
-                        .text_size(if is_phone { px(16.0) } else { px(15.0) })
-                        .line_height(px(26.0))
-                        .text_color(move || docs_tokens().fg),
-                );
+                root = root.child(rich_prose(en, cn, if is_phone { 16.0 } else { 15.0 }, 26.0));
             }
             crate::docs_ref::DocBlock::Callout { kind, en, cn } => {
                 let warning = matches!(kind, "warn" | "warning");
@@ -1084,12 +1166,7 @@ where
                         .bg(move || with_alpha(color(), 0.1))
                         .px_4()
                         .py_3()
-                        .child(
-                            text(move || tr(en, cn))
-                                .text_size(px(15.0))
-                                .line_height(px(24.0))
-                                .text_color(move || docs_tokens().fg),
-                        ),
+                        .child(rich_prose(en, cn, 15.0, 24.0)),
                 );
             }
             crate::docs_ref::DocBlock::CodeTabs { labels, code } => {

@@ -2081,6 +2081,12 @@ pub fn InputOtp(props: InputOtpProps, cx: Scope<ValueStringEvent>) -> impl IntoE
                 .left(px(0.0))
                 .right(px(0.0))
                 .bottom(px(0.0))
+                .text_color(Rgba {
+                    r: 0.0,
+                    g: 0.0,
+                    b: 0.0,
+                    a: 0.0,
+                })
                 .opacity(0.01)
                 .max_length(move || length.get())
                 .value(move || value.get().to_string())

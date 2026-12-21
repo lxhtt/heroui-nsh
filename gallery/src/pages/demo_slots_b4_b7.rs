@@ -343,8 +343,8 @@ fn list_box_slot(demo: &str) -> Option<AnyElement> {
     Some(
         preview_section(
             "",
-            r#"hero::list_box().child(hero::list_box_item("Bob").description("bob@heroui.com"))..."#,
-            r#"<ListBox><ListBoxItem label="Bob" description="bob@heroui.com" /></ListBox>"#,
+            r#"hero::list_box().child(hero::list_box_item("Bob").description("bob@example.com"))..."#,
+            r#"<ListBox><ListBoxItem label="Bob" description="bob@example.com" /></ListBox>"#,
             move || {
                 let mut list = hero::list_box();
                 if actions {
@@ -355,7 +355,7 @@ fn list_box_slot(demo: &str) -> Option<AnyElement> {
                         .child(hero::list_box_section(tr("Danger zone", "危险区域"))
                             .child(hero::list_box_item(tr("Delete file", "删除文件")).description(tr("Move to trash", "移至废纸篓")).disabled(has_dis).on_press(move || last.set("delete-file"))));
                 } else {
-                    for (index, name, email) in [(1u8, "Bob", "bob@heroui.com"), (2, "Fred", "fred@heroui.com"), (3, "Martha", "martha@heroui.com")] {
+                    for (index, name, email) in [(1u8, "Bob", "bob@example.com"), (2, "Fred", "fred@example.com"), (3, "Martha", "martha@example.com")] {
                         if custom_styles && index == 3 { continue; }
                         let bit = 1 << (index - 1);
                         list = list.child(hero::list_box_item(name).description(email)

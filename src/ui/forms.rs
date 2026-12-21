@@ -203,7 +203,7 @@ pub struct InputProps {
     pub readonly: Prop<bool>,
     #[prop(default)]
     pub invalid: Prop<bool>,
-    #[prop(default = true)]
+    #[prop(default)]
     pub full_width: Prop<bool>,
 }
 
@@ -332,8 +332,12 @@ pub struct TextAreaProps {
     pub value: Prop<SharedString>,
     #[prop(default)]
     pub placeholder: Prop<SharedString>,
-    #[prop(default = 96.0)]
+    #[prop(default = 56.0)]
     pub height: Prop<f32>,
+    #[prop(default)]
+    pub variant: Prop<InputVariant>,
+    #[prop(default)]
+    pub full_width: Prop<bool>,
     #[prop(default)]
     pub disabled: Prop<bool>,
     #[prop(default)]
@@ -347,17 +351,42 @@ pub fn TextArea(props: TextAreaProps, cx: Scope<InputEvent>) -> impl IntoElement
     let value = props.value;
     let placeholder = props.placeholder;
     let height = props.height;
+    let variant = props.variant;
+    let full_width = props.full_width;
     let disabled = props.disabled;
     let readonly = props.readonly;
     let invalid = props.invalid;
 
+    let on_surf = in_surface();
     view()
-        .w(pct(1.0))
+        .w(move || {
+            if full_width.get() {
+                pct(1.0)
+            } else {
+                Length::from(px(220.0))
+            }
+        })
         .h(move || px(height.get()))
         .p_3()
         .rounded(move || px(active_theme().field_radius))
-        .bg(move || active_theme().field_background)
-        .hover(|s| s.bg(move || active_theme().field_hover))
+        .bg(move || {
+            let t = active_theme();
+            match variant.get() {
+                InputVariant::Primary if on_surf => t.fill,
+                InputVariant::Secondary => t.fill,
+                InputVariant::Primary => t.field_background,
+            }
+        })
+        .hover(|s| {
+            s.bg(move || {
+                let t = active_theme();
+                match variant.get() {
+                    InputVariant::Primary if on_surf => t.fill_hover,
+                    InputVariant::Secondary => t.fill_hover,
+                    InputVariant::Primary => t.field_hover,
+                }
+            })
+        })
         .border(move || {
             let t = active_theme();
             px(if invalid.get() {
@@ -374,7 +403,9 @@ pub fn TextArea(props: TextAreaProps, cx: Scope<InputEvent>) -> impl IntoElement
                 t.field_border
             }
         })
-        .shadow_xs()
+        .when(variant.get_untracked() == InputVariant::Primary, |v| {
+            crate::styles::apply_shadow(v, crate::styles::ShadowTier::Field, active_theme().mode)
+        })
         .focus_visible(|s| {
             s.outline(px(2.0))
                 .outline_offset(px(0.0))
@@ -764,7 +795,7 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
             ..AccessibilityState::default()
         })
         .flex_col()
-        .gap(px(2.0))
+        .gap(px(4.0))
         .cursor_pointer()
         .focus_visible(|s| {
             s.outline(px(2.0))
@@ -789,7 +820,7 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
             view()
                 .flex_row()
                 .items_center()
-                .gap(px(10.0))
+                .gap(px(12.0))
                 .child(
                     view()
                         .w(px(16.0))
@@ -809,13 +840,9 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                         .bg(move || {
                             let t = active_theme();
                             if selected() {
-                                if invalid.get() {
-                                    t.danger
-                                } else if variant.get() == CheckboxVariant::Secondary {
-                                    t.default_foreground
-                                } else {
-                                    t.accent
-                                }
+                                if invalid.get() { t.danger } else { t.accent }
+                            } else if variant.get() == CheckboxVariant::Secondary {
+                                t.default
                             } else {
                                 t.field_background
                             }
@@ -826,11 +853,11 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                                 if selected() {
                                     if invalid.get() {
                                         t.danger_hover
-                                    } else if variant.get() == CheckboxVariant::Secondary {
-                                        t.default_foreground
                                     } else {
                                         t.accent_hover
                                     }
+                                } else if variant.get() == CheckboxVariant::Secondary {
+                                    t.default
                                 } else {
                                     t.field_hover
                                 }
@@ -856,7 +883,13 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
                                 t.field_border
                             }
                         })
-                        .shadow_xs()
+                        .when(variant.get_untracked() == CheckboxVariant::Primary, |v| {
+                            crate::styles::apply_shadow(
+                                v,
+                                crate::styles::ShadowTier::Field,
+                                active_theme().mode,
+                            )
+                        })
                         .child(dynamic(move || {
                             if indeterminate.get() {
                                 Some(
@@ -894,7 +927,7 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<ToggleChangeEvent>) -> impl Into
             } else {
                 Some(
                     view()
-                        .pl(px(26.0))
+                        .pl(px(28.0))
                         .child(
                             text(d)
                                 .text_size(px(12.0))

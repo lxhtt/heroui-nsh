@@ -124,6 +124,18 @@ pub struct CalendarProps {
     pub month: Prop<u32>,
     #[prop(default)]
     pub value: Prop<SharedString>,
+    #[prop(default = 6)]
+    pub visible_weeks: Prop<u32>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub read_only: Prop<bool>,
+    #[prop(default)]
+    pub min_value: Prop<SharedString>,
+    #[prop(default)]
+    pub max_value: Prop<SharedString>,
+    #[prop(default)]
+    pub unavailable_dates: Prop<SharedString>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -137,6 +149,12 @@ pub fn Calendar(props: CalendarProps, cx: Scope<DateEvent>) -> impl IntoElement 
     let year = props.year;
     let month = props.month;
     let value = props.value;
+    let visible_weeks = props.visible_weeks;
+    let disabled = props.disabled;
+    let read_only = props.read_only;
+    let min_value = props.min_value;
+    let max_value = props.max_value;
+    let unavailable_dates = props.unavailable_dates;
 
     view()
         .w(px(280.0))
@@ -162,6 +180,9 @@ pub fn Calendar(props: CalendarProps, cx: Scope<DateEvent>) -> impl IntoElement 
                         .rounded(px(999.0))
                         .bg(move || active_theme().default_soft)
                         .on_press(move || {
+                            if disabled.get() || read_only.get() {
+                                return;
+                            }
                             let (ny, nm) = step_month(year.get(), month.get(), -1);
                             cx.emit(DateEvent::Navigate {
                                 year: ny,
@@ -185,6 +206,9 @@ pub fn Calendar(props: CalendarProps, cx: Scope<DateEvent>) -> impl IntoElement 
                         .rounded(px(999.0))
                         .bg(move || active_theme().default_soft)
                         .on_press(move || {
+                            if disabled.get() || read_only.get() {
+                                return;
+                            }
                             let (ny, nm) = step_month(year.get(), month.get(), 1);
                             cx.emit(DateEvent::Navigate {
                                 year: ny,
@@ -210,11 +234,15 @@ pub fn Calendar(props: CalendarProps, cx: Scope<DateEvent>) -> impl IntoElement 
             let y = year.get();
             let m = month.get().clamp(1, 12);
             let sel = value.get();
+            let unavailable = unavailable_dates.get();
+            let min = min_value.get();
+            let max = max_value.get();
             let offset = weekday_of_ymd(y, m, 1);
             let total_days = days_in_month(y, m);
+            let weeks = visible_weeks.get().clamp(1, 6);
             let mut grid = view().flex_col().gap_1();
             let mut day = 1u32;
-            for week in 0..6 {
+            for week in 0..weeks {
                 if day > total_days {
                     break;
                 }
@@ -226,6 +254,15 @@ pub fn Calendar(props: CalendarProps, cx: Scope<DateEvent>) -> impl IntoElement 
                         let d = day;
                         let iso = format_ymd(y, m, d);
                         let is_sel = sel.as_ref() == iso.as_str();
+                        let is_unavailable = unavailable
+                            .split(',')
+                            .map(str::trim)
+                            .any(|date| !date.is_empty() && date == iso);
+                        let is_blocked = disabled.get()
+                            || read_only.get()
+                            || is_unavailable
+                            || (!min.is_empty() && iso.as_str() < min.as_ref())
+                            || (!max.is_empty() && iso.as_str() > max.as_ref());
                         row = row.child(
                             view()
                                 .role(AccessibilityRole::Button)
@@ -254,7 +291,13 @@ pub fn Calendar(props: CalendarProps, cx: Scope<DateEvent>) -> impl IntoElement 
                                 .transition_colors()
                                 .duration(120.0)
                                 .cursor_pointer()
-                                .on_press(move || cx.emit(DateEvent::Change { value: iso.clone() }))
+                                .opacity(if is_blocked { 0.45 } else { 1.0 })
+                                .disabled(is_blocked)
+                                .on_press(move || {
+                                    if !is_blocked {
+                                        cx.emit(DateEvent::Change { value: iso.clone() });
+                                    }
+                                })
                                 .child(text(d.to_string()).text_size(px(12.0)).text_color(
                                     move || {
                                         let t = active_theme();
@@ -293,6 +336,18 @@ pub struct RangeCalendarProps {
     pub start: Prop<SharedString>,
     #[prop(default)]
     pub end: Prop<SharedString>,
+    #[prop(default = 6)]
+    pub visible_weeks: Prop<u32>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub read_only: Prop<bool>,
+    #[prop(default)]
+    pub min_value: Prop<SharedString>,
+    #[prop(default)]
+    pub max_value: Prop<SharedString>,
+    #[prop(default)]
+    pub unavailable_dates: Prop<SharedString>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -307,10 +362,15 @@ pub fn RangeCalendar(props: RangeCalendarProps, cx: Scope<RangeDateEvent>) -> im
     let month = props.month;
     let start = props.start;
     let end = props.end;
+    let visible_weeks = props.visible_weeks;
+    let disabled = props.disabled;
+    let read_only = props.read_only;
+    let min_value = props.min_value;
+    let max_value = props.max_value;
+    let unavailable_dates = props.unavailable_dates;
 
     view()
         .w(px(280.0))
-        .flex_col()
         .gap_3()
         .p_4()
         .rounded(move || px(active_theme().radius_3xl()))
@@ -332,6 +392,9 @@ pub fn RangeCalendar(props: RangeCalendarProps, cx: Scope<RangeDateEvent>) -> im
                         .rounded(px(999.0))
                         .bg(move || active_theme().default_soft)
                         .on_press(move || {
+                            if disabled.get() || read_only.get() {
+                                return;
+                            }
                             let (ny, nm) = step_month(year.get(), month.get(), -1);
                             cx.emit(RangeDateEvent::Navigate {
                                 year: ny,
@@ -355,6 +418,9 @@ pub fn RangeCalendar(props: RangeCalendarProps, cx: Scope<RangeDateEvent>) -> im
                         .rounded(px(999.0))
                         .bg(move || active_theme().default_soft)
                         .on_press(move || {
+                            if disabled.get() || read_only.get() {
+                                return;
+                            }
                             let (ny, nm) = step_month(year.get(), month.get(), 1);
                             cx.emit(RangeDateEvent::Navigate {
                                 year: ny,
@@ -381,11 +447,15 @@ pub fn RangeCalendar(props: RangeCalendarProps, cx: Scope<RangeDateEvent>) -> im
             let m = month.get().clamp(1, 12);
             let s_val = start.get();
             let e_val = end.get();
+            let unavailable = unavailable_dates.get();
+            let min = min_value.get();
+            let max = max_value.get();
             let offset = weekday_of_ymd(y, m, 1);
             let total_days = days_in_month(y, m);
+            let weeks = visible_weeks.get().clamp(1, 6);
             let mut grid = view().flex_col().gap_1();
             let mut day = 1u32;
-            for week in 0..6 {
+            for week in 0..weeks {
                 if day > total_days {
                     break;
                 }
@@ -398,6 +468,15 @@ pub fn RangeCalendar(props: RangeCalendarProps, cx: Scope<RangeDateEvent>) -> im
                         let iso = format_ymd(y, m, d);
                         let is_edge =
                             iso.as_str() == s_val.as_ref() || iso.as_str() == e_val.as_ref();
+                        let is_unavailable = unavailable
+                            .split(',')
+                            .map(str::trim)
+                            .any(|date| !date.is_empty() && date == iso);
+                        let is_blocked = disabled.get()
+                            || read_only.get()
+                            || is_unavailable
+                            || (!min.is_empty() && iso.as_str() < min.as_ref())
+                            || (!max.is_empty() && iso.as_str() > max.as_ref());
                         let in_range = !s_val.is_empty()
                             && !e_val.is_empty()
                             && iso.as_str() >= s_val.as_ref()
@@ -433,7 +512,12 @@ pub fn RangeCalendar(props: RangeCalendarProps, cx: Scope<RangeDateEvent>) -> im
                                 .transition_colors()
                                 .duration(120.0)
                                 .cursor_pointer()
+                                .opacity(if is_blocked { 0.45 } else { 1.0 })
+                                .disabled(is_blocked)
                                 .on_press(move || {
+                                    if is_blocked {
+                                        return;
+                                    }
                                     let cur_s = start.get();
                                     let cur_e = end.get();
                                     if cur_s.is_empty() || !cur_e.is_empty() {
@@ -487,6 +571,18 @@ pub struct DateTimeFieldProps {
     pub value: Prop<SharedString>,
     #[prop(default = SharedString::from("YYYY-MM-DD"))]
     pub placeholder: Prop<SharedString>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+    #[prop(default)]
+    pub required: Prop<bool>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default)]
+    pub error_message: Prop<SharedString>,
+    #[prop(default)]
+    pub full_width: Prop<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -499,6 +595,11 @@ pub fn DateField(props: DateTimeFieldProps, cx: Scope<StringChangeEvent>) -> imp
     let label = props.label;
     let value = props.value;
     let placeholder = props.placeholder;
+    let disabled = props.disabled;
+    let invalid = props.invalid;
+    let required = props.required;
+    let description = props.description;
+    let error_message = props.error_message;
 
     view()
         .flex_col()
@@ -506,10 +607,14 @@ pub fn DateField(props: DateTimeFieldProps, cx: Scope<StringChangeEvent>) -> imp
         .child(dynamic(move || {
             let l = label.get();
             (!l.is_empty()).then(|| {
-                text(l)
-                    .text_size(px(13.0))
-                    .text_color(move || active_theme().foreground)
-                    .into_element()
+                text(if required.get() {
+                    format!("{l} *")
+                } else {
+                    l.to_string()
+                })
+                .text_size(px(13.0))
+                .text_color(move || active_theme().foreground)
+                .into_element()
             })
         }))
         .child(
@@ -520,7 +625,14 @@ pub fn DateField(props: DateTimeFieldProps, cx: Scope<StringChangeEvent>) -> imp
                 .rounded(move || px(active_theme().field_radius))
                 .bg(move || active_theme().field_background)
                 .border(px(1.0))
-                .border_color(move || active_theme().border)
+                .border_color(move || {
+                    if invalid.get() {
+                        active_theme().danger
+                    } else {
+                        active_theme().border
+                    }
+                })
+                .disabled(move || disabled.get())
                 .value(move || value.get().to_string())
                 .placeholder(move || placeholder.get().to_string())
                 .text_size(px(14.0))
@@ -531,12 +643,37 @@ pub fn DateField(props: DateTimeFieldProps, cx: Scope<StringChangeEvent>) -> imp
                     })
                 }),
         )
+        .child(dynamic(move || {
+            let message = if invalid.get() {
+                error_message.get()
+            } else {
+                description.get()
+            };
+            (!message.is_empty()).then(|| {
+                text(message)
+                    .text_size(px(12.0))
+                    .text_color(move || {
+                        if invalid.get() {
+                            active_theme().danger
+                        } else {
+                            active_theme().muted
+                        }
+                    })
+                    .into_element()
+            })
+        }))
 }
 
 #[component]
 pub fn TimeField(props: DateTimeFieldProps, cx: Scope<StringChangeEvent>) -> impl IntoElement {
     let label = props.label;
     let value = props.value;
+    let disabled = props.disabled;
+    let invalid = props.invalid;
+    let required = props.required;
+    let description = props.description;
+    let error_message = props.error_message;
+    let full_width = props.full_width;
 
     view()
         .flex_col()
@@ -544,21 +681,38 @@ pub fn TimeField(props: DateTimeFieldProps, cx: Scope<StringChangeEvent>) -> imp
         .child(dynamic(move || {
             let l = label.get();
             (!l.is_empty()).then(|| {
-                text(l)
-                    .text_size(px(13.0))
-                    .text_color(move || active_theme().foreground)
-                    .into_element()
+                text(if required.get() {
+                    format!("{l} *")
+                } else {
+                    l.to_string()
+                })
+                .text_size(px(13.0))
+                .text_color(move || active_theme().foreground)
+                .into_element()
             })
         }))
         .child(
             nsh_core::element::input()
                 .h(px(40.0))
                 .px_3()
-                .w(px(120.0))
+                .w(move || {
+                    if full_width.get() {
+                        px(260.0)
+                    } else {
+                        px(120.0)
+                    }
+                })
                 .rounded(move || px(active_theme().field_radius))
                 .bg(move || active_theme().field_background)
                 .border(px(1.0))
-                .border_color(move || active_theme().border)
+                .border_color(move || {
+                    if invalid.get() {
+                        active_theme().danger
+                    } else {
+                        active_theme().border
+                    }
+                })
+                .disabled(move || disabled.get())
                 .value(move || value.get().to_string())
                 .placeholder("HH:MM")
                 .text_size(px(14.0))
@@ -569,6 +723,25 @@ pub fn TimeField(props: DateTimeFieldProps, cx: Scope<StringChangeEvent>) -> imp
                     })
                 }),
         )
+        .child(dynamic(move || {
+            let message = if invalid.get() {
+                error_message.get()
+            } else {
+                description.get()
+            };
+            (!message.is_empty()).then(|| {
+                text(message)
+                    .text_size(px(12.0))
+                    .text_color(move || {
+                        if invalid.get() {
+                            active_theme().danger
+                        } else {
+                            active_theme().muted
+                        }
+                    })
+                    .into_element()
+            })
+        }))
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -579,6 +752,20 @@ pub struct DatePickerProps {
     pub value: Prop<SharedString>,
     #[prop(default)]
     pub open: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+    #[prop(default)]
+    pub required: Prop<bool>,
+    #[prop(default)]
+    pub min_value: Prop<SharedString>,
+    #[prop(default)]
+    pub max_value: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default)]
+    pub error_message: Prop<SharedString>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -592,6 +779,13 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
     let label = props.label;
     let value = props.value;
     let open = props.open;
+    let disabled = props.disabled;
+    let invalid = props.invalid;
+    let required = props.required;
+    let min_value = props.min_value;
+    let max_value = props.max_value;
+    let description = props.description;
+    let error_message = props.error_message;
     let trigger_ref = element_ref();
     let initial_ym = parse_iso_ym(&value.get()).unwrap_or((2026, 4));
     let view_ym = signal(initial_ym);
@@ -603,16 +797,26 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
         .child(dynamic(move || {
             let l = label.get();
             (!l.is_empty()).then(|| {
-                text(l)
-                    .text_size(px(13.0))
-                    .text_color(move || active_theme().foreground)
-                    .into_element()
+                text(if required.get() {
+                    format!("{l} *")
+                } else {
+                    l.to_string()
+                })
+                .text_size(px(13.0))
+                .text_color(move || active_theme().foreground)
+                .into_element()
             })
         }))
         .child(
             view()
                 .element_ref(&trigger_ref)
                 .role(AccessibilityRole::Button)
+                .accessibility_state(move || AccessibilityState {
+                    disabled: disabled.get(),
+                    expanded: Some(open.get()),
+                    has_popup: true,
+                    ..AccessibilityState::default()
+                })
                 .h(px(40.0))
                 .px_3()
                 .w(px(200.0))
@@ -622,7 +826,14 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
                 .rounded(move || px(active_theme().field_radius))
                 .bg(move || active_theme().field_background)
                 .border(move || px(active_theme().field_border_width))
-                .border_color(move || active_theme().field_border)
+                .border_color(move || {
+                    if invalid.get() {
+                        active_theme().danger
+                    } else {
+                        active_theme().field_border
+                    }
+                })
+                .disabled(move || disabled.get())
                 .shadow_xs()
                 .cursor_pointer()
                 .hover(|s| s.bg(move || active_theme().field_hover))
@@ -634,6 +845,9 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
                 .transition_colors()
                 .duration(150.0)
                 .on_press(move || {
+                    if disabled.get() {
+                        return;
+                    }
                     if !open.get()
                         && let Some(ym) = parse_iso_ym(&value.get())
                     {
@@ -657,8 +871,14 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
                     .placement(Placement::Bottom)
                     .align(Align::Start)
                     .offset(px(6.0))
-                    .on_press_outside(move |_: &Point<Points>| cx.emit(PickerToggleEvent::Toggle))
-                    .on_cancel(move || cx.emit(PickerToggleEvent::Toggle))
+                    .on_press_outside(move |_: &Point<Points>| {
+                        cx.emit(PickerToggleEvent::Toggle);
+                        trigger_ref.focus();
+                    })
+                    .on_cancel(move || {
+                        cx.emit(PickerToggleEvent::Toggle);
+                        trigger_ref.focus();
+                    })
                     .child(
                         overlay_pop(
                             view()
@@ -676,6 +896,8 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
                                 .year(move || view_ym.get().0)
                                 .month(move || view_ym.get().1)
                                 .value(move || value.get())
+                                .min_value(move || min_value.get())
+                                .max_value(move || max_value.get())
                                 .on_change(move |ev: &DateEvent| match ev {
                                     DateEvent::Change { value: v } => {
                                         cx.emit(PickerToggleEvent::Change { value: v.clone() });
@@ -686,6 +908,25 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<PickerToggleEvent>) -> impl 
                                 }),
                         ),
                     )
+                    .into_element()
+            })
+        }))
+        .child(dynamic(move || {
+            let message = if invalid.get() {
+                error_message.get()
+            } else {
+                description.get()
+            };
+            (!message.is_empty()).then(|| {
+                text(message)
+                    .text_size(px(12.0))
+                    .text_color(move || {
+                        if invalid.get() {
+                            active_theme().danger
+                        } else {
+                            active_theme().muted
+                        }
+                    })
                     .into_element()
             })
         }))
@@ -701,6 +942,22 @@ pub struct DateRangePickerProps {
     pub end: Prop<SharedString>,
     #[prop(default)]
     pub open: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+    #[prop(default)]
+    pub required: Prop<bool>,
+    #[prop(default)]
+    pub min_value: Prop<SharedString>,
+    #[prop(default)]
+    pub max_value: Prop<SharedString>,
+    #[prop(default)]
+    pub unavailable_dates: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default)]
+    pub error_message: Prop<SharedString>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -718,6 +975,14 @@ pub fn DateRangePicker(
     let start = props.start;
     let end = props.end;
     let open = props.open;
+    let disabled = props.disabled;
+    let invalid = props.invalid;
+    let required = props.required;
+    let min_value = props.min_value;
+    let max_value = props.max_value;
+    let unavailable_dates = props.unavailable_dates;
+    let description = props.description;
+    let error_message = props.error_message;
     let trigger_ref = element_ref();
     let initial_ym = parse_iso_ym(&start.get()).unwrap_or((2026, 4));
     let view_ym = signal(initial_ym);
@@ -729,16 +994,26 @@ pub fn DateRangePicker(
         .child(dynamic(move || {
             let l = label.get();
             (!l.is_empty()).then(|| {
-                text(l)
-                    .text_size(px(13.0))
-                    .text_color(move || active_theme().foreground)
-                    .into_element()
+                text(if required.get() {
+                    format!("{l} *")
+                } else {
+                    l.to_string()
+                })
+                .text_size(px(13.0))
+                .text_color(move || active_theme().foreground)
+                .into_element()
             })
         }))
         .child(
             view()
                 .element_ref(&trigger_ref)
                 .role(AccessibilityRole::Button)
+                .accessibility_state(move || AccessibilityState {
+                    disabled: disabled.get(),
+                    expanded: Some(open.get()),
+                    has_popup: true,
+                    ..AccessibilityState::default()
+                })
                 .h(px(40.0))
                 .px_3()
                 .w(px(260.0))
@@ -748,7 +1023,14 @@ pub fn DateRangePicker(
                 .rounded(move || px(active_theme().field_radius))
                 .bg(move || active_theme().field_background)
                 .border(move || px(active_theme().field_border_width))
-                .border_color(move || active_theme().field_border)
+                .border_color(move || {
+                    if invalid.get() {
+                        active_theme().danger
+                    } else {
+                        active_theme().field_border
+                    }
+                })
+                .disabled(move || disabled.get())
                 .shadow_xs()
                 .cursor_pointer()
                 .hover(|s| s.bg(move || active_theme().field_hover))
@@ -760,6 +1042,9 @@ pub fn DateRangePicker(
                 .transition_colors()
                 .duration(150.0)
                 .on_press(move || {
+                    if disabled.get() {
+                        return;
+                    }
                     if !open.get()
                         && let Some(ym) = parse_iso_ym(&start.get())
                     {
@@ -793,8 +1078,14 @@ pub fn DateRangePicker(
                     .placement(Placement::Bottom)
                     .align(Align::Start)
                     .offset(px(6.0))
-                    .on_press_outside(move |_: &Point<Points>| cx.emit(RangePickerEvent::Toggle))
-                    .on_cancel(move || cx.emit(RangePickerEvent::Toggle))
+                    .on_press_outside(move |_: &Point<Points>| {
+                        cx.emit(RangePickerEvent::Toggle);
+                        trigger_ref.focus();
+                    })
+                    .on_cancel(move || {
+                        cx.emit(RangePickerEvent::Toggle);
+                        trigger_ref.focus();
+                    })
                     .child(
                         overlay_pop(
                             view()
@@ -813,6 +1104,11 @@ pub fn DateRangePicker(
                                 .month(move || view_ym.get().1)
                                 .start(move || start.get())
                                 .end(move || end.get())
+                                .disabled(move || disabled.get())
+                                .read_only(move || disabled.get())
+                                .min_value(move || min_value.get())
+                                .max_value(move || max_value.get())
+                                .unavailable_dates(move || unavailable_dates.get())
                                 .on_select(move |ev: &RangeDateEvent| match ev {
                                     RangeDateEvent::Select { start: s, end: e } => {
                                         cx.emit(RangePickerEvent::Change {
@@ -826,6 +1122,25 @@ pub fn DateRangePicker(
                                 }),
                         ),
                     )
+                    .into_element()
+            })
+        }))
+        .child(dynamic(move || {
+            let message = if invalid.get() {
+                error_message.get()
+            } else {
+                description.get()
+            };
+            (!message.is_empty()).then(|| {
+                text(message)
+                    .text_size(px(12.0))
+                    .text_color(move || {
+                        if invalid.get() {
+                            active_theme().danger
+                        } else {
+                            active_theme().muted
+                        }
+                    })
                     .into_element()
             })
         }))

@@ -43,6 +43,7 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
         "button-group-basic" => {
             let merge_open = signal(false);
             let merge_mode = signal(0usize);
+            let merge_trigger_ref = element_ref();
             Some(
                 preview_section(
                     "",
@@ -68,40 +69,71 @@ fn button_group_slot(demo: &str) -> Option<AnyElement> {
                                     .child(hero::button(move || modes[merge_mode.get() % 3]))
                                     .child(
                                         hero::button("")
+                                            .element_ref(&merge_trigger_ref)
                                             .icon_only(true)
+                                            .aria_label(move || tr("More options", "更多选项"))
                                             .child(dynamic(move || hero::gravity_icon(hero::GravityIcon::ChevronDown, active_theme().foreground, 14.0).into_element()))
                                             .on_press(move || merge_open.update(|o| *o = !*o)),
                                     ),
                             )
                             .child(dynamic(move || {
                                 merge_open.get().then(|| {
-                                    view()
-                                        .flex_col()
-                                        .gap_1()
-                                        .p_2()
-                                        .rounded(px(14.0))
-                                        .bg(move || active_theme().overlay)
-                                        .border(px(1.0))
-                                        .border_color(move || active_theme().border)
-                                        .shadow_lg()
+                                    overlay()
+                                        .anchor(&merge_trigger_ref)
+                                        .placement(Placement::Bottom)
+                                        .align(Align::End)
+                                        .offset(px(6.0))
+                                        .on_press_outside(move |_: &Point<Points>| {
+                                            merge_open.set(false);
+                                            merge_trigger_ref.focus();
+                                        })
+                                        .on_cancel(move || {
+                                            merge_open.set(false);
+                                            merge_trigger_ref.focus();
+                                        })
                                         .child(
-                                            hero::button(move || tr("Create a merge commit", "创建合并提交"))
-                                                .variant(ButtonVariant::Ghost)
-                                                .size(ButtonSize::Sm)
-                                                .on_press(move || { merge_mode.set(0); merge_open.set(false); }),
+                                            view()
+                                                .role(AccessibilityRole::Menu)
+                                                .flex_col()
+                                                .gap_1()
+                                                .p_2()
+                                                .rounded(px(14.0))
+                                                .bg(move || active_theme().overlay)
+                                                .border(px(1.0))
+                                                .border_color(move || active_theme().border)
+                                                .shadow_lg()
+                                                .child(
+                                                    hero::button(move || tr("Create a merge commit", "创建合并提交"))
+                                                        .variant(ButtonVariant::Ghost)
+                                                        .size(ButtonSize::Sm)
+                                                        .on_press(move || {
+                                                            merge_mode.set(0);
+                                                            merge_open.set(false);
+                                                            merge_trigger_ref.focus();
+                                                        }),
+                                                )
+                                                .child(
+                                                    hero::button(move || tr("Squash and merge", "压缩并合并"))
+                                                        .variant(ButtonVariant::Ghost)
+                                                        .size(ButtonSize::Sm)
+                                                        .on_press(move || {
+                                                            merge_mode.set(1);
+                                                            merge_open.set(false);
+                                                            merge_trigger_ref.focus();
+                                                        }),
+                                                )
+                                                .child(
+                                                    hero::button(move || tr("Rebase and merge", "变基并合并"))
+                                                        .variant(ButtonVariant::Ghost)
+                                                        .size(ButtonSize::Sm)
+                                                        .on_press(move || {
+                                                            merge_mode.set(2);
+                                                            merge_open.set(false);
+                                                            merge_trigger_ref.focus();
+                                                        }),
+                                                ),
                                         )
-                                        .child(
-                                            hero::button(move || tr("Squash and merge", "压缩并合并"))
-                                                .variant(ButtonVariant::Ghost)
-                                                .size(ButtonSize::Sm)
-                                                .on_press(move || { merge_mode.set(1); merge_open.set(false); }),
-                                        )
-                                        .child(
-                                            hero::button(move || tr("Rebase and merge", "变基并合并"))
-                                                .variant(ButtonVariant::Ghost)
-                                                .size(ButtonSize::Sm)
-                                                .on_press(move || { merge_mode.set(2); merge_open.set(false); }),
-                                        )
+                                        .into_element()
                                 })
                             }))
                             .child(
@@ -302,6 +334,7 @@ hero::button_group().vertical(true) // vertical"#,
                                 .child(text(move || tr("All buttons disabled", "全部禁用")).text_size(px(12.5)).text_color(move || active_theme().muted))
                                 .child(
                                     hero::button_group()
+                                        .disabled(true)
                                         .child(hero::button(move || tr("First", "第一项")).disabled(true))
                                         .child(hero::button(move || tr("Second", "第二项")).disabled(true))
                                         .child(hero::button(move || tr("Third", "第三项")).disabled(true)),
@@ -315,6 +348,7 @@ hero::button_group().vertical(true) // vertical"#,
                                 .child(text(move || tr("Group disabled, but one button overrides", "组已禁用，但单个按钮可覆盖")).text_size(px(12.5)).text_color(move || active_theme().muted))
                                 .child(
                                     hero::button_group()
+                                        .disabled(true)
                                         .child(hero::button(move || tr("First", "第一项")).disabled(true))
                                         .child(hero::button(move || tr("Second", "第二项")).disabled(true))
                                         .child(hero::button(move || tr("Third (enabled)", "第三项（启用）"))),
@@ -387,6 +421,7 @@ hero::button_group().vertical(true) // vertical"#,
                 || {
                     view().w(px(360.0)).max_w(pct_full()).child(
                         hero::button_group()
+                            .full_width(true)
                             .child(hero::button(move || tr("First", "第一项")).variant(ButtonVariant::Secondary).full_width(true))
                             .child(hero::button(move || tr("Second", "第二项")).variant(ButtonVariant::Secondary).full_width(true))
                             .child(hero::button(move || tr("Third", "第三项")).variant(ButtonVariant::Secondary).full_width(true)),

@@ -3,7 +3,7 @@
 //! `pagination`, `accordion`, `disclosure`, `disclosure-group`, `tag-group` (+ `tag`),
 //! `scroll-shadow`, `list-box` (+ `list-box-item`, `list-box-section`), `table`.
 
-use nsh_core::prelude::*;
+use nsh_core::{AccessibilityCurrent, Checked, ScrollbarSetting, prelude::*};
 
 use crate::motion::{DUR_PANEL, overlay_pop_in};
 use crate::theme::active_theme;
@@ -17,18 +17,38 @@ use crate::ui::helpers::{HeroSize, clear, icon_chevron_down, icon_chevron_right,
 pub struct GroupChildrenProps {
     #[prop(default)]
     pub vertical: Prop<bool>,
+    /// Stretch the group to the available width (`ButtonGroup` `fullWidth`).
+    #[prop(default)]
+    pub full_width: Prop<bool>,
+    /// Mark the group disabled for accessibility and visual state.
+    /// Child buttons still need their own disabled prop until context
+    /// propagation is implemented.
+    #[prop(default)]
+    pub disabled: Prop<bool>,
     pub children: Prop<Children>,
 }
 
 #[component]
 pub fn ButtonGroup(props: GroupChildrenProps) -> impl IntoElement {
     let vertical = props.vertical;
+    let full_width = props.full_width;
+    let disabled = props.disabled;
     view()
-        .gap(px(1.0))
+        .role(AccessibilityRole::Group)
+        .disabled(move || disabled.get())
+        .gap(px(0.0))
         .rounded(move || px(active_theme().radius_3xl()))
         .overflow_hidden()
+        .when(full_width.get(), |v| v.w(pct(1.0)))
         .flex_row()
         .when(vertical.get(), |v| v.flex_col())
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
         .child(props.children)
 }
 
@@ -176,23 +196,83 @@ pub fn Toolbar(props: ContainerProps) -> impl IntoElement {
 // Tabs (tabs.css)
 // ---------------------------------------------------------------------------
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum TabsOrientation {
+    #[default]
+    Horizontal,
+    Vertical,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum TabsVariant {
+    #[default]
+    Primary,
+    Secondary,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum TabsAlign {
+    #[default]
+    Center,
+    Start,
+    End,
+}
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct TabsProps {
+    #[prop(default)]
+    pub orientation: Prop<TabsOrientation>,
+    #[prop(default)]
+    pub variant: Prop<TabsVariant>,
+    #[prop(default)]
+    pub align: Prop<TabsAlign>,
     pub children: Prop<Children>,
 }
 
 #[component]
 pub fn Tabs(props: TabsProps) -> impl IntoElement {
-    view().flex_col().gap_3().w(pct(1.0)).child(props.children)
+    let orientation = props.orientation;
+    let variant = props.variant;
+    let align = props.align;
+    view()
+        .when(orientation.get() == TabsOrientation::Vertical, |v| {
+            v.flex_row()
+        })
+        .when(orientation.get() == TabsOrientation::Horizontal, |v| {
+            v.flex_col()
+        })
+        .when(align.get() == TabsAlign::Start, |v| v.justify_start())
+        .when(align.get() == TabsAlign::End, |v| v.justify_end())
+        .gap_2()
+        .w(pct(1.0))
+        .when(variant.get() == TabsVariant::Secondary, |v| {
+            v.border_b(px(1.0))
+                .border_color(move || active_theme().border)
+        })
+        .child(props.children)
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct TabListProps {
+    #[prop(default)]
+    pub orientation: Prop<TabsOrientation>,
+    pub children: Prop<Children>,
 }
 
 #[component]
-pub fn TabList(props: ContainerProps) -> impl IntoElement {
+pub fn TabList(props: TabListProps) -> impl IntoElement {
+    let orientation = props.orientation;
     view()
         .flex_row()
+        .when(orientation.get() == TabsOrientation::Vertical, |v| {
+            v.flex_col()
+        })
         .items_center()
         .p(px(4.0))
         .rounded(move || px(active_theme().radius * 2.5))
+        .when(orientation.get() == TabsOrientation::Vertical, |v| {
+            v.items_start()
+        })
         .bg(move || active_theme().fill)
         .child(props.children)
 }
@@ -283,12 +363,33 @@ pub fn TabPanel(props: ContainerProps) -> impl IntoElement {
 // Breadcrumbs & Pagination
 // ---------------------------------------------------------------------------
 
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct BreadcrumbsProps {
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    /// Separator text for non-current items. Empty keeps the default chevron.
+    #[prop(default)]
+    pub separator: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
 #[component]
-pub fn Breadcrumbs(props: ContainerProps) -> impl IntoElement {
+pub fn Breadcrumbs(props: BreadcrumbsProps) -> impl IntoElement {
+    let separator = props.separator;
+    provide_context(crate::ui::composition::BreadcrumbsContext {
+        separator: separator.get_untracked(),
+    });
     view()
         .flex_row()
         .items_center()
         .gap_1()
+        .opacity(move || {
+            if props.disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
         .child(props.children)
 }
 
@@ -296,17 +397,31 @@ pub fn Breadcrumbs(props: ContainerProps) -> impl IntoElement {
 pub struct BreadcrumbItemProps {
     #[prop(default)]
     pub label: Prop<SharedString>,
+    /// Destination used by non-current breadcrumb items.
+    #[prop(default)]
+    pub href: Prop<SharedString>,
     #[prop(default)]
     pub current: Prop<bool>,
     #[prop(default)]
     pub show_separator: Prop<bool>,
+    /// Optional separator text. Empty uses the default chevron icon.
+    #[prop(default)]
+    pub separator: Prop<SharedString>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
 }
 
 #[component]
 pub fn BreadcrumbItem(props: BreadcrumbItemProps, cx: Scope<PressEvent>) -> impl IntoElement {
     let label = props.label;
+    let href = props.href;
     let current = props.current;
     let sep = props.show_separator;
+    let separator = props.separator;
+    let inherited_separator = use_context::<crate::ui::composition::BreadcrumbsContext>()
+        .map(|ctx| ctx.separator)
+        .unwrap_or_default();
+    let disabled = props.disabled;
 
     view()
         .flex_row()
@@ -314,13 +429,42 @@ pub fn BreadcrumbItem(props: BreadcrumbItemProps, cx: Scope<PressEvent>) -> impl
         .gap_1()
         .child(crate::styles::apply_focus_ring(
             view()
+                .role(AccessibilityRole::Link)
+                .accessibility_state(move || AccessibilityState {
+                    disabled: disabled.get(),
+                    current: current.get().then_some(AccessibilityCurrent::Page),
+                    ..AccessibilityState::default()
+                })
                 .rounded(px(4.0))
                 .cursor_pointer()
+                .disabled(move || disabled.get())
+                .opacity(move || {
+                    if disabled.get() {
+                        active_theme().disabled_opacity
+                    } else if current.get() {
+                        1.0
+                    } else {
+                        0.8
+                    }
+                })
                 .transition_colors()
                 .duration(150.0)
-                .hover(move |s| s.opacity(if current.get() { 1.0 } else { 0.8 }))
+                .hover(move |s| {
+                    s.opacity(if disabled.get() || current.get() {
+                        1.0
+                    } else {
+                        0.8
+                    })
+                })
                 .on_press(move || {
-                    if !current.get() {
+                    if !disabled.get() && !current.get() {
+                        let url = href.get();
+                        if !url.is_empty() {
+                            let target = url.to_string();
+                            spawn(async move {
+                                let _ = open_url(target).await;
+                            });
+                        }
                         cx.emit(PressEvent::Press);
                     }
                 })
@@ -335,8 +479,24 @@ pub fn BreadcrumbItem(props: BreadcrumbItemProps, cx: Scope<PressEvent>) -> impl
                 ),
         ))
         .child(dynamic(move || {
-            sep.get()
-                .then(|| icon_chevron_right(active_theme().muted, 13.0).into_element())
+            if !sep.get() {
+                return None;
+            }
+            let value = if separator.get().is_empty() {
+                inherited_separator.clone()
+            } else {
+                separator.get()
+            };
+            if value.is_empty() {
+                Some(icon_chevron_right(active_theme().muted, 13.0).into_element())
+            } else {
+                Some(
+                    text(value)
+                        .text_size(px(13.0))
+                        .text_color(move || active_theme().muted)
+                        .into_element(),
+                )
+            }
         }))
 }
 
@@ -346,6 +506,14 @@ pub struct PaginationProps {
     pub page: Prop<u32>,
     #[prop(default = 1)]
     pub total: Prop<u32>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub show_ellipsis: Prop<bool>,
+    #[prop(default = true)]
+    pub show_pages: Prop<bool>,
+    #[prop(default = HeroSize::Md)]
+    pub size: Prop<HeroSize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -357,6 +525,10 @@ pub enum PageChangeEvent {
 pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl IntoElement {
     let page = props.page;
     let total = props.total;
+    let disabled = props.disabled;
+    let show_ellipsis = props.show_ellipsis;
+    let show_pages = props.show_pages;
+    let size = props.size;
 
     view()
         .flex_row()
@@ -365,7 +537,11 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
         .child(crate::styles::apply_focus_ring(
             view()
                 .role(AccessibilityRole::Button)
-                .h(px(32.0))
+                .h(move || match size.get() {
+                    HeroSize::Sm => px(28.0),
+                    HeroSize::Lg => px(36.0),
+                    HeroSize::Md => px(32.0),
+                })
                 .px_3()
                 .items_center()
                 .justify_center()
@@ -376,7 +552,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                 .duration(150.0)
                 .cursor_pointer()
                 .opacity(move || {
-                    if page.get() <= 1 {
+                    if disabled.get() || page.get() <= 1 {
                         active_theme().disabled_opacity
                     } else {
                         1.0
@@ -384,7 +560,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                 })
                 .on_press(move || {
                     let cur = page.get();
-                    if cur > 1 {
+                    if !disabled.get() && cur > 1 {
                         cx.emit(PageChangeEvent::Change { page: cur - 1 });
                     }
                 })
@@ -398,8 +574,30 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
             let cur = page.get();
             let tot = total.get().max(1);
             let mut row = view().flex_row().items_center().gap_1();
-            for p in 1..=tot.min(7) {
-                let active = p == cur;
+            if !show_pages.get() {
+                return Some(view().into_element());
+            }
+            let pages: Vec<u32> = if show_ellipsis.get() && tot > 7 {
+                let mut values = vec![1];
+                if cur > 3 {
+                    values.push(0);
+                }
+                let start = cur.saturating_sub(1).max(2);
+                let end = (cur + 1).min(tot.saturating_sub(1));
+                for p in start..=end {
+                    values.push(p);
+                }
+                if cur < tot.saturating_sub(2) {
+                    values.push(0);
+                }
+                values.push(tot);
+                values
+            } else {
+                (1..=tot.min(7)).collect()
+            };
+            for p in pages {
+                let active = p == cur && p != 0;
+                let ellipsis = p == 0;
                 row = row.child(
                     view()
                         .role(AccessibilityRole::Button)
@@ -422,12 +620,20 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                         .transition_all()
                         .duration(100.0)
                         .cursor_pointer()
-                        .on_press(move || cx.emit(PageChangeEvent::Change { page: p }))
+                        .on_press(move || {
+                            if !ellipsis && !disabled.get() {
+                                cx.emit(PageChangeEvent::Change { page: p });
+                            }
+                        })
                         .child(
-                            text(p.to_string())
-                                .text_size(px(14.0))
-                                .font_weight(FontWeight::MEDIUM)
-                                .text_color(move || active_theme().default_foreground),
+                            text(if ellipsis {
+                                "...".to_string()
+                            } else {
+                                p.to_string()
+                            })
+                            .text_size(px(14.0))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(move || active_theme().default_foreground),
                         ),
                 );
             }
@@ -436,7 +642,11 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
         .child(crate::styles::apply_focus_ring(
             view()
                 .role(AccessibilityRole::Button)
-                .h(px(32.0))
+                .h(move || match size.get() {
+                    HeroSize::Sm => px(28.0),
+                    HeroSize::Lg => px(36.0),
+                    HeroSize::Md => px(32.0),
+                })
                 .px_3()
                 .items_center()
                 .justify_center()
@@ -447,7 +657,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                 .duration(150.0)
                 .cursor_pointer()
                 .opacity(move || {
-                    if page.get() >= total.get().max(1) {
+                    if disabled.get() || page.get() >= total.get().max(1) {
                         active_theme().disabled_opacity
                     } else {
                         1.0
@@ -456,7 +666,7 @@ pub fn Pagination(props: PaginationProps, cx: Scope<PageChangeEvent>) -> impl In
                 .on_press(move || {
                     let cur = page.get();
                     let tot = total.get().max(1);
-                    if cur < tot {
+                    if !disabled.get() && cur < tot {
                         cx.emit(PageChangeEvent::Change { page: cur + 1 });
                     }
                 })
@@ -478,6 +688,8 @@ pub struct DisclosureProps {
     pub title: Prop<SharedString>,
     #[prop(default)]
     pub expanded: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
     pub children: Prop<Children>,
 }
 
@@ -490,6 +702,7 @@ pub enum ExpandedEvent {
 pub fn Disclosure(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl IntoElement {
     let title = props.title;
     let expanded = props.expanded;
+    let disabled = props.disabled;
     view()
         .flex_col()
         .w(pct(1.0))
@@ -510,10 +723,19 @@ pub fn Disclosure(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl Into
                 .transition_colors()
                 .duration(150.0)
                 .cursor_pointer()
+                .opacity(move || {
+                    if disabled.get() {
+                        active_theme().disabled_opacity
+                    } else {
+                        1.0
+                    }
+                })
                 .on_press(move || {
-                    cx.emit(ExpandedEvent::Change {
-                        expanded: !expanded.get(),
-                    })
+                    if !disabled.get() {
+                        cx.emit(ExpandedEvent::Change {
+                            expanded: !expanded.get(),
+                        });
+                    }
                 })
                 .child(
                     text(move || title.get())
@@ -562,6 +784,7 @@ pub fn Accordion(props: ContainerProps) -> impl IntoElement {
 pub fn AccordionItem(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl IntoElement {
     let title = props.title;
     let expanded = props.expanded;
+    let disabled = props.disabled;
     view()
         .flex_col()
         .w(pct(1.0))
@@ -588,10 +811,19 @@ pub fn AccordionItem(props: DisclosureProps, cx: Scope<ExpandedEvent>) -> impl I
                 .transition_colors()
                 .duration(150.0)
                 .cursor_pointer()
+                .opacity(move || {
+                    if disabled.get() {
+                        active_theme().disabled_opacity
+                    } else {
+                        1.0
+                    }
+                })
                 .on_press(move || {
-                    cx.emit(ExpandedEvent::Change {
-                        expanded: !expanded.get(),
-                    })
+                    if !disabled.get() {
+                        cx.emit(ExpandedEvent::Change {
+                            expanded: !expanded.get(),
+                        });
+                    }
                 })
                 .child(
                     text(move || title.get())
@@ -638,6 +870,12 @@ pub struct TagProps {
     pub selected: Prop<bool>,
     #[prop(default)]
     pub removable: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub size: Prop<HeroSize>,
+    #[prop(default)]
+    pub on_surface: Prop<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -651,19 +889,53 @@ pub fn Tag(props: TagProps, cx: Scope<TagEvent>) -> impl IntoElement {
     let label = props.label;
     let selected = props.selected;
     let removable = props.removable;
+    let disabled = props.disabled;
+    let size = props.size;
+    let on_surface = props.on_surface;
 
     crate::styles::apply_focus_ring(
         view()
+            .role(AccessibilityRole::Button)
+            .disabled(move || disabled.get())
+            .accessibility_state(move || AccessibilityState {
+                disabled: disabled.get(),
+                pressed: Some(if selected.get() {
+                    Checked::True
+                } else {
+                    Checked::False
+                }),
+                ..AccessibilityState::default()
+            })
             .flex_row()
             .items_center()
             .gap_1()
-            .px_2()
-            .py_1()
-            .rounded(move || px(active_theme().radius_xl()))
+            .px(move || {
+                px(if size.get() == HeroSize::Lg {
+                    10.0
+                } else {
+                    8.0
+                })
+            })
+            .py(move || {
+                px(match size.get() {
+                    HeroSize::Sm => 2.0,
+                    HeroSize::Md => 4.0,
+                    HeroSize::Lg => 6.0,
+                })
+            })
+            .rounded(move || {
+                px(if size.get() == HeroSize::Lg {
+                    active_theme().radius_2xl()
+                } else {
+                    active_theme().radius_xl()
+                })
+            })
             .bg(move || {
                 let t = active_theme();
                 if selected.get() {
                     t.accent_soft
+                } else if on_surface.get() {
+                    t.surface
                 } else {
                     t.default
                 }
@@ -671,8 +943,18 @@ pub fn Tag(props: TagProps, cx: Scope<TagEvent>) -> impl IntoElement {
             .hover(|s| {
                 s.bg(move || {
                     let t = active_theme();
-                    if selected.get() {
+                    if disabled.get() {
+                        if selected.get() {
+                            t.accent_soft
+                        } else if on_surface.get() {
+                            t.surface
+                        } else {
+                            t.default
+                        }
+                    } else if selected.get() {
                         t.accent_soft_hover
+                    } else if on_surface.get() {
+                        t.surface_hover
                     } else {
                         t.default_hover
                     }
@@ -681,15 +963,34 @@ pub fn Tag(props: TagProps, cx: Scope<TagEvent>) -> impl IntoElement {
             .transition_colors()
             .duration(100.0)
             .cursor_pointer()
-            .on_press(move || cx.emit(TagEvent::Press))
+            .opacity(move || {
+                if disabled.get() {
+                    active_theme().disabled_opacity
+                } else {
+                    1.0
+                }
+            })
+            .on_press(move || {
+                if !disabled.get() {
+                    cx.emit(TagEvent::Press);
+                }
+            })
             .child(
                 text(move || label.get())
-                    .text_size(px(12.0))
+                    .text_size(move || {
+                        px(if size.get() == HeroSize::Lg {
+                            14.0
+                        } else {
+                            12.0
+                        })
+                    })
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(move || {
                         let t = active_theme();
                         if selected.get() {
                             t.accent_soft_foreground
+                        } else if on_surface.get() {
+                            t.surface_foreground
                         } else {
                             t.default_foreground
                         }
@@ -701,7 +1002,11 @@ pub fn Tag(props: TagProps, cx: Scope<TagEvent>) -> impl IntoElement {
                         .role(AccessibilityRole::Button)
                         .rounded(px(999.0))
                         .cursor_pointer()
-                        .on_press(move || cx.emit(TagEvent::Remove))
+                        .on_press(move || {
+                            if !disabled.get() {
+                                cx.emit(TagEvent::Remove);
+                            }
+                        })
                         .child(icon_x(
                             if selected.get() {
                                 active_theme().accent_foreground
@@ -731,6 +1036,12 @@ pub struct ScrollShadowProps {
     pub max_height: Prop<f32>,
     #[prop(default)]
     pub horizontal: Prop<bool>,
+    #[prop(default = "vertical".into())]
+    pub orientation: Prop<SharedString>,
+    #[prop(default = 40.0)]
+    pub size: Prop<f32>,
+    #[prop(default)]
+    pub hide_scroll_bar: Prop<bool>,
     pub children: Prop<Children>,
 }
 
@@ -738,16 +1049,21 @@ pub struct ScrollShadowProps {
 pub fn ScrollShadow(props: ScrollShadowProps) -> impl IntoElement {
     let max_h = props.max_height;
     let horizontal = props.horizontal;
-    let angle = if horizontal.get() {
+    let orientation = props.orientation;
+    let size = props.size;
+    let hide_scroll_bar = props.hide_scroll_bar;
+    let is_horizontal = move || horizontal.get() || orientation.get().as_str() == "horizontal";
+    let fade_pct = (size.get() / max_h.get().max(1.0) * 100.0).clamp(1.0, 40.0);
+    let angle = if is_horizontal() {
         deg(90.0)
     } else {
         deg(180.0)
     };
     let fade_stops = vec![
         (transparent_black(), percentage(0.0)),
-        (black(), percentage(0.1)),
-        (black(), percentage(0.9)),
-        (transparent_black(), percentage(1.0)),
+        (black(), percentage(fade_pct)),
+        (black(), percentage(90.0)),
+        (transparent_black(), percentage(100.0)),
     ];
     view()
         .relative()
@@ -759,7 +1075,14 @@ pub fn ScrollShadow(props: ScrollShadowProps) -> impl IntoElement {
             scroll()
                 .w(pct(1.0))
                 .h(pct(1.0))
-                .when(horizontal.get(), |s| s.horizontal())
+                .when(is_horizontal(), |s| s.horizontal())
+                .scrollbar(move || {
+                    if hide_scroll_bar.get() {
+                        ScrollbarSetting::Hidden
+                    } else {
+                        ScrollbarSetting::Shown
+                    }
+                })
                 .child(props.children),
         )
 }
@@ -767,6 +1090,7 @@ pub fn ScrollShadow(props: ScrollShadowProps) -> impl IntoElement {
 #[component]
 pub fn ListBox(props: ContainerProps) -> impl IntoElement {
     view()
+        .role(AccessibilityRole::Listbox)
         .flex_col()
         .gap(px(2.0))
         .p(px(6.0))
@@ -828,7 +1152,12 @@ pub fn ListBoxItem(props: ListBoxItemProps, cx: Scope<PressEvent>) -> impl IntoE
 
     crate::styles::apply_focus_ring(
         view()
-            .role(AccessibilityRole::Button)
+            .role(AccessibilityRole::Option)
+            .accessibility_state(move || AccessibilityState {
+                selected: selected.get(),
+                disabled: disabled.get(),
+                ..AccessibilityState::default()
+            })
             .disabled(move || disabled.get())
             .flex_col()
             .gap(px(2.0))
@@ -960,16 +1289,30 @@ pub struct TableCellProps {
     pub text: Prop<SharedString>,
     #[prop(default)]
     pub muted: Prop<bool>,
+    #[prop(default)]
+    pub sortable: Prop<bool>,
     pub children: Prop<Children>,
 }
 
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum TableCellEvent {
+    Press,
+}
+
 #[component]
-pub fn TableCell(props: TableCellProps) -> impl IntoElement {
+pub fn TableCell(props: TableCellProps, cx: Scope<TableCellEvent>) -> impl IntoElement {
     let label = props.text;
     let muted = props.muted;
+    let sortable = props.sortable;
     view()
         .flex_1()
         .min_w(px(0.0))
+        .when(sortable.get_untracked(), |v| v.cursor_pointer())
+        .on_press(move || {
+            if sortable.get() {
+                cx.emit(TableCellEvent::Press);
+            }
+        })
         .child(
             text(move || label.get())
                 .text_size(px(13.0))

@@ -53,13 +53,14 @@ pub use ui::collections::{
     ListBoxElement, ListBoxItem, ListBoxItemElement, ListBoxSection, ListBoxSectionElement,
     PageChangeEvent, Pagination, PaginationElement, PressEvent, ScrollShadow, ScrollShadowElement,
     Tab, TabElement, TabList, TabListElement, TabPanel, TabPanelElement, Table, TableCell,
-    TableCellElement, TableElement, TableRow, TableRowElement, Tabs, TabsElement, Tag, TagElement,
-    TagEvent, TagGroup, TagGroupElement, ToggleButton, ToggleButtonElement, ToggleButtonEvent,
-    ToggleButtonGroup, ToggleButtonGroupElement, Toolbar, ToolbarElement,
+    TableCellElement, TableCellEvent, TableElement, TableRow, TableRowElement, Tabs, TabsAlign,
+    TabsElement, TabsOrientation, TabsVariant, Tag, TagElement, TagEvent, TagGroup,
+    TagGroupElement, ToggleButton, ToggleButtonElement, ToggleButtonEvent, ToggleButtonGroup,
+    ToggleButtonGroupElement, Toolbar, ToolbarElement,
 };
 pub use ui::composition::{
-    ButtonGroupContext, DisclosureContext, FieldContext, SurfaceContext, TabsContext,
-    ToggleGroupContext, in_surface, use_field_context, use_surface_context,
+    BreadcrumbsContext, ButtonGroupContext, DisclosureContext, FieldContext, SurfaceContext,
+    TabsContext, ToggleGroupContext, in_surface, use_field_context, use_surface_context,
 };
 pub use ui::datetime_color::{
     Calendar, CalendarElement, ColorArea, ColorAreaElement, ColorField, ColorFieldElement,
@@ -91,12 +92,14 @@ pub use ui::helpers::{HeroColor, HeroSize};
 pub use ui::overlays::{
     AlertDialog, AlertDialogElement, AlertDialogEvent, Autocomplete, AutocompleteElement,
     BackdropVariant, ComboBox, ComboBoxElement, Drawer, DrawerElement, DrawerPlacement, Dropdown,
-    DropdownElement, DropdownEvent, FilterPickerEvent, InputOtp, InputOtpElement, Modal,
-    ModalElement, NumberField, NumberFieldElement, OpenChangeEvent, PickerEvent, Popover,
-    PopoverElement, Select, SelectElement, Sheet, SheetElement, Slider, SliderElement, SliderEvent,
-    SliderFormat, ToastItem, ToastOptions, ToastPlacement, Toaster, ToasterElement, Tooltip,
-    TooltipElement, TooltipPlacement, ValueNumberEvent, ValueStringEvent, dismiss_toast,
-    push_toast, push_toast_with, set_toast_placement, toast_placement, update_toast,
+    DropdownElement, DropdownEvent, DropdownItem, DropdownItemElement, DropdownItemEvent,
+    DropdownSubmenu, DropdownSubmenuElement, DropdownSubmenuEvent, FilterPickerEvent, InputOtp,
+    InputOtpElement, Modal, ModalElement, NumberField, NumberFieldElement, OpenChangeEvent,
+    PickerEvent, Popover, PopoverElement, Select, SelectElement, SelectVariant, Sheet,
+    SheetElement, Slider, SliderElement, SliderEvent, SliderFormat, ToastItem, ToastOptions,
+    ToastPlacement, Toaster, ToasterElement, Tooltip, TooltipElement, TooltipPlacement,
+    ValueNumberEvent, ValueStringEvent, dismiss_toast, push_toast, push_toast_with,
+    set_toast_placement, toast_placement, update_toast,
 };
 pub use ui::surface::{
     Separator, SeparatorElement, SeparatorOrientation, SeparatorVariant, Surface, SurfaceElement,
@@ -349,6 +352,12 @@ pub fn tooltip<M>(content: impl IntoProp<SharedString, M>) -> TooltipElement {
 }
 pub fn dropdown() -> DropdownElement {
     ui::overlays::dropdown()
+}
+pub fn dropdown_submenu() -> DropdownSubmenuElement {
+    ui::overlays::dropdown_submenu()
+}
+pub fn dropdown_item<M>(label: impl IntoProp<SharedString, M>) -> DropdownItemElement {
+    ui::overlays::dropdown_item().label(label)
 }
 pub fn select() -> SelectElement {
     ui::overlays::select()

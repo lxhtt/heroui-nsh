@@ -17,7 +17,8 @@ use crate::motion::{
 };
 use crate::theme::{active_theme, with_alpha};
 use crate::ui::helpers::{
-    HeroColor, clear, icon_chevron_down, icon_x, inline_svg, pct, rgba_hex, soft_fg, solid_colors,
+    HeroColor, clear, icon_chevron_down, icon_chevron_right, icon_x, inline_svg, pct, rgba_hex,
+    soft_fg, solid_colors,
 };
 
 // ---------------------------------------------------------------------------
@@ -954,6 +955,8 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
     let open = props.open;
     let trigger = props.trigger_label;
     let trigger_ref = element_ref();
+    let overlay_ref = element_ref();
+    let was_open = Rc::new(Cell::new(open.get_untracked()));
     let (mounted, exiting) = use_presence(open, DUR_FAST);
 
     view()
@@ -963,6 +966,11 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
             view()
                 .element_ref(&trigger_ref)
                 .role(AccessibilityRole::Button)
+                .accessibility_state(move || AccessibilityState {
+                    expanded: Some(open.get()),
+                    has_popup: true,
+                    ..AccessibilityState::default()
+                })
                 .h(px(36.0))
                 .px_4()
                 .flex_row()
@@ -990,17 +998,36 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
                     Some(icon_chevron_down(active_theme().muted, 14.0).into_element())
                 })),
         )
+        .child(dynamic({
+            let focus_ref = trigger_ref;
+            let was_open = was_open.clone();
+            move || {
+                let current = open.get();
+                if was_open.replace(current) && !current {
+                    focus_ref.focus();
+                }
+                None::<AnyElement>
+            }
+        }))
         .child(dynamic(move || {
             mounted.get().then(|| {
                 overlay()
+                    .element_ref(&overlay_ref)
                     .anchor(&trigger_ref)
                     .placement(Placement::Bottom)
                     .align(Align::Start)
                     .offset(px(6.0))
-                    .on_press_outside(move |_: &Point<Points>| cx.emit(DropdownEvent::Toggle))
-                    .on_cancel(move || cx.emit(DropdownEvent::Toggle))
+                    .on_press_outside(move |_: &Point<Points>| {
+                        cx.emit(DropdownEvent::Toggle);
+                        trigger_ref.focus_back(overlay_ref);
+                    })
+                    .on_cancel(move || {
+                        cx.emit(DropdownEvent::Toggle);
+                        trigger_ref.focus_back(overlay_ref);
+                    })
                     .child(overlay_pop(
                         view()
+                            .role(AccessibilityRole::Menu)
                             .flex_col()
                             .min_w(px(168.0))
                             .p(px(6.0))
@@ -1023,9 +1050,172 @@ pub fn Dropdown(props: DropdownProps, cx: Scope<DropdownEvent>) -> impl IntoElem
         }))
 }
 
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum DropdownSubmenuEvent {
+    Toggle,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DropdownSubmenuProps {
+    #[prop(default)]
+    pub open: Prop<bool>,
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    pub children: Prop<Children>,
+}
+
+/// A nested Dropdown menu anchored to a semantic menuitem trigger.
+///
+/// The submenu owns its dismissal boundary so Escape and outside press close the
+/// deepest open menu first and return focus to that submenu trigger.
+#[component]
+pub fn DropdownSubmenu(
+    props: DropdownSubmenuProps,
+    cx: Scope<DropdownSubmenuEvent>,
+) -> impl IntoElement {
+    let open = props.open;
+    let label = props.label;
+    let trigger_ref = element_ref();
+    let overlay_ref = element_ref();
+    let (mounted, exiting) = use_presence(open, DUR_FAST);
+
+    view()
+        .element_ref(&trigger_ref)
+        .role(AccessibilityRole::Menuitem)
+        .accessibility_state(move || AccessibilityState {
+            expanded: Some(open.get()),
+            has_popup: true,
+            ..AccessibilityState::default()
+        })
+        .flex_row()
+        .items_center()
+        .justify_between()
+        .gap_4()
+        .w(pct(1.0))
+        .min_h(px(36.0))
+        .px_3()
+        .rounded(move || px(active_theme().radius_xl()))
+        .hover(|s| s.bg(move || active_theme().default_soft))
+        .focus_visible(|s| {
+            s.outline(px(2.0))
+                .outline_color(move || active_theme().focus)
+                .outline_offset(move || px(active_theme().ring_offset_width))
+        })
+        .cursor_pointer()
+        .on_press(move || cx.emit(DropdownSubmenuEvent::Toggle))
+        .child(
+            text(move || label.get())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().foreground),
+        )
+        .child(dynamic(move || {
+            Some(icon_chevron_right(active_theme().muted, 14.0).into_element())
+        }))
+        .child(dynamic(move || {
+            mounted.get().then(|| {
+                overlay()
+                    .element_ref(&overlay_ref)
+                    .anchor(&trigger_ref)
+                    .placement(Placement::Right)
+                    .align(Align::Start)
+                    .offset(px(4.0))
+                    .on_press_outside(move |_: &Point<Points>| {
+                        cx.emit(DropdownSubmenuEvent::Toggle);
+                        trigger_ref.focus_back(overlay_ref);
+                    })
+                    .on_cancel(move || {
+                        cx.emit(DropdownSubmenuEvent::Toggle);
+                        trigger_ref.focus_back(overlay_ref);
+                    })
+                    .child(overlay_pop(
+                        view()
+                            .role(AccessibilityRole::Menu)
+                            .flex_col()
+                            .min_w(px(168.0))
+                            .p(px(6.0))
+                            .gap(px(2.0))
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .bg(move || active_theme().overlay)
+                            .shadow_xl()
+                            .border(px(1.0))
+                            .border_color(move || active_theme().border)
+                            .child(props.children),
+                        exiting.get(),
+                        0.95,
+                        -4.0,
+                        0.0,
+                        DUR_CONTROL,
+                        DUR_FAST,
+                    ))
+                    .into_element()
+            })
+        }))
+}
+
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum DropdownItemEvent {
+    Press,
+}
+
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct DropdownItemProps {
+    #[prop(default)]
+    pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+}
+
+/// A semantic leaf item for a [`Dropdown`].
+#[component]
+pub fn DropdownItem(props: DropdownItemProps, cx: Scope<DropdownItemEvent>) -> impl IntoElement {
+    let label = props.label;
+    let disabled = props.disabled;
+
+    view()
+        .role(AccessibilityRole::Menuitem)
+        .disabled(move || disabled.get())
+        .flex_row()
+        .items_center()
+        .w(pct(1.0))
+        .min_h(px(36.0))
+        .px_3()
+        .rounded(move || px(active_theme().radius_xl()))
+        .hover(|s| s.bg(move || active_theme().default_soft))
+        .focus_visible(|s| {
+            s.outline(px(2.0))
+                .outline_color(move || active_theme().focus)
+                .outline_offset(move || px(active_theme().ring_offset_width))
+        })
+        .opacity(move || {
+            if disabled.get() {
+                active_theme().disabled_opacity
+            } else {
+                1.0
+            }
+        })
+        .cursor_pointer()
+        .on_press(move || {
+            if !disabled.get() {
+                cx.emit(DropdownItemEvent::Press);
+            }
+        })
+        .child(
+            text(move || label.get())
+                .text_size(px(14.0))
+                .text_color(move || active_theme().foreground),
+        )
+}
+
 // ---------------------------------------------------------------------------
 // Select, ComboBox, Autocomplete
 // ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum SelectVariant {
+    #[default]
+    Primary,
+    Secondary,
+}
 
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct SelectProps {
@@ -1040,6 +1230,18 @@ pub struct SelectProps {
     pub options: Prop<SharedString>,
     #[prop(default)]
     pub open: Prop<bool>,
+    #[prop(default)]
+    pub variant: Prop<SelectVariant>,
+    #[prop(default)]
+    pub full_width: Prop<bool>,
+    #[prop(default)]
+    pub multiple: Prop<bool>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub disabled_options: Prop<SharedString>,
+    #[prop(default)]
+    pub clearable: Prop<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Event)]
@@ -1063,13 +1265,25 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
     let value = props.value;
     let options = props.options;
     let open = props.open;
+    let variant = props.variant;
+    let full_width = props.full_width;
+    let multiple = props.multiple;
+    let disabled = props.disabled;
+    let disabled_options = props.disabled_options;
+    let clearable = props.clearable;
     let trigger_ref = element_ref();
     let (mounted, exiting) = use_presence(open, DUR_FAST);
 
     view()
         .flex_col()
         .gap(px(6.0))
-        .w(pct(1.0))
+        .w(move || {
+            if full_width.get() {
+                pct(1.0)
+            } else {
+                Length::from(px(256.0))
+            }
+        })
         .child(dynamic(move || {
             let l = label.get();
             (!l.is_empty()).then(|| {
@@ -1082,17 +1296,40 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
         .child(
             view()
                 .element_ref(&trigger_ref)
-                .role(AccessibilityRole::Button)
+                .role(AccessibilityRole::Combobox)
+                .accessibility_state(move || AccessibilityState {
+                    disabled: disabled.get(),
+                    expanded: Some(open.get()),
+                    has_popup: true,
+                    ..AccessibilityState::default()
+                })
+                .disabled(move || disabled.get())
+                .opacity(move || {
+                    if disabled.get() {
+                        active_theme().disabled_opacity
+                    } else {
+                        1.0
+                    }
+                })
                 .h(px(36.0))
                 .px_3()
                 .flex_row()
                 .items_center()
                 .justify_between()
                 .rounded(move || px(active_theme().field_radius))
-                .bg(move || active_theme().field_background)
+                .bg(move || {
+                    let t = active_theme();
+                    if variant.get() == SelectVariant::Secondary {
+                        t.fill
+                    } else {
+                        t.field_background
+                    }
+                })
                 .border(move || px(active_theme().field_border_width))
                 .border_color(move || active_theme().field_border)
-                .shadow_xs()
+                .when(variant.get_untracked() == SelectVariant::Primary, |v| {
+                    v.shadow_xs()
+                })
                 .cursor_pointer()
                 .hover(|s| s.bg(move || active_theme().field_hover))
                 .focus_visible(|s| {
@@ -1102,11 +1339,28 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                 })
                 .transition_colors()
                 .duration(150.0)
-                .on_press(move || cx.emit(PickerEvent::Toggle))
+                .on_press(move || {
+                    if disabled.get() {
+                        return;
+                    }
+                    if clearable.get() && !value.get().is_empty() {
+                        cx.emit(PickerEvent::Select {
+                            value: String::new(),
+                        });
+                    } else {
+                        cx.emit(PickerEvent::Toggle);
+                    }
+                })
                 .child(
                     text(move || {
                         let v = value.get();
-                        if v.is_empty() { placeholder.get() } else { v }
+                        if v.is_empty() {
+                            placeholder.get()
+                        } else if multiple.get() {
+                            parse_csv_options(&v).join(", ").into()
+                        } else {
+                            v
+                        }
                     })
                     .text_size(px(14.0))
                     .text_color(move || {
@@ -1119,7 +1373,11 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                     }),
                 )
                 .child(dynamic(move || {
-                    Some(icon_chevron_down(active_theme().muted, 15.0).into_element())
+                    if clearable.get() && !value.get().is_empty() {
+                        Some(icon_x(active_theme().muted, 14.0).into_element())
+                    } else {
+                        Some(icon_chevron_down(active_theme().muted, 15.0).into_element())
+                    }
                 })),
         )
         .child(dynamic(move || {
@@ -1127,8 +1385,11 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                 return None;
             }
             let opts = parse_csv_options(&options.get());
+            let disabled = parse_csv_options(&disabled_options.get());
             let cur = value.get();
+            let selected_values = parse_csv_options(&cur);
             let mut list = view()
+                .role(AccessibilityRole::Listbox)
                 .flex_col()
                 .min_w(px(220.0))
                 .p(px(4.0))
@@ -1139,11 +1400,22 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                 .border(px(1.0))
                 .border_color(move || active_theme().border);
             for opt in opts {
-                let is_sel = cur.as_ref() == opt.as_str();
+                let is_sel = if multiple.get() {
+                    selected_values.iter().any(|v| v == &opt)
+                } else {
+                    cur.as_ref() == opt.as_str()
+                };
+                let is_disabled = disabled.iter().any(|v| v == &opt);
                 let emitted = opt.clone();
+                let selected_for_press = selected_values.clone();
                 list = list.child(
                     view()
-                        .role(AccessibilityRole::Button)
+                        .role(AccessibilityRole::Option)
+                        .accessibility_state(move || AccessibilityState {
+                            selected: is_sel,
+                            disabled: is_disabled,
+                            ..AccessibilityState::default()
+                        })
                         .px_3()
                         .py_2()
                         .rounded(move || px(active_theme().radius_xl()))
@@ -1165,10 +1437,29 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                                 }
                             })
                         })
+                        .opacity(if is_disabled { 0.45 } else { 1.0 })
+                        .disabled(is_disabled)
+                        .cursor_pointer()
                         .on_press(move || {
-                            cx.emit(PickerEvent::Select {
-                                value: emitted.clone(),
-                            })
+                            if is_disabled {
+                                return;
+                            }
+                            if multiple.get() {
+                                let mut next = selected_for_press.clone();
+                                if let Some(index) = next.iter().position(|v| v == &emitted) {
+                                    next.remove(index);
+                                } else {
+                                    next.push(emitted.clone());
+                                }
+                                cx.emit(PickerEvent::Select {
+                                    value: next.join(","),
+                                });
+                            } else {
+                                cx.emit(PickerEvent::Select {
+                                    value: emitted.clone(),
+                                });
+                            }
+                            trigger_ref.focus();
                         })
                         .child(text(opt).text_size(px(14.0)).text_color(move || {
                             let t = active_theme();
@@ -1186,8 +1477,14 @@ pub fn Select(props: SelectProps, cx: Scope<PickerEvent>) -> impl IntoElement {
                     .placement(Placement::Bottom)
                     .align(Align::Start)
                     .offset(px(6.0))
-                    .on_press_outside(move |_: &Point<Points>| cx.emit(PickerEvent::Toggle))
-                    .on_cancel(move || cx.emit(PickerEvent::Toggle))
+                    .on_press_outside(move |_: &Point<Points>| {
+                        cx.emit(PickerEvent::Toggle);
+                        trigger_ref.focus();
+                    })
+                    .on_cancel(move || {
+                        cx.emit(PickerEvent::Toggle);
+                        trigger_ref.focus();
+                    })
                     .child(overlay_pop(
                         list,
                         exiting.get(),
@@ -1471,6 +1768,13 @@ pub fn Autocomplete(props: FilterPickerProps, cx: Scope<FilterPickerEvent>) -> i
 // NumberField, InputOTP, Slider
 // ---------------------------------------------------------------------------
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum NumberFieldVariant {
+    #[default]
+    Primary,
+    Secondary,
+}
+
 #[derive(Debug, Clone, PartialEq, Props)]
 pub struct NumberFieldProps {
     #[prop(default = 0.0)]
@@ -1483,6 +1787,18 @@ pub struct NumberFieldProps {
     pub step: Prop<f32>,
     #[prop(default)]
     pub label: Prop<SharedString>,
+    #[prop(default)]
+    pub description: Prop<SharedString>,
+    #[prop(default)]
+    pub disabled: Prop<bool>,
+    #[prop(default)]
+    pub invalid: Prop<bool>,
+    #[prop(default)]
+    pub required: Prop<bool>,
+    #[prop(default)]
+    pub variant: Prop<NumberFieldVariant>,
+    #[prop(default)]
+    pub full_width: Prop<bool>,
 }
 
 #[component]
@@ -1492,16 +1808,35 @@ pub fn NumberField(props: NumberFieldProps, cx: Scope<ValueNumberEvent>) -> impl
     let max = props.max;
     let step = props.step;
     let label = props.label;
+    let description = props.description;
+    let disabled = props.disabled;
+    let invalid = props.invalid;
+    let required = props.required;
+    let variant = props.variant;
+    let full_width = props.full_width;
 
     view()
         .flex_col()
-        .gap(px(6.0))
+        .gap_1()
         .child(dynamic(move || {
             let l = label.get();
             (!l.is_empty()).then(|| {
-                text(l)
-                    .text_size(px(13.0))
-                    .text_color(move || active_theme().foreground)
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(3.0))
+                    .child(
+                        text(l)
+                            .text_size(px(13.0))
+                            .text_color(move || active_theme().foreground),
+                    )
+                    .child(dynamic(move || {
+                        required.get().then(|| {
+                            text("*")
+                                .text_color(move || active_theme().danger)
+                                .into_element()
+                        })
+                    }))
                     .into_element()
             })
         }))
@@ -1511,29 +1846,90 @@ pub fn NumberField(props: NumberFieldProps, cx: Scope<ValueNumberEvent>) -> impl
                     .flex_row()
                     .items_center()
                     .h(px(36.0))
+                    .w(move || {
+                        if full_width.get() {
+                            pct(1.0)
+                        } else {
+                            Length::Auto
+                        }
+                    })
+                    .disabled(move || disabled.get())
+                    .accessibility_state(move || AccessibilityState {
+                        disabled: disabled.get(),
+                        invalid: invalid.get(),
+                        ..AccessibilityState::default()
+                    })
+                    .opacity(move || {
+                        if disabled.get() {
+                            active_theme().disabled_opacity
+                        } else {
+                            1.0
+                        }
+                    })
                     .rounded(move || px(active_theme().field_radius))
-                    .bg(move || active_theme().field_background)
-                    .border(move || px(active_theme().field_border_width))
-                    .border_color(move || active_theme().field_border)
+                    .bg(move || match variant.get() {
+                        NumberFieldVariant::Primary => active_theme().field_background,
+                        NumberFieldVariant::Secondary => active_theme().fill,
+                    })
+                    .hover(|s| {
+                        s.bg(move || match variant.get() {
+                            NumberFieldVariant::Primary => active_theme().field_hover,
+                            NumberFieldVariant::Secondary => active_theme().fill_hover,
+                        })
+                    })
+                    .focus_within(|s| {
+                        s.bg(move || match variant.get() {
+                            NumberFieldVariant::Primary => active_theme().field_focus,
+                            NumberFieldVariant::Secondary => active_theme().fill,
+                        })
+                        .border_color(move || {
+                            if invalid.get() {
+                                active_theme().danger
+                            } else {
+                                active_theme().field_border_focus
+                            }
+                        })
+                    })
+                    .border(move || {
+                        px(if invalid.get() {
+                            1.0
+                        } else {
+                            active_theme().field_border_width
+                        })
+                    })
+                    .border_color(move || {
+                        if invalid.get() {
+                            active_theme().danger
+                        } else {
+                            active_theme().field_border
+                        }
+                    })
                     .overflow_hidden(),
                 crate::styles::ShadowTier::Field,
                 active_theme().mode,
             )
+            .when(variant.get() == NumberFieldVariant::Secondary, |element| {
+                element.shadow_none()
+            })
             .child(
                 view()
                     .role(AccessibilityRole::Button)
                     .w(px(40.0))
                     .h(pct(1.0))
+                    .disabled(move || disabled.get())
                     .items_center()
                     .justify_center()
-                    .bg(move || active_theme().default_soft)
-                    .hover(|s| s.bg(move || active_theme().default_hover))
+                    .bg(move || with_alpha(active_theme().field_foreground, 0.0))
+                    .hover(|s| s.bg(move || with_alpha(active_theme().field_foreground, 0.1)))
+                    .active(|s| s.scale(0.97))
                     .transition_colors()
                     .duration(150.0)
                     .cursor_pointer()
                     .on_press(move || {
-                        let next = (value.get() - step.get()).max(min.get());
-                        cx.emit(ValueNumberEvent::Change { value: next });
+                        if !disabled.get() {
+                            let next = (value.get() - step.get()).max(min.get());
+                            cx.emit(ValueNumberEvent::Change { value: next });
+                        }
                     })
                     .child(
                         text("−")
@@ -1548,7 +1944,7 @@ pub fn NumberField(props: NumberFieldProps, cx: Scope<ValueNumberEvent>) -> impl
                     .justify_center()
                     .px_3()
                     .child(
-                        text(move || format!("{:.0}", value.get()))
+                        text(move || format_number(value.get(), step.get()))
                             .text_size(px(14.0))
                             .text_color(move || active_theme().field_foreground),
                     ),
@@ -1558,16 +1954,20 @@ pub fn NumberField(props: NumberFieldProps, cx: Scope<ValueNumberEvent>) -> impl
                     .role(AccessibilityRole::Button)
                     .w(px(40.0))
                     .h(pct(1.0))
+                    .disabled(move || disabled.get())
                     .items_center()
                     .justify_center()
-                    .bg(move || active_theme().default_soft)
-                    .hover(|s| s.bg(move || active_theme().default_hover))
+                    .bg(move || with_alpha(active_theme().field_foreground, 0.0))
+                    .hover(|s| s.bg(move || with_alpha(active_theme().field_foreground, 0.1)))
+                    .active(|s| s.scale(0.97))
                     .transition_colors()
                     .duration(150.0)
                     .cursor_pointer()
                     .on_press(move || {
-                        let next = (value.get() + step.get()).min(max.get());
-                        cx.emit(ValueNumberEvent::Change { value: next });
+                        if !disabled.get() {
+                            let next = (value.get() + step.get()).min(max.get());
+                            cx.emit(ValueNumberEvent::Change { value: next });
+                        }
                     })
                     .child(
                         text("+")
@@ -1576,6 +1976,31 @@ pub fn NumberField(props: NumberFieldProps, cx: Scope<ValueNumberEvent>) -> impl
                     ),
             ),
         )
+        .child(dynamic(move || {
+            let value = description.get();
+            (!value.is_empty() && !invalid.get()).then(|| {
+                text(value)
+                    .text_size(px(12.0))
+                    .text_color(move || {
+                        if invalid.get() {
+                            active_theme().danger
+                        } else {
+                            active_theme().muted
+                        }
+                    })
+                    .into_element()
+            })
+        }))
+}
+
+fn format_number(value: f32, step: f32) -> String {
+    let mut precision = 0;
+    let mut scaled = step.abs();
+    while precision < 6 && (scaled - scaled.round()).abs() > f32::EPSILON {
+        scaled *= 10.0;
+        precision += 1;
+    }
+    format!("{value:.precision$}")
 }
 
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -2742,7 +3167,17 @@ pub fn Toaster(_props: ToasterProps) -> impl IntoElement {
 
 #[cfg(test)]
 mod slider_tests {
-    use super::{SliderFormat, format_slider_value, quantize_slider_value, update_slider_range};
+    use super::{
+        SliderFormat, format_number, format_slider_value, quantize_slider_value,
+        update_slider_range,
+    };
+
+    #[test]
+    fn number_field_respects_fractional_step_precision() {
+        assert_eq!(format_number(1.5, 0.1), "1.5");
+        assert_eq!(format_number(1.25, 0.01), "1.25");
+        assert_eq!(format_number(2.0, 1.0), "2");
+    }
 
     #[test]
     fn slider_output_formats_number_currency_and_percent() {

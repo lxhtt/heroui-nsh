@@ -124,6 +124,9 @@ pub struct ButtonProps {
     /// Pending/loading state (disables presses and dims).
     #[prop(default)]
     pub pending: Prop<bool>,
+    /// Accessible name for icon-only buttons. Falls back to `label` when empty.
+    #[prop(default)]
+    pub aria_label: Prop<SharedString>,
     /// Optional child content rendered alongside the label.
     pub children: Prop<Children>,
 }
@@ -144,6 +147,7 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let icon_only = props.icon_only;
     let full_width = props.full_width;
     let label = props.label;
+    let aria_label = props.aria_label;
 
     let is_off = move || disabled.get() || pending.get();
     let colors = move || button_colors(active_theme(), variant.get());
@@ -211,11 +215,18 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
                     .outline_color(move || active_theme().focus)
             })
             .cursor_pointer()
-            .label(move || label.get())
+            .label(move || {
+                let accessible = aria_label.get();
+                if accessible.is_empty() {
+                    label.get()
+                } else {
+                    accessible
+                }
+            })
             .on_press(move || cx.emit(ButtonEvent::Press))
             .child(dynamic(move || {
                 let txt = label.get();
-                if txt.is_empty() {
+                if txt.is_empty() || icon_only.get() {
                     None
                 } else {
                     let text_size = match size.get() {

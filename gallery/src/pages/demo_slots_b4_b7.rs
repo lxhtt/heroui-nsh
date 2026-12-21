@@ -99,15 +99,23 @@ fn dropdown_slot(demo: &str) -> Option<AnyElement> {
         return None;
     }
     let open = signal(false);
+    let submenu_open = signal(false);
+    let email_open = signal(false);
     let last = signal("None".to_string());
     let has_dis = demo == "dropdown-with-disabled-items";
     let with_desc = demo == "dropdown-with-descriptions";
     let with_kbd = demo == "dropdown-with-keyboard-shortcuts";
+    let is_submenu = matches!(
+        demo,
+        "dropdown-with-submenus" | "dropdown-with-custom-submenu-indicator"
+    );
     let with_sec = matches!(
         demo,
         "dropdown-with-sections" | "dropdown-with-section-level-selection"
     );
-    let lbl = if demo == "dropdown-custom-trigger" {
+    let lbl = if is_submenu {
+        ("Share", "分享")
+    } else if demo == "dropdown-custom-trigger" {
         ("Menu ▾", "菜单 ▾")
     } else {
         ("Actions", "操作菜单")
@@ -122,20 +130,71 @@ fn dropdown_slot(demo: &str) -> Option<AnyElement> {
                     .trigger_label(move || tr(lbl.0, lbl.1))
                     .open(move || open.get())
                     .on_toggle(move || open.update(|o| *o = !*o));
-                if with_sec {
-                    dd = dd.child(hero::list_box_item(move || tr("— Edit", "— 编辑")).on_press(move || { last.set("Edit".to_string()); open.set(false); }))
-                        .child(hero::list_box_item(move || tr("— Duplicate", "— 复制")).on_press(move || { last.set("Duplicate".to_string()); open.set(false); }))
-                        .child(hero::list_box_item(move || tr("— Archive", "— 归档")).on_press(move || { last.set("Archive".to_string()); open.set(false); }));
+                if is_submenu {
+                    let email = hero::dropdown_submenu()
+                        .label(move || tr("Email", "邮件"))
+                        .open(move || email_open.get())
+                        .on_toggle(move || email_open.update(|o| *o = !*o))
+                        .child(hero::dropdown_item(move || tr("Work email", "工作邮箱")).on_press(move || {
+                            last.set("Work email".to_string());
+                            email_open.set(false);
+                            submenu_open.set(false);
+                            open.set(false);
+                        }))
+                        .child(hero::dropdown_item(move || tr("Personal email", "个人邮箱")).on_press(move || {
+                            last.set("Personal email".to_string());
+                            email_open.set(false);
+                            submenu_open.set(false);
+                            open.set(false);
+                        }));
+                    let other = hero::dropdown_submenu()
+                        .label(move || tr("Other", "其他"))
+                        .open(move || submenu_open.get())
+                        .on_toggle(move || submenu_open.update(|o| *o = !*o))
+                        .child(hero::dropdown_item(move || tr("WhatsApp", "WhatsApp")).on_press(move || {
+                            last.set("WhatsApp".to_string());
+                            submenu_open.set(false);
+                            open.set(false);
+                        }))
+                        .child(hero::dropdown_item(move || tr("Telegram", "Telegram")).on_press(move || {
+                            last.set("Telegram".to_string());
+                            submenu_open.set(false);
+                            open.set(false);
+                        }))
+                        .child(hero::dropdown_item(move || tr("Discord", "Discord")).on_press(move || {
+                            last.set("Discord".to_string());
+                            submenu_open.set(false);
+                            open.set(false);
+                        }))
+                        .child(email);
+                    dd = dd
+                        .child(hero::dropdown_item(move || tr("Copy Link", "复制链接")).on_press(move || {
+                            last.set("Copy Link".to_string());
+                            open.set(false);
+                        }))
+                        .child(hero::dropdown_item("Facebook").on_press(move || {
+                            last.set("Facebook".to_string());
+                            open.set(false);
+                        }))
+                        .child(hero::dropdown_item("X / Twitter").on_press(move || {
+                            last.set("X / Twitter".to_string());
+                            open.set(false);
+                        }))
+                        .child(other);
+                } else if with_sec {
+                    dd = dd.child(hero::dropdown_item(move || tr("— Edit", "— 编辑")).on_press(move || { last.set("Edit".to_string()); open.set(false); }))
+                        .child(hero::dropdown_item(move || tr("— Duplicate", "— 复制")).on_press(move || { last.set("Duplicate".to_string()); open.set(false); }))
+                        .child(hero::dropdown_item(move || tr("— Archive", "— 归档")).on_press(move || { last.set("Archive".to_string()); open.set(false); }));
                 } else {
                     let e_lbl = if with_kbd { "New file   ⌘N" } else if with_desc { "New file — Create a new file" } else { "New file" };
                     let c_lbl = if with_kbd { "Copy link   ⌘L" } else if with_desc { "Copy link — Copy share URL" } else { "Copy link" };
                     let d_lbl = if with_kbd { "Edit file   ⌘E" } else if with_desc { "Edit file — Modify file" } else { "Edit file" };
                     let del_lbl = if with_kbd { "Delete file   ⌫" } else if with_desc { "Delete file — Remove permanently" } else { "Delete file" };
                     dd = dd
-                        .child(hero::list_box_item(e_lbl).on_press(move || { last.set("New file".to_string()); open.set(false); }))
-                        .child(hero::list_box_item(c_lbl).on_press(move || { last.set("Copy link".to_string()); open.set(false); }))
-                        .child(hero::list_box_item(d_lbl).on_press(move || { last.set("Edit file".to_string()); open.set(false); }))
-                        .child(hero::list_box_item(del_lbl).disabled(has_dis).on_press(move || { last.set("Delete file".to_string()); open.set(false); }));
+                        .child(hero::dropdown_item(e_lbl).on_press(move || { last.set("New file".to_string()); open.set(false); }))
+                        .child(hero::dropdown_item(c_lbl).on_press(move || { last.set("Copy link".to_string()); open.set(false); }))
+                        .child(hero::dropdown_item(d_lbl).on_press(move || { last.set("Edit file".to_string()); open.set(false); }))
+                        .child(hero::dropdown_item(del_lbl).disabled(has_dis).on_press(move || { last.set("Delete file".to_string()); open.set(false); }));
                 }
                 view()
                     .flex_col()
@@ -169,28 +228,150 @@ fn list_box_slot(demo: &str) -> Option<AnyElement> {
     if !valid {
         return None;
     }
-    let sel = signal("Inbox".to_string());
+    let single = signal(0u8);
     let has_dis = demo == "list-box-with-disabled-items";
-    let is_multi = demo == "list-box-multi-select";
-    let multi = signal(1u8);
+    let actions = has_dis || demo == "list-box-with-sections";
+    let controlled = demo == "list-box-controlled";
+    let custom_styles = demo == "list-box-custom-styles";
+    let is_multi =
+        controlled || matches!(demo, "list-box-multi-select" | "list-box-custom-check-icon");
+    let multi = signal(if controlled { 1u8 } else { 0u8 });
+    let last = signal("");
+    let width = if demo == "list-box-default" {
+        220.0
+    } else {
+        256.0
+    };
+    if demo == "list-box-virtualization" {
+        // Native Shell's List recycles rows around the viewport, matching the
+        // upstream Virtualizer/ListLayout contract without allocating 1,000 children.
+        const FIRST: [&str; 20] = [
+            "Emma",
+            "Liam",
+            "Olivia",
+            "Noah",
+            "Ava",
+            "James",
+            "Sophia",
+            "Oliver",
+            "Isabella",
+            "Lucas",
+            "Mia",
+            "Ethan",
+            "Charlotte",
+            "Mason",
+            "Amelia",
+            "Logan",
+            "Harper",
+            "Alexander",
+            "Ella",
+            "Benjamin",
+        ];
+        const LAST: [&str; 20] = [
+            "Smith",
+            "Johnson",
+            "Williams",
+            "Brown",
+            "Jones",
+            "Garcia",
+            "Miller",
+            "Davis",
+            "Rodriguez",
+            "Martinez",
+            "Anderson",
+            "Taylor",
+            "Thomas",
+            "Jackson",
+            "White",
+            "Harris",
+            "Clark",
+            "Lewis",
+            "Robinson",
+            "Walker",
+        ];
+        let virtual_selected = signal(usize::MAX);
+        let virtual_list = list(1000usize, move |at| {
+            let name = move || {
+                let index = at.index();
+                format!(
+                    "{} {}",
+                    FIRST[index % FIRST.len()],
+                    LAST[(index / FIRST.len()) % LAST.len()]
+                )
+            };
+            let email = move || {
+                let index = at.index();
+                let first = FIRST[index % FIRST.len()];
+                let last_name = LAST[(index / FIRST.len()) % LAST.len()];
+                format!(
+                    "{}.{}@acme.com",
+                    first.to_ascii_lowercase(),
+                    last_name.to_ascii_lowercase()
+                )
+            };
+            hero::list_box_item(name)
+                .description(email)
+                .h(px(50.0))
+                .selected(move || virtual_selected.get() == at.index())
+                .on_press(move || virtual_selected.set(at.index()))
+        })
+        .estimated_item_size(px(50.0))
+        .scrollbar(true)
+        .w(px(300.0))
+        .h(px(400.0));
+        return Some(
+            preview_section(
+                "",
+                r#"hero::list_box().child(list(1000, |at| ...))"#,
+                r#"<Virtualizer layout={ListLayout} layoutOptions={{rowHeight: 50}}><ListBox items={users}>...</ListBox></Virtualizer>"#,
+                move || {
+                    view()
+                        .role(AccessibilityRole::Listbox)
+                        .label(tr(
+                            "Virtualized list with 1000 items",
+                            "包含 1000 项的虚拟化列表",
+                        ))
+                        .w(px(300.0))
+                        .h(px(400.0))
+                        .child(virtual_list.clone())
+                        .into_element()
+                },
+            )
+            .into_element(),
+        );
+    }
     Some(
         preview_section(
             "",
-            r#"hero::list_box().child(hero::list_box_item("Inbox"))..."#,
-            r#"<ListBox aria-label="Folders"><ListBox.Item id="inbox">Inbox</ListBox.Item></ListBox>"#,
+            r#"hero::list_box().child(hero::list_box_item("Bob").description("bob@heroui.com"))..."#,
+            r#"<ListBox><ListBoxItem label="Bob" description="bob@heroui.com" /></ListBox>"#,
             move || {
-                view().w(px(260.0)).child(if is_multi {
-                    hero::list_box()
-                        .child(hero::list_box_item("Inbox").selected(move || multi.get() & 1 != 0).on_press(move || multi.update(|m| *m ^= 1)))
-                        .child(hero::list_box_item("Drafts").selected(move || multi.get() & 2 != 0).on_press(move || multi.update(|m| *m ^= 2)))
-                        .child(hero::list_box_item("Sent").selected(move || multi.get() & 4 != 0).on_press(move || multi.update(|m| *m ^= 4)))
+                let mut list = hero::list_box();
+                if actions {
+                    list = list
+                        .child(hero::list_box_section(tr("Actions", "操作"))
+                            .child(hero::list_box_item(tr("New file", "新建文件")).description(tr("Create a new file", "创建新文件")).on_press(move || last.set("new-file")))
+                            .child(hero::list_box_item(tr("Edit file", "编辑文件")).description(tr("Make changes", "进行修改")).on_press(move || last.set("edit-file"))))
+                        .child(hero::list_box_section(tr("Danger zone", "危险区域"))
+                            .child(hero::list_box_item(tr("Delete file", "删除文件")).description(tr("Move to trash", "移至废纸篓")).disabled(has_dis).on_press(move || last.set("delete-file"))));
                 } else {
-                    hero::list_box()
-                        .child(hero::list_box_item("Inbox").selected(move || sel.get() == "Inbox").on_press(move || sel.set("Inbox".to_string())))
-                        .child(hero::list_box_item("Drafts").selected(move || sel.get() == "Drafts").on_press(move || sel.set("Drafts".to_string())))
-                        .child(hero::list_box_item("Archive").disabled(has_dis).selected(move || sel.get() == "Archive").on_press(move || sel.set("Archive".to_string())))
-                        .child(hero::list_box_item("Sent").selected(move || sel.get() == "Sent").on_press(move || sel.set("Sent".to_string())))
-                })
+                    for (index, name, email) in [(1u8, "Bob", "bob@heroui.com"), (2, "Fred", "fred@heroui.com"), (3, "Martha", "martha@heroui.com")] {
+                        if custom_styles && index == 3 { continue; }
+                        let bit = 1 << (index - 1);
+                        list = list.child(hero::list_box_item(name).description(email)
+                            .selected(move || if is_multi { multi.get() & bit != 0 } else { single.get() == index })
+                            .on_press(move || if is_multi { multi.update(|mask| *mask ^= bit); } else { single.set(index); }));
+                    }
+                }
+                view().w(px(width)).flex_col().gap_2().child(list)
+                    .child(dynamic(move || {
+                        if controlled {
+                            let ids = (1..=3).filter(|index| multi.get() & (1 << (index - 1)) != 0).map(|index| index.to_string()).collect::<Vec<_>>().join(", ");
+                            Some(text(format!("{}: {}", tr("Selected", "已选择"), if ids.is_empty() { tr("None", "无").to_string() } else { ids })).into_element())
+                        } else if actions && !last.get().is_empty() {
+                            Some(text(format!("{}: {}", tr("Selected item", "所选项目"), last.get())).into_element())
+                        } else { None }
+                    }))
             },
         )
         .into_element(),
@@ -216,44 +397,187 @@ fn tag_group_slot(demo: &str) -> Option<AnyElement> {
     if !valid {
         return None;
     }
-    let tags = signal(vec!["Rust", "NSH", "HeroUI", "WASM"]);
+    let tags = signal(vec!["News", "Travel", "Gaming", "Shopping"]);
+    let frameworks = signal(vec!["React", "Vue", "Angular", "Svelte"]);
     let is_dis = demo == "tag-group-disabled";
     let is_err = demo == "tag-group-with-error-message";
+    let is_remove = demo == "tag-group-with-remove-button";
+    let is_sizes = demo == "tag-group-sizes";
+    let is_variants = demo == "tag-group-variants";
+    let is_modes = demo == "tag-group-selection-modes";
+    let controlled = demo == "tag-group-controlled";
+    let is_list_data = demo == "tag-group-with-list-data";
+    let is_prefix = demo == "tag-group-with-prefix";
+    let first = signal(if controlled {
+        3u8
+    } else if is_modes {
+        1
+    } else {
+        0
+    });
+    let second = signal(if is_modes { 3u8 } else { 0 });
+    let third = signal(0u8);
     Some(
         preview_section(
             "",
-            r#"hero::tag_group().child(hero::tag("Rust").removable(true))..."#,
-            r#"<TagGroup><Tag>Rust</Tag><Tag>NSH</Tag><Tag>HeroUI</Tag></TagGroup>"#,
+            r#"hero::tag_group().child(hero::tag("News"))"#,
+            r#"<TagGroup><Tag label="News" /></TagGroup>"#,
             move || {
-                view()
-                    .flex_col()
-                    .items_center()
-                    .gap_2()
-                    .child(dynamic(move || {
-                        let mut g = hero::tag_group();
-                        for item in tags.get() {
-                            g = g.child(hero::tag(item).removable(!is_dis).on_remove(move || {
-                                tags.update(|v| v.retain(|x| *x != item));
-                            }));
-                        }
-                        if is_dis {
-                            view().opacity(0.55).child(g).into_element()
-                        } else {
-                            g.into_element()
-                        }
-                    }))
-                    .child(dynamic(move || {
-                        if is_err {
-                            Some(
-                                hero::field_error(move || {
-                                    tr("Select at most 3 tags.", "最多选择 3 个标签。")
-                                })
-                                .into_element(),
-                            )
-                        } else {
-                            None
-                        }
-                    }))
+                let mut root = view().flex_col().gap_4();
+                let groups = if is_sizes || is_dis || is_variants || is_modes || is_remove {
+                    2
+                } else {
+                    1
+                };
+                for group in 0..groups {
+                    let selected = [first, second, third][group];
+                    let multiple = is_err || controlled || (is_modes && group == 1);
+                    let size = if is_sizes {
+                        [HeroSize::Sm, HeroSize::Md, HeroSize::Lg][group]
+                    } else {
+                        HeroSize::Md
+                    };
+                    let title = if is_sizes {
+                        [tr("Small", "小"), tr("Medium", "中"), tr("Large", "大")][group]
+                    } else if is_variants {
+                        [tr("Default", "默认"), tr("Surface", "表面")][group]
+                    } else if is_dis {
+                        [
+                            tr("Disabled Tags", "已禁用的标签"),
+                            tr("Disabled Keys", "禁用的键"),
+                        ][group]
+                    } else if is_modes {
+                        [
+                            tr("Single Selection", "单选"),
+                            tr("Multiple Selection", "多选"),
+                        ][group]
+                    } else if controlled {
+                        tr("Categories (controlled)", "分类（受控）")
+                    } else if is_err {
+                        tr("Amenities", "设施")
+                    } else {
+                        ""
+                    };
+                    root = root.child(
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .child(text(title))
+                            .child(dynamic(move || {
+                                let mut g = hero::tag_group();
+                                let items = if is_err {
+                                    vec![
+                                        "Laundry",
+                                        "Fitness center",
+                                        "Parking",
+                                        "Swimming pool",
+                                        "Breakfast",
+                                    ]
+                                } else if is_remove {
+                                    if group == 0 {
+                                        tags.get()
+                                    } else {
+                                        frameworks.get()
+                                    }
+                                } else if is_list_data {
+                                    vec!["Ada Lovelace", "Grace Hopper", "Linus Torvalds"]
+                                } else if is_prefix {
+                                    vec!["◆ News", "◆ Travel", "◆ Gaming", "◆ Shopping"]
+                                } else if is_sizes || is_variants || is_dis {
+                                    vec!["News", "Travel", "Gaming"]
+                                } else {
+                                    vec!["News", "Travel", "Gaming", "Shopping"]
+                                };
+                                for (index, item) in items.into_iter().enumerate() {
+                                    let label = match item {
+                                        "News" => tr("News", "资讯"),
+                                        "Travel" => tr("Travel", "旅行"),
+                                        "Gaming" => tr("Gaming", "游戏"),
+                                        "Shopping" => tr("Shopping", "购物"),
+                                        "◆ News" => tr("◆ News", "◆ 资讯"),
+                                        "◆ Travel" => tr("◆ Travel", "◆ 旅行"),
+                                        "◆ Gaming" => tr("◆ Gaming", "◆ 游戏"),
+                                        "◆ Shopping" => tr("◆ Shopping", "◆ 购物"),
+                                        "Laundry" => tr("Laundry", "洗衣"),
+                                        "Fitness center" => tr("Fitness center", "健身中心"),
+                                        "Parking" => tr("Parking", "停车"),
+                                        "Swimming pool" => tr("Swimming pool", "游泳池"),
+                                        "Breakfast" => tr("Breakfast", "早餐"),
+                                        "Ada Lovelace" => tr("Ada Lovelace", "Ada Lovelace"),
+                                        "Grace Hopper" => tr("Grace Hopper", "Grace Hopper"),
+                                        "Linus Torvalds" => tr("Linus Torvalds", "Linus Torvalds"),
+                                        _ => item,
+                                    };
+                                    let bit = 1u8 << index;
+                                    let disabled =
+                                        is_dis && if group == 0 { index != 1 } else { index == 1 };
+                                    let remove_store = if group == 0 { tags } else { frameworks };
+                                    g = g.child(
+                                        hero::tag(label)
+                                            .size(size)
+                                            .on_surface(is_variants && group == 1)
+                                            .disabled(disabled)
+                                            .removable(is_remove)
+                                            .selected(move || selected.get() & bit != 0)
+                                            .on_press(move || {
+                                                selected.update(|mask| {
+                                                    if multiple {
+                                                        *mask ^= bit;
+                                                    } else {
+                                                        *mask = if *mask == bit { 0 } else { bit };
+                                                    }
+                                                })
+                                            })
+                                            .on_remove(move || {
+                                                remove_store.update(|v| v.retain(|x| *x != item));
+                                                selected.set(0);
+                                            }),
+                                    );
+                                }
+                                g.into_element()
+                            }))
+                            .child(dynamic(move || {
+                                if is_err {
+                                    Some(
+                                        view()
+                                            .flex_col()
+                                            .gap_1()
+                                            .child(if selected.get() == 0 {
+                                                hero::field_error(tr(
+                                                    "Please select at least one category",
+                                                    "请至少选择一个分类",
+                                                ))
+                                                .into_element()
+                                            } else {
+                                                text(move || {
+                                                    format!(
+                                                        "{}: {}",
+                                                        tr("Selected", "已选"),
+                                                        selected.get()
+                                                    )
+                                                })
+                                                .into_element()
+                                            })
+                                            .into_element(),
+                                    )
+                                } else if controlled {
+                                    Some(
+                                        text(move || {
+                                            format!(
+                                                "{}: {}",
+                                                tr("Selected", "已选"),
+                                                selected.get()
+                                            )
+                                        })
+                                        .into_element(),
+                                    )
+                                } else {
+                                    None
+                                }
+                            })),
+                    );
+                }
+                root
             },
         )
         .into_element(),
@@ -429,10 +753,24 @@ fn select_slot(demo: &str) -> Option<AnyElement> {
     ) {
         return None;
     }
-    let val = signal("Florida".to_string());
+    let val = signal(if demo == "select-controlled-multiple" {
+        "Florida,Texas".to_string()
+    } else {
+        "Florida".to_string()
+    });
     let open = signal(false);
     let is_dis = demo == "select-disabled";
     let is_surf = demo == "select-on-surface";
+    let is_multiple = matches!(
+        demo,
+        "select-multiple-select" | "select-controlled-multiple"
+    );
+    let is_full = demo == "select-full-width";
+    let is_secondary = demo == "select-on-surface";
+    let is_clear = demo == "select-with-clear-button";
+    let is_disabled_options = demo == "select-with-disabled-options";
+    let is_loading = demo == "select-asynchronous-loading";
+    let is_variants = demo == "select-variants";
     Some(
         preview_section(
             "",
@@ -441,24 +779,58 @@ fn select_slot(demo: &str) -> Option<AnyElement> {
     .options("Florida,Delaware,California,Texas,New York,Washington")"#,
             r#"<Select className="w-[256px]" placeholder="Select one">...</Select>"#,
             move || {
-                let inner = view().w(px(256.0)).child(
+                let render_select = |variant: hero::SelectVariant| {
                     hero::select()
                         .label(move || tr("State", "州 / 地区"))
                         .value(move || val.get())
                         .open(move || open.get())
-                        .options("Florida,Delaware,California,Texas,New York,Washington")
+                        .variant(variant)
+                        .full_width(is_full)
+                        .multiple(is_multiple)
+                        .disabled(is_dis)
+                        .disabled_options(if is_disabled_options {
+                            "Texas,New York"
+                        } else {
+                            ""
+                        })
+                        .clearable(is_clear)
+                        .options(if is_loading {
+                            ""
+                        } else {
+                            "Florida,Delaware,California,Texas,New York,Washington"
+                        })
+                        .placeholder(if is_loading {
+                            "Loading options..."
+                        } else {
+                            "Select one"
+                        })
                         .on_toggle(move || {
-                            if !is_dis {
+                            if !is_dis && !is_loading {
                                 open.update(|o| *o = !*o);
                             }
                         })
                         .on_select(move |ev: &PickerEvent| {
                             if let PickerEvent::Select { value } = ev {
                                 val.set(value.to_string());
-                                open.set(false);
+                                if !is_multiple {
+                                    open.set(false);
+                                }
                             }
-                        }),
-                );
+                        })
+                };
+                let inner = if is_variants {
+                    view()
+                        .flex_col()
+                        .gap_3()
+                        .child(render_select(hero::SelectVariant::Primary))
+                        .child(render_select(hero::SelectVariant::Secondary))
+                } else {
+                    view().child(render_select(if is_secondary {
+                        hero::SelectVariant::Secondary
+                    } else {
+                        hero::SelectVariant::Primary
+                    }))
+                };
                 let wrap = if is_dis {
                     view().opacity(0.55).child(inner)
                 } else {
@@ -499,6 +871,8 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
         return None;
     }
     let is_empty = demo == "table-empty-state";
+    let is_sorting = demo == "table-sorting";
+    let sort_desc = signal(false);
     Some(
         preview_section(
             "",
@@ -519,6 +893,51 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
                                 .text_size(px(13.5))
                                 .text_color(move || active_theme().muted),
                         )
+                } else if is_sorting {
+                    view()
+                        .w(px(540.0))
+                        .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
+                        .child(dynamic(move || {
+                            let descending = sort_desc.get();
+                            let mut names = vec![
+                                ("Kate Moore", "CEO", "Active", "kate@acme.com"),
+                                ("John Smith", "CTO", "Active", "john@acme.com"),
+                                ("Sara Johnson", "CMO", "On Leave", "sara@acme.com"),
+                                ("Michael Brown", "CFO", "Active", "michael@acme.com"),
+                                (
+                                    "Emily Davis",
+                                    "Product Manager",
+                                    "Inactive",
+                                    "emily@acme.com",
+                                ),
+                            ];
+                            names.sort_by(|a, b| a.0.cmp(b.0));
+                            if descending {
+                                names.reverse();
+                            }
+                            let mut table = hero::table().child(
+                                hero::table_row()
+                                    .header(true)
+                                    .child(
+                                        hero::table_cell(move || tr("Name ↑↓", "姓名 ↑↓"))
+                                            .sortable(true)
+                                            .on_press(move || sort_desc.update(|v| *v = !*v)),
+                                    )
+                                    .child(hero::table_cell(move || tr("Role", "角色")))
+                                    .child(hero::table_cell(move || tr("Status", "状态")))
+                                    .child(hero::table_cell(move || tr("Email", "邮箱"))),
+                            );
+                            for (name, role, status, email) in names {
+                                table = table.child(
+                                    hero::table_row()
+                                        .child(hero::table_cell(name))
+                                        .child(hero::table_cell(role))
+                                        .child(hero::table_cell(status))
+                                        .child(hero::table_cell(email)),
+                                );
+                            }
+                            table.into_element()
+                        }))
                 } else {
                     view()
                         .w(px(540.0))
@@ -596,6 +1015,14 @@ fn calendar_slot(demo: &str) -> Option<AnyElement> {
     }
     let selected = signal("2026-04-15".to_string());
     let month = signal(4_u32);
+    let is_disabled = demo == "calendar-disabled";
+    let is_read_only = demo == "calendar-read-only";
+    let is_week_view = demo == "calendar-week-view";
+    let is_day_view = demo == "calendar-day-view";
+    let is_unavailable =
+        demo == "calendar-unavailable-dates" || demo == "calendar-booking-calendar";
+    let is_bounded = demo == "calendar-min-max-dates";
+    let is_multiple_months = demo == "calendar-multiple-months";
     Some(
         preview_section_with_controls(
             "",
@@ -613,15 +1040,32 @@ fn calendar_slot(demo: &str) -> Option<AnyElement> {
                 selected.set("2026-04-15".to_string());
             },
             move || {
-                hero::calendar()
-                    .year(2026)
-                    .month(move || month.get())
-                    .value(move || selected.get())
-                    .on_change(move |ev: &DateEvent| {
-                        if let DateEvent::Change { value } = ev {
-                            selected.set(value.to_string());
-                        }
-                    })
+                let make_calendar = |m: u32| {
+                    hero::calendar()
+                        .year(2026)
+                        .month(m)
+                        .value(move || selected.get())
+                        .visible_weeks(if is_week_view { 1 } else { 6 })
+                        .disabled(is_disabled)
+                        .read_only(is_read_only || is_day_view)
+                        .min_value(if is_bounded { "2026-04-05" } else { "" })
+                        .max_value(if is_bounded { "2026-04-25" } else { "" })
+                        .unavailable_dates(if is_unavailable {
+                            "2026-04-04,2026-04-05,2026-04-11,2026-04-12,2026-04-18,2026-04-19,2026-04-25,2026-04-26"
+                        } else {
+                            ""
+                        })
+                        .on_change(move |ev: &DateEvent| {
+                            if let DateEvent::Change { value } = ev {
+                                selected.set(value.to_string());
+                            }
+                        })
+                };
+                if is_multiple_months {
+                    view().flex_row().gap_4().child(make_calendar(4)).child(make_calendar(5)).into_element()
+                } else {
+                    make_calendar(month.get()).into_element()
+                }
             },
             move || {
                 view().flex_col().gap_4().child(control_segmented(
@@ -663,23 +1107,49 @@ fn range_calendar_slot(demo: &str) -> Option<AnyElement> {
     }
     let s = signal("2026-04-10".to_string());
     let e = signal("2026-04-18".to_string());
+    let is_disabled = demo == "range-calendar-disabled";
+    let is_read_only = demo == "range-calendar-read-only";
+    let is_week_view = demo == "range-calendar-week-view";
+    let is_day_view = demo == "range-calendar-day-view";
+    let is_unavailable = demo == "range-calendar-unavailable-dates"
+        || demo == "range-calendar-anchor-unavailable-dates"
+        || demo == "range-calendar-booking-calendar";
+    let is_bounded = demo == "range-calendar-min-max-dates";
+    let is_multiple_months = demo == "range-calendar-multiple-months";
     Some(
         preview_section(
             "",
             r#"hero::range_calendar().year(2026).month(4).start(...).end(...)"#,
             r#"<RangeCalendar />"#,
             move || {
-                hero::range_calendar()
-                    .year(2026)
-                    .month(4)
-                    .start(move || s.get())
-                    .end(move || e.get())
-                    .on_select(move |ev: &RangeDateEvent| {
-                        if let RangeDateEvent::Select { start, end } = ev {
-                            s.set(start.to_string());
-                            e.set(end.to_string());
-                        }
-                    })
+                let make_calendar = |m: u32| {
+                    hero::range_calendar()
+                        .year(2026)
+                        .month(m)
+                        .start(move || s.get())
+                        .end(move || e.get())
+                        .visible_weeks(if is_week_view { 1 } else { 6 })
+                        .disabled(is_disabled)
+                        .read_only(is_read_only || is_day_view)
+                        .min_value(if is_bounded { "2026-04-05" } else { "" })
+                        .max_value(if is_bounded { "2026-04-25" } else { "" })
+                        .unavailable_dates(if is_unavailable {
+                            "2026-04-04,2026-04-05,2026-04-11,2026-04-12,2026-04-18,2026-04-19,2026-04-25,2026-04-26"
+                        } else {
+                            ""
+                        })
+                        .on_select(move |ev: &RangeDateEvent| {
+                            if let RangeDateEvent::Select { start, end } = ev {
+                                s.set(start.to_string());
+                                e.set(end.to_string());
+                            }
+                        })
+                };
+                if is_multiple_months {
+                    view().flex_row().gap_4().child(make_calendar(4)).child(make_calendar(5)).into_element()
+                } else {
+                    make_calendar(4).into_element()
+                }
             },
         )
         .into_element(),
@@ -710,6 +1180,17 @@ fn date_field_slot(demo: &str) -> Option<AnyElement> {
         return None;
     }
     let v = signal("2026-04-15".to_string());
+    let is_disabled = demo == "date-field-disabled";
+    let is_invalid = demo == "date-field-invalid" || demo == "date-field-with-validation";
+    let is_required = demo == "date-field-required" || demo == "date-field-with-validation";
+    let is_full_width = demo == "date-field-full-width";
+    let description = if is_invalid {
+        "Date must be today or in the future"
+    } else if is_required {
+        "Enter a date from today onwards"
+    } else {
+        ""
+    };
     Some(
         preview_section(
             "",
@@ -718,8 +1199,13 @@ fn date_field_slot(demo: &str) -> Option<AnyElement> {
             move || {
                 view().w(px(260.0)).child(
                     hero::date_field()
-                        .label(move || tr("Birth date", "出生日期"))
                         .value(move || v.get())
+                        .disabled(is_disabled)
+                        .invalid(is_invalid)
+                        .required(is_required)
+                        .full_width(is_full_width)
+                        .description(description)
+                        .error_message(if is_invalid { description } else { "" })
                         .on_change(move |ev: &StringChangeEvent| {
                             let StringChangeEvent::Change { value } = ev;
                             v.set(value.to_string());
@@ -749,6 +1235,14 @@ fn date_picker_slot(demo: &str) -> Option<AnyElement> {
     }
     let open = signal(false);
     let v = signal("2026-04-15".to_string());
+    let is_disabled = demo == "date-picker-disabled";
+    let is_invalid = demo == "date-picker-with-validation";
+    let is_required = is_invalid;
+    let picker_description = if is_invalid {
+        "Date must be today or in the future."
+    } else {
+        ""
+    };
     Some(
         preview_section(
             "",
@@ -759,6 +1253,12 @@ fn date_picker_slot(demo: &str) -> Option<AnyElement> {
                     .label(move || tr("Event date", "活动日期"))
                     .open(move || open.get())
                     .value(move || v.get())
+                    .disabled(is_disabled)
+                    .invalid(is_invalid)
+                    .required(is_required)
+                    .min_value(if is_invalid { "2026-04-15" } else { "" })
+                    .description(picker_description)
+                    .error_message(if is_invalid { picker_description } else { "" })
                     .on_toggle(move || open.update(|o| *o = !*o))
                     .on_change(move |ev: &PickerToggleEvent| {
                         if let PickerToggleEvent::Change { value } = ev {
@@ -791,6 +1291,14 @@ fn date_range_picker_slot(demo: &str) -> Option<AnyElement> {
     let open = signal(false);
     let s = signal("2026-04-10".to_string());
     let e = signal("2026-04-18".to_string());
+    let is_disabled = demo == "date-range-picker-disabled";
+    let is_invalid = demo == "date-range-picker-with-validation";
+    let is_required = is_invalid;
+    let range_description = if is_invalid {
+        "Select a valid range starting today or later."
+    } else {
+        ""
+    };
     Some(
         preview_section(
             "",
@@ -802,6 +1310,12 @@ fn date_range_picker_slot(demo: &str) -> Option<AnyElement> {
                     .open(move || open.get())
                     .start(move || s.get())
                     .end(move || e.get())
+                    .disabled(is_disabled)
+                    .invalid(is_invalid)
+                    .required(is_required)
+                    .min_value(if is_invalid { "2026-04-15" } else { "" })
+                    .description(range_description)
+                    .error_message(if is_invalid { range_description } else { "" })
                     .on_toggle(move || open.update(|o| *o = !*o))
                     .on_change(move |ev: &RangePickerEvent| {
                         if let RangePickerEvent::Change { start, end } = ev {
@@ -837,6 +1351,17 @@ fn time_field_slot(demo: &str) -> Option<AnyElement> {
         return None;
     }
     let v = signal("09:30".to_string());
+    let is_disabled = demo == "time-field-disabled";
+    let is_invalid = demo == "time-field-invalid" || demo == "time-field-with-validation";
+    let is_required = demo == "time-field-required" || demo == "time-field-with-validation";
+    let is_full_width = demo == "time-field-full-width";
+    let time_message = if is_invalid {
+        "Enter a valid time"
+    } else if demo == "time-field-with-description" {
+        "Enter the meeting time"
+    } else {
+        ""
+    };
     Some(
         preview_section(
             "",
@@ -847,6 +1372,12 @@ fn time_field_slot(demo: &str) -> Option<AnyElement> {
                     hero::time_field()
                         .label(move || tr("Meeting time", "会议时间"))
                         .value(move || v.get())
+                        .disabled(is_disabled)
+                        .invalid(is_invalid)
+                        .required(is_required)
+                        .full_width(is_full_width)
+                        .description(time_message)
+                        .error_message(if is_invalid { time_message } else { "" })
                         .on_change(move |ev: &StringChangeEvent| {
                             let StringChangeEvent::Change { value } = ev;
                             v.set(value.to_string());
@@ -1826,19 +2357,29 @@ fn scroll_shadow_slot(demo: &str) -> Option<AnyElement> {
     ) {
         return None;
     }
+    let horizontal = demo == "scroll-shadow-orientation";
+    let custom_size = demo == "scroll-shadow-size" || demo == "scroll-shadow-with-card";
+    let hide_scrollbar =
+        demo == "scroll-shadow-hide-scroll-bar" || demo == "scroll-shadow-custom-styles";
+    let with_card = demo == "scroll-shadow-with-card";
+    let visibility = demo == "scroll-shadow-visibility-change";
     Some(
         preview_section(
             "",
-            r#"hero::scroll_shadow().max_height(140.0).child(...)"#,
-            r#"<ScrollShadow className="h-[140px]">...</ScrollShadow>"#,
-            || {
+            r#"hero::scroll_shadow().orientation(\"vertical\").size(40.0).child(...)"#,
+            r#"<ScrollShadow className=\"max-h-[240px]\" orientation=\"vertical\">...</ScrollShadow>"#,
+            move || {
                 let mut rows = view().flex_col().gap_2().p_3();
                 for i in 1..=10 {
-                    rows = rows.child(text(format!("Scrollable item #{i}")).text_size(px(13.5)));
+                    rows = rows.child(text(if visibility { format!("Scrollable item #{i} · visibility: auto") } else { format!("Scrollable item #{i}") }).text_size(px(13.5)));
                 }
-                view()
-                    .w(px(320.0))
-                    .child(hero::scroll_shadow().max_height(140.0).child(rows))
+                let shadow = hero::scroll_shadow()
+                    .max_height(if with_card { 180.0 } else { 240.0 })
+                    .orientation(if horizontal { "horizontal" } else { "vertical" })
+                    .size(if custom_size { 80.0 } else if hide_scrollbar { 48.0 } else { 40.0 })
+                    .hide_scroll_bar(hide_scrollbar)
+                    .child(rows);
+                if with_card { hero::card().child(shadow).into_element() } else { view().w(px(320.0)).child(shadow).into_element() }
             },
         )
         .into_element(),
@@ -2312,6 +2853,7 @@ fn accordion_slot(demo: &str) -> Option<AnyElement> {
                 for (sig, title, body) in items {
                     acc = acc.child(
                         hero::accordion_item(move || tr(title.0, title.1))
+                            .disabled(is_dis)
                             .expanded(move || sig.get())
                             .on_change(move |ev: &ExpandedEvent| {
                                 if !is_dis {
@@ -2363,14 +2905,16 @@ fn breadcrumbs_slot(demo: &str) -> Option<AnyElement> {
     }
     let is_l2 = demo == "breadcrumbs-level-2";
     let is_l3 = demo == "breadcrumbs-level-3";
+    let is_disabled = demo == "breadcrumbs-disabled";
+    let is_custom_separator = demo == "breadcrumbs-custom-separator";
     Some(
         preview_section(
             "",
-            r#"hero::breadcrumbs()
-    .child(hero::breadcrumb_item("Home"))
-    .child(hero::breadcrumb_item("Products"))
-    .child(hero::breadcrumb_item("Electronics"))
-    .child(hero::breadcrumb_item("Laptop").current(true))"#,
+            r##"hero::breadcrumbs()
+    .child(hero::breadcrumb_item("Home").href("#").show_separator(true))
+    .child(hero::breadcrumb_item("Products").href("#").show_separator(true))
+    .child(hero::breadcrumb_item("Electronics").href("#").show_separator(true))
+    .child(hero::breadcrumb_item("Laptop").current(true))"##,
             r##"<Breadcrumbs>
   <Breadcrumbs.Item href="#">Home</Breadcrumbs.Item>
   <Breadcrumbs.Item href="#">Products</Breadcrumbs.Item>
@@ -2380,23 +2924,66 @@ fn breadcrumbs_slot(demo: &str) -> Option<AnyElement> {
             move || {
                 if is_l2 {
                     hero::breadcrumbs()
-                        .child(hero::breadcrumb_item(move || tr("Home", "首页")))
-                        .child(hero::breadcrumb_item(move || tr("Products", "产品")).current(true))
+                        .disabled(is_disabled)
+                        .separator(if is_custom_separator { ">" } else { "" })
+                        .child(
+                            hero::breadcrumb_item(move || tr("Home", "首页"))
+                                .href("#")
+                                .show_separator(true)
+                                .disabled(is_disabled),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Products", "产品"))
+                                .current(true)
+                                .disabled(is_disabled),
+                        )
                 } else if is_l3 {
                     hero::breadcrumbs()
-                        .child(hero::breadcrumb_item(move || tr("Home", "首页")))
-                        .child(hero::breadcrumb_item(move || tr("Products", "产品")))
+                        .disabled(is_disabled)
+                        .separator(if is_custom_separator { ">" } else { "" })
+                        .child(
+                            hero::breadcrumb_item(move || tr("Home", "首页"))
+                                .href("#")
+                                .show_separator(true)
+                                .disabled(is_disabled),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Products", "产品"))
+                                .href("#")
+                                .show_separator(true)
+                                .disabled(is_disabled),
+                        )
                         .child(
                             hero::breadcrumb_item(move || tr("Electronics", "电子产品"))
-                                .current(true),
+                                .current(true)
+                                .disabled(is_disabled),
                         )
                 } else {
                     hero::breadcrumbs()
-                        .child(hero::breadcrumb_item(move || tr("Home", "首页")))
-                        .child(hero::breadcrumb_item(move || tr("Products", "产品")))
-                        .child(hero::breadcrumb_item(move || tr("Electronics", "电子产品")))
+                        .disabled(is_disabled)
+                        .separator(if is_custom_separator { ">" } else { "" })
                         .child(
-                            hero::breadcrumb_item(move || tr("Laptop", "笔记本电脑")).current(true),
+                            hero::breadcrumb_item(move || tr("Home", "首页"))
+                                .href("#")
+                                .show_separator(true)
+                                .disabled(is_disabled),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Products", "产品"))
+                                .href("#")
+                                .show_separator(true)
+                                .disabled(is_disabled),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Electronics", "电子产品"))
+                                .href("#")
+                                .show_separator(true)
+                                .disabled(is_disabled),
+                        )
+                        .child(
+                            hero::breadcrumb_item(move || tr("Laptop", "笔记本电脑"))
+                                .current(true)
+                                .disabled(is_disabled),
                         )
                 }
             },
@@ -2538,9 +3125,24 @@ fn pagination_slot(demo: &str) -> Option<AnyElement> {
     ) {
         return None;
     }
-    let page = signal(2_u32);
+    let page = signal(if demo == "pagination-basic" {
+        1_u32
+    } else {
+        2_u32
+    });
+    let total = if matches!(demo, "pagination-basic") {
+        3
+    } else {
+        12
+    };
     let is_dis = demo == "pagination-disabled";
     let show_sum = demo == "pagination-with-summary";
+    let show_ellipsis = demo == "pagination-with-ellipsis" || demo == "pagination-controlled";
+    let show_pages = demo != "pagination-simple-prev-next";
+    let size = match demo {
+        "pagination-sizes" => hero::HeroSize::Sm,
+        _ => hero::HeroSize::Md,
+    };
     Some(
         preview_section(
             "",
@@ -2549,7 +3151,11 @@ fn pagination_slot(demo: &str) -> Option<AnyElement> {
             move || {
                 let p = hero::pagination()
                     .page(move || page.get())
-                    .total(8)
+                    .total(total)
+                    .disabled(is_dis)
+                    .show_ellipsis(show_ellipsis)
+                    .show_pages(show_pages)
+                    .size(size)
                     .on_change(move |ev: &PageChangeEvent| {
                         if !is_dis {
                             let PageChangeEvent::Change { page: next } = ev;
@@ -2591,26 +3197,61 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
     ) {
         return None;
     }
+
     let active = signal("overview".to_string());
     let is_dis = demo == "tabs-disabled";
+    let is_vertical = matches!(
+        demo,
+        "tabs-vertical" | "tabs-secondary-vertical" | "tabs-vertical-alignment"
+    );
+    let is_secondary = matches!(
+        demo,
+        "tabs-secondary" | "tabs-secondary-vertical" | "tabs-vertical-alignment"
+    );
+    let is_alignment = demo == "tabs-vertical-alignment";
     let with_sep = demo == "tabs-with-separator";
+    let is_custom = demo == "tabs-custom-styles";
+    let orientation = if is_vertical {
+        hero::TabsOrientation::Vertical
+    } else {
+        hero::TabsOrientation::Horizontal
+    };
+    let variant = if is_secondary {
+        hero::TabsVariant::Secondary
+    } else {
+        hero::TabsVariant::Primary
+    };
+    let align = if is_alignment {
+        hero::TabsAlign::Start
+    } else {
+        hero::TabsAlign::Center
+    };
+
     Some(
         preview_section(
             "",
-            r#"hero::tabs()
-    .child(hero::tab("Overview")...)
-    .child(hero::tab("Analytics")...)
-    .child(hero::tab("Reports")...)"#,
-            r#"<Tabs className="w-full max-w-md">...</Tabs>"#,
+            r#"hero::tabs().orientation(TabsOrientation::Horizontal)
+    .child(hero::tab_list().child(hero::tab("Overview")))
+    .child(hero::tab_panel())"#,
+            r#"<Tabs orientation="horizontal" variant="primary">...</Tabs>"#,
             move || {
-                let mut list = hero::tab_list().child(
+                let choose = |id: &'static str| {
+                    let selected = active;
+                    move || selected.get() == id
+                };
+                let press = |id: &'static str| {
+                    let selected = active;
+                    move || {
+                        if !is_dis {
+                            selected.set(id.to_string());
+                        }
+                    }
+                };
+
+                let mut list = hero::tab_list().orientation(orientation).child(
                     hero::tab(move || tr("Overview", "概览"))
-                        .selected(move || active.get() == "overview")
-                        .on_press(move || {
-                            if !is_dis {
-                                active.set("overview".to_string());
-                            }
-                        }),
+                        .selected(choose("overview"))
+                        .on_press(press("overview")),
                 );
                 if with_sep {
                     list =
@@ -2619,23 +3260,72 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
                 list = list
                     .child(
                         hero::tab(move || tr("Analytics", "分析"))
-                            .selected(move || active.get() == "analytics")
-                            .on_press(move || {
-                                if !is_dis {
-                                    active.set("analytics".to_string());
-                                }
-                            }),
+                            .selected(choose("analytics"))
+                            .on_press(press("analytics")),
                     )
                     .child(
                         hero::tab(move || tr("Reports", "报告"))
-                            .selected(move || active.get() == "reports")
-                            .on_press(move || {
-                                if !is_dis {
-                                    active.set("reports".to_string());
-                                }
-                            }),
+                            .selected(choose("reports"))
+                            .on_press(press("reports")),
                     );
-                let t = hero::tabs().child(list);
+
+                if is_vertical {
+                    list = list.child(
+                        hero::tab(move || tr("Notifications", "通知"))
+                            .selected(choose("notifications"))
+                            .on_press(press("notifications")),
+                    );
+                    if is_alignment {
+                        list = list.child(
+                            hero::tab(move || tr("Privacy", "隐私"))
+                                .selected(choose("privacy"))
+                                .on_press(press("privacy")),
+                        );
+                    }
+                }
+
+                let tab_shell = hero::tabs()
+                    .orientation(orientation)
+                    .variant(variant)
+                    .align(align)
+                    .child(if is_custom {
+                        view()
+                            .p_1()
+                            .rounded(px(12.0))
+                            .border(px(1.0))
+                            .border_color(move || active_theme().accent_soft)
+                            .bg(move || active_theme().accent_soft)
+                            .child(list)
+                    } else {
+                        view().child(list)
+                    });
+                let body = move || match active.get().as_str() {
+                    "analytics" => tr(
+                        "Track your metrics and analyze performance data.",
+                        "追踪核心指标并分析性能数据。",
+                    ),
+                    "reports" => tr(
+                        "Generate and download detailed reports.",
+                        "生成并下载详细报告。",
+                    ),
+                    "notifications" => tr(
+                        "Choose how and when you want to receive notifications.",
+                        "选择接收通知的方式和时间。",
+                    ),
+                    "privacy" => tr(
+                        "Control what you share and who can see your activity.",
+                        "控制你分享的内容和可见范围。",
+                    ),
+                    _ if is_vertical => tr(
+                        "Manage your account information and preferences.",
+                        "管理你的账户信息和偏好设置。",
+                    ),
+                    _ => tr(
+                        "View your project overview and recent activity.",
+                        "查看项目概览与近期动态。",
+                    ),
+                };
+
                 view()
                     .flex_col()
                     .items_start()
@@ -2643,27 +3333,14 @@ fn tabs_slot(demo: &str) -> Option<AnyElement> {
                     .w(px(420.0))
                     .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
                     .child(if is_dis {
-                        view().opacity(0.5).child(t)
+                        view().opacity(0.5).child(tab_shell)
                     } else {
-                        view().child(t)
+                        view().child(tab_shell)
                     })
                     .child(
-                        text(move || match active.get().as_str() {
-                            "analytics" => tr(
-                                "Track your metrics and analyze performance data.",
-                                "追踪核心指标并分析性能数据。",
-                            ),
-                            "reports" => tr(
-                                "Generate and download detailed reports.",
-                                "生成并下载详细报告。",
-                            ),
-                            _ => tr(
-                                "View your project overview and recent activity.",
-                                "查看项目概览与近期动态。",
-                            ),
-                        })
-                        .text_size(px(14.0))
-                        .text_color(move || active_theme().foreground),
+                        text(body)
+                            .text_size(px(14.0))
+                            .text_color(move || active_theme().foreground),
                     )
             },
         )

@@ -43,6 +43,11 @@ pub fn use_surface_context() -> Option<SurfaceContext> {
     nsh_core::element::reactive::use_context::<SurfaceContext>()
 }
 
+/// Separator configuration shared by a Breadcrumbs root and its items.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BreadcrumbsContext {
+    pub separator: SharedString,
+}
 /// Shared context propagated by `ButtonGroup` to style connected child buttons.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ButtonGroupContext {

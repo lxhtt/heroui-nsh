@@ -137,10 +137,31 @@ hero::checkbox("Checked").checked(true).disabled(true)"#,
             "Enable email notifications", "启用邮件通知", true, None, false, false,
             hero::CheckboxVariant::Primary, false, false,
         )),
-        "checkbox-controlled" => Some(checkbox_demo_preview(
-            "Email notifications", "邮件通知", true, None, false, false,
-            hero::CheckboxVariant::Primary, false, true,
-        )),
+        "checkbox-controlled" => {
+            let checked = signal(true);
+            Some(preview_section(
+                "",
+                r#"hero::checkbox("Email notifications")
+    .checked(move || checked.get())
+    .on_change(move |ev| { ... })"#,
+                r#"<Checkbox isSelected={isSelected} onChange={setIsSelected}>Email notifications</Checkbox>
+<p>Status: {isSelected ? "Enabled" : "Disabled"}</p>"#,
+                move || {
+                    view().flex_col().gap_3()
+                        .child(hero::checkbox(move || tr("Email notifications", "邮件通知"))
+                            .checked(move || checked.get())
+                            .on_change(move |ev: &ToggleChangeEvent| {
+                                let ToggleChangeEvent::Change { checked: next } = ev;
+                                checked.set(*next);
+                            }))
+                        .child(text(move || {
+                            let status = if checked.get() { "Enabled" } else { "Disabled" };
+                            let status_cn = if checked.get() { "已勾选" } else { "未勾选" };
+                            format!("{}: {}", tr("Status", "状态"), tr(status, status_cn))
+                        }).text_size(px(14.0)).text_color(move || active_theme().muted))
+                },
+            ).into_element())
+        },
         "checkbox-indeterminate" => Some(checkbox_demo_preview(
             "Select all", "全选", false,
             Some(("Shows indeterminate state (dash icon)", "显示半选状态（短横线图标）")), true, false,
@@ -155,30 +176,62 @@ hero::checkbox("Checked").checked(true).disabled(true)"#,
                 .child(hero::checkbox(move || tr("Subscribe to newsletter", "订阅更新邮件")).checked(true))
                 .child(hero::button(move || tr("Submit", "提交")).size(ButtonSize::Sm)),
         ).into_element()),
-        "checkbox-render-props" => Some(checkbox_demo_preview(
-            "Accept terms", "接受条款", false,
-            Some(("Please read and accept the terms", "请阅读并接受条款")), false, false,
-            hero::CheckboxVariant::Primary, false, true,
-        )),
+        "checkbox-render-props" => {
+            let checked = signal(false);
+            Some(preview_section(
+                "",
+                r#"hero::checkbox()
+    .checked(move || checked.get())
+    .label(move || if checked.get() { "Terms accepted" } else { "Accept terms" })
+    .description(move || if checked.get() { "Thank you for accepting" } else { "Please read and accept the terms" })"#,
+                r#"<Checkbox>{({isSelected}) => ...}</Checkbox>"#,
+                move || hero::checkbox(move || {
+                    if checked.get() { tr("Terms accepted", "已接受条款") } else { tr("Accept terms", "接受条款") }
+                })
+                .description(move || {
+                    if checked.get() { tr("Thank you for accepting", "感谢你接受条款") }
+                    else { tr("Please read and accept the terms", "请阅读并接受条款") }
+                })
+                .checked(move || checked.get())
+                .on_change(move |ev: &ToggleChangeEvent| {
+                    let ToggleChangeEvent::Change { checked: next } = ev;
+                    checked.set(*next);
+                }),
+            ).into_element())
+        }
         "checkbox-render-function" => Some(checkbox_demo_preview(
             "Accept terms and conditions", "接受服务条款与隐私政策", false, None, false, false,
             hero::CheckboxVariant::Primary, false, false,
         )),
         "checkbox-custom-indicator" => {
-            let checked = signal(true);
+            let heart = signal(true);
+            let plus = signal(true);
             Some(preview_section(
                 "",
-                r#"hero::checkbox(\"Heart\").checked(true).child(gravity_icon(GravityIcon::HeartFill, ...))"#,
-                r#"<Checkbox defaultSelected>Heart</Checkbox>"#,
+                r#"hero::checkbox("Heart").checked(move || heart.get()).child(...)
+hero::checkbox("Plus").checked(move || plus.get()).child(...)
+hero::checkbox("Indeterminate").indeterminate(true).child(...)"#,
+                r#"<Checkbox defaultSelected name="heart">...</Checkbox>
+<Checkbox defaultSelected name="plus">...</Checkbox>
+<Checkbox isIndeterminate name="indeterminate">...</Checkbox>"#,
                 move || view().flex_row().gap_4()
-                    .child(hero::checkbox(move || tr("Heart", "爱心"))
-                        .checked(move || checked.get())
+                    .child(hero::checkbox(move || tr("Heart", "心形"))
+                        .checked(move || heart.get())
+                        .on_change(move |ev: &ToggleChangeEvent| {
+                            let ToggleChangeEvent::Change { checked } = ev;
+                            heart.set(*checked);
+                        })
                         .child(hero::gravity_icon(hero::GravityIcon::HeartFill, active_theme().accent_foreground, 11.0)))
                     .child(hero::checkbox(move || tr("Plus", "加号"))
-                        .checked(move || checked.get())
+                        .checked(move || plus.get())
+                        .on_change(move |ev: &ToggleChangeEvent| {
+                            let ToggleChangeEvent::Change { checked } = ev;
+                            plus.set(*checked);
+                        })
                         .child(hero::gravity_icon(hero::GravityIcon::Plus, active_theme().accent_foreground, 11.0)))
-                    .child(hero::checkbox(move || tr("Indeterminate", "半选"))
-                        .indeterminate(true)),
+                    .child(hero::checkbox(move || tr("Partially selected", "部分选中"))
+                        .indeterminate(true)
+                        .child(hero::gravity_icon(hero::GravityIcon::Minus, active_theme().accent_foreground, 11.0))),
             ).into_element())
         }
         "checkbox-custom-styles" => {
@@ -211,13 +264,19 @@ hero::checkbox("Checked").checked(true).disabled(true)"#,
 hero::checkbox(\"Secondary\").variant(CheckboxVariant::Secondary)"#,
                 r#"<Checkbox variant=\"primary\">Primary checkbox</Checkbox>
 <Checkbox variant=\"secondary\">Secondary checkbox</Checkbox>"#,
-                move || view().flex_col().gap_3()
-                    .child(hero::checkbox(move || tr("Primary checkbox", "主样式复选框"))
-                        .variant(hero::CheckboxVariant::Primary).checked(move || primary.get())
-                        .on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; primary.set(*checked); }))
-                    .child(hero::checkbox(move || tr("Secondary checkbox", "次样式复选框"))
-                        .variant(hero::CheckboxVariant::Secondary).checked(move || secondary.get())
-                        .on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; secondary.set(*checked); })),
+                move || view().flex_col().gap_4()
+                    .child(view().flex_col().gap_2()
+                        .child(text(move || tr("Primary variant", "主样式")).text_size(px(14.0)).text_color(move || active_theme().muted))
+                        .child(hero::checkbox(move || tr("Primary checkbox", "主样式复选框"))
+                            .description(move || tr("Standard styling with default background", "采用默认背景的标准样式"))
+                            .variant(hero::CheckboxVariant::Primary).checked(move || primary.get())
+                            .on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; primary.set(*checked); })))
+                    .child(view().flex_col().gap_2()
+                        .child(text(move || tr("Secondary variant", "次样式")).text_size(px(14.0)).text_color(move || active_theme().muted))
+                        .child(hero::checkbox(move || tr("Secondary checkbox", "次样式复选框"))
+                            .description(move || tr("Lower emphasis variant for use in surfaces", "适用于 Surface 的低强调样式"))
+                            .variant(hero::CheckboxVariant::Secondary).checked(move || secondary.get())
+                            .on_change(move |ev: &ToggleChangeEvent| { let ToggleChangeEvent::Change { checked } = ev; secondary.set(*checked); }))),
             ).into_element())
         }
         "checkbox-invalid" => Some(preview_section(
@@ -296,7 +355,7 @@ fn checkbox_group_slot(demo: &str) -> Option<AnyElement> {
                 r#"<CheckboxGroup isDisabled name="disabled-features">...</CheckboxGroup>"#,
                 || {
                     hero::checkbox_group()
-                        .label(move || tr("Features", "功能"))
+                        .label(move || tr("Disabled features", "禁用功能"))
                         .description(move || {
                             tr(
                                 "Feature selection is temporarily disabled",
@@ -306,7 +365,6 @@ fn checkbox_group_slot(demo: &str) -> Option<AnyElement> {
                         .child(
                             hero::checkbox(move || tr("Feature 1", "功能 1"))
                                 .description(move || tr("This feature is coming soon", "此功能即将推出"))
-                                .checked(true)
                                 .disabled(true),
                         )
                         .child(
@@ -1509,22 +1567,61 @@ fn number_field_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
+        "number-field-validation" => Some(preview_section(
+            "",
+            r#"hero::number_field().label("Quantity").value(-5.0).min(0.0).invalid(true).required(true)"#,
+            r#"<NumberField isInvalid isRequired minValue={0} value={-5}>...<FieldError>Quantity must be at least 0</FieldError></NumberField>"#,
+            || view().w(px(280.0)).child(
+                hero::number_field().label("Quantity").value(-5.0).min(0.0).invalid(true).required(true)
+                    .description(move || tr("Quantity must be greater than or equal to 0.", "数量必须大于或等于 0。")),
+            ),
+        ).into_element()),
+        "number-field-with-validation" => {
+            let value = signal(0.0_f32);
+            Some(preview_section(
+                "",
+                r#"hero::number_field().label("Percentage").value(move || value.get()).min(0.0).max(100.0)
+    .invalid(move || value.get() > 100.0).required(true).on_change(...)"#,
+                r#"<NumberField isRequired isInvalid={value > 100} value={value} onChange={setValue}>...</NumberField>"#,
+                move || {
+                    view().flex_col().gap_2().w(px(280.0))
+                        .child(hero::number_field().label("Percentage").value(move || value.get()).min(0.0).max(200.0).step(0.1)
+                            .required(true).invalid(move || value.get() > 100.0).description(move || if value.get() > 100.0 {
+                                tr("Percentage must be between 0 and 100.", "百分比必须在 0 到 100 之间。")
+                            } else {
+                                tr("Enter a value between 0 and 100.", "请输入 0 到 100 之间的数值。")
+                            })
+                            .on_change(move |ev: &ValueNumberEvent| { let ValueNumberEvent::Change { value: next } = ev; value.set(*next); }))
+                        .child(view().flex_row().gap_2()
+                            .child(hero::button("Set 50").size(ButtonSize::Sm).on_press(move || value.set(50.0)))
+                            .child(hero::button("Set 150").size(ButtonSize::Sm).on_press(move || value.set(150.0))))
+                },
+            ).into_element())
+        }
+        "number-field-custom-styles" => {
+            let guests = signal(2.0_f32);
+            Some(preview_section(
+                "",
+                r#"hero::number_field().label("Guests").value(move || guests.get()).min(1.0)"#,
+                r#"<NumberField className="w-full max-w-48" defaultValue={2} minValue={1} variant="secondary">...</NumberField>"#,
+                move || view().w(px(240.0)).p_3().rounded(px(12.0)).bg(move || active_theme().surface)
+                    .child(hero::number_field().label("Guests").value(move || guests.get()).min(1.0).max(12.0)
+                        .on_change(move |ev: &ValueNumberEvent| { let ValueNumberEvent::Change { value } = ev; guests.set(*value); })),
+            ).into_element())
+        }
         "number-field-variants"
         | "number-field-on-surface"
         | "number-field-with-description"
         | "number-field-required"
         | "number-field-disabled"
         | "number-field-full-width"
-        | "number-field-validation"
         | "number-field-controlled"
         | "number-field-with-step"
         | "number-field-with-format-options"
         | "number-field-form-example"
-        | "number-field-with-validation"
         | "number-field-custom-icons"
         | "number-field-with-chevrons"
-        | "number-field-render-function"
-        | "number-field-custom-styles" => {
+        | "number-field-render-function" => {
             let val = signal(10_f32);
             let step = if demo == "number-field-with-step" {
                 5_f32
@@ -1534,10 +1631,6 @@ fn number_field_slot(demo: &str) -> Option<AnyElement> {
             let is_dis = demo == "number-field-disabled";
             let is_surf = demo == "number-field-on-surface";
             let is_desc = demo == "number-field-with-description";
-            let is_val = matches!(
-                demo,
-                "number-field-validation" | "number-field-with-validation"
-            );
             Some(
                 preview_section(
                     "",
@@ -1550,6 +1643,7 @@ fn number_field_slot(demo: &str) -> Option<AnyElement> {
                             .min(0.0)
                             .max(100.0)
                             .step(step)
+                            .disabled(is_dis)
                             .on_change(move |ev: &ValueNumberEvent| {
                                 let ValueNumberEvent::Change { value } = ev;
                                 val.set(*value);
@@ -1565,20 +1659,6 @@ fn number_field_slot(demo: &str) -> Option<AnyElement> {
                                     "Enter a value between 0 and 100.",
                                     "请输入 0 到 100 之间的数值。",
                                 )
-                            }));
-                        }
-                        if is_val {
-                            col = col.child(dynamic(move || {
-                                if val.get() < 5.0_f32 {
-                                    Some(
-                                        hero::field_error(move || {
-                                            tr("Minimum order is 5.", "最低起订量为 5。")
-                                        })
-                                        .into_element(),
-                                    )
-                                } else {
-                                    None
-                                }
                             }));
                         }
                         if is_surf {
@@ -1852,6 +1932,8 @@ fn textarea_slot(demo: &str) -> Option<AnyElement> {
                     move || {
                         view().w(px(340.0)).child(
                             hero::text_area()
+                                .height(128.0)
+                                .full_width(true)
                                 .placeholder(move || {
                                     tr("Tell us about yourself...", "介绍一下你自己...")
                                 })
@@ -1874,57 +1956,64 @@ fn textarea_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "textarea-variants"
-        | "textarea-on-surface"
-        | "textarea-full-width"
-        | "textarea-controlled"
-        | "textarea-rows"
-        | "text-area-custom-styles" => {
-            let txt = signal(String::new());
-            let is_surf = demo == "textarea-on-surface";
-            Some(
-                preview_section(
-                    "",
-                    r#"hero::text_area().placeholder("Write a note...").value(move || txt.get())"#,
-                    r#"<TextArea value={val} onChange={setVal} rows={4} />"#,
-                    move || {
-                        let inner = view()
-                            .flex_col()
-                            .gap_2()
-                            .w(px(340.0))
-                            .child(
-                                hero::text_area()
-                                    .placeholder(move || {
-                                        tr("Write your feedback...", "写下你的反馈...")
-                                    })
-                                    .value(move || txt.get())
-                                    .on_change(move |ev: &InputEvent| {
-                                        if let InputEvent::Change { value } = ev {
-                                            txt.set(value.to_string());
-                                        }
-                                    }),
-                            )
-                            .child(
-                                text(move || {
-                                    format!("{} {}", txt.get().chars().count(), tr("chars", "字符"))
-                                })
-                                .text_size(px(12.0))
-                                .text_color(move || active_theme().muted),
-                            );
-                        if is_surf {
-                            view()
-                                .p_4()
-                                .rounded(px(14.0))
-                                .bg(move || active_theme().surface)
-                                .child(inner)
-                        } else {
-                            inner
-                        }
-                    },
-                )
-                .into_element(),
-            )
+        "textarea-variants" => Some(preview_section(
+            "",
+            r#"hero::text_area().full_width(true).variant(InputVariant::Primary).placeholder("Primary textarea")
+hero::text_area().full_width(true).variant(InputVariant::Secondary).placeholder("Secondary textarea")"#,
+            r#"<TextArea fullWidth placeholder="Primary textarea" variant="primary" />
+<TextArea fullWidth placeholder="Secondary textarea" variant="secondary" />"#,
+            || view().flex_col().gap_2().w(px(280.0))
+                .child(hero::text_area().full_width(true).variant(hero::InputVariant::Primary).placeholder("Primary textarea"))
+                .child(hero::text_area().full_width(true).variant(hero::InputVariant::Secondary).placeholder("Secondary textarea")),
+        ).into_element()),
+        "textarea-on-surface" => Some(preview_section(
+            "",
+            r#"hero::surface().child(hero::text_area().full_width(true).variant(InputVariant::Secondary).placeholder("Describe your product"))"#,
+            r#"<Surface className="w-full rounded-3xl p-6"><TextArea className="w-full min-w-[280px]" placeholder="Describe your product" variant="secondary" /></Surface>"#,
+            || hero::surface().w(pct_full()).rounded(px(24.0)).p_6()
+                .child(hero::text_area().full_width(true).variant(hero::InputVariant::Secondary).placeholder("Describe your product")),
+        ).into_element()),
+        "textarea-full-width" => Some(preview_section(
+            "",
+            r#"hero::text_area().full_width(true).placeholder("Full width textarea")"#,
+            r#"<div className="w-[400px]"><TextArea fullWidth placeholder="Full width textarea" /></div>"#,
+            || view().w(px(400.0)).child(hero::text_area().full_width(true).placeholder("Full width textarea")),
+        ).into_element()),
+        "textarea-controlled" => {
+            let value = signal(String::new());
+            Some(preview_section(
+                "",
+                r#"hero::text_area().placeholder("Compose an announcement...").value(move || value.get()).on_change(...)"#,
+                r#"<TextArea aria-label="Announcement" value={value} onChange={setValue} />
+<Description>Characters: {value.length} / 280</Description>"#,
+                move || view().flex_col().gap_2().w(px(384.0))
+                    .child(hero::text_area().placeholder("Compose an announcement...").value(move || value.get()).on_change(move |ev: &InputEvent| {
+                        if let InputEvent::Change { value: next } = ev { value.set(next.to_string()); }
+                    }))
+                    .child(text(move || format!("Characters: {} / 280", value.get().chars().count())).text_size(px(12.0)).text_color(move || active_theme().muted)),
+            ).into_element())
         }
+        "textarea-rows" => Some(preview_section(
+            "",
+            r#"hero::text_area().height(72.0).placeholder("This week's highlights...")
+hero::text_area().height(138.0).placeholder("Write out the full meeting notes...")"#,
+            r#"<TextArea rows={3} placeholder="This week's highlights..." />
+<TextArea rows={6} placeholder="Write out the full meeting notes..." />"#,
+            || view().flex_col().gap_4().w(px(384.0))
+                .child(view().flex_col().gap_2()
+                    .child(hero::label("Short feedback"))
+                    .child(hero::text_area().height(72.0).placeholder("This week's highlights...")))
+                .child(view().flex_col().gap_2()
+                    .child(hero::label("Detailed notes"))
+                    .child(hero::text_area().height(138.0).placeholder("Write out the full meeting notes..."))),
+        ).into_element()),
+        "textarea-custom-styles" | "text-area-custom-styles" => Some(preview_section(
+            "",
+            r#"hero::text_area().full_width(true).placeholder("Custom styled textarea")"#,
+            r#"<TextArea className="..." placeholder="Custom styled textarea" />"#,
+            || view().w(px(340.0)).p_3().rounded(px(12.0)).bg(move || active_theme().surface)
+                .child(hero::text_area().full_width(true).placeholder("Custom styled textarea")),
+        ).into_element()),
         _ => None,
     }
 }
@@ -1991,6 +2080,7 @@ fn textfield_slot(demo: &str) -> Option<AnyElement> {
         | "textfield-textarea"
         | "textfield-input-types"
         | "textfield-render-function"
+        | "textfield-custom-styles"
         | "text-field-custom-styles" => {
             let val = signal(String::new());
             let is_dis = demo == "textfield-disabled";

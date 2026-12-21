@@ -490,23 +490,35 @@ fn dropdown_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "dropdown-with-submenus" | "dropdown-with-custom-submenu-indicator" => {
+        "dropdown-with-submenus" => {
             let open = signal(false);
             let submenu_open = signal(false);
             let email_open = signal(false);
             let last = signal("None".to_string());
-            let custom_ind = demo == "dropdown-with-custom-submenu-indicator";
             Some(preview_section("", r#"hero::dropdown_submenu().label("Other").open(move || submenu_open.get())"#, r#"<Dropdown><Dropdown.SubmenuTrigger>...</Dropdown.SubmenuTrigger></Dropdown>"#, move || {
                 let email = hero::dropdown_submenu().label(move || tr("Email", "邮件")).open(move || email_open.get()).on_toggle(move || email_open.update(|o| *o = !*o))
                     .child(hero::dropdown_item(move || tr("Work email", "工作邮箱")).on_press(move || { last.set("Work email".to_string()); email_open.set(false); submenu_open.set(false); open.set(false); }))
                     .child(hero::dropdown_item(move || tr("Personal email", "个人邮箱")).on_press(move || { last.set("Personal email".to_string()); email_open.set(false); submenu_open.set(false); open.set(false); }));
-                let other = hero::dropdown_submenu().label(move || if custom_ind { tr("More ›", "更多 ›") } else { tr("Other", "其他") }).open(move || submenu_open.get()).on_toggle(move || submenu_open.update(|o| *o = !*o))
+                let other = hero::dropdown_submenu().label(move || tr("Other", "其他")).open(move || submenu_open.get()).on_toggle(move || submenu_open.update(|o| *o = !*o))
                     .child(hero::dropdown_item("WhatsApp").on_press(move || { last.set("WhatsApp".to_string()); submenu_open.set(false); open.set(false); }))
                     .child(hero::dropdown_item("Telegram").on_press(move || { last.set("Telegram".to_string()); submenu_open.set(false); open.set(false); }))
                     .child(email);
                 wrap(hero::dropdown().trigger_label(move || tr("Share", "分享")).open(move || open.get()).on_toggle(move || open.update(|o| *o = !*o))
                     .child(hero::dropdown_item(move || tr("Copy Link", "复制链接")).on_press(move || { last.set("Copy Link".to_string()); open.set(false); }))
                     .child(hero::dropdown_item("X / Twitter").on_press(move || { last.set("X / Twitter".to_string()); open.set(false); }))
+                    .child(other), last)
+            }).into_element())
+        }
+        "dropdown-with-custom-submenu-indicator" => {
+            let open = signal(false);
+            let submenu_open = signal(false);
+            let last = signal("None".to_string());
+            Some(preview_section("", r#"hero::dropdown_submenu().label("More ›").open(move || submenu_open.get())"#, r#"<Dropdown><Dropdown.SubmenuTrigger><Dropdown.SubmenuIndicator /></Dropdown.SubmenuTrigger></Dropdown>"#, move || {
+                let other = hero::dropdown_submenu().label(move || tr("More ›", "更多 ›")).open(move || submenu_open.get()).on_toggle(move || submenu_open.update(|o| *o = !*o))
+                    .child(hero::dropdown_item("WhatsApp").on_press(move || { last.set("WhatsApp".to_string()); submenu_open.set(false); open.set(false); }))
+                    .child(hero::dropdown_item("Telegram").on_press(move || { last.set("Telegram".to_string()); submenu_open.set(false); open.set(false); }));
+                wrap(hero::dropdown().trigger_label(move || tr("Share", "分享")).open(move || open.get()).on_toggle(move || open.update(|o| *o = !*o))
+                    .child(hero::dropdown_item(move || tr("Copy Link", "复制链接")).on_press(move || { last.set("Copy Link".to_string()); open.set(false); }))
                     .child(other), last)
             }).into_element())
         }
@@ -6578,11 +6590,26 @@ fn progress_circle_slot(demo: &str) -> Option<AnyElement> {
             )
             .into_element(),
         ),
-        "progress-circle-custom-svg" | "progress-circle-custom-styles" => Some(
+        "progress-circle-custom-svg" => Some(
             preview_section(
                 "",
                 r#"hero::progress_circle().value(88.0).color(HeroColor::Success).show_value(true)"#,
-                r#"<ProgressCircle value={88} color="success" />"#,
+                r#"<ProgressCircle value={88} color="success"><ProgressCircle.Track /></ProgressCircle>"#,
+                || {
+                    hero::progress_circle()
+                        .value(88.0)
+                        .size(HeroSize::Lg)
+                        .color(HeroColor::Success)
+                        .show_value(true)
+                },
+            )
+            .into_element(),
+        ),
+        "progress-circle-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().p_4().child(hero::progress_circle().value(88.0).color(HeroColor::Success))"#,
+                r#"<ProgressCircle className="rounded-2xl bg-surface p-4" value={88} color="success" />"#,
                 || {
                     hero::surface()
                         .p_4()

@@ -3603,7 +3603,7 @@ fn search_field_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "search-field-validation" | "search-field-with-validation" => {
+        "search-field-with-validation" => {
             let q = signal("ab".to_string());
             Some(
                 preview_section(
@@ -3982,7 +3982,7 @@ hero::text_area().height(138.0).placeholder("Write out the full meeting notes...
                     .child(hero::label("Detailed notes"))
                     .child(hero::text_area().height(138.0).placeholder("Write out the full meeting notes..."))),
         ).into_element()),
-        "textarea-custom-styles" | "text-area-custom-styles" => Some(preview_section(
+        "text-area-custom-styles" => Some(preview_section(
             "",
             r#"hero::text_area().full_width(true).placeholder("Custom styled textarea")"#,
             r#"<TextArea className="..." placeholder="Custom styled textarea" />"#,
@@ -4203,7 +4203,7 @@ fn textfield_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "textfield-validation" | "textfield-with-error" => {
+        "textfield-with-error" => {
             let val = signal("octocat".to_string());
             Some(
                 preview_section(
@@ -4374,7 +4374,7 @@ fn textfield_slot(demo: &str) -> Option<AnyElement> {
                 .into_element(),
             )
         }
-        "textfield-custom-styles" | "text-field-custom-styles" => {
+        "text-field-custom-styles" => {
             let val = signal(String::new());
             Some(
                 preview_section(

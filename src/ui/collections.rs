@@ -430,6 +430,10 @@ pub fn BreadcrumbItem(props: BreadcrumbItemProps, cx: Scope<PressEvent>) -> impl
         .child(crate::styles::apply_focus_ring(
             view()
                 .role(AccessibilityRole::Link)
+                .__link_href(move || {
+                    let url = href.get();
+                    (!current.get() && !url.is_empty()).then_some(url)
+                })
                 .accessibility_state(move || AccessibilityState {
                     disabled: disabled.get(),
                     current: current.get().then_some(AccessibilityCurrent::Page),
@@ -1053,18 +1057,22 @@ pub fn ScrollShadow(props: ScrollShadowProps) -> impl IntoElement {
     let size = props.size;
     let hide_scroll_bar = props.hide_scroll_bar;
     let is_horizontal = move || horizontal.get() || orientation.get().as_str() == "horizontal";
-    let fade_pct = (size.get() / max_h.get().max(1.0) * 100.0).clamp(1.0, 40.0);
-    let angle = if is_horizontal() {
-        deg(90.0)
-    } else {
-        deg(180.0)
+    let angle = move || {
+        if is_horizontal() {
+            deg(90.0)
+        } else {
+            deg(180.0)
+        }
     };
-    let fade_stops = vec![
-        (transparent_black(), percentage(0.0)),
-        (black(), percentage(fade_pct)),
-        (black(), percentage(90.0)),
-        (transparent_black(), percentage(100.0)),
-    ];
+    let fade_stops = move || -> Vec<ColorStop> {
+        let fade_frac = (size.get() / max_h.get().max(1.0)).clamp(0.01, 0.40);
+        vec![
+            (transparent_black(), percentage(0.0)).into(),
+            (black(), percentage(fade_frac)).into(),
+            (black(), percentage(1.0 - fade_frac)).into(),
+            (transparent_black(), percentage(1.0)).into(),
+        ]
+    };
     view()
         .relative()
         .w(pct(1.0))

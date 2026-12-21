@@ -929,33 +929,123 @@ fn select_slot(demo: &str) -> Option<AnyElement> {
 }
 
 fn table_slot(demo: &str) -> Option<AnyElement> {
+    let base_users = [
+        ("Kate Moore", "CEO", "Active", "在职", "kate@acme.com"),
+        ("John Smith", "CTO", "Active", "在职", "john@acme.com"),
+        ("Sara Johnson", "CMO", "On Leave", "休假", "sara@acme.com"),
+        ("Michael Brown", "CFO", "Active", "在职", "michael@acme.com"),
+    ];
+    let more_users = [
+        ("Kate Moore", "CEO", "Active", "在职", "kate@acme.com"),
+        ("John Smith", "CTO", "Active", "在职", "john@acme.com"),
+        ("Sara Johnson", "CMO", "On Leave", "休假", "sara@acme.com"),
+        ("Michael Brown", "CFO", "Active", "在职", "michael@acme.com"),
+        (
+            "Emily Davis",
+            "Product Manager",
+            "Inactive",
+            "离职",
+            "emily@acme.com",
+        ),
+        (
+            "Davis Wilson",
+            "Lead Designer",
+            "Active",
+            "在职",
+            "davis@acme.com",
+        ),
+        (
+            "Olivia Martinez",
+            "Frontend Engineer",
+            "Active",
+            "在职",
+            "olivia@acme.com",
+        ),
+        (
+            "Liam Garcia",
+            "Backend Engineer",
+            "On Leave",
+            "休假",
+            "liam@acme.com",
+        ),
+        (
+            "Sophia Lee",
+            "QA Engineer",
+            "Active",
+            "在职",
+            "sophia@acme.com",
+        ),
+    ];
+
     match demo {
-        "table-basic"
-        | "table-secondary-variant"
-        | "table-async-loading"
-        | "table-sorting"
-        | "table-selection"
-        | "table-expandable-rows"
-        | "table-pagination"
-        | "table-column-resizing"
-        | "table-empty-state"
-        | "table-virtualization"
-        | "table-tanstack-table"
-        | "table-custom-cells"
-        | "table-custom-styles" => {}
-        _ => return None,
-    }
-    let is_empty = demo == "table-empty-state";
-    let is_sorting = demo == "table-sorting";
-    let sort_desc = signal(false);
-    Some(
-        preview_section(
-            "",
-            r#"hero::table().child(hero::table_row().header(true)...).child(hero::table_row()...)"#,
-            r#"<Table><Table.Header>...</Table.Header><Table.Body>...</Table.Body></Table>"#,
-            move || {
-                if is_empty {
-                    view().w(px(460.0)).child(
+        "table-basic" => Some(
+            preview_section(
+                "",
+                r#"hero::table().child(hero::table_row().header(true)...).child(hero::table_row()...)"#,
+                r#"<Table><Table.Header>...</Table.Header><Table.Body>...</Table.Body></Table>"#,
+                move || {
+                    let mut table = hero::table().child(
+                        hero::table_row()
+                            .header(true)
+                            .child(hero::table_cell(move || tr("Name", "姓名")))
+                            .child(hero::table_cell(move || tr("Role", "角色")))
+                            .child(hero::table_cell(move || tr("Status", "状态")))
+                            .child(hero::table_cell(move || tr("Email", "邮箱"))),
+                    );
+                    for (name, role, st_en, st_zh, email) in base_users {
+                        table = table.child(
+                            hero::table_row()
+                                .child(hero::table_cell(name))
+                                .child(hero::table_cell(role))
+                                .child(hero::table_cell(move || tr(st_en, st_zh)))
+                                .child(hero::table_cell(email)),
+                        );
+                    }
+                    view().w(px(540.0)).max_w(pct(1.0)).child(table)
+                },
+            )
+            .into_element(),
+        ),
+        "table-secondary-variant" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().child(hero::table()...)"#,
+                r#"<Table variant="secondary">...</Table>"#,
+                move || {
+                    let mut table = hero::table().child(
+                        hero::table_row()
+                            .header(true)
+                            .child(hero::table_cell(move || tr("Name", "姓名")))
+                            .child(hero::table_cell(move || tr("Role", "角色")))
+                            .child(hero::table_cell(move || tr("Status", "状态")))
+                            .child(hero::table_cell(move || tr("Email", "邮箱"))),
+                    );
+                    for (name, role, st_en, st_zh, email) in base_users {
+                        table = table.child(
+                            hero::table_row()
+                                .child(hero::table_cell(name))
+                                .child(hero::table_cell(role))
+                                .child(hero::table_cell(move || tr(st_en, st_zh)))
+                                .child(hero::table_cell(email)),
+                        );
+                    }
+                    view().w(px(540.0)).max_w(pct(1.0)).child(
+                        hero::surface()
+                            .p_2()
+                            .rounded(move || px(active_theme().radius_2xl()))
+                            .child(table),
+                    )
+                },
+            )
+            .into_element(),
+        ),
+        "table-empty-state" => Some(
+            preview_section(
+                "",
+                r#"hero::surface().p_8().child(text("No rows to display."))"#,
+                r#"<Table><Table.Body renderEmptyState={() => "No rows to display."} /></Table>"#,
+                move || {
+                    view().w(px(460.0)).max_w(pct(1.0)).child(
                         hero::surface()
                             .p_8()
                             .rounded(move || px(active_theme().radius_2xl()))
@@ -967,35 +1057,41 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
                                     .text_color(move || active_theme().muted),
                             ),
                     )
-                } else if is_sorting {
-                    view()
-                        .w(px(540.0))
-                        .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
-                        .child(dynamic(move || {
+                },
+            )
+            .into_element(),
+        ),
+        "table-sorting" => {
+            let sort_desc = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"hero::table_cell("Name ↑↓").sortable(true).on_press(...)"#,
+                    r#"<Table.Content sortDescriptor={sort} onSortChange={setSort}>...</Table.Content>"#,
+                    move || {
+                        view().w(px(540.0)).max_w(pct(1.0)).child(dynamic(move || {
                             let descending = sort_desc.get();
                             let mut names = vec![
                                 ("Kate Moore", "CEO", "Active", "kate@acme.com"),
                                 ("John Smith", "CTO", "Active", "john@acme.com"),
                                 ("Sara Johnson", "CMO", "On Leave", "sara@acme.com"),
                                 ("Michael Brown", "CFO", "Active", "michael@acme.com"),
-                                (
-                                    "Emily Davis",
-                                    "Product Manager",
-                                    "Inactive",
-                                    "emily@acme.com",
-                                ),
+                                ("Emily Davis", "Product Manager", "Inactive", "emily@acme.com"),
                             ];
                             names.sort_by(|a, b| a.0.cmp(b.0));
                             if descending {
                                 names.reverse();
                             }
+                            let arrow = if descending { " ↓" } else { " ↑" };
                             let mut table = hero::table().child(
                                 hero::table_row()
                                     .header(true)
                                     .child(
-                                        hero::table_cell(move || tr("Name ↑↓", "姓名 ↑↓"))
-                                            .sortable(true)
-                                            .on_press(move || sort_desc.update(|v| *v = !*v)),
+                                        hero::table_cell(move || {
+                                            format!("{}{}", tr("Name", "姓名"), arrow)
+                                        })
+                                        .sortable(true)
+                                        .on_press(move || sort_desc.update(|v| *v = !*v)),
                                     )
                                     .child(hero::table_cell(move || tr("Role", "角色")))
                                     .child(hero::table_cell(move || tr("Status", "状态")))
@@ -1012,54 +1108,626 @@ fn table_slot(demo: &str) -> Option<AnyElement> {
                             }
                             table.into_element()
                         }))
-                } else {
-                    view()
-                        .w(px(540.0))
-                        .max_w(Length::Definite(DefiniteLength::Fraction(Percentage(1.0))))
-                        .child(
-                            hero::table()
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "table-selection" => {
+            let s0 = signal(false);
+            let s1 = signal(true);
+            let s2 = signal(false);
+            let s3 = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Multi-select table rows with checkboxes"#,
+                    r#"<Table.Content selectionMode="multiple" selectedKeys={selectedKeys}>...</Table.Content>"#,
+                    move || {
+                        let sigs = [s0, s1, s2, s3];
+                        let mut table = hero::table().child(
+                            hero::table_row()
+                                .header(true)
                                 .child(
+                                    hero::checkbox("")
+                                        .checked(move || sigs.iter().all(|s| s.get()))
+                                        .on_change(move |ev: &hero::ToggleChangeEvent| {
+                                            let hero::ToggleChangeEvent::Change { checked } = ev;
+                                            for s in sigs {
+                                                s.set(*checked);
+                                            }
+                                        }),
+                                )
+                                .child(hero::table_cell(move || tr("Name", "姓名")))
+                                .child(hero::table_cell(move || tr("Role", "角色")))
+                                .child(hero::table_cell(move || tr("Status", "状态"))),
+                        );
+                        for (sig, (name, role, st_en, st_zh, _)) in
+                            sigs.into_iter().zip(base_users)
+                        {
+                            table = table.child(
+                                hero::table_row()
+                                    .child(
+                                        hero::checkbox("")
+                                            .checked(move || sig.get())
+                                            .on_change(move |ev: &hero::ToggleChangeEvent| {
+                                                let hero::ToggleChangeEvent::Change { checked } =
+                                                    ev;
+                                                sig.set(*checked);
+                                            }),
+                                    )
+                                    .child(hero::table_cell(name))
+                                    .child(hero::table_cell(role))
+                                    .child(hero::table_cell(move || tr(st_en, st_zh))),
+                            );
+                        }
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(540.0))
+                            .max_w(pct(1.0))
+                            .child(table)
+                            .child(
+                                text(move || {
+                                    let count = sigs.iter().filter(|s| s.get()).count();
+                                    format!(
+                                        "{} {} {}",
+                                        tr("Selected:", "已选择:"),
+                                        count,
+                                        tr("row(s)", "行")
+                                    )
+                                })
+                                .text_size(px(12.0))
+                                .text_color(move || active_theme().muted),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "table-async-loading" => {
+            let loaded = signal(4_usize);
+            let loading = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Async Load More button with Spinner"#,
+                    r#"<Table><Table.Body>...<Table.LoadMore>...</Table.LoadMore></Table.Body></Table>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .w(px(540.0))
+                            .max_w(pct(1.0))
+                            .child(dynamic(move || {
+                                let count = loaded.get().min(more_users.len());
+                                let mut table = hero::table().child(
                                     hero::table_row()
                                         .header(true)
                                         .child(hero::table_cell(move || tr("Name", "姓名")))
                                         .child(hero::table_cell(move || tr("Role", "角色")))
                                         .child(hero::table_cell(move || tr("Status", "状态")))
                                         .child(hero::table_cell(move || tr("Email", "邮箱"))),
+                                );
+                                for (name, role, st_en, st_zh, email) in
+                                    more_users.iter().copied().take(count)
+                                {
+                                    table = table.child(
+                                        hero::table_row()
+                                            .child(hero::table_cell(name))
+                                            .child(hero::table_cell(role))
+                                            .child(hero::table_cell(move || tr(st_en, st_zh)))
+                                            .child(hero::table_cell(email)),
+                                    );
+                                }
+                                table.into_element()
+                            }))
+                            .child(dynamic(move || {
+                                if loading.get() {
+                                    Some(
+                                        view()
+                                            .flex_row()
+                                            .items_center()
+                                            .justify_center()
+                                            .gap_2()
+                                            .child(hero::spinner().size(HeroSize::Sm))
+                                            .child(
+                                                text(move || tr("Loading more...", "正在加载..."))
+                                                    .text_size(px(13.0))
+                                                    .text_color(move || active_theme().muted),
+                                            )
+                                            .into_element(),
+                                    )
+                                } else if loaded.get() < more_users.len() {
+                                    Some(
+                                        hero::button(move || tr("Load More", "加载更多"))
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || {
+                                                loading.set(true);
+                                                let timer = nsh_core::element::timer(
+                                                    std::time::Duration::from_millis(600),
+                                                );
+                                                spawn(async move {
+                                                    timer.await;
+                                                    loaded.update(|n| {
+                                                        *n = (*n + 3).min(more_users.len())
+                                                    });
+                                                    loading.set(false);
+                                                });
+                                            })
+                                            .into_element(),
+                                    )
+                                } else {
+                                    None
+                                }
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "table-expandable-rows" => {
+            let docs_open = signal(true);
+            let photos_open = signal(false);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Expandable hierarchical directory rows"#,
+                    r#"<Table><Table.Body>...</Table.Body></Table>"#,
+                    move || {
+                        let render_dir = |name: &'static str, date: &'static str, open: Signal<bool>| {
+                            hero::table_row()
+                                .child(
+                                    view()
+                                        .role(AccessibilityRole::Button)
+                                        .flex_row()
+                                        .items_center()
+                                        .gap_1p5()
+                                        .cursor_pointer()
+                                        .on_press(move || open.update(|v| *v = !*v))
+                                        .child(dynamic(move || {
+                                            Some(
+                                                if open.get() {
+                                                    icon_chevron_down(active_theme().muted, 13.0)
+                                                } else {
+                                                    icon_gravity_chevron_right(
+                                                        active_theme().muted,
+                                                        13.0,
+                                                    )
+                                                }
+                                                .into_element(),
+                                            )
+                                        }))
+                                        .child(
+                                            text(name)
+                                                .text_size(px(13.5))
+                                                .font_weight(FontWeight::MEDIUM)
+                                                .text_color(move || active_theme().foreground),
+                                        ),
                                 )
+                                .child(hero::table_cell(move || tr("Directory", "文件夹")))
+                                .child(hero::table_cell(date))
+                        };
+                        view().w(px(520.0)).max_w(pct(1.0)).child(dynamic(move || {
+                            let mut table = hero::table()
                                 .child(
                                     hero::table_row()
-                                        .child(hero::table_cell("Kate Moore"))
-                                        .child(hero::table_cell("CEO"))
-                                        .child(hero::table_cell(move || tr("Active", "在职")))
-                                        .child(hero::table_cell("kate@acme.com")),
+                                        .header(true)
+                                        .child(hero::table_cell(move || tr("Name", "名称")))
+                                        .child(hero::table_cell(move || tr("Type", "类型")))
+                                        .child(hero::table_cell(move || tr("Modified", "修改日期"))),
                                 )
-                                .child(
+                                .child(render_dir("Documents", "10/20/2025", docs_open));
+                            if docs_open.get() {
+                                table = table
+                                    .child(
+                                        hero::table_row()
+                                            .child(hero::table_cell("    Weekly Report"))
+                                            .child(hero::table_cell(move || tr("File", "文件")))
+                                            .child(hero::table_cell("7/10/2025")),
+                                    )
+                                    .child(
+                                        hero::table_row()
+                                            .child(hero::table_cell("    Budget"))
+                                            .child(hero::table_cell(move || tr("File", "文件")))
+                                            .child(hero::table_cell("8/20/2025")),
+                                    );
+                            }
+                            table = table.child(render_dir("Photos", "2/3/2026", photos_open));
+                            if photos_open.get() {
+                                table = table
+                                    .child(
+                                        hero::table_row()
+                                            .child(hero::table_cell("    Image 1"))
+                                            .child(hero::table_cell(move || tr("File", "文件")))
+                                            .child(hero::table_cell("1/23/2026")),
+                                    )
+                                    .child(
+                                        hero::table_row()
+                                            .child(hero::table_cell("    Image 2"))
+                                            .child(hero::table_cell(move || tr("File", "文件")))
+                                            .child(hero::table_cell("2/3/2026")),
+                                    );
+                            }
+                            table.into_element()
+                        }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "table-pagination" => {
+            let page = signal(1_u32);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Table paired with Pagination control"#,
+                    r#"<div className="flex flex-col gap-3"><Table>...</Table><Pagination ... /></div>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .items_center()
+                            .gap_3()
+                            .w(px(540.0))
+                            .max_w(pct(1.0))
+                            .child(dynamic(move || {
+                                let start = ((page.get() - 1) * 3) as usize;
+                                let mut table = hero::table().child(
                                     hero::table_row()
-                                        .child(hero::table_cell("John Smith"))
-                                        .child(hero::table_cell("CTO"))
-                                        .child(hero::table_cell(move || tr("Active", "在职")))
-                                        .child(hero::table_cell("john@acme.com")),
-                                )
-                                .child(
+                                        .header(true)
+                                        .child(hero::table_cell(move || tr("Name", "姓名")))
+                                        .child(hero::table_cell(move || tr("Role", "角色")))
+                                        .child(hero::table_cell(move || tr("Status", "状态")))
+                                        .child(hero::table_cell(move || tr("Email", "邮箱"))),
+                                );
+                                for (name, role, st_en, st_zh, email) in
+                                    more_users.iter().copied().skip(start).take(3)
+                                {
+                                    table = table.child(
+                                        hero::table_row()
+                                            .child(hero::table_cell(name))
+                                            .child(hero::table_cell(role))
+                                            .child(hero::table_cell(move || tr(st_en, st_zh)))
+                                            .child(hero::table_cell(email)),
+                                    );
+                                }
+                                table.into_element()
+                            }))
+                            .child(
+                                hero::pagination()
+                                    .page(move || page.get())
+                                    .total(3)
+                                    .on_change(move |ev: &PageChangeEvent| {
+                                        let PageChangeEvent::Change { page: next } = ev;
+                                        page.set(*next);
+                                    }),
+                            )
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "table-column-resizing" => {
+            let name_w = signal(160_f32);
+            Some(
+                preview_section(
+                    "",
+                    r#"// Adjustable column width demo"#,
+                    r#"<Table.ResizableContainer>...</Table.ResizableContainer>"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_2()
+                            .w(px(540.0))
+                            .max_w(pct(1.0))
+                            .child(
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(
+                                        text(move || {
+                                            format!(
+                                                "{} {}px",
+                                                tr("Name col width:", "姓名列宽:"),
+                                                name_w.get() as u32
+                                            )
+                                        })
+                                        .text_size(px(12.0))
+                                        .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        hero::button("−")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || {
+                                                name_w.update(|w| *w = (*w - 24.0).max(110.0))
+                                            }),
+                                    )
+                                    .child(
+                                        hero::button("+")
+                                            .variant(ButtonVariant::Secondary)
+                                            .size(ButtonSize::Sm)
+                                            .on_press(move || {
+                                                name_w.update(|w| *w = (*w + 24.0).min(260.0))
+                                            }),
+                                    ),
+                            )
+                            .child({
+                                let mut table = hero::table().child(
                                     hero::table_row()
-                                        .child(hero::table_cell("Sara Johnson"))
-                                        .child(hero::table_cell("CMO"))
-                                        .child(hero::table_cell(move || tr("On Leave", "休假")))
-                                        .child(hero::table_cell("sara@acme.com")),
-                                )
-                                .child(
-                                    hero::table_row()
-                                        .child(hero::table_cell("Michael Brown"))
-                                        .child(hero::table_cell("CFO"))
-                                        .child(hero::table_cell(move || tr("Active", "在职")))
-                                        .child(hero::table_cell("michael@acme.com")),
-                                ),
+                                        .header(true)
+                                        .child(
+                                            view()
+                                                .w(move || px(name_w.get()))
+                                                .child(hero::table_cell(move || tr("Name", "姓名"))),
+                                        )
+                                        .child(hero::table_cell(move || tr("Role", "角色")))
+                                        .child(hero::table_cell(move || tr("Status", "状态"))),
+                                );
+                                for (name, role, st_en, st_zh, _) in base_users {
+                                    table = table.child(
+                                        hero::table_row()
+                                            .child(
+                                                view()
+                                                    .w(move || px(name_w.get()))
+                                                    .child(hero::table_cell(name)),
+                                            )
+                                            .child(hero::table_cell(role))
+                                            .child(hero::table_cell(move || tr(st_en, st_zh))),
+                                    );
+                                }
+                                table
+                            })
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "table-virtualization" => Some(
+            preview_section(
+                "",
+                r#"// Scrollable virtualized 200-row table viewport"#,
+                r#"<Virtualizer layout={TableLayout}><Table.Content>...</Table.Content></Virtualizer>"#,
+                move || {
+                    view()
+                        .w(px(540.0))
+                        .max_w(pct(1.0))
+                        .h(px(260.0))
+                        .rounded(move || px(active_theme().radius_xl()))
+                        .bg(move || active_theme().surface_secondary)
+                        .overflow_hidden()
+                        .child(
+                            list(200, move |pos| {
+                                let i = pos.index();
+                                let firsts = ["Emma", "Liam", "Olivia", "Noah", "Ava", "James", "Sophia", "Oliver"];
+                                let lasts = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller"];
+                                let roles = ["Engineer", "Designer", "PM", "Analyst", "QA", "DevOps"];
+                                let name = format!("{} {}", firsts[i % firsts.len()], lasts[(i / 3) % lasts.len()]);
+                                let role = roles[i % roles.len()];
+                                view()
+                                    .flex_row()
+                                    .items_center()
+                                    .h(px(36.0))
+                                    .px_3()
+                                    .border_b(px(1.0))
+                                    .border_color(move || active_theme().separator)
+                                    .child(
+                                        text(format!("#{}", i + 1))
+                                            .w(px(52.0))
+                                            .text_size(px(12.0))
+                                            .text_color(move || active_theme().muted),
+                                    )
+                                    .child(
+                                        text(name)
+                                            .flex_1()
+                                            .text_size(px(13.0))
+                                            .text_color(move || active_theme().foreground),
+                                    )
+                                    .child(
+                                        text(role)
+                                            .w(px(110.0))
+                                            .text_size(px(13.0))
+                                            .text_color(move || active_theme().muted),
+                                    )
+                            })
+                            .estimated_item_size(px(36.0))
+                            .w(pct(1.0))
+                            .h(pct(1.0)),
                         )
-                }
-            },
-        )
-        .into_element(),
-    )
+                },
+            )
+            .into_element(),
+        ),
+        "table-tanstack-table" => {
+            let query = signal(String::new());
+            Some(
+                preview_section(
+                    "",
+                    r#"// Client-side filtered table rows"#,
+                    r#"<Table>...</Table> // integrated with filter state"#,
+                    move || {
+                        view()
+                            .flex_col()
+                            .gap_3()
+                            .w(px(540.0))
+                            .max_w(pct(1.0))
+                            .child(
+                                hero::input_field()
+                                    .placeholder(move || tr("Filter by name...", "按姓名筛选..."))
+                                    .value(move || query.get())
+                                    .on_change(move |ev: &hero::InputEvent| {
+                                        if let hero::InputEvent::Change { value } = ev {
+                                            query.set(value.to_string());
+                                        }
+                                    }),
+                            )
+                            .child(dynamic(move || {
+                                let q = query.get().to_lowercase();
+                                let mut table = hero::table().child(
+                                    hero::table_row()
+                                        .header(true)
+                                        .child(hero::table_cell(move || tr("Name", "姓名")))
+                                        .child(hero::table_cell(move || tr("Role", "角色")))
+                                        .child(hero::table_cell(move || tr("Status", "状态"))),
+                                );
+                                for (name, role, st_en, st_zh, _) in more_users {
+                                    if q.is_empty()
+                                        || name.to_lowercase().contains(&q)
+                                        || role.to_lowercase().contains(&q)
+                                    {
+                                        table = table.child(
+                                            hero::table_row()
+                                                .child(hero::table_cell(name))
+                                                .child(hero::table_cell(role))
+                                                .child(hero::table_cell(move || tr(st_en, st_zh))),
+                                        );
+                                    }
+                                }
+                                table.into_element()
+                            }))
+                    },
+                )
+                .into_element(),
+            )
+        }
+        "table-custom-cells" => Some(
+            preview_section(
+                "",
+                r#"// Table rows with status Chips"#,
+                r#"<Table.Cell><Chip color={statusColorMap[user.status]} size="sm" variant="soft">{user.status}</Chip></Table.Cell>"#,
+                move || {
+                    let mut table = hero::table().child(
+                        hero::table_row()
+                            .header(true)
+                            .child(hero::table_cell(move || tr("User", "用户")))
+                            .child(hero::table_cell(move || tr("Role", "角色")))
+                            .child(hero::table_cell(move || tr("Status", "状态"))),
+                    );
+                    let rows = [
+                        ("Kate Moore", "kate@acme.com", "Chief Executive Officer", "Active", "在职", ChipColor::Success),
+                        ("John Smith", "john@acme.com", "Chief Technology Officer", "Active", "在职", ChipColor::Success),
+                        ("Sara Johnson", "sara@acme.com", "Chief Marketing Officer", "On Leave", "休假", ChipColor::Warning),
+                        ("Emily Davis", "emily@acme.com", "Product Manager", "Inactive", "离职", ChipColor::Danger),
+                    ];
+                    for (name, email, role, st_en, st_zh, color) in rows {
+                        table = table.child(
+                            hero::table_row()
+                                .child(
+                                    view()
+                                        .flex_col()
+                                        .child(
+                                            text(name)
+                                                .text_size(px(13.5))
+                                                .font_weight(FontWeight::MEDIUM)
+                                                .text_color(move || active_theme().foreground),
+                                        )
+                                        .child(
+                                            text(email)
+                                                .text_size(px(12.0))
+                                                .text_color(move || active_theme().muted),
+                                        ),
+                                )
+                                .child(hero::table_cell(role))
+                                .child(
+                                    hero::chip(move || tr(st_en, st_zh))
+                                        .color(color)
+                                        .variant(ChipVariant::Soft)
+                                        .size(hero::ChipSize::Sm),
+                                ),
+                        );
+                    }
+                    view().w(px(540.0)).max_w(pct(1.0)).child(table)
+                },
+            )
+            .into_element(),
+        ),
+        "table-custom-styles" => Some(
+            preview_section(
+                "",
+                r#"// Bordered table with zebra striping"#,
+                r#"<Table className="rounded-xl border border-border/80 shadow-sm">...</Table>"#,
+                move || {
+                    let mut col = view()
+                        .flex_col()
+                        .w(px(520.0))
+                        .max_w(pct(1.0))
+                        .overflow_hidden()
+                        .rounded(move || px(active_theme().radius_xl()))
+                        .border(px(1.0))
+                        .border_color(move || active_theme().border)
+                        .child(
+                            view()
+                                .flex_row()
+                                .px_4()
+                                .py_2p5()
+                                .bg(move || active_theme().default)
+                                .child(
+                                    text(move || tr("NAME", "姓名"))
+                                        .flex_1()
+                                        .text_size(px(11.5))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(
+                                    text(move || tr("ROLE", "角色"))
+                                        .w(px(120.0))
+                                        .text_size(px(11.5))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(
+                                    text(move || tr("STATUS", "状态"))
+                                        .w(px(90.0))
+                                        .text_size(px(11.5))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(move || active_theme().muted),
+                                ),
+                        );
+                    for (idx, (name, role, st_en, st_zh, _)) in base_users.into_iter().enumerate() {
+                        col = col.child(
+                            view()
+                                .flex_row()
+                                .px_4()
+                                .py_2p5()
+                                .border_t(px(1.0))
+                                .border_color(move || active_theme().separator)
+                                .bg(move || {
+                                    if idx % 2 == 1 {
+                                        active_theme().surface_secondary
+                                    } else {
+                                        active_theme().surface
+                                    }
+                                })
+                                .child(
+                                    text(name)
+                                        .flex_1()
+                                        .text_size(px(13.5))
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_color(move || active_theme().foreground),
+                                )
+                                .child(
+                                    text(role)
+                                        .w(px(120.0))
+                                        .text_size(px(13.0))
+                                        .text_color(move || active_theme().muted),
+                                )
+                                .child(
+                                    text(move || tr(st_en, st_zh))
+                                        .w(px(90.0))
+                                        .text_size(px(13.0))
+                                        .text_color(move || active_theme().foreground),
+                                ),
+                        );
+                    }
+                    col
+                },
+            )
+            .into_element(),
+        ),
+        _ => None,
+    }
 }
 
 fn calendar_slot(demo: &str) -> Option<AnyElement> {
